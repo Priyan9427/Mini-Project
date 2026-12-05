@@ -1,0 +1,312 @@
+"""
+Controlled Investigation Orchestration & Repeated Analysis API Routes (`/api/v1/investigations`).
+"""
+
+import csv
+from io import StringIO
+import json
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+
+from oceanx.api.routes.experiments import get_orchestration_service
+from oceanx.api.routes.export import _sanitize_csv_cell
+from oceanx.api.schemas import ControlledInvestigationCreateRequest
+from oceanx.api.security.auth import (
+    Role,
+    TenantContext,
+    get_current_tenant,
+    require_role,
+)
+from oceanx.api.services.orchestration_service import OrchestrationService
+from oceanx.oceanx_engine.orchestration.investigation_contracts import (
+    ControlledInvestigationResult,
+    InvestigationReplayVerification,
+    PlatformEvaluationSummary,
+)
+from oceanx.oceanx_engine.stability import (
+    MultidimensionalStabilityProfile,
+    StabilityBenchmarkEvaluation,
+)
+
+router = APIRouter(prefix="/investigations", tags=["Controlled Investigations"])
+
+
+@router.post(
+    "",
+    response_model=ControlledInvestigationResult,
+    status_code=202,
+    summary="Start a controlled multidimensional stability investigation",
+)
+def start_controlled_investigation(
+    req: ControlledInvestigationCreateRequest,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ControlledInvestigationResult:
+    """
+    Launch a controlled investigation that executes a locked statistical analysis procedure
+    across a registered baseline and validated alternative configurations.
+    """
+    try:
+        return service.start_controlled_investigation(req, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get(
+    "",
+    response_model=List[ControlledInvestigationResult],
+    summary="List controlled investigations for caller tenant",
+)
+def list_controlled_investigations(
+    limit: int = Query(default=50, ge=1, le=200),
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[ControlledInvestigationResult]:
+    return service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit)
+
+
+@router.get(
+    "/benchmarks/stability-evaluation",
+    response_model=StabilityBenchmarkEvaluation,
+    summary="Evaluate synthetic ground-truth stability detection and attribution benchmarks",
+)
+def get_stability_benchmark_evaluation(
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> StabilityBenchmarkEvaluation:
+    """Run controlled synthetic scenarios measuring stability accuracy, sensitivity, false-stable rate, and attribution F1."""
+    return service.evaluate_stability_benchmarks()
+
+
+@router.get(
+    "/evaluation/summary",
+    response_model=PlatformEvaluationSummary,
+    summary="Combined synthetic benchmark & empirical investigation evaluation platform summary",
+)
+def get_platform_evaluation_summary(
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> PlatformEvaluationSummary:
+    return service.get_platform_evaluation_summary(tenant_id=tenant.tenant_id)
+
+
+@router.get(
+    "/{investigation_id}/report",
+    summary="Preview 11-section structured scientific report for a controlled investigation",
+)
+def get_controlled_investigation_report(
+    investigation_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> Dict[str, Any]:
+    try:
+        return service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get(
+    "/{investigation_id}/export",
+    summary="Export controlled investigation report package in JSON, CSV, or Markdown",
+)
+def export_controlled_investigation(
+    investigation_id: str,
+    format: str = Query(default="json", pattern="^(json|csv|markdown|md)$"),
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> Response:
+    try:
+        pkg = service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+    safe_id = "".join(c for c in investigation_id if c.isalnum() or c in "-_")[:64] or "export"
+    if format == "json":
+        return Response(
+            content=json.dumps(pkg["report"], indent=2),
+            media_type="application/json",
+            headers={
+                "Content-Disposition": f'attachment; filename="oceanx_investigation_{safe_id}.json"',
+                "Cache-Control": "no-store",
+            },
+        )
+    if format in ("markdown", "md"):
+        return Response(
+            content=pkg["markdown"],
+            media_type="text/markdown; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="oceanx_investigation_{safe_id}.md"',
+                "Cache-Control": "no-store",
+            },
+        )
+
+    # RFC 4180 CSV with CWE-1236 sanitization
+    buf = StringIO()
+    writer = csv.writer(buf)
+    report = pkg["report"]
+    writer.writerow(
+        [
+            "investigation_id",
+            "evidence_origin",
+            "is_synthetic",
+            "rep_id",
+            "config_id",
+            "changed_dimensions",
+            "outcome_status",
+            "stability_status",
+            "conclusion_category",
+            "effect_estimate",
+            "delta_trend",
+            "uncertainty_se",
+            "sample_size",
+            "duration_ms",
+        ]
+    )
+    comp_map = {
+        c["rep_id"]: c
+        for c in report["7_stability_classification"].get("comparisons", [])
+    }
+    for run in report["6_repeated_analysis_results"]:
+        comp = comp_map.get(run["rep_id"], {})
+        writer.writerow(
+            [
+                _sanitize_csv_cell(investigation_id),
+                _sanitize_csv_cell(report["evidence_origin"]),
+                _sanitize_csv_cell(report["is_synthetic"]),
+                _sanitize_csv_cell(run["rep_id"]),
+                _sanitize_csv_cell(run["config_id"]),
+                _sanitize_csv_cell("+".join(run.get("changed_dimensions") or ["baseline"])),
+                _sanitize_csv_cell(run["outcome_status"]),
+                _sanitize_csv_cell(run.get("stability_status") or ""),
+                _sanitize_csv_cell(comp.get("conclusion_category", "")),
+                _sanitize_csv_cell(run.get("effect_estimate")),
+                _sanitize_csv_cell(run.get("delta_trend")),
+                _sanitize_csv_cell(run.get("uncertainty_se")),
+                _sanitize_csv_cell(run.get("sample_size")),
+                _sanitize_csv_cell(run.get("duration_ms")),
+            ]
+        )
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="oceanx_investigation_{safe_id}.csv"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.get(
+    "/{investigation_id}/stability-profile",
+    response_model=MultidimensionalStabilityProfile,
+    summary="Compute researcher-readable multidimensional stability profile and attribution report",
+)
+def get_controlled_investigation_stability_profile(
+    investigation_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> MultidimensionalStabilityProfile:
+    try:
+        return service.get_controlled_investigation_stability_profile(
+            investigation_id,
+            tenant_id=tenant.tenant_id,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get(
+    "/{investigation_id}",
+    response_model=ControlledInvestigationResult,
+    summary="Retrieve controlled investigation status, baseline finding, runs, and metadata comparison",
+)
+def get_controlled_investigation(
+    investigation_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ControlledInvestigationResult:
+    try:
+        return service.get_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+
+
+@router.post(
+    "/{investigation_id}/cancel",
+    response_model=ControlledInvestigationResult,
+    summary="Cancel an active controlled investigation",
+)
+def cancel_controlled_investigation(
+    investigation_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ControlledInvestigationResult:
+    try:
+        return service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+
+
+@router.post(
+    "/{investigation_id}/resume",
+    response_model=ControlledInvestigationResult,
+    summary="Resume an eligible cancelled, failed, or partially failed controlled investigation",
+)
+def resume_controlled_investigation(
+    investigation_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ControlledInvestigationResult:
+    try:
+        return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.post(
+    "/{investigation_id}/replay",
+    response_model=InvestigationReplayVerification,
+    summary="Deterministically replay a controlled investigation and verify numerical/lineage parity",
+)
+def replay_controlled_investigation(
+    investigation_id: str,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> InvestigationReplayVerification:
+    try:
+        return service.replay_controlled_investigation(
+            investigation_id,
+            tenant_id=tenant.tenant_id,
+            idempotency_key=idempotency_key,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@router.get(
+    "/{investigation_id}/replays",
+    response_model=List[InvestigationReplayVerification],
+    summary="List persisted replay verification records for a controlled investigation",
+)
+def list_controlled_investigation_replays(
+    investigation_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[InvestigationReplayVerification]:
+    try:
+        return service.list_controlled_investigation_replays(investigation_id, tenant_id=tenant.tenant_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc).strip("'"))

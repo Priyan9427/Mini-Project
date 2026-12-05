@@ -1,0 +1,15 @@
+# OceanX V2 — development and test dependency sources.
+#
+# Layers the test toolchain on top of `requirements.in` and produces the
+# hash-pinned `requirements-dev.txt` superset.
+#
+# Regeneration (from the repository root):
+#   uv pip compile requirements-dev.in --universal --python-version 3.12 --generate-hashes -o requirements-dev.txt
+#
+# `uv pip compile` preserves versions already present in `requirements-dev.txt`
+# unless `--upgrade` is passed. See docs/operations/DEPENDENCY_REPRODUCIBILITY.md.
+
+-r requirements.in
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.28.1

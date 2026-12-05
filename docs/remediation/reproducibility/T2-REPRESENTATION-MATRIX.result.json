@@ -1,0 +1,345 @@
+{
+  "benchmark_id": "T2-REPRESENTATION-MATRIX",
+  "criteria_results": [
+    {
+      "actual": true,
+      "criterion_id": "input_immutable",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Representation generation must preserve the baseline object.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.0001089791000763729,
+      "criterion_id": "coarsened_trend_within_prot",
+      "detail": "actual=0.000108979100076; acceptance interval [-0.01, 0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Coarsening preserves the full temporal window; the estimand is unchanged.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": 0.0005538914983032328,
+      "criterion_id": "sampling_trend_within_prot",
+      "detail": "actual=0.000553891498303; acceptance interval [-0.01, 0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Random sampling adds noise but should not shift the trend beyond PROT.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": 20,
+      "criterion_id": "coarsened_dims",
+      "detail": "actual=20 expected=20 (exact)",
+      "expected": 20,
+      "passed": true,
+      "rationale": "40 cells at 0.25 deg -> 20 cells at 0.50 deg.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.4996695307336418,
+      "criterion_id": "sampling_retention",
+      "detail": "actual=0.4996695307336418 expected=0.5 |deviation|=0.000330469266358 <= abs_tol=0.02",
+      "expected": 0.5,
+      "passed": true,
+      "rationale": "Stratified sampling tolerance declared by the production generator.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.07941303057811729,
+      "criterion_id": "weekly_finite",
+      "detail": "actual=0.07941303057811729 is present and finite",
+      "expected": null,
+      "passed": true,
+      "rationale": "Cadence change must not break estimation.",
+      "required": true,
+      "tolerance_kind": "present"
+    },
+    {
+      "actual": 0.0007008113279030558,
+      "criterion_id": "weekly_se_positive",
+      "detail": "actual=0.000700811327903; acceptance interval [1e-12, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Degenerate SE would indicate a pipeline defect.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": 0.07955547267821995,
+      "criterion_id": "jjas_finite",
+      "detail": "actual=0.07955547267821995 is present and finite",
+      "expected": null,
+      "passed": true,
+      "rationale": "JJAS changes the estimand, so PROT invariance is not asserted.",
+      "required": true,
+      "tolerance_kind": "present"
+    },
+    {
+      "actual": 24,
+      "criterion_id": "subdomain_dims",
+      "detail": "actual=24 expected=24 (exact)",
+      "expected": 24,
+      "passed": true,
+      "rationale": "Grid centres 6.125-11.875 at 0.25 deg = 24 cells.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 1.555394,
+    "executed_at_utc": "2026-12-02T15:31:59.955647+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "baseline": {
+      "hac_se": 0.0007183237189184465,
+      "n_time": 730,
+      "trend": 0.07902430790966529
+    },
+    "input_hash_after": "c3979b15c74c8c7c15514770eeb8dd1454fbe4c63b6b4642f6aec45def4a9fdf",
+    "input_hash_before": "c3979b15c74c8c7c15514770eeb8dd1454fbe4c63b6b4642f6aec45def4a9fdf",
+    "input_immutable": true,
+    "representations": {
+      "sampling_density_50": {
+        "hac_se": 0.0009085472525885015,
+        "lat": 40,
+        "lon": 40,
+        "n_time": 730,
+        "retention_fraction": 0.4996695307336418,
+        "trend": 0.07957819940796852,
+        "trend_difference_from_baseline": 0.0005538914983032328
+      },
+      "spatial_coarsening": {
+        "hac_se": 0.0007252964651993574,
+        "lat": 20,
+        "lon": 20,
+        "n_time": 730,
+        "retention_fraction": null,
+        "trend": 0.07913328700974166,
+        "trend_difference_from_baseline": 0.0001089791000763729
+      },
+      "spatial_subdomain": {
+        "hac_se": 0.001137885558457814,
+        "lat": 24,
+        "lon": 24,
+        "n_time": 730,
+        "retention_fraction": null,
+        "trend": 0.07969854223813327,
+        "trend_difference_from_baseline": 0.0006742343284679847
+      },
+      "temporal_weekly": {
+        "hac_se": 0.0007008113279030558,
+        "lat": 40,
+        "lon": 40,
+        "n_time": 105,
+        "retention_fraction": null,
+        "trend": 0.07941303057811729,
+        "trend_difference_from_baseline": 0.0003887226684519962
+      },
+      "temporal_window_jjas": {
+        "hac_se": 0.001142097248282742,
+        "lat": 40,
+        "lon": 40,
+        "n_time": 244,
+        "retention_fraction": null,
+        "trend": 0.07955547267821995,
+        "trend_difference_from_baseline": 0.000531164768554665
+      }
+    }
+  },
+  "reproducibility_class": "REGENERATED_END_TO_END",
+  "reproducibility_fingerprint": "7aca8b682a8887bdf54a3668702429fdc0790a90775d336f9b0658f612e5298f",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": 20260101,
+  "spec": {
+    "benchmark_id": "T2-REPRESENTATION-MATRIX",
+    "criteria": [
+      {
+        "criterion_id": "input_immutable",
+        "description": "The source dataset is not mutated.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "input_immutable",
+        "rationale": "Representation generation must preserve the baseline object.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "coarsened_trend_within_prot",
+        "description": "0.50 deg trend shift within PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": -0.01,
+        "metric_path": "representations.spatial_coarsening.trend_difference_from_baseline",
+        "rationale": "Coarsening preserves the full temporal window; the estimand is unchanged.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": 0.01
+      },
+      {
+        "criterion_id": "sampling_trend_within_prot",
+        "description": "50% sampling trend shift within PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": -0.01,
+        "metric_path": "representations.sampling_density_50.trend_difference_from_baseline",
+        "rationale": "Random sampling adds noise but should not shift the trend beyond PROT.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": 0.01
+      },
+      {
+        "criterion_id": "coarsened_dims",
+        "description": "Coarsening halves grid dimensions.",
+        "expected": 20,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "representations.spatial_coarsening.lat",
+        "rationale": "40 cells at 0.25 deg -> 20 cells at 0.50 deg.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "sampling_retention",
+        "description": "Realized sampling retention is 50% +/- 2%.",
+        "expected": 0.5,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "representations.sampling_density_50.retention_fraction",
+        "rationale": "Stratified sampling tolerance declared by the production generator.",
+        "required": true,
+        "tolerance": 0.02,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "weekly_finite",
+        "description": "Weekly HAC trend is finite.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "representations.temporal_weekly.trend",
+        "rationale": "Cadence change must not break estimation.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "present",
+        "upper": null
+      },
+      {
+        "criterion_id": "weekly_se_positive",
+        "description": "Weekly HAC SE is positive.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": 1e-12,
+        "metric_path": "representations.temporal_weekly.hac_se",
+        "rationale": "Degenerate SE would indicate a pipeline defect.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      },
+      {
+        "criterion_id": "jjas_finite",
+        "description": "Restricted-window trend is finite (invariance not expected).",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "representations.temporal_window_jjas.trend",
+        "rationale": "JJAS changes the estimand, so PROT invariance is not asserted.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "present",
+        "upper": null
+      },
+      {
+        "criterion_id": "subdomain_dims",
+        "description": "Subdomain yields 24 lat cells.",
+        "expected": 24,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "representations.spatial_subdomain.lat",
+        "rationale": "Grid centres 6.125-11.875 at 0.25 deg = 24 cells.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Synthetic 40x40 SST grid, 730 days, 0.08 C/yr trend, AR(1) noise, seed 20260101.",
+    "data_kind": "synthetic",
+    "expected_behavior": "Baseline immutable; trends finite; coarsening/sampling within PROT.",
+    "hypothesis": "Representations preserve the regional trend within PROT where the estimand is unchanged.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Exercise spatial, temporal, sampling, window, and subdomain transformations.",
+    "representation_config": "0.50 deg coarsening; weekly; JJAS window; 6-12N/82-88E subdomain; 50% sampling.",
+    "reproducibility_class": "REGENERATED_END_TO_END",
+    "runtime_budget_seconds": 240.0,
+    "sample_size": "40x40x730 grid",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "prot_threshold": 0.01,
+      "sampling_seed": 99
+    },
+    "seed": 20260101,
+    "statistical_method": "Production generators + compute_regional_sst_series + HAC harmonic fit",
+    "tier": "tier_2_scientific_regression",
+    "title": "Representation generation and regional/HAC pipeline"
+  },
+  "tier": "tier_2_scientific_regression",
+  "title": "Representation generation and regional/HAC pipeline",
+  "validation_status": "PASSED"
+}

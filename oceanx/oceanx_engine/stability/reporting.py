@@ -1,0 +1,195 @@
+"""
+OceanX Implementation 05 — Phase 8:
+Structured 11-Section Research Report Synthesizer for Controlled Investigations.
+
+Preserves strict separation between REAL empirical ocean observations and
+SYNTHETIC controlled benchmarks, never fabricating missing metrics or SEs.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional, Tuple
+
+from oceanx.oceanx_engine.orchestration.investigation_contracts import (
+    ControlledInvestigationResult,
+    InvestigationReplayVerification,
+)
+from oceanx.oceanx_engine.stability.profile import MultidimensionalStabilityProfile
+
+
+def build_controlled_investigation_report(
+    investigation: ControlledInvestigationResult,
+    profile: MultidimensionalStabilityProfile,
+    *,
+    replay_verification: Optional[InvestigationReplayVerification] = None,
+    replay_history: Optional[List[InvestigationReplayVerification]] = None,
+) -> Tuple[Dict[str, Any], str]:
+    """
+    Build the complete 11-section scientific report in both structured JSON and Markdown.
+    """
+    origin_tag = "SYNTHETIC_BENCHMARK" if investigation.is_synthetic else "REAL_NOAA_OISST_EMPIRICAL"
+    bf = investigation.baseline_finding
+    effective_replay = replay_verification or investigation.latest_replay_verification
+    effective_history = list(replay_history if replay_history is not None else (investigation.replay_history or []))
+    if effective_replay is not None and not effective_history:
+        effective_history = [effective_replay]
+
+    structured: Dict[str, Any] = {
+        "report_version": "1.0.0-impl05",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "investigation_id": investigation.investigation_id,
+        "name": investigation.name,
+        "evidence_origin": origin_tag,
+        "is_synthetic": investigation.is_synthetic,
+        # 1. Research question
+        "1_research_question": investigation.research_question,
+        # 2. Initial finding
+        "2_initial_finding": bf.model_dump() if bf is not None else None,
+        # 3. Dataset and source information
+        "3_dataset_and_source_info": bf.dataset_identifiers if bf is not None else {"is_synthetic": investigation.is_synthetic},
+        # 4. Baseline configuration
+        "4_baseline_configuration": bf.evidence_configuration if bf is not None else {"config_id": investigation.baseline_config_id},
+        # 5. Tested representations
+        "5_tested_representations": [
+            {
+                "rep_id": r.rep_id,
+                "config_id": r.config_id,
+                "config_version": r.config_version,
+                "config_hash": r.config_hash,
+                "changed_dimensions": r.changed_dimensions,
+                "transformation_id": r.transformation_id,
+                "validation_outcome": r.validation_outcome,
+            }
+            for r in investigation.runs
+            if r.role == "alternative"
+        ],
+        # 6. Repeated analysis results
+        "6_repeated_analysis_results": [r.model_dump() for r in investigation.runs],
+        # 7. Stability classification
+        "7_stability_classification": {
+            "overall_finding_status": profile.overall_finding_status,
+            "rsi_score": profile.rsi_result.rsi_final if profile.rsi_result else investigation.rsi_score,
+            "tested_configurations_count": profile.tested_configurations_count,
+            "valid_comparisons_count": profile.valid_comparisons_count,
+            "inconclusive_count": profile.inconclusive_count,
+            "failed_or_ineligible_count": profile.failed_or_ineligible_count,
+            "comparisons": [c.model_dump() for c in profile.supporting_comparisons],
+        },
+        # 8. Instability attribution
+        "8_instability_attribution": profile.attribution.model_dump(),
+        # 9. Multidimensional stability profile
+        "9_multidimensional_stability_profile": {
+            "dimension_ratings": profile.dimension_ratings,
+            "dimension_profiles": {k: v.model_dump() for k, v in profile.dimension_profiles.items()},
+            "interaction_detected": profile.interaction_detected,
+            "rendered_summary": profile.rendered_summary,
+        },
+        # 10. Limitations
+        "10_limitations": {
+            "warnings": profile.warnings,
+            "scope_limitations": profile.scope_limitations,
+        },
+        # 11. Provenance and replay information
+        "11_provenance_and_replay": {
+            "analysis_lock": investigation.analysis_lock.model_dump(),
+            "investigation_lineage_sha256": investigation.lineage_sha256,
+            "global_seed": investigation.global_seed,
+            "execution_mode": investigation.execution_mode,
+            "duration_seconds": investigation.duration_seconds,
+            "replay_verification": effective_replay.model_dump() if effective_replay else None,
+            "replay_history": [r.model_dump() for r in effective_history],
+        },
+    }
+
+    lines: List[str] = [
+        f"# OceanX Scientific Stability Report — {investigation.name}",
+        "",
+        f"- **Investigation ID**: `{investigation.investigation_id}`",
+        f"- **Evidence Origin**: `{origin_tag}` (`is_synthetic={investigation.is_synthetic}`)",
+        f"- **Lifecycle Status**: `{investigation.status}`",
+        "",
+        "## 1. Research Question",
+        investigation.research_question,
+        "",
+        "## 2. Initial Baseline Finding",
+    ]
+    if bf is not None:
+        eff = bf.effect_estimate.get("effective_trend_degC_per_yr")
+        bse = bf.uncertainty_information.get("bootstrap_se")
+        lines.extend(
+            [
+                f"- **Direction**: `{bf.finding_direction}`",
+                f"- **Effect Estimate**: `{eff} °C/yr`",
+                f"- **Uncertainty (MBB SE)**: `{bse}`",
+                f"- **Sample Size (timesteps)**: `{bf.sample_size.get('n_timesteps')}`",
+            ]
+        )
+    else:
+        lines.append("- Baseline finding unavailable.")
+
+    lines.extend(
+        [
+            "",
+            "## 3. Dataset & Source Information",
+            f"- **Source Datasets**: `{structured['3_dataset_and_source_info'].get('source_dataset_ids', [])}`",
+            f"- **Dataset Hash (SHA-256)**: `{structured['3_dataset_and_source_info'].get('dataset_sha256', 'N/A')}`",
+            "",
+            "## 4. Baseline Configuration",
+            f"- **Config ID**: `{structured['4_baseline_configuration'].get('config_id')}` (v{structured['4_baseline_configuration'].get('config_version', 1)})",
+            "",
+            "## 5 & 6. Tested Representations & Repeated Analysis Results",
+            "| Rep ID | Config ID | Dimensions | Outcome | Stability | Effect (°C/yr) | Delta | N | Duration (ms) |",
+            "| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for r in investigation.runs:
+        lines.append(
+            f"| {r.rep_id} | `{r.config_id}` | {', '.join(r.changed_dimensions) or 'baseline'} | "
+            f"{r.outcome_status.value} | {r.stability_status or 'N/A'} | "
+            f"{f'{r.effect_estimate:+.5f}' if r.effect_estimate is not None else 'N/A'} | "
+            f"{f'{r.delta_trend:+.5f}' if r.delta_trend is not None else 'N/A'} | "
+            f"{r.sample_size if r.sample_size is not None else 'N/A'} | {r.duration_ms:.1f} |"
+        )
+
+    lines.extend(
+        [
+            "",
+            "## 7. Stability Classification & Flips",
+            f"- **Overall Finding Status**: `{profile.overall_finding_status}`",
+            f"- **RSI Option A**: `{structured['7_stability_classification']['rsi_score']}`",
+            "",
+            "## 8. Instability Attribution (Non-Causal Association)",
+            f"- **Mode**: `{profile.attribution.attribution_mode}`",
+            f"- **Summary**: {profile.attribution.overall_statement}",
+            f"- **Caveat**: {profile.attribution.causal_caveat}",
+            "",
+            "## 9. Multidimensional Stability Profile",
+            "```text",
+            profile.rendered_summary,
+            "```",
+            "",
+            "## 10. Limitations & Warnings",
+            *(f"- Warning: {w}" for w in profile.warnings),
+            *(f"- Limitation: {lim}" for lim in profile.scope_limitations),
+            "",
+            "## 11. Provenance & Replay",
+            f"- **Analysis Method Lock**: `{investigation.analysis_lock.analysis_method}` (`{investigation.analysis_lock.lock_sha256}`)",
+            f"- **Investigation Lineage SHA-256**: `{investigation.lineage_sha256 or 'N/A'}`",
+            f"- **Global Seed**: `{investigation.global_seed}`",
+        ]
+    )
+    if effective_replay is not None:
+        lines.append(
+            f"- **Replay Verification**: `{effective_replay.replay_tier}` "
+            f"(`replay_verified={effective_replay.replay_verified}`, `max_abs_diff={effective_replay.max_abs_diff}`, "
+            f"`verified_at_utc={effective_replay.verified_at_utc}`)"
+        )
+        if effective_replay.replay_id:
+            lines.append(f"- **Replay ID**: `{effective_replay.replay_id}`")
+        if effective_replay.unavailability_reason:
+            lines.append(f"- **Replay Diagnostics**: {effective_replay.unavailability_reason}")
+        if effective_history:
+            lines.append(f"- **Persisted Replay Count**: `{len(effective_history)}`")
+
+    return structured, "\n".join(lines)

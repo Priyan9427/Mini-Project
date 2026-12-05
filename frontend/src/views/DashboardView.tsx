@@ -1,0 +1,583 @@
+import React from 'react';
+import { 
+  Play, 
+  Layers, 
+  Calendar, 
+  MapPin, 
+  BarChart3, 
+  CheckCircle2, 
+  XCircle, 
+  Clock, 
+  ArrowRight,
+  HelpCircle
+} from 'lucide-react';
+import type { ExperimentSummary, RepresentationInfo, WorkspaceSummary } from '../api/client';
+
+interface DashboardViewProps {
+  onQuickLaunch: (useFastSynthetic: boolean) => void;
+  isLaunching: boolean;
+  recentExperiments: ExperimentSummary[];
+  onSelectExperiment: (id: string, tab?: 'monitor' | 'stability' | 'representations' | 'reports') => void;
+  representations: RepresentationInfo[];
+  onNavigate: (tab: any) => void;
+  workspaceSummary?: WorkspaceSummary | null;
+}
+
+export const DashboardView: React.FC<DashboardViewProps> = ({
+  onQuickLaunch,
+  isLaunching,
+  recentExperiments,
+  onSelectExperiment,
+  representations,
+  onNavigate,
+  workspaceSummary = null,
+}) => {
+  const dsSum = workspaceSummary?.dataset;
+  const expSum = workspaceSummary?.experiments;
+  const sciSum = workspaceSummary?.latest_scientific;
+  return (
+    <div className="space-y-8 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      {/* Hero / Mission Banner */}
+      <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-gradient-to-r from-slate-900 via-slate-900/90 to-blue-950/40 p-6 sm:p-8 shadow-xl">
+        <div className="relative z-10 max-w-3xl space-y-4">
+          <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-mono font-medium">
+            <span>NOAA OISST v2.1 AVHRR Daily</span>
+            <span>•</span>
+            <span>Bay of Bengal Pilot</span>
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            Representation-Aware Finding Stability Platform
+          </h1>
+          <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+            Determine whether an oceanographic warming trend remains empirically stable when identical 
+            satellite evidence is represented across alternative spatial and temporal scales. 
+            OceanX tests stability via representation-aware uncertainty inference (paired Moving Block Bootstrap for same-cadence grids; Method A independent SE across temporal cadences) and Two One-Sided Tests (TOST) against 
+            a strict Practical Equivalence Threshold (&plusmn;0.010 &deg;C/year).
+          </p>
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <button
+              onClick={() => onQuickLaunch(true)}
+              disabled={isLaunching}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-medium text-xs sm:text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Runs deterministic synthetic simulation with full coverage for rapid validation"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>{isLaunching ? 'Submitting...' : 'Run Synthetic Benchmark'}</span>
+            </button>
+            <button
+              onClick={() => onQuickLaunch(false)}
+              disabled={isLaunching}
+              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-xs sm:text-sm shadow-md transition disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Runs 5-year pilot on genuine NOAA OISST NetCDF observations (requires local cached data)"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>{isLaunching ? 'Submitting...' : 'Run Observational NOAA Experiment'}</span>
+            </button>
+            <button
+              onClick={() => onNavigate('configure')}
+              className="inline-flex items-center space-x-2 px-4 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm transition"
+            >
+              <span>Custom Configuration</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Research Demonstration Showcase Card */}
+      <div
+        data-testid="research-demonstration-card"
+        className="rounded-xl border border-blue-500/40 bg-gradient-to-r from-blue-950/40 via-slate-900 to-indigo-950/30 p-5 sm:p-6 shadow-lg space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex items-center space-x-2">
+            <span className="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40 text-[11px] font-mono font-bold">
+              SCIENTIFIC RESEARCH DEMONSTRATION
+            </span>
+            <span className="text-xs font-mono text-slate-400">
+              {sciSum ? `Active Summary: ${sciSum.experiment_id}` : 'Workflow Protocol Overview'}
+            </span>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded border font-mono text-xs font-bold self-start sm:self-auto ${
+              dsSum?.is_complete_archive
+                ? 'bg-emerald-950/80 border-emerald-700/60 text-emerald-300'
+                : 'bg-amber-950/80 border-amber-700/60 text-amber-300'
+            }`}
+          >
+            {dsSum
+              ? `${dsSum.is_complete_archive ? 'VERIFIED ARCHIVE' : 'PARTIAL COVERAGE'} (${dsSum.unique_available_valid_dates.toLocaleString()} / ${dsSum.total_expected_days.toLocaleString()} DAYS)`
+              : 'AUTHENTICATE SESSION FOR LIVE ARCHIVE COUNTS'}
+          </span>
+        </div>
+
+        <div className="space-y-1">
+          <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
+            {sciSum ? sciSum.experiment_name : 'Bay of Bengal Warming & Representation Stability Workflow'}
+          </h2>
+          {sciSum ? (
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Live workspace evaluation across controlled representations (REP_0 through REP_4): baseline linear trend{' '}
+              <strong className="text-blue-300">
+                {sciSum.baseline_trend != null
+                  ? `${sciSum.baseline_trend >= 0 ? '+' : ''}${sciSum.baseline_trend.toFixed(5)} °C/yr`
+                  : 'Not available'}
+              </strong>
+              {sciSum.baseline_hac_se != null ? ` (HAC SE ${sciSum.baseline_hac_se.toFixed(5)})` : ''}, overall status{' '}
+              <strong>{sciSum.overall_stability || 'Not available'}</strong>
+              {sciSum.temporal_weight != null && sciSum.spatial_weight != null
+                ? `, and OAT attribution weighting (temporal ${(sciSum.temporal_weight * 100).toFixed(1)}%, spatial ${(sciSum.spatial_weight * 100).toFixed(1)}%${
+                    sciSum.sampling_weight != null && sciSum.sampling_weight > 0
+                      ? `, sampling ${(sciSum.sampling_weight * 100).toFixed(1)}%`
+                      : ''
+                  })`
+                : ''}
+              . Qualitative RSI bands represent provisional descriptive guidance per DOC-SPEC-RSI Section 3.
+            </p>
+          ) : (
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Evaluates baseline NOAA OISST v2.1 surface trend stability across controlled temporal (Weekly W-MON, Monthly MS) and spatial (0.50&deg;, 1.00&deg;) representations using paired Moving Block Bootstrap, Method A cross-cadence TOST (&plusmn;0.010 &deg;C/yr), SDR-008 Option A RSI, and non-inferential ARGO/RAMA/BOBOA integration. Authenticate to load live empirical metrics.
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-1">
+          <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span className="text-slate-500 text-[10px] block">BASELINE FINDING</span>
+            <span className="font-bold text-blue-300 text-sm">
+              {sciSum?.baseline_trend != null
+                ? `${sciSum.baseline_trend >= 0 ? '+' : ''}${sciSum.baseline_trend.toFixed(5)} °C/yr`
+                : 'Not loaded'}
+            </span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span className="text-slate-500 text-[10px] block">STABILITY OUTCOME</span>
+            <span className="font-bold text-slate-100 text-sm">
+              {sciSum
+                ? `${sciSum.stable_count ?? Math.max(0, 4 - sciSum.inconclusive_count - sciSum.unstable_count - sciSum.reversal_count)} STABLE • ${sciSum.inconclusive_count} INCONCL.`
+                : 'Not loaded'}
+            </span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span className="text-slate-500 text-[10px] block">RSI (OPTION A) &amp; REVERSALS</span>
+            <span className="font-bold text-purple-300 text-sm">
+              {sciSum?.rsi_final != null
+                ? `RSI ${sciSum.rsi_final.toFixed(3)} • ${sciSum.reversal_count} Reversals`
+                : 'Not loaded'}
+            </span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
+            <span className="text-slate-500 text-[10px] block">DOMAIN MASK TELEMETRY</span>
+            <span className="font-bold text-emerald-300 text-sm">
+              {dsSum
+                ? `${dsSum.admitted_ocean_cells} Ocean Cells • ${dsSum.unique_available_valid_dates} Days`
+                : 'Authenticate for Counts'}
+            </span>
+          </div>
+        </div>
+
+        {(() => {
+          const showcaseExpId = sciSum?.experiment_id || recentExperiments[0]?.experiment_id;
+          return (
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                disabled={!showcaseExpId}
+                onClick={() => showcaseExpId && onSelectExperiment(showcaseExpId, 'interpretation' as any)}
+                className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs shadow transition"
+              >
+                <span>In-Depth Researcher Interpretation</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                disabled={!showcaseExpId}
+                onClick={() => showcaseExpId && onSelectExperiment(showcaseExpId, 'stability')}
+                className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed border border-slate-700 text-slate-200 font-medium text-xs transition"
+              >
+                <span>TOST Stability Evaluation</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('sources')}
+                className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs transition"
+              >
+                <span>Multisource ARGO / RAMA</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                disabled={!showcaseExpId}
+                onClick={() => showcaseExpId && onSelectExperiment(showcaseExpId, 'reports')}
+                className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-blue-600/80 hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs transition"
+              >
+                <span>Publication Report</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })()}
+      </div>
+
+      {/* Authoritative Research Workspace Tri-Level Overview */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* 1. Dataset-Level Metrics */}
+        <div data-testid="dashboard-dataset-overview" className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span className="font-mono font-bold text-blue-400">DATASET OVERVIEW</span>
+            <button type="button" onClick={() => onNavigate('dataset')} className="text-[11px] text-blue-300 hover:underline">
+              Explore
+            </button>
+          </div>
+          {dsSum ? (
+            <div className="space-y-1 font-mono text-[11px] text-slate-300">
+              <div className="font-sans font-semibold text-slate-100">{dsSum.dataset_name} ({dsSum.version})</div>
+              <div>Domain: {dsSum.study_domain} ({dsSum.spatial_resolution}°)</div>
+              <div>Horizon: {dsSum.start_date} to {dsSum.end_date}</div>
+              <div>
+                Days: <span className="text-emerald-300">{dsSum.unique_available_valid_dates}</span> / {dsSum.total_expected_days}{' '}
+                ({dsSum.temporal_coverage_pct.toFixed(1)}%)
+              </div>
+              <div>
+                Missing / Invalid: <span className={dsSum.missing_date_count > 0 || dsSum.invalid_file_count > 0 ? 'text-amber-300' : 'text-slate-200'}>
+                  {dsSum.missing_date_count} missing &bull; {dsSum.invalid_file_count} invalid
+                </span>
+              </div>
+              <div>
+                Quality: <span className={dsSum.is_complete_archive ? 'text-emerald-400 font-bold' : 'text-amber-300'}>
+                  {dsSum.is_complete_archive ? 'COMPLETE VERIFIED ARCHIVE' : 'PARTIAL COVERAGE'}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1 font-mono text-[11px] text-slate-400">
+              <div>Bay of Bengal (5.0°N–15.0°N, 80.0°E–90.0°E)</div>
+              <div>2021-01-01 to 2025-12-31 (0.25° NOAA OISST)</div>
+              <div className="text-slate-500">Authenticate session to load live workspace coverage telemetry.</div>
+            </div>
+          )}
+        </div>
+
+        {/* 2. Experiment Lifecycle Overview */}
+        <div data-testid="dashboard-experiment-overview" className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span className="font-mono font-bold text-emerald-400">EXPERIMENT OVERVIEW</span>
+            <button type="button" onClick={() => onNavigate('experiments')} className="text-[11px] text-emerald-300 hover:underline">
+              History
+            </button>
+          </div>
+          {expSum ? (
+            <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+              <div className="p-2 rounded bg-slate-950/70 border border-slate-800">
+                <span className="text-slate-500 block">TOTAL</span>
+                <span className="text-sm font-bold text-white">{expSum.total}</span>
+              </div>
+              <div className="p-2 rounded bg-slate-950/70 border border-slate-800">
+                <span className="text-slate-500 block">COMPLETED</span>
+                <span className="text-sm font-bold text-emerald-400">{expSum.completed}</span>
+              </div>
+              <div className="p-2 rounded bg-slate-950/70 border border-slate-800">
+                <span className="text-slate-500 block">FAILED / PARTIAL</span>
+                <span className="text-sm font-bold text-rose-400">{expSum.failed + expSum.partial_failure}</span>
+              </div>
+              <div className="p-2 rounded bg-slate-950/70 border border-slate-800">
+                <span className="text-slate-500 block">ACTIVE / RUNNING</span>
+                <span className="text-sm font-bold text-amber-300">{expSum.running}</span>
+              </div>
+              <div className="col-span-2 text-slate-400 pt-0.5">
+                Latest Replay: <strong className="text-slate-200">{expSum.latest_replay_status || 'None recorded'}</strong>
+              </div>
+            </div>
+          ) : (
+            <div className="font-mono text-[11px] text-slate-400">
+              Recorded Runs Loaded: <strong className="text-slate-200">{recentExperiments.length}</strong>
+            </div>
+          )}
+        </div>
+
+        {/* 3. Scientific Findings Overview */}
+        <div data-testid="dashboard-scientific-overview" className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+            <span className="font-mono font-bold text-purple-400">SCIENTIFIC OVERVIEW</span>
+            {sciSum && (
+              <span className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border ${
+                sciSum.execution_mode === 'synthetic'
+                  ? 'bg-amber-950/40 text-amber-300 border-amber-700/60'
+                  : 'bg-emerald-950/40 text-emerald-300 border-emerald-700/60'
+              }`}>
+                {sciSum.execution_mode === 'synthetic' ? 'SYNTHETIC' : 'EMPIRICAL'}
+              </span>
+            )}
+          </div>
+          {sciSum ? (
+            <div className="space-y-1 font-mono text-[11px] text-slate-300">
+              <div className="font-sans font-semibold text-slate-100 truncate" title={sciSum.experiment_name}>
+                {sciSum.experiment_name}
+              </div>
+              <div>
+                Baseline Trend: <span className="text-blue-300 font-bold">
+                  {sciSum.baseline_trend != null ? `${sciSum.baseline_trend > 0 ? '+' : ''}${sciSum.baseline_trend.toFixed(5)} °C/yr` : 'Not available'}
+                </span>
+                {sciSum.baseline_hac_se != null ? ` (SE ${sciSum.baseline_hac_se.toFixed(5)})` : ''}
+              </div>
+              <div>
+                Classification: <span className="font-bold text-slate-100">{sciSum.overall_stability || 'Not available'}</span>{' '}
+                {sciSum.rsi_final != null ? `• RSI ${sciSum.rsi_final.toFixed(3)}` : ''}
+                {sciSum.rsi_category ? ` (${sciSum.rsi_category}, provisional)` : ''}
+              </div>
+              <div>Dominant Factor: <span className="text-purple-300">{sciSum.dominant_dimension || 'Not available'}</span></div>
+              <div>
+                Inconclusive Comps: <span className="text-amber-300">{sciSum.inconclusive_count}</span> &bull; Unsupported:{' '}
+                <span className="text-slate-400">{sciSum.unsupported_dimensions.join(', ')}</span>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1 font-mono text-[11px] text-slate-400">
+              <div>PROT Equivalence Margin: &plusmn;0.010 °C/yr (90% TOST CI)</div>
+              <div>Method A Default &bull; Supported Dimensions: Spatial, Temporal, Sampling</div>
+              <div className="text-slate-500">Complete an experiment to inspect empirical findings here.</div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Scientific Reference Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1">
+          <div className="flex items-center space-x-2 text-slate-400 text-xs font-mono">
+            <MapPin className="w-3.5 h-3.5 text-blue-400" />
+            <span>STUDY DOMAIN</span>
+          </div>
+          <p className="text-base font-semibold text-slate-100 font-mono">5.0°N–15.0°N, 80.0°E–90.0°E</p>
+          <p className="text-xs text-slate-500">Bay of Bengal & Andaman Sea boundary</p>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1">
+          <div className="flex items-center space-x-2 text-slate-400 text-xs font-mono">
+            <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+            <span>ARCHIVE HORIZON</span>
+          </div>
+          <p className="text-base font-semibold text-slate-100 font-mono">
+            {dsSum ? `${dsSum.start_date} to ${dsSum.end_date}` : '2021-01-01 to 2025-12-31'}
+          </p>
+          <p className="text-xs text-slate-500">
+            {dsSum
+              ? `${dsSum.unique_available_valid_dates.toLocaleString()} / ${dsSum.total_expected_days.toLocaleString()} days verified`
+              : '5-year canonical target window'}
+          </p>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1">
+          <div className="flex items-center space-x-2 text-slate-400 text-xs font-mono">
+            <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
+            <span>EQUIVALENCE MARGIN</span>
+          </div>
+          <p className="text-base font-semibold text-slate-100 font-mono">PROT = &plusmn;0.010 °C/yr</p>
+          <p className="text-xs text-slate-500">90% TOST Confidence Corridor</p>
+        </div>
+
+        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-4 space-y-1">
+          <div className="flex items-center space-x-2 text-slate-400 text-xs font-mono">
+            <Layers className="w-3.5 h-3.5 text-purple-400" />
+            <span>DIMENSIONS</span>
+          </div>
+          <p className="text-base font-semibold text-slate-100 font-mono">Spatial, Temporal, Sampling</p>
+          <p className="text-xs text-slate-500">Selectable alternatives around REP_0</p>
+        </div>
+      </div>
+
+      {/* Five Representations Overview */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-200 flex items-center space-x-2">
+            <Layers className="w-4 h-4 text-blue-400" />
+            <span>Controlled Representation Framework</span>
+          </h2>
+          <button 
+            onClick={() => onNavigate('representations')}
+            className="text-xs text-blue-400 hover:text-blue-300 flex items-center space-x-1"
+          >
+            <span>View detailed specifications</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {representations.map((rep) => (
+            <div 
+              key={rep.id} 
+              className={`rounded-lg border p-4 space-y-2 transition ${
+                rep.is_baseline 
+                  ? 'border-blue-500/50 bg-blue-950/20' 
+                  : 'border-slate-800 bg-slate-900/40 hover:border-slate-700'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-bold text-slate-300">{rep.id}</span>
+                {rep.is_baseline && (
+                  <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">
+                    BASELINE
+                  </span>
+                )}
+              </div>
+              <p className="text-xs font-semibold text-slate-100">{rep.name}</p>
+              <div className="space-y-1 text-[11px] text-slate-400 font-mono">
+                <div>Temporal: <span className="text-slate-300 uppercase">{rep.temporal_resolution}</span></div>
+                <div>Spatial: <span className="text-slate-300">{rep.spatial_resolution}°</span></div>
+                <div>Valid Ocean: <span className="text-slate-300">&ge; {(rep.min_valid_fraction * 100).toFixed(0)}%</span></div>
+              </div>
+              <p className="text-[11px] text-slate-500 line-clamp-2 pt-1 border-t border-slate-800/60">
+                {rep.description}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recent Experiments Table */}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden space-y-0">
+        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-semibold text-slate-200">Recent Experiments</h2>
+            <p className="text-xs text-slate-400">Archived runs stored in SQLite WAL database</p>
+          </div>
+          <button
+            onClick={() => onNavigate('configure')}
+            className="text-xs px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+          >
+            New Run
+          </button>
+        </div>
+
+        {recentExperiments.length === 0 ? (
+          <div className="p-8 text-center space-y-2">
+            <Clock className="w-8 h-8 text-slate-600 mx-auto" />
+            <p className="text-sm text-slate-400">No experiments recorded yet.</p>
+            <p className="text-xs text-slate-500">Launch the standard pilot above to compute your first stability audit.</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
+                <tr>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Experiment Name</th>
+                  <th className="py-3 px-4">Manifest Hash</th>
+                  <th className="py-3 px-4">Duration</th>
+                  <th className="py-3 px-4">Timestamp (UTC)</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">
+                {recentExperiments.slice(0, 10).map((exp) => {
+                  const isDone = exp.status === 'COMPLETED';
+                  const isRunning = ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(exp.status);
+                  const isPartial = exp.status === 'PARTIAL_FAILURE';
+                  const isFailed = exp.status === 'FAILED';
+
+                  return (
+                    <tr key={exp.experiment_id} className="hover:bg-slate-800/30 transition">
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold ${
+                          isDone 
+                            ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                            : isRunning
+                              ? 'bg-amber-500/10 text-amber-300 border border-amber-500/30 animate-pulse'
+                              : isPartial
+                                ? 'bg-amber-600/20 text-amber-300 border border-amber-600/40'
+                                : isFailed
+                                  ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30'
+                                  : 'bg-slate-800 text-slate-400'
+                        }`}>
+                          {isDone && <CheckCircle2 className="w-3 h-3" />}
+                          {isRunning && <Clock className="w-3 h-3" />}
+                          {(isFailed || isPartial) && <XCircle className="w-3 h-3" />}
+                          <span>{exp.status}</span>
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 font-sans font-medium text-slate-200">
+                        {exp.name}
+                      </td>
+                      <td className="py-3 px-4 text-slate-400 font-mono text-[11px]">
+                        {exp.manifest_hash.slice(0, 12)}...
+                      </td>
+                      <td className="py-3 px-4 text-slate-400">
+                        {exp.duration_seconds != null ? `${exp.duration_seconds.toFixed(1)}s` : '—'}
+                      </td>
+                      <td className="py-3 px-4 text-slate-400">
+                        {exp.created_at_utc.replace('T', ' ').slice(0, 19)}
+                      </td>
+                      <td className="py-3 px-4 text-right space-x-2">
+                        {isRunning ? (
+                          <button
+                            onClick={() => onSelectExperiment(exp.experiment_id, 'monitor')}
+                            className="px-2.5 py-1 rounded bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40 text-[11px]"
+                          >
+                            Live Monitor
+                          </button>
+                        ) : isDone ? (
+                          <button
+                            onClick={() => onSelectExperiment(exp.experiment_id, 'stability')}
+                            className="px-2.5 py-1 rounded bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-[11px]"
+                          >
+                            Stability Audit
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => onSelectExperiment(exp.experiment_id, 'monitor')}
+                            className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]"
+                          >
+                            Logs
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Methodology & Stability Note */}
+      <div className="rounded-lg border border-slate-800 bg-slate-900/30 p-5 space-y-3">
+        <div className="flex items-center space-x-2 text-slate-300 text-sm font-semibold">
+          <HelpCircle className="w-4 h-4 text-blue-400" />
+          <span>Scientific Guardrails & Stability Definition</span>
+        </div>
+        <p className="text-xs text-slate-400 leading-relaxed">
+          In oceanographic warming studies, empirical trends are often published without testing whether the reported rate is sensitive 
+          to temporal aggregation or spatial re-gridding. OceanX isolates this representational bias. A representation comparison is declared:
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3 rounded bg-emerald-950/20 border border-emerald-800/40 space-y-1">
+            <span className="font-bold text-emerald-400 font-mono">STABLE</span>
+            <p className="text-slate-400 text-[11px]">
+              The 90% TOST CI of &Delta;trend (under the selected inference method) lies strictly within [&minus;PROT, +PROT] (&plusmn;0.010 °C/yr).
+            </p>
+          </div>
+          <div className="p-3 rounded bg-rose-950/20 border border-rose-800/40 space-y-1">
+            <span className="font-bold text-rose-400 font-mono">UNSTABLE</span>
+            <p className="text-slate-400 text-[11px]">
+              Observed divergence exceeds &plusmn;PROT and its 95% CI excludes zero without trend sign reversal.
+            </p>
+          </div>
+          <div className="p-3 rounded bg-amber-950/20 border border-amber-800/40 space-y-1">
+            <span className="font-bold text-amber-400 font-mono">INCONCLUSIVE</span>
+            <p className="text-slate-400 text-[11px]">
+              The 90% TOST CI overlaps &plusmn;PROT without establishing divergence. Precision is insufficient to claim equivalence or instability.
+            </p>
+          </div>
+          <div className="p-3 rounded bg-rose-950/30 border border-rose-600/50 space-y-1">
+            <span className="font-bold text-rose-300 font-mono">DIRECTIONAL REVERSAL</span>
+            <p className="text-slate-400 text-[11px]">
+              Alternative representation establishes a statistically significant opposite trend sign relative to baseline above noise tolerance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};

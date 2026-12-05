@@ -1,0 +1,1093 @@
+{
+  "task_id": "OCEANX-ISSUE-1.3-FINAL-ACCEPTANCE-FIX",
+  "timestamp_utc": "2026-11-25T09:45:02.342248+00:00",
+  "simulation_seed": 12345,
+  "is_holdout": false,
+  "frozen_method_config": {
+    "algorithm": "null_imposed_sieve_bootstrap",
+    "method_version": "2.1.0-issue1.3-final",
+    "method_status": "CALIBRATION_NOT_ACCEPTED",
+    "method_status_correction": {
+      "corrected_on": "2026-12-02",
+      "authority": "docs/research/OCEANX_TASK07_FINAL_SCIENTIFIC_VALIDATION.md#9-seasonal-diagnostic-calibration-gate",
+      "reason": "Governance verdict is NOT ACCEPTED: MA(1) theta=+0.40 holdout 60/3982 = 1.51% (Wilson 95% CI 1.17%-1.93%) exceeds the 0.015 upper bound of the predeclared 0.005-0.015 corridor.",
+      "numeric_results_changed": false
+    },
+    "production_function": "oceanx.oceanx_engine.analysis.seasonal_bootstrap.run_null_imposed_sieve_bootstrap",
+    "ar_order_selection": "common_mask_normalized_aicc_p_0_to_6_with_q1_projection_bias_correction",
+    "test_statistic": "studentized_nested_partial_F",
+    "p_value_formula": "(1 + sum(I(T_star >= T_obs))) / (B + 1)",
+    "production_bootstrap_count_B": 4999,
+    "burn_in_days": 200,
+    "significance_level_alpha": 0.01,
+    "exploratory_amplitude_reference_degC": 0.05,
+    "exploratory_amplitude_gating": false,
+    "temporal_support_min_days": 365.25,
+    "contiguous_daily_ratio_min": 0.35,
+    "max_spectral_radius": 0.8,
+    "min_effective_sample_size": 60,
+    "near_unit_root_spectral_radius": 0.98,
+    "development_seed": 12345,
+    "fresh_independent_holdout_seed": 20261125,
+    "historical_holdout_seed_preserved": 99942137
+  },
+  "predeclared_acceptance_criteria": {
+    "nominal_alpha": 0.01,
+    "practical_size_tolerance_abs": 0.005,
+    "acceptable_conditional_type_i_range": [
+      0.005,
+      0.015
+    ],
+    "wilson_ci_confidence": 0.95,
+    "supported_null_replications": 4000,
+    "unsupported_null_replications": 2000,
+    "alt_replications": 1000
+  },
+  "bootstrap_replications_B": 4999,
+  "total_elapsed_seconds": 6002.8,
+  "total_trials_executed": 88000,
+  "null_scenarios": {
+    "White Noise (Gaussian)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3996,
+      "n_p_rejected": 45,
+      "exceeds_exploratory_0_05_count": 45,
+      "conditional_type_i_error": 0.0113,
+      "conditional_mc_se": 0.00167,
+      "wilson_ci_95": [
+        0.0084,
+        0.015
+      ],
+      "unconditional_false_alarm_rate": 0.0112,
+      "unconditional_mc_se": 0.00167,
+      "unconditional_wilson_ci_95": [
+        0.0084,
+        0.015
+      ],
+      "inconclusive_count": 4,
+      "inconclusive_rate": 0.001,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 4,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 3136,
+        "1": 550,
+        "2": 190,
+        "3": 62,
+        "4": 31,
+        "5": 19,
+        "6": 12
+      },
+      "mean_amplitude": 0.0333,
+      "mean_adjusted_amplitude": 0.0128,
+      "mean_trial_runtime_ms": 269.36
+    },
+    "White Noise (Student-t(4))": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3989,
+      "n_p_rejected": 52,
+      "exceeds_exploratory_0_05_count": 52,
+      "conditional_type_i_error": 0.013,
+      "conditional_mc_se": 0.0018,
+      "wilson_ci_95": [
+        0.01,
+        0.0171
+      ],
+      "unconditional_false_alarm_rate": 0.013,
+      "unconditional_mc_se": 0.00179,
+      "unconditional_wilson_ci_95": [
+        0.0099,
+        0.017
+      ],
+      "inconclusive_count": 11,
+      "inconclusive_rate": 0.0027,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 11,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 3125,
+        "1": 565,
+        "2": 178,
+        "3": 73,
+        "4": 34,
+        "5": 14,
+        "6": 11
+      },
+      "mean_amplitude": 0.0333,
+      "mean_adjusted_amplitude": 0.0125,
+      "mean_trial_runtime_ms": 271.25
+    },
+    "AR(1) phi=0.20": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3993,
+      "n_p_rejected": 43,
+      "exceeds_exploratory_0_05_count": 43,
+      "conditional_type_i_error": 0.0108,
+      "conditional_mc_se": 0.00163,
+      "wilson_ci_95": [
+        0.008,
+        0.0145
+      ],
+      "unconditional_false_alarm_rate": 0.0107,
+      "unconditional_mc_se": 0.00163,
+      "unconditional_wilson_ci_95": [
+        0.008,
+        0.0144
+      ],
+      "inconclusive_count": 7,
+      "inconclusive_rate": 0.0018,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 7,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 2,
+        "1": 3473,
+        "2": 311,
+        "3": 120,
+        "4": 64,
+        "5": 17,
+        "6": 13
+      },
+      "mean_amplitude": 0.0413,
+      "mean_adjusted_amplitude": 0.0154,
+      "mean_trial_runtime_ms": 527.52
+    },
+    "AR(1) phi=0.50": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3984,
+      "n_p_rejected": 37,
+      "exceeds_exploratory_0_05_count": 37,
+      "conditional_type_i_error": 0.0093,
+      "conditional_mc_se": 0.00152,
+      "wilson_ci_95": [
+        0.0067,
+        0.0128
+      ],
+      "unconditional_false_alarm_rate": 0.0092,
+      "unconditional_mc_se": 0.00151,
+      "unconditional_wilson_ci_95": [
+        0.0067,
+        0.0127
+      ],
+      "inconclusive_count": 16,
+      "inconclusive_rate": 0.004,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 5,
+        "dependence_model": 11,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 3438,
+        "2": 325,
+        "3": 121,
+        "4": 61,
+        "5": 36,
+        "6": 19
+      },
+      "mean_amplitude": 0.066,
+      "mean_adjusted_amplitude": 0.0247,
+      "mean_trial_runtime_ms": 530.29
+    },
+    "AR(1) phi=0.70": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3971,
+      "n_p_rejected": 38,
+      "exceeds_exploratory_0_05_count": 38,
+      "conditional_type_i_error": 0.0096,
+      "conditional_mc_se": 0.00154,
+      "wilson_ci_95": [
+        0.007,
+        0.0131
+      ],
+      "unconditional_false_alarm_rate": 0.0095,
+      "unconditional_mc_se": 0.00153,
+      "unconditional_wilson_ci_95": [
+        0.0069,
+        0.013
+      ],
+      "inconclusive_count": 29,
+      "inconclusive_rate": 0.0073,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 23,
+        "dependence_model": 6,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 3470,
+        "2": 332,
+        "3": 101,
+        "4": 55,
+        "5": 30,
+        "6": 12
+      },
+      "mean_amplitude": 0.1113,
+      "mean_adjusted_amplitude": 0.0428,
+      "mean_trial_runtime_ms": 523.63
+    },
+    "AR(2) Benchmark (0.40, 0.20)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3985,
+      "n_p_rejected": 35,
+      "exceeds_exploratory_0_05_count": 35,
+      "conditional_type_i_error": 0.0088,
+      "conditional_mc_se": 0.00148,
+      "wilson_ci_95": [
+        0.0063,
+        0.0122
+      ],
+      "unconditional_false_alarm_rate": 0.0088,
+      "unconditional_mc_se": 0.00147,
+      "unconditional_wilson_ci_95": [
+        0.0063,
+        0.0121
+      ],
+      "inconclusive_count": 15,
+      "inconclusive_rate": 0.0037,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 9,
+        "dependence_model": 6,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 2,
+        "2": 3457,
+        "3": 330,
+        "4": 119,
+        "5": 59,
+        "6": 33
+      },
+      "mean_amplitude": 0.0836,
+      "mean_adjusted_amplitude": 0.0321,
+      "mean_trial_runtime_ms": 674.6
+    },
+    "AR(2) Resonant (0.30, 0.30)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3963,
+      "n_p_rejected": 42,
+      "exceeds_exploratory_0_05_count": 42,
+      "conditional_type_i_error": 0.0106,
+      "conditional_mc_se": 0.00163,
+      "wilson_ci_95": [
+        0.0079,
+        0.0143
+      ],
+      "unconditional_false_alarm_rate": 0.0105,
+      "unconditional_mc_se": 0.00161,
+      "unconditional_wilson_ci_95": [
+        0.0078,
+        0.0142
+      ],
+      "inconclusive_count": 37,
+      "inconclusive_rate": 0.0092,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 33,
+        "dependence_model": 4,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "2": 3528,
+        "3": 288,
+        "4": 113,
+        "5": 50,
+        "6": 21
+      },
+      "mean_amplitude": 0.0826,
+      "mean_adjusted_amplitude": 0.0319,
+      "mean_trial_runtime_ms": 644.6
+    },
+    "AR(2) Oscillatory (0.50, -0.40)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3983,
+      "n_p_rejected": 34,
+      "exceeds_exploratory_0_05_count": 34,
+      "conditional_type_i_error": 0.0085,
+      "conditional_mc_se": 0.00146,
+      "wilson_ci_95": [
+        0.0061,
+        0.0119
+      ],
+      "unconditional_false_alarm_rate": 0.0085,
+      "unconditional_mc_se": 0.00145,
+      "unconditional_wilson_ci_95": [
+        0.0061,
+        0.0119
+      ],
+      "inconclusive_count": 17,
+      "inconclusive_rate": 0.0043,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 4,
+        "dependence_model": 13,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "2": 3478,
+        "3": 331,
+        "4": 119,
+        "5": 47,
+        "6": 25
+      },
+      "mean_amplitude": 0.0369,
+      "mean_adjusted_amplitude": 0.0137,
+      "mean_trial_runtime_ms": 656.16
+    },
+    "MA(1) theta=+0.40": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3996,
+      "n_p_rejected": 45,
+      "exceeds_exploratory_0_05_count": 45,
+      "conditional_type_i_error": 0.0113,
+      "conditional_mc_se": 0.00167,
+      "wilson_ci_95": [
+        0.0084,
+        0.015
+      ],
+      "unconditional_false_alarm_rate": 0.0112,
+      "unconditional_mc_se": 0.00167,
+      "unconditional_wilson_ci_95": [
+        0.0084,
+        0.015
+      ],
+      "inconclusive_count": 4,
+      "inconclusive_rate": 0.001,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 4,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 28,
+        "2": 2505,
+        "3": 927,
+        "4": 384,
+        "5": 93,
+        "6": 63
+      },
+      "mean_amplitude": 0.0465,
+      "mean_adjusted_amplitude": 0.018,
+      "mean_trial_runtime_ms": 717.95
+    },
+    "MA(1) theta=-0.40": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3988,
+      "n_p_rejected": 39,
+      "exceeds_exploratory_0_05_count": 12,
+      "conditional_type_i_error": 0.0098,
+      "conditional_mc_se": 0.00156,
+      "wilson_ci_95": [
+        0.0072,
+        0.0133
+      ],
+      "unconditional_false_alarm_rate": 0.0097,
+      "unconditional_mc_se": 0.00155,
+      "unconditional_wilson_ci_95": [
+        0.0071,
+        0.0133
+      ],
+      "inconclusive_count": 12,
+      "inconclusive_rate": 0.003,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 12,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 42,
+        "2": 1863,
+        "3": 1429,
+        "4": 447,
+        "5": 165,
+        "6": 54
+      },
+      "mean_amplitude": 0.02,
+      "mean_adjusted_amplitude": 0.0069,
+      "mean_trial_runtime_ms": 752.82
+    },
+    "ARMA(1,1) Stable (0.40, -0.20)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3992,
+      "n_p_rejected": 56,
+      "exceeds_exploratory_0_05_count": 56,
+      "conditional_type_i_error": 0.014,
+      "conditional_mc_se": 0.00186,
+      "wilson_ci_95": [
+        0.0108,
+        0.0182
+      ],
+      "unconditional_false_alarm_rate": 0.014,
+      "unconditional_mc_se": 0.00186,
+      "unconditional_wilson_ci_95": [
+        0.0108,
+        0.0181
+      ],
+      "inconclusive_count": 8,
+      "inconclusive_rate": 0.002,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 8,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 3081,
+        "2": 676,
+        "3": 137,
+        "4": 55,
+        "5": 35,
+        "6": 16
+      },
+      "mean_amplitude": 0.0443,
+      "mean_adjusted_amplitude": 0.0177,
+      "mean_trial_runtime_ms": 542.19
+    },
+    "ARMA(1,1) Student-t(4)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3980,
+      "n_p_rejected": 60,
+      "exceeds_exploratory_0_05_count": 60,
+      "conditional_type_i_error": 0.0151,
+      "conditional_mc_se": 0.00193,
+      "wilson_ci_95": [
+        0.0117,
+        0.0194
+      ],
+      "unconditional_false_alarm_rate": 0.015,
+      "unconditional_mc_se": 0.00192,
+      "unconditional_wilson_ci_95": [
+        0.0117,
+        0.0193
+      ],
+      "inconclusive_count": 20,
+      "inconclusive_rate": 0.005,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 13,
+        "dependence_model": 7,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "2": 2631,
+        "3": 899,
+        "4": 351,
+        "5": 74,
+        "6": 45
+      },
+      "mean_amplitude": 0.0721,
+      "mean_adjusted_amplitude": 0.0281,
+      "mean_trial_runtime_ms": 702.17
+    },
+    "Heteroskedasticity (Seasonal Vol)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3954,
+      "n_p_rejected": 51,
+      "exceeds_exploratory_0_05_count": 51,
+      "conditional_type_i_error": 0.0129,
+      "conditional_mc_se": 0.00179,
+      "wilson_ci_95": [
+        0.0098,
+        0.0169
+      ],
+      "unconditional_false_alarm_rate": 0.0127,
+      "unconditional_mc_se": 0.00177,
+      "unconditional_wilson_ci_95": [
+        0.0097,
+        0.0167
+      ],
+      "inconclusive_count": 46,
+      "inconclusive_rate": 0.0115,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 12,
+        "dependence_model": 34,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 2824,
+        "2": 510,
+        "3": 264,
+        "4": 181,
+        "5": 110,
+        "6": 111
+      },
+      "mean_amplitude": 0.0451,
+      "mean_adjusted_amplitude": 0.0171,
+      "mean_trial_runtime_ms": 584.59
+    },
+    "Missing Observations (20% NaNs)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3982,
+      "n_p_rejected": 49,
+      "exceeds_exploratory_0_05_count": 49,
+      "conditional_type_i_error": 0.0123,
+      "conditional_mc_se": 0.00175,
+      "wilson_ci_95": [
+        0.0093,
+        0.0162
+      ],
+      "unconditional_false_alarm_rate": 0.0123,
+      "unconditional_mc_se": 0.00174,
+      "unconditional_wilson_ci_95": [
+        0.0093,
+        0.0162
+      ],
+      "inconclusive_count": 18,
+      "inconclusive_rate": 0.0045,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 2,
+        "dependence_model": 16,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 3510,
+        "2": 314,
+        "3": 121,
+        "4": 55
+      },
+      "mean_amplitude": 0.0689,
+      "mean_adjusted_amplitude": 0.0253,
+      "mean_trial_runtime_ms": 471.54
+    },
+    "5-Year Duration Null (N=1826)": {
+      "category": "SUPPORTED",
+      "n_replications": 4000,
+      "n_evaluated": 3968,
+      "n_p_rejected": 37,
+      "exceeds_exploratory_0_05_count": 37,
+      "conditional_type_i_error": 0.0093,
+      "conditional_mc_se": 0.00153,
+      "wilson_ci_95": [
+        0.0068,
+        0.0128
+      ],
+      "unconditional_false_alarm_rate": 0.0092,
+      "unconditional_mc_se": 0.00151,
+      "unconditional_wilson_ci_95": [
+        0.0067,
+        0.0127
+      ],
+      "inconclusive_count": 32,
+      "inconclusive_rate": 0.008,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 32,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 3508,
+        "2": 286,
+        "3": 114,
+        "4": 56,
+        "5": 23,
+        "6": 13
+      },
+      "mean_amplitude": 0.0413,
+      "mean_adjusted_amplitude": 0.0153,
+      "mean_trial_runtime_ms": 1323.62
+    },
+    "AR(1) phi=0.80 (Boundary)": {
+      "category": "BOUNDARY",
+      "n_replications": 2000,
+      "n_evaluated": 949,
+      "n_p_rejected": 24,
+      "exceeds_exploratory_0_05_count": 24,
+      "conditional_type_i_error": 0.0253,
+      "conditional_mc_se": 0.0051,
+      "wilson_ci_95": [
+        0.0171,
+        0.0374
+      ],
+      "unconditional_false_alarm_rate": 0.012,
+      "unconditional_mc_se": 0.00243,
+      "unconditional_wilson_ci_95": [
+        0.0081,
+        0.0178
+      ],
+      "inconclusive_count": 1051,
+      "inconclusive_rate": 0.5255,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 1051,
+        "dependence_model": 0,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 1754,
+        "2": 159,
+        "3": 44,
+        "4": 23,
+        "5": 11,
+        "6": 9
+      },
+      "mean_amplitude": 0.1661,
+      "mean_adjusted_amplitude": 0.0747,
+      "mean_trial_runtime_ms": 220.66
+    },
+    "AR(1) phi=0.85 (High Autocorr)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 37,
+      "n_p_rejected": 7,
+      "exceeds_exploratory_0_05_count": 7,
+      "conditional_type_i_error": 0.1892,
+      "conditional_mc_se": 0.06439,
+      "wilson_ci_95": [
+        0.0948,
+        0.342
+      ],
+      "unconditional_false_alarm_rate": 0.0035,
+      "unconditional_mc_se": 0.00132,
+      "unconditional_wilson_ci_95": [
+        0.0017,
+        0.0072
+      ],
+      "inconclusive_count": 1963,
+      "inconclusive_rate": 0.9815,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 1963,
+        "dependence_model": 0,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 1706,
+        "2": 184,
+        "3": 59,
+        "4": 25,
+        "5": 20,
+        "6": 6
+      },
+      "mean_amplitude": 0.2182,
+      "mean_adjusted_amplitude": 0.1356,
+      "mean_trial_runtime_ms": 15.47
+    },
+    "ARMA(1,1) Persistent (0.60, +0.30)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 7,
+      "n_p_rejected": 0,
+      "exceeds_exploratory_0_05_count": 0,
+      "conditional_type_i_error": 0.0,
+      "conditional_mc_se": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.3543
+      ],
+      "unconditional_false_alarm_rate": 0.0,
+      "unconditional_mc_se": 0.0,
+      "unconditional_wilson_ci_95": [
+        0.0,
+        0.0019
+      ],
+      "inconclusive_count": 1993,
+      "inconclusive_rate": 0.9965,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 1993,
+        "dependence_model": 0,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "2": 1113,
+        "3": 626,
+        "4": 187,
+        "5": 51,
+        "6": 23
+      },
+      "mean_amplitude": 0.1086,
+      "mean_adjusted_amplitude": 0.045,
+      "mean_trial_runtime_ms": 7.65
+    },
+    "Seasonal AR Lag-182 (Phi=0.25)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 1083,
+      "n_p_rejected": 47,
+      "exceeds_exploratory_0_05_count": 47,
+      "conditional_type_i_error": 0.0434,
+      "conditional_mc_se": 0.00619,
+      "wilson_ci_95": [
+        0.0328,
+        0.0572
+      ],
+      "unconditional_false_alarm_rate": 0.0235,
+      "unconditional_mc_se": 0.00339,
+      "unconditional_wilson_ci_95": [
+        0.0177,
+        0.0311
+      ],
+      "inconclusive_count": 917,
+      "inconclusive_rate": 0.4585,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 917,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 1443,
+        "1": 355,
+        "2": 88,
+        "3": 49,
+        "4": 33,
+        "5": 24,
+        "6": 8
+      },
+      "mean_amplitude": 0.0408,
+      "mean_adjusted_amplitude": 0.021,
+      "mean_trial_runtime_ms": 157.11
+    },
+    "Seasonal AR Lag-365 (Phi=0.25)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 435,
+      "n_p_rejected": 11,
+      "exceeds_exploratory_0_05_count": 11,
+      "conditional_type_i_error": 0.0253,
+      "conditional_mc_se": 0.00753,
+      "wilson_ci_95": [
+        0.0142,
+        0.0447
+      ],
+      "unconditional_false_alarm_rate": 0.0055,
+      "unconditional_mc_se": 0.00165,
+      "unconditional_wilson_ci_95": [
+        0.0031,
+        0.0098
+      ],
+      "inconclusive_count": 1565,
+      "inconclusive_rate": 0.7825,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 1565,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 1525,
+        "1": 276,
+        "2": 123,
+        "3": 41,
+        "4": 24,
+        "5": 5,
+        "6": 6
+      },
+      "mean_amplitude": 0.0382,
+      "mean_adjusted_amplitude": 0.0169,
+      "mean_trial_runtime_ms": 62.87
+    },
+    "Long-Memory Stress (ARFIMA d=0.35)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 1093,
+      "n_p_rejected": 119,
+      "exceeds_exploratory_0_05_count": 119,
+      "conditional_type_i_error": 0.1089,
+      "conditional_mc_se": 0.00942,
+      "wilson_ci_95": [
+        0.0918,
+        0.1287
+      ],
+      "unconditional_false_alarm_rate": 0.0595,
+      "unconditional_mc_se": 0.00529,
+      "unconditional_wilson_ci_95": [
+        0.05,
+        0.0707
+      ],
+      "inconclusive_count": 907,
+      "inconclusive_rate": 0.4535,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 654,
+        "dependence_model": 253,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 30,
+        "2": 437,
+        "3": 657,
+        "4": 440,
+        "5": 287,
+        "6": 149
+      },
+      "mean_amplitude": 0.1109,
+      "mean_adjusted_amplitude": 0.0686,
+      "mean_trial_runtime_ms": 405.03
+    },
+    "Near-Unit-Root Stress (phi=0.95)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 0,
+      "n_p_rejected": 0,
+      "exceeds_exploratory_0_05_count": 0,
+      "conditional_type_i_error": 0.0,
+      "conditional_mc_se": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ],
+      "unconditional_false_alarm_rate": 0.0,
+      "unconditional_mc_se": 0.0,
+      "unconditional_wilson_ci_95": [
+        0.0,
+        0.0019
+      ],
+      "inconclusive_count": 2000,
+      "inconclusive_rate": 1.0,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 2000,
+        "dependence_model": 0,
+        "insufficient_support": 0,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "1": 1702,
+        "2": 179,
+        "3": 65,
+        "4": 30,
+        "5": 16,
+        "6": 8
+      },
+      "mean_amplitude": 0.2229,
+      "mean_adjusted_amplitude": null,
+      "mean_trial_runtime_ms": 5.65
+    },
+    "Irregular Grid (<35% Consec)": {
+      "category": "UNSUPPORTED",
+      "n_replications": 2000,
+      "n_evaluated": 0,
+      "n_p_rejected": 0,
+      "exceeds_exploratory_0_05_count": 0,
+      "conditional_type_i_error": 0.0,
+      "conditional_mc_se": 0.0,
+      "wilson_ci_95": [
+        0.0,
+        0.0
+      ],
+      "unconditional_false_alarm_rate": 0.0,
+      "unconditional_mc_se": 0.0,
+      "unconditional_wilson_ci_95": [
+        0.0,
+        0.0019
+      ],
+      "inconclusive_count": 2000,
+      "inconclusive_rate": 1.0,
+      "inconclusive_breakdown": {
+        "stationarity_high_autocorrelation": 0,
+        "dependence_model": 0,
+        "insufficient_support": 2000,
+        "numerical_failure": 0
+      },
+      "ar_order_counts": {
+        "0": 2000
+      },
+      "mean_amplitude": 0.0636,
+      "mean_adjusted_amplitude": null,
+      "mean_trial_runtime_ms": 1.15
+    }
+  },
+  "alternative_scenarios": {
+    "2-Year": {
+      "Amp_0.03_Phi_0.00": {
+        "true_amplitude": 0.03,
+        "phi": 0.0,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 997,
+        "inconclusive_count": 3,
+        "statistical_power_p_lt_01": 0.0542,
+        "power_plus_exploratory_0_05_rate": 0.0542,
+        "mean_raw_amplitude": 0.0435,
+        "mean_adjusted_amplitude": 0.0244,
+        "adjusted_amplitude_bias": -0.0056,
+        "coverage_rate_95": 0.9759
+      },
+      "Amp_0.05_Phi_0.00": {
+        "true_amplitude": 0.05,
+        "phi": 0.0,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 997,
+        "inconclusive_count": 3,
+        "statistical_power_p_lt_01": 0.1906,
+        "power_plus_exploratory_0_05_rate": 0.1906,
+        "mean_raw_amplitude": 0.0585,
+        "mean_adjusted_amplitude": 0.0429,
+        "adjusted_amplitude_bias": -0.0071,
+        "coverage_rate_95": 0.9408
+      },
+      "Amp_0.20_Phi_0.00": {
+        "true_amplitude": 0.2,
+        "phi": 0.0,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 997,
+        "inconclusive_count": 3,
+        "statistical_power_p_lt_01": 1.0,
+        "power_plus_exploratory_0_05_rate": 1.0,
+        "mean_raw_amplitude": 0.2016,
+        "mean_adjusted_amplitude": 0.1982,
+        "adjusted_amplitude_bias": -0.0018,
+        "coverage_rate_95": 0.9468
+      },
+      "Amp_0.03_Phi_0.60": {
+        "true_amplitude": 0.03,
+        "phi": 0.6,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 994,
+        "inconclusive_count": 6,
+        "statistical_power_p_lt_01": 0.0302,
+        "power_plus_exploratory_0_05_rate": 0.0302,
+        "mean_raw_amplitude": 0.0906,
+        "mean_adjusted_amplitude": 0.0401,
+        "adjusted_amplitude_bias": 0.0101,
+        "coverage_rate_95": 0.9427
+      },
+      "Amp_0.05_Phi_0.60": {
+        "true_amplitude": 0.05,
+        "phi": 0.6,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 999,
+        "inconclusive_count": 1,
+        "statistical_power_p_lt_01": 0.033,
+        "power_plus_exploratory_0_05_rate": 0.033,
+        "mean_raw_amplitude": 0.0932,
+        "mean_adjusted_amplitude": 0.0438,
+        "adjusted_amplitude_bias": -0.0062,
+        "coverage_rate_95": 0.967
+      },
+      "Amp_0.20_Phi_0.60": {
+        "true_amplitude": 0.2,
+        "phi": 0.6,
+        "duration_days": 730,
+        "n_replications": 1000,
+        "n_evaluated": 996,
+        "inconclusive_count": 4,
+        "statistical_power_p_lt_01": 0.5392,
+        "power_plus_exploratory_0_05_rate": 0.5392,
+        "mean_raw_amplitude": 0.2107,
+        "mean_adjusted_amplitude": 0.1851,
+        "adjusted_amplitude_bias": -0.0149,
+        "coverage_rate_95": 0.9006
+      }
+    },
+    "5-Year": {
+      "Amp_0.03_Phi_0.00": {
+        "true_amplitude": 0.03,
+        "phi": 0.0,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 990,
+        "inconclusive_count": 10,
+        "statistical_power_p_lt_01": 0.1505,
+        "power_plus_exploratory_0_05_rate": 0.096,
+        "mean_raw_amplitude": 0.0349,
+        "mean_adjusted_amplitude": 0.0245,
+        "adjusted_amplitude_bias": -0.0055,
+        "coverage_rate_95": 0.9758
+      },
+      "Amp_0.05_Phi_0.00": {
+        "true_amplitude": 0.05,
+        "phi": 0.0,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 987,
+        "inconclusive_count": 13,
+        "statistical_power_p_lt_01": 0.5704,
+        "power_plus_exploratory_0_05_rate": 0.4701,
+        "mean_raw_amplitude": 0.0533,
+        "mean_adjusted_amplitude": 0.047,
+        "adjusted_amplitude_bias": -0.003,
+        "coverage_rate_95": 0.8987
+      },
+      "Amp_0.20_Phi_0.00": {
+        "true_amplitude": 0.2,
+        "phi": 0.0,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 985,
+        "inconclusive_count": 15,
+        "statistical_power_p_lt_01": 1.0,
+        "power_plus_exploratory_0_05_rate": 1.0,
+        "mean_raw_amplitude": 0.2013,
+        "mean_adjusted_amplitude": 0.1998,
+        "adjusted_amplitude_bias": -0.0002,
+        "coverage_rate_95": 0.9553
+      },
+      "Amp_0.03_Phi_0.60": {
+        "true_amplitude": 0.03,
+        "phi": 0.6,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 992,
+        "inconclusive_count": 8,
+        "statistical_power_p_lt_01": 0.0151,
+        "power_plus_exploratory_0_05_rate": 0.0151,
+        "mean_raw_amplitude": 0.0578,
+        "mean_adjusted_amplitude": 0.026,
+        "adjusted_amplitude_bias": -0.004,
+        "coverage_rate_95": 0.9819
+      },
+      "Amp_0.05_Phi_0.60": {
+        "true_amplitude": 0.05,
+        "phi": 0.6,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 989,
+        "inconclusive_count": 11,
+        "statistical_power_p_lt_01": 0.0566,
+        "power_plus_exploratory_0_05_rate": 0.0566,
+        "mean_raw_amplitude": 0.0691,
+        "mean_adjusted_amplitude": 0.0399,
+        "adjusted_amplitude_bias": -0.0101,
+        "coverage_rate_95": 0.9707
+      },
+      "Amp_0.20_Phi_0.60": {
+        "true_amplitude": 0.2,
+        "phi": 0.6,
+        "duration_days": 1826,
+        "n_replications": 1000,
+        "n_evaluated": 989,
+        "inconclusive_count": 11,
+        "statistical_power_p_lt_01": 0.9717,
+        "power_plus_exploratory_0_05_rate": 0.9717,
+        "mean_raw_amplitude": 0.2045,
+        "mean_adjusted_amplitude": 0.1953,
+        "adjusted_amplitude_bias": -0.0047,
+        "coverage_rate_95": 0.9424
+      }
+    }
+  }
+}

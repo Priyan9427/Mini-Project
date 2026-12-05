@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="360" viewBox="0 0 800 360" role="img" aria-labelledby="fig1title fig1desc">
+  <title id="fig1title">Representation trend deviation from baseline against the PROT corridor</title>
+  <desc id="fig1desc">Dot plot of the four alternative representation trend differences from REP_0, in thousandths of a degree Celsius per year. All four point estimates lie far inside the plus or minus 0.010 degree Celsius per year corridor. REP_1 weekly is minus 1.296, REP_2 monthly is plus 1.080, REP_3 at 0.50 degree is minus 0.034, REP_4 at 1.00 degree is plus 0.010. The figure shows point estimates only and must not be used to infer dispositions, which depend on the 90 percent confidence intervals.</desc>
+
+  <rect width="800" height="360" fill="#ffffff"/>
+
+  <!-- PROT corridor -->
+  <rect x="265" y="76" width="400" height="196" fill="#e8f0fb" stroke="#b8cde8" stroke-width="1"/>
+  <text x="465" y="94" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11" fill="#3b5f8a">PROT corridor &#177;0.010 &#176;C/yr</text>
+
+  <!-- zero line -->
+  <line x1="465" y1="76" x2="465" y2="272" stroke="#9aa5b1" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- row guides -->
+  <g stroke="#eef1f5" stroke-width="1">
+    <line x1="225" y1="118" x2="705" y2="118"/>
+    <line x1="225" y1="166" x2="705" y2="166"/>
+    <line x1="225" y1="214" x2="705" y2="214"/>
+    <line x1="225" y1="262" x2="705" y2="262"/>
+  </g>
+
+  <!-- row labels -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12" fill="#1f2933" text-anchor="end">
+    <text x="212" y="122">REP_1 &#8212; weekly (0.25&#176;)</text>
+    <text x="212" y="170">REP_2 &#8212; monthly (0.25&#176;)</text>
+    <text x="212" y="218">REP_3 &#8212; daily (0.50&#176;)</text>
+    <text x="212" y="266">REP_4 &#8212; daily (1.00&#176;)</text>
+  </g>
+
+  <!-- dots -->
+  <circle cx="439.1" cy="118" r="7" fill="#2b6cb0" stroke="#1a4d80" stroke-width="1.5"/>
+  <circle cx="486.6" cy="166" r="7" fill="#2b6cb0" stroke="#1a4d80" stroke-width="1.5"/>
+  <circle cx="464.3" cy="214" r="7" fill="#1f7a4d" stroke="#12603a" stroke-width="1.5"/>
+  <circle cx="465.2" cy="262" r="7" fill="#1f7a4d" stroke="#12603a" stroke-width="1.5"/>
+
+  <!-- value labels -->
+  <g font-family="Consolas, Menlo, monospace" font-size="11.5" fill="#1f2933">
+    <text x="439.1" y="104" text-anchor="middle">&#8722;1.296</text>
+    <text x="486.6" y="152" text-anchor="middle">+1.080</text>
+    <text x="464.3" y="200" text-anchor="middle">&#8722;0.034</text>
+    <text x="465.2" y="248" text-anchor="middle">+0.010</text>
+  </g>
+
+  <!-- disposition tags -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#6b7280">
+    <text x="560" y="122">INCONCLUSIVE</text>
+    <text x="560" y="170">INCONCLUSIVE</text>
+    <text x="560" y="218">STABLE</text>
+    <text x="560" y="266">STABLE</text>
+  </g>
+
+  <!-- axis -->
+  <line x1="225" y1="286" x2="705" y2="286" stroke="#3e4c59" stroke-width="1.2"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3e4c59" text-anchor="middle">
+    <line x1="225" y1="286" x2="225" y2="291" stroke="#3e4c59"/>
+    <text x="225" y="305">&#8722;12</text>
+    <line x1="265" y1="286" x2="265" y2="291" stroke="#3e4c59"/>
+    <text x="265" y="305">&#8722;10</text>
+    <line x1="365" y1="286" x2="365" y2="291" stroke="#3e4c59"/>
+    <text x="365" y="305">&#8722;5</text>
+    <line x1="465" y1="286" x2="465" y2="291" stroke="#3e4c59"/>
+    <text x="465" y="305">0</text>
+    <line x1="565" y1="286" x2="565" y2="291" stroke="#3e4c59"/>
+    <text x="565" y="305">+5</text>
+    <line x1="665" y1="286" x2="665" y2="291" stroke="#3e4c59"/>
+    <text x="665" y="305">+10</text>
+    <line x1="705" y1="286" x2="705" y2="291" stroke="#3e4c59"/>
+    <text x="705" y="305">+12</text>
+  </g>
+  <text x="465" y="327" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#3e4c59">&#916;&#946; vs REP_0 (&#215;10&#8315;&#179; &#176;C/yr)</text>
+
+  <!-- caveat -->
+  <text x="400" y="349" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#8a6d3b" font-style="italic">Point estimates only. Verdicts depend on the 90% confidence intervals (Table 5); this figure must not be used to infer them.</text>
+</svg>

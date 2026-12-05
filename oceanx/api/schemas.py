@@ -1,0 +1,932 @@
+"""
+Pydantic API Request and Response Schemas for the OceanX Platform.
+"""
+
+from datetime import date
+from typing import Any, Dict, List, Literal, Optional, Tuple
+from oceanx._version import __version__
+from oceanx.oceanx_engine.evidence.registry import (
+    EvidenceComparisonReport,
+    RegisteredEvidenceConfig,
+)
+from oceanx.oceanx_engine.evidence.schemas import EvidenceConfigSpec
+from oceanx.oceanx_engine.evidence.validator import EvidenceValidationResult
+from oceanx.oceanx_engine.representation.generators import (
+    GenerationProtocolRequest,
+    GenerationProtocolSummary,
+    TransformationProvenanceRecord,
+    TransformationReplayReport,
+)
+from oceanx.oceanx_engine.orchestration.manifest import (
+    SUPPORTED_SPATIAL_ALTERNATIVES,
+    SUPPORTED_TEMPORAL_ALTERNATIVES,
+    validate_domain_spatial_compatibility,
+)
+from oceanx.oceanx_engine.representation.subdomain import (
+    SpatialSubdomainValidationError,
+    validate_spatial_subdomain_bbox,
+)
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+
+class HealthResponse(BaseModel):
+    """System health check response."""
+    status: Literal["healthy", "degraded", "unhealthy"] = "healthy"
+    timestamp_utc: str
+    version: str = __version__
+    scientific_engine: str = "OceanX V2 Stability Engine"
+
+
+class DatasetVariable(BaseModel):
+    """Specification of an observational variable."""
+    name: str
+    units: str
+    description: str
+    standard_name: str
+
+
+class DatasetInfoResponse(BaseModel):
+    """Authoritative metadata describing the frozen NOAA OISST v2.1 Bay of Bengal dataset."""
+    dataset_id: str = "noaa_oisst_v21_bob"
+    dataset_name: str = "NOAA Daily Optimum Interpolation SST (OISST) v2.1"
+    product_type: str = "AVHRR-only Daily"
+    version: str = "v02r01"
+    provider: str = "NOAA National Centers for Environmental Information (NCEI)"
+    study_domain: str = "Bay of Bengal (5°N–15°N, 80°E–90°E)"
+    observation_level_note: str = (
+        "Unavailable for in-situ or depth-resolved profiles within OISST (gridded L4 satellite SST baseline; "
+        "ARGO/RAMA datasets available separately under /api/v1/sources; cross-sensor TOST unsupported)"
+    )
+    temporal_range: Dict[str, str] = Field(
+        default_factory=lambda: {"start_date": "2021-01-01", "end_date": "2025-12-31"}
+    )
+    bounding_box: Dict[str, float] = Field(
+        default_factory=lambda: {"lat_min": 5.0, "lat_max": 15.0, "lon_min": 80.0, "lon_max": 90.0}
+    )
+    spatial_resolution: float = 0.25
+    variables: List[DatasetVariable] = Field(
+        default_factory=lambda: [
+            DatasetVariable(name="sst", units="°C", description="Sea Surface Temperature", standard_name="sea_surface_temperature"),
+            DatasetVariable(name="anom", units="°C", description="Daily SST Anomaly relative to 1971-2000 base", standard_name="sea_surface_temperature_anomaly"),
+            DatasetVariable(name="err", units="°C", description="Estimated formal interpolation standard error", standard_name="sea_surface_temperature_error"),
+            DatasetVariable(name="ice", units="fraction", description="Sea ice concentration fraction", standard_name="sea_ice_area_fraction"),
+        ]
+    )
+    effective_ocean_area_km2: float
+    total_grid_cells: int
+    admitted_ocean_cells: int
+    excluded_land_cells: int
+    mask_source: str = "Official NOAA landsea mask (lsmask.oisst.nc)"
+    area_weighting_method: str = "Exact spherical quadrangle authalic boundary areas (R = 6371.0072 km)"
+
+
+class CoverageTimePoint(BaseModel):
+    """Single date coverage record."""
+    date: str
+    valid_ocean_area_km2: float
+    coverage_percentage: float
+    n_valid_cells: int
+    source_file: Optional[str] = None
+    sha256_checksum: Optional[str] = None
+
+
+class DatasetCoverageResponse(BaseModel):
+    """Authoritative observational coverage and missing data accounting over the study domain."""
+    study_period_start: str
+    study_period_end: str
+    total_expected_days: int
+    unique_available_valid_dates: int
+    missing_date_count: int
+    missing_dates: List[str] = Field(default_factory=list)
+    invalid_file_count: int = 0
+    invalid_files: List[str] = Field(default_factory=list)
+    duplicate_file_count: int = 0
+    duplicate_dates: List[str] = Field(default_factory=list)
+    out_of_period_file_count: int = 0
+    out_of_period_files: List[str] = Field(default_factory=list)
+    temporal_coverage_pct: float
+    mean_spatial_coverage_pct: float
+    is_complete_archive: bool
+    effective_ocean_area_km2: float
+    total_ocean_cells: int
+    coverage_timeseries: List[CoverageTimePoint] = Field(default_factory=list)
+    cache_manifest_present: bool = False
+    manifest_checksum_count: int = 0
+    sample_checksums: Dict[str, str] = Field(default_factory=dict)
+
+    # Backward compatibility aliases
+    overall_mean_coverage_pct: float
+    sample_timesteps: int
+
+
+class RepresentationInfo(BaseModel):
+    """Metadata describing a supported scientific representation."""
+    id: str
+    name: str
+    temporal_resolution: Literal["daily", "weekly", "monthly"]
+    spatial_resolution: float
+    description: str
+    min_valid_fraction: float = 0.50
+    is_baseline: bool = False
+    status: Literal["SUPPORTED", "UNSUPPORTED", "PLANNED"] = "SUPPORTED"
+    dimension: Literal[
+        "baseline",
+        "temporal_resolution",
+        "spatial_resolution",
+        "sampling_density",
+        "temporal_window",
+        "spatial_subdomain",
+        "depth_regime",
+        "source_composition",
+    ] = "baseline"
+    sampling_density: float = 1.0
+    sampling_strategy: Optional[str] = None
+    capability_notes: Optional[str] = None
+
+
+class RepresentationsListResponse(BaseModel):
+    """List of supported and documented representations across spatial, temporal, and sampling dimensions."""
+    representations: List[RepresentationInfo]
+
+
+class AnalysisSpecificationInput(BaseModel):
+    """User-configurable statistical parameters within approved scientific guardrails."""
+    harmonic_period_days: float = Field(default=365.25, ge=300.0, le=400.0)
+    min_observations: int = Field(default=30, ge=4, le=1000)
+    bootstrap_replications: int = Field(default=200, ge=10, le=1000)
+    prot_threshold: float = Field(default=0.010, ge=0.001, le=0.100, description="PROT margin in °C/year")
+    operational_phase_cutoff: float = Field(default=0.05, ge=0.01, le=0.50, description="Phase cutoff in °C")
+    evaluate_seasonal_diagnostic: bool = Field(default=True, description="Execute validated sieve bootstrap seasonal diagnostic")
+    seasonal_diagnostic_alpha: float = Field(default=0.01, ge=0.001, le=0.10)
+    min_semiannual_amplitude: float = Field(
+        default=0.05,
+        ge=0.01,
+        le=0.50,
+        description="Exploratory unapproved semiannual amplitude reference in °C (non-gating; informational only)",
+    )
+    seasonal_diagnostic_bootstraps: int = Field(default=4999, ge=99, le=20000)
+    seasonal_diagnostic_seed: int = Field(default=42, ge=0)
+
+
+class SpatialSubdomainInput(BaseModel):
+    """Explicit nested geographic subdomain of the requested baseline domain."""
+
+    lat_min: float = Field(ge=-90.0, le=90.0)
+    lat_max: float = Field(ge=-90.0, le=90.0)
+    lon_min: float = Field(ge=-180.0, le=360.0)
+    lon_max: float = Field(ge=-180.0, le=360.0)
+
+    @model_validator(mode="after")
+    def validate_ordering(self) -> "SpatialSubdomainInput":
+        if self.lat_max <= self.lat_min:
+            raise ValueError(
+                f"Subdomain lat_max ({self.lat_max}) must be strictly greater than lat_min ({self.lat_min})."
+            )
+        if self.lon_max <= self.lon_min:
+            raise ValueError(
+                f"Subdomain lon_max ({self.lon_max}) must be strictly greater than lon_min ({self.lon_min})."
+            )
+        return self
+
+
+class ExperimentCreateRequest(BaseModel):
+    """Request to create and execute a representation stability experiment."""
+    name: str = Field(default="OceanX Bay of Bengal Stability Experiment", min_length=3, max_length=120)
+    description: Optional[str] = Field(default=None, max_length=1000, description="Optional researcher experiment description")
+    research_question: Optional[str] = Field(default=None, max_length=500, description="Optional scientific research question")
+    start_date: str = Field(default="2021-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    lat_min: float = Field(default=5.0, ge=-90.0, le=90.0)
+    lat_max: float = Field(default=15.0, ge=-90.0, le=90.0)
+    lon_min: float = Field(default=80.0, ge=-180.0, le=360.0)
+    lon_max: float = Field(default=90.0, ge=-180.0, le=360.0)
+    analysis_spec: Optional[AnalysisSpecificationInput] = Field(default_factory=AnalysisSpecificationInput)
+    global_seed: int = Field(default=42, ge=0)
+    use_fast_synthetic: bool = Field(
+        default=False,
+        description="Run fast synthetic dataset for interactive demonstration / test speed"
+    )
+    temporal_resolutions: Optional[List[Literal["weekly", "monthly"]]] = Field(
+        default=None,
+        description="Selected alternative temporal resolutions (subset of ['weekly', 'monthly'])",
+    )
+    spatial_resolutions: Optional[List[float]] = Field(
+        default=None,
+        description="Selected alternative spatial resolutions in degrees (subset of [0.50, 1.00])",
+    )
+    sampling_densities: Optional[List[float]] = Field(
+        default=None,
+        description="Selected sampling density retention fractions strictly inside (0.0, 1.0), e.g. [0.75, 0.50, 0.25]",
+    )
+    spatial_subdomains: Optional[List[SpatialSubdomainInput]] = Field(
+        default=None,
+        description=(
+            "Selected nested geographic subdomains in cell-edge coordinates. Each subdomain must be "
+            "strictly nested within the requested domain, aligned to the native 0.25° grid, and "
+            "strictly smaller than the full domain."
+        ),
+    )
+    sampling_strategy: Literal["stratified_observation", "spatial_pixel", "temporal_random"] = Field(
+        default="stratified_observation",
+        description="Deterministic sampling strategy applied when sampling_densities are specified",
+    )
+    sampling_seed: Optional[int] = Field(
+        default=None,
+        ge=0,
+        description="Deterministic seed for observational sampling (defaults to global_seed)",
+    )
+    baseline_config_id: Optional[str] = Field(
+        default=None,
+        description="Optional registered baseline EvidenceConfigSpec ID to bind to this experiment",
+    )
+    registered_config_ids: Optional[List[str]] = Field(
+        default=None,
+        description="Optional registered alternative EvidenceConfigSpec IDs validated prior to execution",
+    )
+
+    @field_validator("spatial_resolutions")
+    @classmethod
+    def validate_spatial_resolutions(cls, v: Optional[List[float]]) -> Optional[List[float]]:
+        if v is None:
+            return None
+        dedup: List[float] = []
+        for val in v:
+            r = round(float(val), 2)
+            if r not in SUPPORTED_SPATIAL_ALTERNATIVES:
+                raise ValueError(
+                    f"Unsupported alternative spatial resolution {val}. Allowed: {SUPPORTED_SPATIAL_ALTERNATIVES}."
+                )
+            if r not in dedup:
+                dedup.append(r)
+        return dedup
+
+    @field_validator("temporal_resolutions")
+    @classmethod
+    def validate_temporal_resolutions(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return None
+        dedup: List[str] = []
+        for val in v:
+            s = str(val).strip().lower()
+            if s not in SUPPORTED_TEMPORAL_ALTERNATIVES:
+                raise ValueError(
+                    f"Unsupported alternative temporal resolution {val!r}. Allowed: {SUPPORTED_TEMPORAL_ALTERNATIVES}."
+                )
+            if s not in dedup:
+                dedup.append(s)
+        return dedup
+
+    @field_validator("sampling_densities")
+    @classmethod
+    def validate_sampling_densities(cls, v: Optional[List[float]]) -> Optional[List[float]]:
+        if v is None:
+            return None
+        dedup: List[float] = []
+        for val in v:
+            d = round(float(val), 4)
+            if d <= 0.0 or d >= 1.0:
+                raise ValueError(
+                    f"Alternative sampling_density must be strictly within (0.0, 1.0), got {val}."
+                )
+            if d not in dedup:
+                dedup.append(d)
+        return dedup
+
+    @field_validator("spatial_subdomains")
+    @classmethod
+    def validate_spatial_subdomain_list(
+        cls,
+        v: Optional[List[SpatialSubdomainInput]],
+    ) -> Optional[List[SpatialSubdomainInput]]:
+        if v is None:
+            return None
+        dedup: List[SpatialSubdomainInput] = []
+        seen: set = set()
+        for item in v:
+            key = (item.lat_min, item.lat_max, item.lon_min, item.lon_max)
+            if key not in seen:
+                seen.add(key)
+                dedup.append(item)
+        return dedup
+
+    @model_validator(mode="after")
+    def validate_multidim_configuration(self) -> "ExperimentCreateRequest":
+        s_list = (
+            self.spatial_resolutions
+            if self.spatial_resolutions is not None
+            else list(SUPPORTED_SPATIAL_ALTERNATIVES)
+        )
+        sub_list = self.spatial_subdomains if self.spatial_subdomains is not None else []
+        if (
+            self.temporal_resolutions is not None
+            or self.spatial_resolutions is not None
+            or self.sampling_densities is not None
+            or self.spatial_subdomains is not None
+        ):
+            t_len = len(self.temporal_resolutions) if self.temporal_resolutions is not None else len(SUPPORTED_TEMPORAL_ALTERNATIVES)
+            d_len = len(self.sampling_densities) if self.sampling_densities is not None else 0
+            if t_len + len(s_list) + d_len + len(sub_list) == 0:
+                raise ValueError(
+                    "At least one alternative representation must be selected across temporal_resolutions, "
+                    "spatial_resolutions, sampling_densities, or spatial_subdomains."
+                )
+        if s_list:
+            validate_domain_spatial_compatibility(
+                self.lat_min, self.lat_max, self.lon_min, self.lon_max, s_list
+            )
+        baseline_bbox = {
+            "lat_min": float(self.lat_min),
+            "lat_max": float(self.lat_max),
+            "lon_min": float(self.lon_min),
+            "lon_max": float(self.lon_max),
+        }
+        for idx, sub in enumerate(sub_list):
+            try:
+                validate_spatial_subdomain_bbox(
+                    {
+                        "lat_min": sub.lat_min,
+                        "lat_max": sub.lat_max,
+                        "lon_min": sub.lon_min,
+                        "lon_max": sub.lon_max,
+                    },
+                    baseline_bbox,
+                )
+            except SpatialSubdomainValidationError as exc:
+                raise ValueError(f"spatial_subdomains[{idx}] is invalid: {exc}") from exc
+        return self
+
+    @field_validator("start_date")
+    @classmethod
+    def validate_start_date_format(cls, v: str) -> str:
+        date.fromisoformat(v)
+        return v
+
+    @field_validator("end_date")
+    @classmethod
+    def validate_dates(cls, v: str, info) -> str:
+        end_dt = date.fromisoformat(v)
+        start_date = info.data.get("start_date")
+        if start_date is not None and end_dt <= date.fromisoformat(start_date):
+            raise ValueError(f"end_date ({v}) must be strictly greater than start_date ({start_date})")
+        return v
+
+    @field_validator("lat_max")
+    @classmethod
+    def validate_latitudes(cls, v: float, info) -> float:
+        lat_min = info.data.get("lat_min")
+        if lat_min is not None and v <= lat_min:
+            raise ValueError(f"lat_max ({v}) must be strictly greater than lat_min ({lat_min})")
+        return v
+
+    @field_validator("lon_max")
+    @classmethod
+    def validate_longitudes(cls, v: float, info) -> float:
+        lon_min = info.data.get("lon_min")
+        if lon_min is not None and v <= lon_min:
+            raise ValueError(f"lon_max ({v}) must be strictly greater than lon_min ({lon_min})")
+        return v
+
+
+class ExperimentCreateResponse(BaseModel):
+    """Response returned upon enqueuing an experiment."""
+    experiment_id: str
+    name: str
+    status: str
+    created_at_utc: str
+    manifest_hash: str
+    message: str
+
+
+class ExperimentSummaryResponse(BaseModel):
+    """Summary record for an experiment."""
+    experiment_id: str
+    name: str
+    description: Optional[str] = None
+    research_question: Optional[str] = None
+    status: str
+    is_full_success: bool
+    is_partial_scientific_failure: bool
+    created_at_utc: str
+    started_at_utc: Optional[str] = None
+    completed_at_utc: Optional[str] = None
+    duration_seconds: Optional[float] = None
+    manifest_hash: str
+    global_seed: int
+    error_message: Optional[str] = None
+    execution_mode: Optional[str] = None
+    overall_stability: Optional[str] = None
+    rsi_score: Optional[float] = None
+    dominant_dimension: Optional[str] = None
+    baseline_trend: Optional[float] = None
+    baseline_hac_se: Optional[float] = None
+    prot_threshold: Optional[float] = None
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    bounding_box: Optional[Dict[str, float]] = None
+    n_representations: Optional[int] = None
+    n_comparisons: Optional[int] = None
+    latest_replay_status: Optional[str] = None
+    dataset_name: Optional[str] = None
+
+
+class PaginatedExperimentHistoryResponse(BaseModel):
+    """Filtered, sorted, and paginated historical experiments response."""
+    items: List[ExperimentSummaryResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
+
+class WorkspaceDatasetSummary(BaseModel):
+    """Dataset-level quality and coverage overview grounded in DatasetService."""
+    dataset_id: str
+    dataset_name: str
+    product_type: str
+    version: str
+    study_domain: str
+    spatial_resolution: float
+    start_date: str
+    end_date: str
+    total_expected_days: int
+    unique_available_valid_dates: int
+    missing_date_count: int
+    invalid_file_count: int
+    duplicate_file_count: int
+    temporal_coverage_pct: float
+    mean_spatial_coverage_pct: float
+    effective_ocean_area_km2: float
+    admitted_ocean_cells: int
+    is_complete_archive: bool
+
+
+class WorkspaceExperimentCounts(BaseModel):
+    """Experiment-level lifecycle counts for a tenant workspace."""
+    total: int
+    completed: int
+    failed: int
+    partial_failure: int
+    running: int
+    cancelled: int
+    latest_replay_status: Optional[str] = None
+    latest_replay_id: Optional[str] = None
+    latest_replay_at_utc: Optional[str] = None
+
+
+class WorkspaceLatestScientificSummary(BaseModel):
+    """Scientific findings from the latest completed experiment."""
+    experiment_id: str
+    experiment_name: str
+    created_at_utc: str
+    execution_mode: Optional[str] = None
+    overall_stability: Optional[str] = None
+    rsi_final: Optional[float] = None
+    rsi_dimension_equal: Optional[float] = None
+    rsi_category: Optional[str] = None
+    rsi_qualitative_provisional: bool = True
+    rsi_formula_spec: str = "SDR-008 Option A"
+    baseline_trend: Optional[float] = None
+    baseline_hac_se: Optional[float] = None
+    baseline_p_value: Optional[float] = None
+    dominant_dimension: Optional[str] = None
+    temporal_weight: Optional[float] = None
+    spatial_weight: Optional[float] = None
+    sampling_weight: Optional[float] = None
+    temporal_impact: Optional[float] = None
+    spatial_impact: Optional[float] = None
+    sampling_impact: Optional[float] = None
+    stable_count: int = 0
+    inconclusive_count: int = 0
+    unstable_count: int = 0
+    reversal_count: int = 0
+    seasonal_diagnostic_statuses: Dict[str, str] = Field(default_factory=dict)
+    unsupported_dimensions: List[str] = Field(default_factory=list)
+
+
+class WorkspaceSummaryResponse(BaseModel):
+    """Authoritative Phase 4A workspace overview combining dataset, lifecycle, and scientific metrics."""
+    dataset: WorkspaceDatasetSummary
+    experiments: WorkspaceExperimentCounts
+    latest_scientific: Optional[WorkspaceLatestScientificSummary] = None
+    unsupported_dimensions: List[str] = Field(
+        default_factory=lambda: ["multi_sensor_satellite", "in_situ_argo", "depth_representation"]
+    )
+
+
+class ReportPreviewResponse(BaseModel):
+    """Structured and Markdown scientific report package for an experiment."""
+    experiment_id: str
+    experiment_name: str
+    execution_mode: Optional[str] = None
+    generated_at_utc: str
+    markdown: str
+    json_report: Dict[str, Any]
+
+
+class LifecycleEventResponse(BaseModel):
+    """Recorded audit event in the experiment lifecycle."""
+    event_id: str
+    timestamp_utc: str
+    previous_state: Optional[str] = None
+    new_state: str
+    event_type: str
+    diagnostic_info: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ExperimentStatusResponse(BaseModel):
+    """Current live execution status of an active or completed experiment."""
+    experiment_id: str
+    status: str
+    is_terminal: bool
+    events_count: int
+    completed_representations: int
+    total_representations: int = 5
+    completed_comparisons: int
+    total_comparisons: int = 4
+    current_stage: Optional[str] = None
+    stage_label: Optional[str] = None
+    created_at_utc: Optional[str] = None
+    started_at_utc: Optional[str] = None
+    last_updated_utc: Optional[str] = None
+    completed_at_utc: Optional[str] = None
+    elapsed_seconds: Optional[float] = None
+    bootstrap_replications: Optional[int] = None
+    cancellation_reason: Optional[str] = None
+    latest_event: Optional[LifecycleEventResponse] = None
+    error_message: Optional[str] = None
+
+
+class RepresentationDetailResponse(BaseModel):
+    """Detailed scientific findings for a single representation."""
+    rep_id: str
+    name: str
+    status: str
+    temporal_resolution: str
+    spatial_resolution: float
+    regional_trend: Optional[float] = None
+    hac_se: Optional[float] = None
+    p_value: Optional[float] = None
+    t_stat: Optional[float] = None
+    seasonal_amplitude: Optional[float] = None
+    seasonal_phase_rad: Optional[float] = None
+    ci_90_lower: Optional[float] = None
+    ci_90_upper: Optional[float] = None
+    ci_95_lower: Optional[float] = None
+    ci_95_upper: Optional[float] = None
+    bootstrap_trend_mean: Optional[float] = None
+    bootstrap_trend_se: Optional[float] = None
+    n_observations: Optional[int] = None
+    rmse: Optional[float] = None
+    r_squared: Optional[float] = None
+    effective_ocean_area_km2: Optional[float] = None
+    mean_coverage_percentage: Optional[float] = None
+    valid_pixel_count: Optional[int] = None
+    eligible_ocean_cells: Optional[int] = None
+    spatial_coverage: Optional[float] = None
+    daily_spatial_coverage: Optional[float] = None
+    pixel_union_spatial_coverage: Optional[float] = None
+    temporal_completeness: Optional[float] = None
+    coverage_diagnostics: Dict[str, Any] = Field(default_factory=dict)
+    seasonal_diagnostic: Optional[Dict[str, Any]] = None
+    warnings: List[str] = Field(default_factory=list)
+    spatial_parameter_summary: Dict[str, Any] = Field(default_factory=dict)
+    dimension_role: Optional[str] = None
+    sampling_density: Optional[float] = None
+    sampling_strategy: Optional[str] = None
+    sampling_seed: Optional[int] = None
+    provenance_hash: Optional[str] = None
+    error_message: Optional[str] = None
+
+
+class TOSTDetailResponse(BaseModel):
+    """Schuirmann Two One-Sided Tests (TOST) equivalence test result."""
+    delta_trend: float
+    prot_threshold: float = 0.010
+    se: float
+    se_method: str
+    df: Optional[int] = None
+    alpha: float = 0.05
+    t1: float
+    p1: float
+    t2: float
+    p2: float
+    tost_p_value: float
+    is_equivalent: bool
+    ci_90_lower: float
+    ci_90_upper: float
+    ci_95_lower: float
+    ci_95_upper: float
+    inference_limitations: Optional[str] = None
+
+
+class RSIResponse(BaseModel):
+    """Representation Stability Index (RSI) evaluation and dimensional decomposition."""
+    rsi_final: float
+    rsi_raw: float
+    rsi_temporal: Optional[float] = None
+    rsi_spatial: Optional[float] = None
+    rsi_sampling: Optional[float] = None
+    rsi_dimension_equal: Optional[float] = None
+    dimension_weights_in_rsi: Dict[str, float] = Field(default_factory=dict)
+    coverage_ratio: float
+    valid_representations_count: int
+    has_directional_reversal: bool
+    reversal_penalty_applied: bool
+    scores_by_rep: Dict[str, float] = Field(default_factory=dict)
+    qualitative_category: str
+    interpretation: str
+
+
+class MultidimensionalAttributionResponse(BaseModel):
+    """Experiment-level attribution across temporal, spatial, and sampling representation dimensions."""
+    temporal_impact: Optional[float] = None
+    spatial_impact: Optional[float] = None
+    sampling_impact: Optional[float] = None
+    weight_temporal: Optional[float] = None
+    weight_spatial: Optional[float] = None
+    weight_sampling: Optional[float] = None
+    dominant_dimension: str
+    max_discrepancy_rep: Optional[str] = None
+    max_discrepancy_delta: Optional[float] = None
+    temporal_reps_evaluated: List[str] = Field(default_factory=list)
+    spatial_reps_evaluated: List[str] = Field(default_factory=list)
+    sampling_reps_evaluated: List[str] = Field(default_factory=list)
+    single_attributions: Dict[str, Any] = Field(default_factory=dict)
+    attribution_statement: str
+    limitations: str
+
+
+class ComparisonDetailResponse(BaseModel):
+    """Comparative finding metrics between baseline REP_0 and an alternative."""
+    comparison_id: str
+    baseline_id: str = "REP_0"
+    alternative_id: str
+    changed_dimension: str
+    fixed_dimensions: Dict[str, Any] = Field(default_factory=dict)
+    status: str
+    delta_trend: Optional[float] = None
+    paired_se: Optional[float] = None
+    effective_se: Optional[float] = None
+    se_method: Optional[str] = None
+    uncertainty_method_selected: Optional[str] = None
+    independent_se_diff: Optional[float] = None
+    se_baseline: Optional[float] = None
+    se_alternative: Optional[float] = None
+    se_upper_bound: Optional[float] = None
+    tost_p_value: Optional[float] = None
+    stability_status: Optional[str] = None
+    is_directional_reversal: bool = False
+    paired_ci_90: Optional[Tuple[float, float]] = None
+    paired_ci_95: Optional[Tuple[float, float]] = None
+    spatial_mae: Optional[float] = None
+    spatial_rmsd: Optional[float] = None
+    pattern_correlation: Optional[float] = None
+    attribution: Optional[Dict[str, Any]] = None
+    method_b_evaluation: Optional[Dict[str, Any]] = None
+    justification: Optional[str] = None
+    tost_result: Optional[TOSTDetailResponse] = None
+    paired_support_summary: Dict[str, Any] = Field(default_factory=dict)
+    error_message: Optional[str] = None
+
+
+class ExperimentResultsResponse(BaseModel):
+    """Complete scientific results for an experiment."""
+    experiment_id: str
+    summary: ExperimentSummaryResponse
+    representations: Dict[str, RepresentationDetailResponse]
+    comparisons: Dict[str, ComparisonDetailResponse]
+    manifest_hash: str
+    rsi: Optional[RSIResponse] = None
+    multidimensional_attribution: Optional[MultidimensionalAttributionResponse] = None
+
+
+class ProvenanceResponse(BaseModel):
+    """Master cryptographic provenance record."""
+    experiment_id: str
+    canonical_sha256: str
+    source_provenance: Dict[str, Any]
+    transformation_provenance: Dict[str, Any]
+    analysis_provenance: Dict[str, Any]
+    software_provenance: Dict[str, Any]
+
+
+class ArtifactMetadataResponse(BaseModel):
+    """Tenant-scoped experiment artifact metadata without exposing internal filesystem paths."""
+    artifact_id: str
+    experiment_id: str
+    associated_id: str
+    artifact_type: str
+    filename: str
+    content_type: str
+    file_size_bytes: int
+    sha256_checksum: str
+    created_at_utc: str
+    download_url: str
+
+
+class ReplayVerificationResponse(BaseModel):
+    """Structured result of full re-execution scientific replay verification."""
+    experiment_id: str
+    replay_id: str
+    replay_status: Literal["VERIFIED", "NUMERICAL_MISMATCH", "FAILED"]
+    manifest_hash_verified: bool
+    expected_manifest_hash: str
+    computed_manifest_hash: Optional[str] = None
+    numerical_parity_verified: bool
+    classification_parity_verified: bool
+    tolerance: float = 1e-12
+    max_numerical_diff: Optional[float] = None
+    representation_diffs: Dict[str, Any] = Field(default_factory=dict)
+    comparison_diffs: Dict[str, Any] = Field(default_factory=dict)
+    rsi_diffs: Dict[str, Any] = Field(default_factory=dict)
+    mismatches: List[str] = Field(default_factory=list)
+    error_message: Optional[str] = None
+    worker_pid: Optional[int] = None
+    duration_seconds: Optional[float] = None
+    replay_provenance_sha256: Optional[str] = None
+    expected_scientific_provenance_sha256: Optional[str] = None
+    replay_scientific_provenance_sha256: Optional[str] = None
+    scientific_provenance_verified: Optional[bool] = None
+    execution_lineage_sha256: Optional[str] = None
+    executed_at_utc: str
+
+
+class ReplayJobStatusResponse(BaseModel):
+    """Asynchronous replay verification job lifecycle and final verification payload."""
+    replay_id: str
+    experiment_id: str
+    status: Literal["QUEUED", "RUNNING", "CANCELLING", "VERIFIED", "NUMERICAL_MISMATCH", "FAILED", "CANCELLED"]
+    stage: str
+    stage_label: str
+    is_terminal: bool
+    worker_pid: Optional[int] = None
+    worker_create_time_ns: Optional[int] = None
+    supervisor_instance_id: Optional[str] = None
+    supervisor_pid: Optional[int] = None
+    supervisor_create_time_ns: Optional[int] = None
+    workspace_path: Optional[str] = None
+    started_at_utc: Optional[str] = None
+    updated_at_utc: Optional[str] = None
+    completed_at_utc: Optional[str] = None
+    elapsed_seconds: Optional[float] = None
+    cleanup_pending: bool = False
+    recovery_pending: bool = False
+    recovery_state: Optional[str] = None
+    error_message: Optional[str] = None
+    result: Optional[ReplayVerificationResponse] = None
+
+
+# ---------------------------------------------------------------------------
+# Evidence Configuration & Scientific Validation API Schemas (Implementation 01)
+# ---------------------------------------------------------------------------
+
+
+class BaselineInvestigationCreateRequest(BaseModel):
+    """Define an initial investigation and generate + register its baseline EvidenceConfigSpec."""
+
+    name: str = Field(default="Bay of Bengal Baseline Investigation", min_length=2, max_length=160)
+    description: Optional[str] = Field(default=None, max_length=1000)
+    research_question: str = Field(
+        default="Does Bay of Bengal SST warming trend remain stable across observational representations?",
+        min_length=5,
+        max_length=500,
+    )
+    start_date: str = Field(default="2021-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
+    lat_min: float = Field(default=5.0, ge=-90.0, le=90.0)
+    lat_max: float = Field(default=15.0, ge=-90.0, le=90.0)
+    lon_min: float = Field(default=80.0, ge=-180.0, le=360.0)
+    lon_max: float = Field(default=90.0, ge=-180.0, le=360.0)
+    temporal_resolution: Literal["daily", "weekly", "monthly"] = "daily"
+    spatial_resolution: float = Field(default=0.25, gt=0.0)
+    geographic_mask: str = Field(default="NOAA official landsea mask", min_length=2, max_length=120)
+    min_valid_fraction: float = Field(default=0.50, gt=0.0, le=1.0)
+    config_id: Optional[str] = Field(default=None, max_length=120)
+    is_synthetic: bool = False
+
+
+class EvidenceConfigValidateRequest(BaseModel):
+    """Validate a proposed EvidenceConfigSpec against dataset capabilities and optional parent baseline."""
+
+    config: EvidenceConfigSpec
+    baseline_config_id: Optional[str] = None
+    baseline_version: Optional[int] = None
+    research_question: Optional[str] = None
+    is_synthetic: bool = False
+    record_history: bool = True
+
+
+class EvidenceConfigRegisterRequest(BaseModel):
+    """Validate and register an immutable version of an EvidenceConfigSpec."""
+
+    config: EvidenceConfigSpec
+    role: Literal["baseline", "alternative", "standalone"] = "standalone"
+    parent_baseline_id: Optional[str] = None
+    parent_baseline_version: Optional[int] = None
+    research_question: Optional[str] = None
+    transformation_metadata: Dict[str, Any] = Field(default_factory=dict)
+    is_synthetic: bool = False
+    require_executable: bool = True
+
+
+class EvidenceConfigCompareRequest(BaseModel):
+    """Compare two registered evidence configurations canonically."""
+
+    baseline_config_id: str
+    candidate_config_id: str
+    baseline_version: Optional[int] = None
+    candidate_version: Optional[int] = None
+
+
+class EvidenceExperimentSubmitRequest(BaseModel):
+    """Create and enqueue a stability experiment directly from validated registered evidence configurations."""
+
+    name: str = Field(default="Registered Evidence Stability Experiment", min_length=3, max_length=120)
+    description: Optional[str] = Field(default=None, max_length=1000)
+    research_question: Optional[str] = Field(default=None, max_length=500)
+    baseline_config_id: str = Field(..., min_length=2, max_length=120)
+    alternative_config_ids: List[str] = Field(..., min_length=1)
+    analysis_spec: Optional[AnalysisSpecificationInput] = Field(default_factory=AnalysisSpecificationInput)
+    global_seed: int = Field(default=42, ge=0)
+    use_fast_synthetic: bool = False
+
+
+class EvidenceConfigDetailResponse(BaseModel):
+    """Detailed view of a registered configuration, its versions, and validation audit history."""
+
+    configuration: RegisteredEvidenceConfig
+    versions: List[RegisteredEvidenceConfig] = Field(default_factory=list)
+    validation_history: List[EvidenceValidationResult] = Field(default_factory=list)
+
+
+class ExperimentEvidenceLinkResponse(BaseModel):
+    """Recorded linkage between an experiment representation and its registered EvidenceConfigSpec."""
+
+    rep_id: str
+    config_id: str
+    config_version: int
+    config_hash: str
+    role: str
+    validation_id: Optional[str] = None
+    linked_at_utc: str
+
+
+# ---------------------------------------------------------------------------
+# Multidimensional Representation Generation API Schemas (Implementation 02)
+# ---------------------------------------------------------------------------
+
+
+class RepresentationGenerateRequest(BaseModel):
+    """Generate and validate multidimensional alternative configurations anchored to a baseline."""
+
+    baseline_config_id: Optional[str] = Field(
+        default=None,
+        description="Registered baseline EvidenceConfigSpec ID (optional if baseline spec is supplied inline)",
+    )
+    baseline: Optional[BaselineInvestigationCreateRequest] = Field(
+        default=None,
+        description="Inline baseline investigation parameters when no prior baseline_config_id is registered",
+    )
+    protocol: GenerationProtocolRequest = Field(default_factory=GenerationProtocolRequest)
+    is_synthetic: bool = False
+    register_accepted: bool = False
+
+
+class TransformationReplayRequest(BaseModel):
+    """Replay a recorded gridded transformation against baseline and target configs."""
+
+    baseline_config_id: str
+    target_config_id: str
+    use_fast_synthetic: bool = False
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    lat_min: float = 5.0
+    lat_max: float = 15.0
+    lon_min: float = 80.0
+    lon_max: float = 90.0
+
+
+# ---------------------------------------------------------------------------
+# Controlled Investigation Orchestration API Schemas (Implementation 03)
+# ---------------------------------------------------------------------------
+
+
+class ControlledInvestigationCreateRequest(BaseModel):
+    """Launch a controlled stability investigation across validated EvidenceConfigSpecs."""
+
+    name: str = Field(min_length=1, max_length=200)
+    baseline_config_id: str = Field(min_length=1)
+    alternative_config_ids: List[str] = Field(default_factory=list)
+    execution_mode: Literal["sequential", "parallel"] = "sequential"
+    max_workers: int = Field(default=2, ge=1, le=8)
+    max_retries: int = Field(default=0, ge=0, le=3)
+    max_runs: int = Field(default=24, ge=1, le=100)
+    max_cell_timesteps: int = Field(default=50_000_000, ge=1000)
+    continue_on_error: bool = True
+    analysis_spec: Optional[AnalysisSpecificationInput] = None
+    global_seed: int = 42
+    use_fast_synthetic: bool = False
+    run_sync: bool = False
+
+
+

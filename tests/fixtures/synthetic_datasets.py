@@ -1,0 +1,248 @@
+"""
+Deterministic synthetic dataset generators for OceanX V2 testing.
+Simulates NOAA OISST v2.1 structure, coordinates, variables, and land masks.
+Vectorized for sub-millisecond execution.
+"""
+
+from datetime import datetime
+from pathlib import Path
+from typing import Optional, Tuple
+import numpy as np
+import pandas as pd
+import xarray as xr
+
+
+def create_synthetic_oisst_dataset(
+    start_date: str = "2021-01-01",
+    num_days: int = 2,
+    lat_range: Tuple[float, float] = (5.125, 14.875),
+    lon_range: Tuple[float, float] = (80.125, 89.875),
+    res: float = 0.25,
+    ascending_lat: bool = True,
+    mean_sst: float = 28.0,
+    include_land_cells: bool = True,
+    corrupt_units: bool = False,
+    substitute_anomaly: bool = False,
+    corrupt_res: bool = False,
+    time_varying_ocean_missing: bool = False,
+) -> xr.Dataset:
+    """
+    Create a deterministic synthetic OISST v2.1 xarray Dataset.
+    """
+    # Coordinates
+    times = pd.date_range(start=start_date, periods=num_days, freq="D")
+    
+    num_lats = int(round((lat_range[1] - lat_range[0]) / res)) + 1
+    if corrupt_res:
+        # Create 0.50° grid spacing instead of 0.25°
+        num_lats_corrupt = max(3, num_lats // 2)
+        lats = np.linspace(lat_range[0], lat_range[1], num_lats_corrupt, dtype=np.float32)
+    else:
+        lats = np.linspace(lat_range[0], lat_range[1], num_lats, dtype=np.float32)
+
+    if not ascending_lat:
+        lats = lats[::-1]
+
+    num_lons = int(round((lon_range[1] - lon_range[0]) / res)) + 1
+    lons = np.linspace(lon_range[0], lon_range[1], num_lons, dtype=np.float32)
+
+    zlev = np.array([0.0], dtype=np.float32)
+
+    # Data array shape: (time, zlev, lat, lon)
+    shape = (len(times), len(zlev), len(lats), len(lons))
+
+    # Deterministic pseudo-random generator
+    rng = np.random.default_rng(seed=42)
+
+    # Base SST field: latitude temperature gradient + small noise
+    lat_2d = np.abs(lats[:, np.newaxis])
+    base_sst = mean_sst - 0.25 * lat_2d + rng.normal(0, 0.2, size=(len(lats), len(lons)))
+    
+    # Expand to 4D
+    sst_data = np.broadcast_to(base_sst[np.newaxis, np.newaxis, :, :], shape).copy()
+
+    # If substituting anomaly, values are near 0.0 (-1.5 to +1.5)
+    if substitute_anomaly:
+        sst_data = rng.normal(0.0, 0.5, size=shape).astype(np.float32)
+
+    # Vectorized permanent land mask
+    lat_mesh, lon_mesh = np.meshgrid(lats, lons, indexing="ij")
+    if include_land_cells:
+        land_patch = (lat_mesh >= 7.0) & (lat_mesh <= 9.0) & (lon_mesh >= 80.0) & (lon_mesh <= 81.5)
+        sst_data[:, :, land_patch] = np.nan
+
+    # Vectorized time-varying missing observations over ocean cells (day 1 only)
+    if time_varying_ocean_missing and len(times) > 1:
+        cloud_patch = (lat_mesh >= 12.0) & (lat_mesh <= 13.0) & (lon_mesh >= 85.0) & (lon_mesh <= 86.0)
+        sst_data[1, :, cloud_patch] = np.nan  # NaN on day 1, finite on day 0
+
+    # Anomaly, error, and ice fields
+    anom_data = rng.normal(0.0, 0.4, size=shape).astype(np.float32)
+    err_data = np.full(shape, 0.25, dtype=np.float32)
+    ice_data = np.zeros(shape, dtype=np.float32)
+
+    # Mask land in all variables
+    land_mask = np.isnan(sst_data)
+    anom_data[land_mask] = np.nan
+    err_data[land_mask] = np.nan
+    ice_data[land_mask] = np.nan
+
+    coords = {
+        "time": times,
+        "zlev": zlev,
+        "lat": lats,
+        "lon": lons,
+    }
+
+    units_val = "Fahrenheit" if corrupt_units else "Celsius"
+
+    data_vars = {
+        "sst": (("time", "zlev", "lat", "lon"), sst_data.astype(np.float32), {
+            "long_name": "Daily sea surface temperature",
+            "units": units_val,
+            "valid_min": -300,
+            "valid_max": 4500,
+        }),
+        "anom": (("time", "zlev", "lat", "lon"), anom_data, {
+            "long_name": "Daily sea surface temperature anomalies",
+            "units": "Celsius",
+            "valid_min": -1200,
+            "valid_max": 1200,
+        }),
+        "err": (("time", "zlev", "lat", "lon"), err_data, {
+            "long_name": "Estimated error standard deviation of analysed_sst",
+            "units": "Celsius",
+            "valid_min": 0,
+            "valid_max": 1000,
+        }),
+        "ice": (("time", "zlev", "lat", "lon"), ice_data, {
+            "long_name": "Sea ice concentration",
+            "units": "%",
+            "valid_min": 0,
+            "valid_max": 100,
+        }),
+    }
+
+    attrs = {
+        "Conventions": "CF-1.6, ACDD-1.3",
+        "title": "Synthetic NOAA/NCEI 1/4 Degree Daily Optimum Interpolation SST v2.1",
+        "id": f"synthetic-oisst-{start_date}.nc",
+        "institution": "OceanX Testing Framework",
+        "is_synthetic": 1,
+        "data_source": "Synthetic Benchmark (Deterministic Model)",
+        "n_expected_observations": num_days,
+        "n_available_observations": num_days,
+        "n_missing_observations": 0,
+    }
+
+    return xr.Dataset(data_vars=data_vars, coords=coords, attrs=attrs)
+
+
+def create_synthetic_harmonic_dataset(
+    start_date: str = "2021-01-01",
+    num_years: float = 3.0,
+    beta_0: float = 28.5,
+    beta_1: float = 0.35,
+    beta_2: float = 1.20,
+    beta_3: float = 0.80,
+    noise_std: float = 0.0,
+    lat_range: Tuple[float, float] = (5.125, 14.875),
+    lon_range: Tuple[float, float] = (80.125, 89.875),
+    res: float = 0.25,
+    include_land: bool = True,
+    include_transient_gaps: bool = False,
+    seed: int = 42,
+) -> Tuple[xr.Dataset, dict]:
+    """
+    Generate synthetic SST dataset with known ground-truth harmonic parameters.
+
+    y(t) = beta_0 + beta_1 * t + beta_2 * cos(2*pi*t) + beta_3 * sin(2*pi*t) + noise
+
+    Returns:
+    --------
+    Tuple[xr.Dataset, dict]:
+        (synthetic_dataset, ground_truth_parameters)
+    """
+    num_days = int(round(num_years * 365.25))
+    times = pd.date_range(start=start_date, periods=num_days, freq="D")
+    N = len(times)
+
+    num_lats = int(round((lat_range[1] - lat_range[0]) / res)) + 1
+    lats = np.linspace(lat_range[0], lat_range[1], num_lats, dtype=np.float32)
+
+    num_lons = int(round((lon_range[1] - lon_range[0]) / res)) + 1
+    lons = np.linspace(lon_range[0], lon_range[1], num_lons, dtype=np.float32)
+
+    # Time coordinate in fractional solar years
+    t = np.arange(N, dtype=np.float64) / 365.25
+    omega = 2.0 * np.pi
+
+    # Base harmonic series (1D time)
+    base_signal = (
+        beta_0
+        + beta_1 * t
+        + beta_2 * np.cos(omega * t)
+        + beta_3 * np.sin(omega * t)
+    )
+
+    rng = np.random.default_rng(seed=seed)
+
+    # Broadcast to 3D: (time, lat, lon)
+    shape = (N, len(lats), len(lons))
+    sst_data = np.broadcast_to(base_signal[:, np.newaxis, np.newaxis], shape).copy()
+
+    if noise_std > 0.0:
+        noise = rng.normal(0.0, noise_std, size=shape)
+        sst_data += noise
+
+    # Add land mask if requested
+    lat_mesh, lon_mesh = np.meshgrid(lats, lons, indexing="ij")
+    if include_land:
+        land_patch = (lat_mesh >= 7.0) & (lat_mesh <= 9.0) & (lon_mesh >= 80.0) & (lon_mesh <= 81.5)
+        sst_data[:, land_patch] = np.nan
+
+    # Add transient missing observations if requested
+    if include_transient_gaps and N > 10:
+        # e.g., missing 5 days on an ocean cell
+        ocean_lat_idx = len(lats) // 2
+        ocean_lon_idx = len(lons) // 2
+        sst_data[5:10, ocean_lat_idx, ocean_lon_idx] = np.nan
+
+    amplitude = np.sqrt(beta_2**2 + beta_3**2)
+    phase_rad = np.arctan2(beta_3, beta_2)
+    t_annual = (phase_rad / (2.0 * np.pi)) % 1.0
+    day_of_peak = (t_annual * 365.25) + 1.0
+
+    ground_truth = {
+        "beta_0": beta_0,
+        "beta_1": beta_1,
+        "beta_2": beta_2,
+        "beta_3": beta_3,
+        "amplitude": float(amplitude),
+        "phase_radians": float(phase_rad),
+        "day_of_peak": float(day_of_peak),
+        "period_days": 365.25,
+        "start_date": start_date,
+        "num_days": N,
+    }
+
+    ds = xr.Dataset(
+        data_vars={
+            "sst": (("time", "lat", "lon"), sst_data.astype(np.float32), {
+                "long_name": "Sea surface temperature",
+                "units": "Celsius",
+            }),
+        },
+        coords={
+            "time": times,
+            "lat": lats,
+            "lon": lons,
+        },
+        attrs={
+            "title": "Synthetic Harmonic Benchmark Dataset",
+            "ground_truth_model": "HarmonicRegression",
+        },
+    )
+
+    return ds, ground_truth
+

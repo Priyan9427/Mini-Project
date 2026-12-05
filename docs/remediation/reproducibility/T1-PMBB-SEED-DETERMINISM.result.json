@@ -1,0 +1,204 @@
+{
+  "benchmark_id": "T1-PMBB-SEED-DETERMINISM",
+  "criteria_results": [
+    {
+      "actual": true,
+      "criterion_id": "delta_exact_repeat",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Deterministic algorithm at fixed seed; exact equality is defensible.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "se_exact_repeat",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Same seeded bootstrap indices and fits.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "method_identity",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Provenance must not drift between replays.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "seed_changes_draws",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Guards against a hard-coded or ignored seed.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "se_positive",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Zero/negative SE would make TOST undefined.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.133226,
+    "executed_at_utc": "2026-12-02T15:31:59.869293+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "delta_trend": 2.8151169497100947e-06,
+    "different_seed_changes_bootstrap_draws": true,
+    "method": "Paired Moving Block Bootstrap (PMBB)",
+    "n_replications": 32,
+    "paired_se": 0.002197961302406699,
+    "paired_se_positive": true,
+    "same_seed_delta_equal": true,
+    "same_seed_method_equal": true,
+    "same_seed_paired_se_equal": true
+  },
+  "reproducibility_class": "REGENERATED_END_TO_END",
+  "reproducibility_fingerprint": "42fa8438410083e641f11b58d67277dad898791f35e68d9986d0d4bcf1e1a053",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": 42,
+  "spec": {
+    "benchmark_id": "T1-PMBB-SEED-DETERMINISM",
+    "criteria": [
+      {
+        "criterion_id": "delta_exact_repeat",
+        "description": "Delta is bit-identical across runs.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "same_seed_delta_equal",
+        "rationale": "Deterministic algorithm at fixed seed; exact equality is defensible.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "se_exact_repeat",
+        "description": "Paired SE is bit-identical across runs.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "same_seed_paired_se_equal",
+        "rationale": "Same seeded bootstrap indices and fits.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "method_identity",
+        "description": "Method label is preserved.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "same_seed_method_equal",
+        "rationale": "Provenance must not drift between replays.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "seed_changes_draws",
+        "description": "A different seed changes the bootstrap draws.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "different_seed_changes_bootstrap_draws",
+        "rationale": "Guards against a hard-coded or ignored seed.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "se_positive",
+        "description": "Paired SE is strictly positive.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "paired_se_positive",
+        "rationale": "Zero/negative SE would make TOST undefined.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "AR(1) synthetic series (rho=0.4, sigma=0.3), 540 daily points, seed 7.",
+    "data_kind": "synthetic",
+    "expected_behavior": "Same seed -> identical delta and SE; different seed -> different draws.",
+    "hypothesis": "With a fixed seed and block length, PMBB output is bit-reproducible.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify identical seeds reproduce PMBB estimates exactly.",
+    "representation_config": "REP_0 vs REP_3 same-cadence daily.",
+    "reproducibility_class": "REGENERATED_END_TO_END",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "540 paired daily observations",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "block_length": 14,
+      "n_replications": 32,
+      "seed": 42
+    },
+    "seed": 42,
+    "statistical_method": "compute_paired_trend_inference (PMBB, 32 replications, block=14)",
+    "tier": "tier_1_fast_regression",
+    "title": "Paired moving block bootstrap seed determinism"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "Paired moving block bootstrap seed determinism",
+  "validation_status": "PASSED"
+}

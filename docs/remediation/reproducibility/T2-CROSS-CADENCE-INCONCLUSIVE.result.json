@@ -1,0 +1,209 @@
+{
+  "benchmark_id": "T2-CROSS-CADENCE-INCONCLUSIVE",
+  "criteria_results": [
+    {
+      "actual": "independent",
+      "criterion_id": "independent_se_selected",
+      "detail": "actual='independent' expected='independent' (exact)",
+      "expected": "independent",
+      "passed": true,
+      "rationale": "No contemporaneous pairing across cadences.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "INCONCLUSIVE",
+      "criterion_id": "status_inconclusive",
+      "detail": "actual='INCONCLUSIVE' expected='INCONCLUSIVE' (exact)",
+      "expected": "INCONCLUSIVE",
+      "passed": true,
+      "rationale": "Evidence is insufficient, not unstable.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.022419797892313034,
+      "criterion_id": "ci_breaches_upper",
+      "detail": "actual=0.0224197978923; acceptance interval [0.01, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Demonstrates the precision limitation directly.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": -0.022345126120483574,
+      "criterion_id": "ci_breaches_lower",
+      "detail": "actual=-0.0223451261205; acceptance interval [-inf, -0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Symmetric imprecision.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": 0.013607570691795452,
+      "criterion_id": "independent_se_positive",
+      "detail": "actual=0.0136075706918; acceptance interval [1e-09, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "A degenerate SE would invalidate the inference.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.110601,
+    "executed_at_utc": "2026-12-02T15:31:59.841551+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "ci90_lower": -0.022345126120483574,
+    "ci90_upper": 0.022419797892313034,
+    "delta_trend": 3.7335885914729916e-05,
+    "independent_se_diff": 0.013607570691795452,
+    "method": "Multi-scale Cadence MBB (Quantile-Synchronized Approximation)",
+    "n_alternative": 261,
+    "n_baseline": 1826,
+    "paired_se": 0.005720408514426566,
+    "random_seed": 42,
+    "selected_uncertainty_method": "independent",
+    "status": "INCONCLUSIVE",
+    "tost_p_value": 0.23204117262192686,
+    "trend_alternative": 0.06841518586159222,
+    "trend_baseline": 0.06837784997567749
+  },
+  "reproducibility_class": "REGENERATED_END_TO_END",
+  "reproducibility_fingerprint": "0d77201fa8b2f3312bec39176e743fe0a5f95b85d51541d6f5a50f79e6335ddc",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": 42,
+  "spec": {
+    "benchmark_id": "T2-CROSS-CADENCE-INCONCLUSIVE",
+    "criteria": [
+      {
+        "criterion_id": "independent_se_selected",
+        "description": "Cross-cadence routes to independent SE.",
+        "expected": "independent",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "selected_uncertainty_method",
+        "rationale": "No contemporaneous pairing across cadences.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "status_inconclusive",
+        "description": "Decision is INCONCLUSIVE.",
+        "expected": "INCONCLUSIVE",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "status",
+        "rationale": "Evidence is insufficient, not unstable.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "ci_breaches_upper",
+        "description": "90% upper bound exceeds +PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": 0.01,
+        "metric_path": "ci90_upper",
+        "rationale": "Demonstrates the precision limitation directly.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      },
+      {
+        "criterion_id": "ci_breaches_lower",
+        "description": "90% lower bound is below -PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "ci90_lower",
+        "rationale": "Symmetric imprecision.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": -0.01
+      },
+      {
+        "criterion_id": "independent_se_positive",
+        "description": "Independent SE is positive and finite.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": 1e-09,
+        "metric_path": "independent_se_diff",
+        "rationale": "A degenerate SE would invalidate the inference.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "5-year daily synthetic SST: 0.08 C/yr trend + annual harmonic + AR(1) noise, seed 42.",
+    "data_kind": "synthetic",
+    "expected_behavior": "independent SE selected; INCONCLUSIVE status; 90% CI exceeds PROT.",
+    "hypothesis": "Daily-vs-weekly comparisons route to the independent SE and remain INCONCLUSIVE.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Regenerate the Phase 7.3 core behavior through the production pipeline.",
+    "representation_config": "REP_0 daily vs REP_1 7-day mean aggregation.",
+    "reproducibility_class": "REGENERATED_END_TO_END",
+    "runtime_budget_seconds": 240.0,
+    "sample_size": "1826 daily baseline; ~261 weekly alternatives",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "alpha": 0.05,
+      "n_replications": 64,
+      "prot_threshold": 0.01
+    },
+    "seed": 42,
+    "statistical_method": "Multi-scale PMBB + classify_finding_stability(se_choice='auto')",
+    "tier": "tier_2_scientific_regression",
+    "title": "Cross-cadence inference stays INCONCLUSIVE"
+  },
+  "tier": "tier_2_scientific_regression",
+  "title": "Cross-cadence inference stays INCONCLUSIVE",
+  "validation_status": "PASSED"
+}

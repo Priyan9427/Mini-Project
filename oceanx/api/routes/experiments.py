@@ -1,0 +1,382 @@
+"""
+Experiment execution and lifecycle management endpoints.
+Enforces multi-tenant data isolation and role-based access control (RBAC).
+"""
+
+import os
+from pathlib import Path
+import threading
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse
+from oceanx.api.schemas import (
+    ArtifactMetadataResponse,
+    ExperimentCreateRequest,
+    ExperimentCreateResponse,
+    ExperimentStatusResponse,
+    ExperimentSummaryResponse,
+    LifecycleEventResponse,
+    PaginatedExperimentHistoryResponse,
+    ReplayJobStatusResponse,
+    ReplayVerificationResponse,
+    WorkspaceSummaryResponse,
+)
+from oceanx.api.security.auth import (
+    Role,
+    TenantContext,
+    get_current_tenant,
+    require_role,
+)
+from oceanx.api.services.orchestration_service import OrchestrationService
+from oceanx.oceanx_engine.config.settings import get_artifact_dir, get_db_path
+from oceanx.oceanx_engine.orchestration.persistence import ArtifactIntegrityError
+
+router = APIRouter(prefix="/experiments", tags=["Experiments"])
+
+_shared_orchestration_service: OrchestrationService | None = None
+_shared_service_env_paths: tuple[str, str] | None = None
+_service_owned_by_lifespan: bool = False
+_shared_service_lock = threading.Lock()
+
+
+def _norm_path(p: Path) -> str:
+    return os.path.normcase(str(Path(p).resolve()))
+
+
+def get_orchestration_service() -> OrchestrationService:
+    global _shared_orchestration_service, _shared_service_env_paths
+    target_db = _norm_path(get_db_path())
+    target_art = _norm_path(get_artifact_dir())
+    with _shared_service_lock:
+        if _shared_orchestration_service is not None and not getattr(_shared_orchestration_service, "_is_shut_down", False):
+            if (
+                not _service_owned_by_lifespan
+                and _shared_service_env_paths is not None
+                and _shared_service_env_paths != (target_db, target_art)
+            ):
+                _shared_orchestration_service.shutdown(wait=True)
+                _shared_orchestration_service = None
+                _shared_service_env_paths = None
+
+        if _shared_orchestration_service is None or getattr(_shared_orchestration_service, "_is_shut_down", False):
+            _shared_orchestration_service = OrchestrationService()
+            _shared_service_env_paths = (
+                _norm_path(_shared_orchestration_service.db.db_path),
+                _norm_path(_shared_orchestration_service.artifact_dir),
+            )
+        return _shared_orchestration_service
+
+
+def reset_orchestration_service() -> None:
+    """Shut down and clear any shared OrchestrationService singleton."""
+    global _shared_orchestration_service, _shared_service_env_paths, _service_owned_by_lifespan
+    with _shared_service_lock:
+        if _shared_orchestration_service is not None:
+            _shared_orchestration_service.shutdown(wait=True)
+            _shared_orchestration_service = None
+        _shared_service_env_paths = None
+        _service_owned_by_lifespan = False
+
+
+@router.post("", response_model=ExperimentCreateResponse, status_code=202, summary="Create and enqueue an experiment")
+def create_experiment(
+    req: ExperimentCreateRequest,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ExperimentCreateResponse:
+    """
+    Enqueue a new experiment across all five representations bound to the caller's tenant.
+    Executes in a background thread without blocking HTTP request handlers.
+    """
+    return service.submit_experiment(req, tenant_id=tenant.tenant_id)
+
+
+@router.get("", response_model=List[ExperimentSummaryResponse], summary="List all experiments")
+def list_experiments(
+    limit: int = Query(default=50, ge=1, le=200),
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[ExperimentSummaryResponse]:
+    """Retrieve historical and active experiments for the calling tenant from SQLite WAL persistence."""
+    return service.list_experiments(limit=limit, tenant_id=tenant.tenant_id)
+
+
+@router.get("/workspace-summary", response_model=WorkspaceSummaryResponse, summary="Workspace dataset, lifecycle, and scientific overview")
+def get_workspace_summary(
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> WorkspaceSummaryResponse:
+    """Return authoritative workspace metrics spanning dataset quality, lifecycle counts, and latest scientific findings."""
+    return service.get_workspace_summary(tenant_id=tenant.tenant_id)
+
+
+@router.get("/history", response_model=PaginatedExperimentHistoryResponse, summary="Search, filter, sort, and paginate experiment history")
+def list_experiment_history(
+    limit: int = Query(default=25, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    search: Optional[str] = Query(default=None),
+    status: Optional[str] = Query(default=None),
+    stability: Optional[str] = Query(default=None),
+    dataset_mode: Optional[str] = Query(default=None, pattern="^(empirical|synthetic|ALL)?$"),
+    date_from: Optional[str] = Query(default=None),
+    date_to: Optional[str] = Query(default=None),
+    sort_by: str = Query(default="created_at_utc", pattern="^(created_at_utc|name|status|duration_seconds)$"),
+    sort_dir: str = Query(default="desc", pattern="^(asc|desc)$"),
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> PaginatedExperimentHistoryResponse:
+    """Return enriched historical experiment records with search, filtering, sorting, and pagination."""
+    return service.list_experiments_history(
+        tenant_id=tenant.tenant_id,
+        limit=limit,
+        offset=offset,
+        search=search,
+        status=status,
+        stability=stability,
+        dataset_mode=dataset_mode,
+        date_from=date_from,
+        date_to=date_to,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
+    )
+
+
+@router.get("/{experiment_id}", response_model=ExperimentSummaryResponse, summary="Retrieve experiment summary")
+def get_experiment(
+    experiment_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ExperimentSummaryResponse:
+    """Retrieve summary metadata and status for a single experiment within the caller's tenant."""
+    try:
+        return service.get_experiment_summary(experiment_id, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.post("/{experiment_id}/cancel", summary="Cancel an active or queued experiment")
+def cancel_experiment(
+    experiment_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> Dict[str, Any]:
+    """Request cooperative cancellation of an active experiment owned by the caller's tenant."""
+    try:
+        return service.cancel_experiment(experiment_id, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.get("/{experiment_id}/status", response_model=ExperimentStatusResponse, summary="Query live status and progress")
+def get_experiment_status(
+    experiment_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ExperimentStatusResponse:
+    """Query live execution status, representation counts, and latest event for a tenant's experiment."""
+    try:
+        return service.get_experiment_status(experiment_id, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.get("/{experiment_id}/events", response_model=List[LifecycleEventResponse], summary="Retrieve lifecycle event timeline")
+def get_experiment_events(
+    experiment_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[LifecycleEventResponse]:
+    """Retrieve chronological audit timeline of lifecycle state transitions for a tenant's experiment."""
+    try:
+        return service.get_lifecycle_events(experiment_id, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.get("/{experiment_id}/artifacts", response_model=List[ArtifactMetadataResponse], summary="List experiment artifacts")
+def list_experiment_artifacts(
+    experiment_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[ArtifactMetadataResponse]:
+    """List tenant-owned artifacts and checksums for an experiment without exposing filesystem paths."""
+    try:
+        return service.list_artifacts(experiment_id, tenant_id=tenant.tenant_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.get(
+    "/{experiment_id}/artifacts/{artifact_id}/download",
+    summary="Download experiment artifact securely",
+)
+def download_experiment_artifact(
+    experiment_id: str,
+    artifact_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> FileResponse:
+    """Stream an authenticated tenant-owned artifact after strict traversal and symlink checks."""
+    try:
+        info, resolved_path = service.resolve_artifact_download(
+            exp_id=experiment_id,
+            artifact_id=artifact_id,
+            tenant_id=tenant.tenant_id,
+        )
+    except ArtifactIntegrityError:
+        raise HTTPException(
+            status_code=500,
+            detail="Artifact integrity verification failed: stored checksum mismatch.",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except PermissionError:
+        raise HTTPException(status_code=403, detail="Artifact access forbidden.")
+    except (KeyError, FileNotFoundError):
+        raise HTTPException(status_code=404, detail=f"Artifact '{artifact_id}' not found.")
+
+    safe_name = "".join(c for c in info.filename if c.isalnum() or c in ".-_")[:120] or "artifact.bin"
+    return FileResponse(
+        path=str(resolved_path),
+        media_type=info.content_type,
+        filename=safe_name,
+        headers={
+            "X-Artifact-SHA256": info.sha256_checksum,
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@router.post(
+    "/{experiment_id}/replay",
+    response_model=ReplayVerificationResponse,
+    summary="Re-execute and cryptographically verify experiment reproducibility",
+)
+def replay_experiment(
+    experiment_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ReplayVerificationResponse:
+    """
+    Re-execute an experiment from its stored manifest in an isolated worker process,
+    verify RFC 8785 manifest hash integrity, and verify numerical parity within 1e-12.
+    """
+    try:
+        return service.replay_experiment(
+            exp_id=experiment_id,
+            tenant_id=tenant.tenant_id,
+            actor_user_id=tenant.user_id,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+def _redact_replay_job_for_api(job: ReplayJobStatusResponse) -> ReplayJobStatusResponse:
+    """Strip internal server filesystem paths before serializing replay job status externally."""
+    if job.workspace_path is None:
+        return job
+    return job.model_copy(update={"workspace_path": None})
+
+
+@router.post(
+    "/{experiment_id}/replay/jobs",
+    response_model=ReplayJobStatusResponse,
+    status_code=202,
+    summary="Start asynchronous replay verification job",
+)
+def start_replay_job(
+    experiment_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ReplayJobStatusResponse:
+    """Enqueue isolated replay execution and return immediately with pollable replay_id."""
+    try:
+        return _redact_replay_job_for_api(
+            service.start_replay_job(
+                exp_id=experiment_id,
+                tenant_id=tenant.tenant_id,
+                actor_user_id=tenant.user_id,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+
+@router.get(
+    "/{experiment_id}/replay/jobs/{replay_id}",
+    response_model=ReplayJobStatusResponse,
+    summary="Poll asynchronous replay verification job status",
+)
+def get_replay_job_status(
+    experiment_id: str,
+    replay_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ReplayJobStatusResponse:
+    """Retrieve live or completed status of an experiment replay verification job."""
+    try:
+        return _redact_replay_job_for_api(
+            service.get_replay_job_status(
+                exp_id=experiment_id,
+                replay_id=replay_id,
+                tenant_id=tenant.tenant_id,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Replay job '{replay_id}' not found.")
+
+
+@router.post(
+    "/{experiment_id}/replay/jobs/{replay_id}/cancel",
+    response_model=ReplayJobStatusResponse,
+    summary="Cancel an active asynchronous replay job",
+)
+def cancel_replay_job(
+    experiment_id: str,
+    replay_id: str,
+    tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ReplayJobStatusResponse:
+    """Request safe termination of an active replay verification job."""
+    try:
+        return _redact_replay_job_for_api(
+            service.cancel_replay_job(
+                exp_id=experiment_id,
+                replay_id=replay_id,
+                tenant_id=tenant.tenant_id,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Replay job '{replay_id}' not found.")
+
+
+@router.get(
+    "/{experiment_id}/replays",
+    response_model=List[ReplayJobStatusResponse],
+    summary="List replay verification history for an experiment",
+)
+def list_replay_jobs(
+    experiment_id: str,
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> List[ReplayJobStatusResponse]:
+    """List tenant-isolated replay jobs and terminal parity results for browser-refresh recovery."""
+    try:
+        return [
+            _redact_replay_job_for_api(item)
+            for item in service.list_replay_jobs(exp_id=experiment_id, tenant_id=tenant.tenant_id)
+        ]
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")

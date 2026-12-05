@@ -1,0 +1,64 @@
+{
+  "dataset_ingest_time_seconds": 0.0634,
+  "dataset_grid_shape": [
+    1826,
+    1,
+    40,
+    40
+  ],
+  "representation_timings_seconds": {
+    "REP_0_regional_daily": 0.1268,
+    "REP_1_weekly_aggregation": 1.9942,
+    "REP_2_monthly_aggregation": 0.5168,
+    "REP_3_spatial_0_50_coarsening": 0.3826,
+    "REP_4_spatial_1_00_coarsening": 0.2798,
+    "total_construction_time": 3.3001
+  },
+  "statistical_timings_seconds": {
+    "harmonic_regression_1d": 0.001591,
+    "hac_inference_daily": 0.004,
+    "moving_block_bootstrap_b100": 0.346
+  },
+  "end_to_end_pipeline": {
+    "sequential_duration_seconds": 15.03,
+    "parallel_duration_seconds": 19.7,
+    "speedup_factor": 0.76,
+    "bootstrap_replications": 50
+  },
+  "memory_profiling_mb": {
+    "current_memory_mb": 97.66,
+    "peak_memory_mb": 508.44
+  },
+  "api_latencies": {
+    "GET /api/v1/health": {
+      "mean_ms": 36.38,
+      "p95_ms": 102.14,
+      "status_code": 200
+    },
+    "GET /api/v1/dataset/info": {
+      "mean_ms": 12.77,
+      "p95_ms": 16.4,
+      "status_code": 200
+    },
+    "GET /api/v1/dataset/coverage": {
+      "mean_ms": 20.45,
+      "p95_ms": 22.2,
+      "status_code": 200
+    },
+    "GET /api/v1/dataset/grid-sample": {
+      "mean_ms": 16.46,
+      "p95_ms": 17.89,
+      "status_code": 200
+    },
+    "GET /api/v1/representations": {
+      "mean_ms": 14.82,
+      "p95_ms": 16.12,
+      "status_code": 200
+    },
+    "GET /api/v1/experiments": {
+      "mean_ms": 23.55,
+      "p95_ms": 50.8,
+      "status_code": 200
+    }
+  }
+}

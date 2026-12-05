@@ -1,0 +1,236 @@
+{
+  "benchmark_id": "T2-PHASE7.3-DECISION-REGEN",
+  "criteria_results": [
+    {
+      "actual": 22,
+      "criterion_id": "all_experiments_available",
+      "detail": "actual=22 expected=22 (exact)",
+      "expected": 22,
+      "passed": true,
+      "rationale": "Committed experiment count is fixed.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 21,
+      "criterion_id": "all_finite_experiments_recomputed",
+      "detail": "actual=21 expected=21 (exact)",
+      "expected": 21,
+      "passed": true,
+      "rationale": "One committed experiment has non-finite delta/se and is excluded.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 1,
+      "criterion_id": "non_finite_excluded_honestly",
+      "detail": "actual=1 expected=1 (exact)",
+      "expected": 1,
+      "passed": true,
+      "rationale": "Transparency about the non-finite committed record.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0,
+      "criterion_id": "zero_status_mismatch",
+      "detail": "actual=0 expected=0 (exact)",
+      "expected": 0,
+      "passed": true,
+      "rationale": "Same production decision function on the same inputs.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.0,
+      "criterion_id": "ci_deviation_bounded",
+      "detail": "actual=0.0 expected=0.0 |deviation|=0 <= abs_tol=1e-09",
+      "expected": 0.0,
+      "passed": true,
+      "rationale": "Closed-form CI; only association-order float noise.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.0,
+      "criterion_id": "p_deviation_bounded",
+      "detail": "actual=0.0 expected=0.0 |deviation|=0 <= abs_tol=1e-09",
+      "expected": 0.0,
+      "passed": true,
+      "rationale": "Same closed-form statistic.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    }
+  ],
+  "data_kind": "real",
+  "execution_metadata": {
+    "duration_seconds": 0.013842,
+    "executed_at_utc": "2026-12-02T15:32:01.513610+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "committed_summary_counts": {
+      "inconclusive_count": 18,
+      "physically_unsupported_count": 1,
+      "reversal_count": 0,
+      "stable_count": 3,
+      "total_experiments": 22,
+      "unstable_count": 0
+    },
+    "regenerated": {
+      "experiments_available": 22,
+      "experiments_recomputed": 21,
+      "experiments_skipped_non_finite": 1,
+      "max_ci90_95_abs_deviation": 0.0,
+      "max_tost_p_abs_deviation": 0.0,
+      "status_mismatch_count": 0,
+      "status_mismatches": []
+    },
+    "source_evidence": "docs\\remediation\\PHASE_7_3_EXPERIMENT_RESULTS.json"
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "9689f815342229f6d6bb0909876a3c2fe2f46933700e4417f6a3f2e5c7d8681a",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T2-PHASE7.3-DECISION-REGEN",
+    "criteria": [
+      {
+        "criterion_id": "all_experiments_available",
+        "description": "All 22 experiments are present.",
+        "expected": 22,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.experiments_available",
+        "rationale": "Committed experiment count is fixed.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "all_finite_experiments_recomputed",
+        "description": "21 finite experiments are recomputed.",
+        "expected": 21,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.experiments_recomputed",
+        "rationale": "One committed experiment has non-finite delta/se and is excluded.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "non_finite_excluded_honestly",
+        "description": "The excluded experiment is counted, not silently dropped.",
+        "expected": 1,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.experiments_skipped_non_finite",
+        "rationale": "Transparency about the non-finite committed record.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "zero_status_mismatch",
+        "description": "No classification differs.",
+        "expected": 0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.status_mismatch_count",
+        "rationale": "Same production decision function on the same inputs.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "ci_deviation_bounded",
+        "description": "CIs agree to 1e-9.",
+        "expected": 0.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.max_ci90_95_abs_deviation",
+        "rationale": "Closed-form CI; only association-order float noise.",
+        "required": true,
+        "tolerance": 1e-09,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "p_deviation_bounded",
+        "description": "TOST p-values agree to 1e-9.",
+        "expected": 0.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.max_tost_p_abs_deviation",
+        "rationale": "Same closed-form statistic.",
+        "required": true,
+        "tolerance": 1e-09,
+        "tolerance_kind": "absolute",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Committed per-experiment trend/SE estimates (real NOAA OISST upstream).",
+    "data_kind": "real",
+    "expected_behavior": "Zero status mismatches and negligible CI/p-value deviation.",
+    "hypothesis": "Committed Phase 7.3 decisions are exactly reproducible from stored effect sizes.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Recompute TOST and stability classification for all Phase 7.3 experiments.",
+    "representation_config": "Temporal, spatial, sampling, window, subdomain, depth, source composition.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 240.0,
+    "sample_size": "22 committed experiments",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "alpha": 0.05,
+      "prot_threshold": 0.01
+    },
+    "seed": null,
+    "statistical_method": "classify_finding_stability on committed delta/se_delta",
+    "tier": "tier_2_scientific_regression",
+    "title": "Phase 7.3 inference decision regeneration"
+  },
+  "tier": "tier_2_scientific_regression",
+  "title": "Phase 7.3 inference decision regeneration",
+  "validation_status": "PASSED"
+}

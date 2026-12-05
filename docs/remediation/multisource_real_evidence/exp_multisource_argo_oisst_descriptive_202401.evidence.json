@@ -1,0 +1,1244 @@
+{
+  "comparability_contract": {
+    "accepted_measurements": 294,
+    "annual_cycle_coverage_fraction": 0.08328,
+    "baseline_dataset_id": "noaa_oisst_v21_bob",
+    "baseline_depth_regime": "satellite foundation SST, nominal 0.2 m",
+    "blocking_requirements": [
+      "Observed support is 30.4 days (8.3% of the 365.25-day annual cycle required by Model A). The trend coefficient b1 is not separable from the annual harmonic."
+    ],
+    "comparison_dataset_id": "argo_b404b0150aa7",
+    "comparison_depth_regime": "in-situ near-surface 0-5 m (ARGO adjusted values, QC 1/2)",
+    "contract_id": "contract_argo_surface_vs_oisst_descriptive",
+    "depth_matching_tolerance": "ARGO 0-5 m vs OISST nominal 0.2 m foundation SST",
+    "equivalence_claimed": false,
+    "missing_data_policy": "no gap filling, no interpolation, no forward fill",
+    "observed_span_days": 30.418,
+    "permitted_modes": [
+      "Colocated Descriptive Point-vs-Grid Summary (Non-Inferential)"
+    ],
+    "qc_inclusion_policy": "ACCEPTED_DOCUMENTED only",
+    "required_span_days": 365.25,
+    "scientific_justification": "Both sources report sea-water temperature in degree_Celsius inside the ratified Bay of Bengal domain. The comparison is limited to same-day nearest-cell co-location of near-surface in-situ temperature against the OISST foundation-SST analysis, which is an approved non-inferential descriptive mode.",
+    "spatial_aggregation": "nearest 0.25-degree OISST cell centre within tolerance",
+    "spatial_matching_tolerance": "<= 25 km great-circle to cell centre",
+    "target_quantity": "sea water temperature",
+    "target_units": "degree_Celsius",
+    "temporal_aggregation": "same UTC calendar day (no interpolation)",
+    "time_matching_tolerance": "same UTC day",
+    "transformations": [],
+    "trend_estimand_verdict": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE",
+    "unique_dates": 23,
+    "unit_conversion": "identity (both degree_Celsius); non-Celsius pairs rejected"
+  },
+  "data_provenance_labels": {
+    "argo_surface": "REAL_OBSERVATION",
+    "colocated_pairs": "DERIVED_OR_HARMONIZED_OBSERVATION",
+    "noaa_oisst": "REAL_OBSERVATION",
+    "rama_2021": "REAL_OBSERVATION",
+    "rama_2024": "REAL_OBSERVATION"
+  },
+  "deterministic_payload_sha256": "c70948b5dedba71aee49ab377597e56807d52c9d1b10b372aa440a5027e09fb3",
+  "domain": {
+    "lat_max": 15.0,
+    "lat_min": 5.0,
+    "lon_max": 90.0,
+    "lon_min": 80.0
+  },
+  "execution_metadata": {
+    "generated_at_utc": "2026-12-02T16:12:47.103476+00:00",
+    "ingested_at_utc": {
+      "argo": "2026-12-02T16:12:29.614012+00:00",
+      "rama": {
+        "rama_492a38ce44cd": "2026-12-02T16:12:29.648969+00:00",
+        "rama_d8316ed2aa34": "2026-12-02T16:12:29.656847+00:00"
+      }
+    },
+    "note": "Wall-clock execution metadata is excluded from deterministic_payload_sha256 so that scientific replay is byte-stable."
+  },
+  "experiment_id": "exp_multisource_argo_oisst_descriptive_202401",
+  "experiment_kind": "Experiment D - cross-source descriptive agreement",
+  "generated_at_utc": "2026-12-02T16:12:47.103466+00:00",
+  "harmonization_manifest": {
+    "candidate_observations": 294,
+    "depth_window_m": [
+      0.0,
+      5.0
+    ],
+    "gap_filling": "none",
+    "interpolation": "none",
+    "matched_pairs": 294,
+    "max_distance_km": 25.0,
+    "notes": [
+      "No interpolation, gap filling, or cross-day matching was applied; each pair is a same-day nearest-cell co-location."
+    ],
+    "oisst_days_available": 23,
+    "oisst_days_requested": 23,
+    "qc_inclusion": "ACCEPTED_DOCUMENTED only",
+    "rejected_by_reason": {},
+    "spatial_matching": "nearest 0.25-degree OISST cell centre, <= 25 km",
+    "target_quantity": "sea water temperature",
+    "target_units": "degree_Celsius",
+    "temporal_matching": "same UTC calendar day",
+    "transformations_applied": [
+      "depth_window:0-5m",
+      "qc_gate:ACCEPTED_DOCUMENTED_only",
+      "spatial:nearest_0.25deg_cell_centre",
+      "temporal:same_utc_day_no_interpolation",
+      "unit:identity_degree_Celsius"
+    ]
+  },
+  "limitations": [
+    "ARGO support is 2024-01-01..2024-01-31 (31 days, 23 unique dates): 8.5% of one annual cycle.",
+    "RAMA 2021 (BOBOA) carries no QC variable, so every value is QC_UNAVAILABLE and none is admitted.",
+    "RAMA 2024 covers only 2024-01-01..2024-01-03 and sits at 8S/80.5E, outside the Bay of Bengal domain.",
+    "ARGO 0-5 m temperature is not the same physical quantity as OISST ~0.2 m foundation SST; diurnal warming and cool-skin effects remain.",
+    "Co-located pairs are autocorrelated and clustered; descriptive statistics are not independent.",
+    "No TOST, RSI, stability classification, or attribution is produced or implied."
+  ],
+  "matched_pairs_sample": [
+    {
+      "argo_value_c": 28.195,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.084999,
+      "depth_m": 3.5,
+      "distance_km": 12.4049,
+      "observation_id": "argo:1902594:25:0",
+      "oisst_cell": [
+        10.875,
+        83.375
+      ],
+      "oisst_sst_c": 28.279998779296875,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-01T04:17:58Z"
+    },
+    {
+      "argo_value_c": 28.195,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.084999,
+      "depth_m": 4.5241,
+      "distance_km": 12.4049,
+      "observation_id": "argo:1902594:25:1",
+      "oisst_cell": [
+        10.875,
+        83.375
+      ],
+      "oisst_sst_c": 28.279998779296875,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-01T04:17:58Z"
+    },
+    {
+      "argo_value_c": 28.32,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.08,
+      "depth_m": 3.49,
+      "distance_km": 4.6966,
+      "observation_id": "argo:1902594:26:0",
+      "oisst_cell": [
+        10.875,
+        83.875
+      ],
+      "oisst_sst_c": 28.399999618530273,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-10T22:42:04Z"
+    },
+    {
+      "argo_value_c": 28.321,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.079,
+      "depth_m": 4.4446,
+      "distance_km": 4.6966,
+      "observation_id": "argo:1902594:26:1",
+      "oisst_cell": [
+        10.875,
+        83.875
+      ],
+      "oisst_sst_c": 28.399999618530273,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-10T22:42:04Z"
+    },
+    {
+      "argo_value_c": 28.156,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.066,
+      "depth_m": 3.5397,
+      "distance_km": 12.7518,
+      "observation_id": "argo:1902594:27:0",
+      "oisst_cell": [
+        11.125,
+        84.375
+      ],
+      "oisst_sst_c": 28.09000015258789,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-20T17:01:15Z"
+    },
+    {
+      "argo_value_c": 28.173,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.083,
+      "depth_m": 4.4942,
+      "distance_km": 12.7518,
+      "observation_id": "argo:1902594:27:1",
+      "oisst_cell": [
+        11.125,
+        84.375
+      ],
+      "oisst_sst_c": 28.09000015258789,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-20T17:01:15Z"
+    },
+    {
+      "argo_value_c": 28.088,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.168,
+      "depth_m": 3.5198,
+      "distance_km": 12.1968,
+      "observation_id": "argo:1902594:28:0",
+      "oisst_cell": [
+        11.625,
+        84.375
+      ],
+      "oisst_sst_c": 27.920000076293945,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-30T11:30:52Z"
+    },
+    {
+      "argo_value_c": 28.08,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.16,
+      "depth_m": 4.514,
+      "distance_km": 12.1968,
+      "observation_id": "argo:1902594:28:1",
+      "oisst_cell": [
+        11.625,
+        84.375
+      ],
+      "oisst_sst_c": 27.920000076293945,
+      "platform": "1902594",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-30T11:30:52Z"
+    },
+    {
+      "argo_value_c": 28.153,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.056999,
+      "depth_m": 0.3977,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:0",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.151,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.058999,
+      "depth_m": 1.2925,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:1",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.15,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.059999,
+      "depth_m": 2.0879,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:2",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.147,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.062999,
+      "depth_m": 2.9827,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:3",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.154,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.055999,
+      "depth_m": 3.778,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:4",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.154,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.055999,
+      "depth_m": 4.8717,
+      "distance_km": 9.0496,
+      "observation_id": "argo:1902669:12:5",
+      "oisst_cell": [
+        13.375,
+        86.875
+      ],
+      "oisst_sst_c": 28.209999084472656,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-07T14:10:13Z"
+    },
+    {
+      "argo_value_c": 28.233,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.053,
+      "depth_m": 0.1988,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:0",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 28.231,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.051,
+      "depth_m": 0.7954,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:1",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 28.231,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.051,
+      "depth_m": 1.889,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:2",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 28.232,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.052,
+      "depth_m": 2.8833,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:3",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 28.231,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.051,
+      "depth_m": 3.9769,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:4",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 28.233,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": 0.053,
+      "depth_m": 4.9711,
+      "distance_km": 13.0323,
+      "observation_id": "argo:1902669:13:5",
+      "oisst_cell": [
+        13.125,
+        86.375
+      ],
+      "oisst_sst_c": 28.18000030517578,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-17T14:11:49Z"
+    },
+    {
+      "argo_value_c": 27.915,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.024999,
+      "depth_m": 0.2983,
+      "distance_km": 9.3499,
+      "observation_id": "argo:1902669:14:0",
+      "oisst_cell": [
+        13.125,
+        86.125
+      ],
+      "oisst_sst_c": 27.939998626708984,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-27T14:12:19Z"
+    },
+    {
+      "argo_value_c": 27.914,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.025999,
+      "depth_m": 0.9942,
+      "distance_km": 9.3499,
+      "observation_id": "argo:1902669:14:1",
+      "oisst_cell": [
+        13.125,
+        86.125
+      ],
+      "oisst_sst_c": 27.939998626708984,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-27T14:12:19Z"
+    },
+    {
+      "argo_value_c": 27.92,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.019999,
+      "depth_m": 1.9885,
+      "distance_km": 9.3499,
+      "observation_id": "argo:1902669:14:2",
+      "oisst_cell": [
+        13.125,
+        86.125
+      ],
+      "oisst_sst_c": 27.939998626708984,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-27T14:12:19Z"
+    },
+    {
+      "argo_value_c": 27.92,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.019999,
+      "depth_m": 2.6844,
+      "distance_km": 9.3499,
+      "observation_id": "argo:1902669:14:3",
+      "oisst_cell": [
+        13.125,
+        86.125
+      ],
+      "oisst_sst_c": 27.939998626708984,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-27T14:12:19Z"
+    },
+    {
+      "argo_value_c": 27.921,
+      "data_provenance": "DERIVED_OR_HARMONIZED_OBSERVATION",
+      "delta_c": -0.018999,
+      "depth_m": 3.8775,
+      "distance_km": 9.3499,
+      "observation_id": "argo:1902669:14:4",
+      "oisst_cell": [
+        13.125,
+        86.125
+      ],
+      "oisst_sst_c": 27.939998626708984,
+      "platform": "1902669",
+      "qc_state": "ACCEPTED_DOCUMENTED",
+      "timestamp_utc": "2024-01-27T14:12:19Z"
+    }
+  ],
+  "minimum_annual_cycle_days": 365.25,
+  "random_seed": null,
+  "random_seed_note": "Not applicable: no resampling or stochastic step is executed.",
+  "ratified_baseline_days": 1826,
+  "ratified_compatibility_gate": {
+    "argo_surface_vs_oisst": {
+      "inference_policy_status": "UNSUPPORTED",
+      "overall_status": "COMPATIBLE_WITH_LIMITATIONS",
+      "overlap_metrics": {
+        "overlap_bbox": {
+          "lat_max": 14.45,
+          "lat_min": 7.4,
+          "lon_max": 89.9833,
+          "lon_min": 83.395
+        },
+        "overlap_days": 31,
+        "overlap_end_utc": "2024-01-31",
+        "overlap_start_utc": "2024-01-01"
+      },
+      "statistical_inference_supported": false,
+      "supported_analysis_modes": [
+        "Metadata & Coverage Diagnostics",
+        "Colocated Descriptive Point-vs-Grid Summary (Non-Inferential)",
+        "Vertical Depth-Bin Descriptive Profiling (No Interpolation)"
+      ],
+      "unsupported_reason": "UNSUPPORTED statistical equivalence / trend-stability inference between noaa_oisst (gridded_2d, satellite_surface) and argo (lagrangian_profile, near_surface). OceanX's approved PMBB + TOST + Option A RSI estimators are only ratified for gridded NOAA OISST v2.1 representations and must not be misapplied across heterogeneous sensor geometries, drifting floats, single moorings, or subsurface layers."
+    },
+    "per_dataset": {
+      "argo_b404b0150aa7": {
+        "inference_policy_status": "UNSUPPORTED",
+        "overall_status": "COMPATIBLE_WITH_LIMITATIONS",
+        "statistical_inference_supported": false,
+        "unsupported_reason": "UNSUPPORTED statistical equivalence / trend-stability inference between noaa_oisst (gridded_2d, satellite_surface) and argo (lagrangian_profile, near_surface). OceanX's approved PMBB + TOST + Option A RSI estimators are only ratified for gridded NOAA OISST v2.1 representations and must not be misapplied across heterogeneous sensor geometries, drifting floats, single moorings, or subsurface layers."
+      },
+      "rama_492a38ce44cd": {
+        "inference_policy_status": "UNSUPPORTED",
+        "overall_status": "NOT_COMPATIBLE",
+        "statistical_inference_supported": false,
+        "unsupported_reason": "UNSUPPORTED statistical equivalence / trend-stability inference between noaa_oisst (gridded_2d, satellite_surface) and rama (fixed_station, depth_resolved). OceanX's approved PMBB + TOST + Option A RSI estimators are only ratified for gridded NOAA OISST v2.1 representations and must not be misapplied across heterogeneous sensor geometries, drifting floats, single moorings, or subsurface layers."
+      },
+      "rama_d8316ed2aa34": {
+        "inference_policy_status": "UNSUPPORTED",
+        "overall_status": "NOT_COMPATIBLE",
+        "statistical_inference_supported": false,
+        "unsupported_reason": "UNSUPPORTED statistical equivalence / trend-stability inference between noaa_oisst (gridded_2d, satellite_surface) and rama (fixed_station, unknown). OceanX's approved PMBB + TOST + Option A RSI estimators are only ratified for gridded NOAA OISST v2.1 representations and must not be misapplied across heterogeneous sensor geometries, drifting floats, single moorings, or subsurface layers."
+      }
+    }
+  },
+  "representation_configuration": {
+    "depth_regime": "near-surface 0-5 m vs nominal 0.2 m foundation SST",
+    "dimensions_characterized": [
+      "source_composition",
+      "depth_regime"
+    ],
+    "dimensions_varied": [],
+    "note": "This is a single descriptive co-location, not a representation sweep. No representation pair exists, so no RSI is defined and none is computed.",
+    "spatial_resolution": "0.25 degree NOAA OISST grid (fixed)",
+    "spatial_subdomain": "Bay of Bengal 5-15N, 80-90E (fixed)",
+    "temporal_resolution": "daily (fixed)",
+    "temporal_window": "2024-01-01..2024-01-31 (ARGO support)"
+  },
+  "scientific_invariants_preserved": {
+    "analysis_period_2021_2025": true,
+    "bay_of_bengal_domain": true,
+    "classification_semantics": true,
+    "model_a": true,
+    "noaa_oisst_v21_baseline": true,
+    "note": "No estimator, threshold, or classification path was modified by this experiment.",
+    "pmbb": true,
+    "prot_degc_per_year": 0.01,
+    "rsi_coverage_scaling": true,
+    "rsi_option_a": true,
+    "rsi_reversal_cap": 0.3,
+    "schuirmann_tost": true,
+    "se_choice_auto": true,
+    "type_i_error_gate": "unchanged"
+  },
+  "software_version": "0.5.0",
+  "source_catalogue_snapshot": {
+    "argo": {
+      "accepted_measurements": 294,
+      "accepted_qc_flags": [
+        "1",
+        "2"
+      ],
+      "data_mode_counts": {
+        "D": 550,
+        "R": 28
+      },
+      "dataset_label": "BoB Genuine ARGO Surface 0-5m (Jan 2024)",
+      "depth_max_m": 4.972,
+      "depth_min_m": 0.0,
+      "depth_scope": "near_surface",
+      "excluded_outside_depth_window": 280,
+      "observation_geometry": "lagrangian_profile",
+      "platform_or_station_count": 18,
+      "profile_count": 57,
+      "provenance": {
+        "cached_files": [
+          {
+            "bytes": 28968,
+            "filename": "argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_0.0_5.0.nc",
+            "sha256": "7ced7c68b587e1ba0ce30ce8bfdd6f7ac6ce86a0a1409a840d2237775e6e51eb"
+          }
+        ],
+        "combined_sha256": "7be39e16a7359f4db18c0f8f7d05987fb8f84a70c2f919bc84dd66747acf0d19",
+        "dataset_name": "ArgoFloats Core Temperature & Salinity Profiles",
+        "endpoint_url": null,
+        "notes": [],
+        "parser_version": "4B.1.0",
+        "provider": "Ifremer / Global Argo Data Assembly Centre (GDAC)",
+        "source_system": "argo"
+      },
+      "qc_flag_counts": {
+        "1": 574,
+        "3": 3,
+        "4": 1
+      },
+      "qc_standard": "Argo Reference Table 2",
+      "qc_state_counts": {
+        "ACCEPTED_DOCUMENTED": 574,
+        "QC_METADATA_MALFORMED": 0,
+        "QC_UNAVAILABLE": 0,
+        "QC_UNKNOWN": 0,
+        "REJECTED_DOCUMENTED": 4
+      },
+      "rejected_duplicate_records": 0,
+      "rejected_missing_or_nan": 0,
+      "rejected_physical_bounds": 0,
+      "rejected_qc_measurements": 4,
+      "rejected_qc_unavailable": 0,
+      "source_dataset_id": "argo_b404b0150aa7",
+      "source_system": "argo",
+      "temporal_end_utc": "2024-01-31T14:19:57Z",
+      "temporal_start_utc": "2024-01-01T04:17:58Z",
+      "total_raw_measurements": 578,
+      "unique_dates": 23,
+      "valid_fraction": 0.5087
+    },
+    "noaa_oisst": {
+      "accepted_measurements": 1826,
+      "accepted_qc_flags": [
+        "ocean_unmasked_finite"
+      ],
+      "data_mode_counts": {},
+      "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+      "depth_max_m": 0.2,
+      "depth_min_m": 0.2,
+      "depth_scope": "satellite_surface",
+      "excluded_outside_depth_window": 0,
+      "observation_geometry": "gridded_2d",
+      "platform_or_station_count": 1,
+      "profile_count": 1826,
+      "provenance": {
+        "cached_files": [],
+        "combined_sha256": "noaa-oisst-v21-baseline",
+        "dataset_name": "NOAA Daily OISST v2.1 AVHRR-only",
+        "endpoint_url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/",
+        "notes": [],
+        "parser_version": "4B.1.0",
+        "provider": "NOAA NCEI",
+        "source_system": "noaa_oisst"
+      },
+      "qc_flag_counts": {},
+      "qc_standard": "NOAA OISST v2.1 land-sea mask & interpolation error bounds",
+      "qc_state_counts": {},
+      "rejected_duplicate_records": 0,
+      "rejected_missing_or_nan": 0,
+      "rejected_physical_bounds": 0,
+      "rejected_qc_measurements": 0,
+      "rejected_qc_unavailable": 0,
+      "source_dataset_id": "noaa_oisst_v21_bob",
+      "source_system": "noaa_oisst",
+      "temporal_end_utc": "2025-12-31T23:59:59Z",
+      "temporal_start_utc": "2021-01-01T00:00:00Z",
+      "total_raw_measurements": 1826,
+      "unique_dates": 1826,
+      "valid_fraction": 1.0
+    },
+    "rama": [
+      {
+        "accepted_measurements": 1141,
+        "accepted_qc_flags": [
+          "1",
+          "2"
+        ],
+        "data_mode_counts": {
+          "R": 1141
+        },
+        "dataset_label": "RAMA Moored Buoy Observations",
+        "depth_max_m": 500.0,
+        "depth_min_m": 1.0,
+        "depth_scope": "depth_resolved",
+        "excluded_outside_depth_window": 0,
+        "observation_geometry": "fixed_station",
+        "platform_or_station_count": 1,
+        "profile_count": 3,
+        "provenance": {
+          "cached_files": [
+            {
+              "bytes": 43644,
+              "filename": "rama_hourly_2024-01-01_2024-01-03_all_sites.nc",
+              "sha256": "f3523f298b288ef3c352b763f9f9cc0e52ed462097d4d7ba900d2dd891f1a431"
+            }
+          ],
+          "combined_sha256": "abf20ebfb769760765fce8cef6e73c7dedce30ec800fedeb3518a629b3e65ee1",
+          "dataset_name": "RAMA Tropical Indian Ocean & BOBOA Mooring Observations",
+          "endpoint_url": null,
+          "notes": [],
+          "parser_version": "4B.1.0",
+          "provider": "NOAA PMEL / OceanSITES / GTMBA",
+          "source_system": "rama"
+        },
+        "qc_flag_counts": {
+          "1": 1141
+        },
+        "qc_standard": "OceanSITES Reference Table 2",
+        "qc_state_counts": {
+          "ACCEPTED_DOCUMENTED": 1141,
+          "QC_METADATA_MALFORMED": 0,
+          "QC_UNAVAILABLE": 0,
+          "QC_UNKNOWN": 0,
+          "REJECTED_DOCUMENTED": 0
+        },
+        "rejected_duplicate_records": 0,
+        "rejected_missing_or_nan": 0,
+        "rejected_physical_bounds": 0,
+        "rejected_qc_measurements": 0,
+        "rejected_qc_unavailable": 0,
+        "source_dataset_id": "rama_492a38ce44cd",
+        "source_system": "rama",
+        "temporal_end_utc": "2024-01-03T23:00:00Z",
+        "temporal_start_utc": "2024-01-01T00:00:00Z",
+        "total_raw_measurements": 1141,
+        "unique_dates": 3,
+        "valid_fraction": 1.0
+      },
+      {
+        "accepted_measurements": 0,
+        "accepted_qc_flags": [
+          "1",
+          "2"
+        ],
+        "data_mode_counts": {},
+        "dataset_label": "RAMA Moored Buoy Observations",
+        "depth_max_m": null,
+        "depth_min_m": null,
+        "depth_scope": "unknown",
+        "excluded_outside_depth_window": 0,
+        "observation_geometry": "fixed_station",
+        "platform_or_station_count": 0,
+        "profile_count": 0,
+        "provenance": {
+          "cached_files": [
+            {
+              "bytes": 24700,
+              "filename": "boboa_2021-01-01_2021-04-04.nc",
+              "sha256": "20e558c085adf8c70e5b53abac2c0405cb6e1e5633bebb1c846ad7d854ef7623"
+            }
+          ],
+          "combined_sha256": "d86a5f88b1628aac4bcec7bbcd817d5e26eb18c82bee873ffbdfd15e21a6fa2e",
+          "dataset_name": "RAMA Tropical Indian Ocean & BOBOA Mooring Observations",
+          "endpoint_url": null,
+          "notes": [],
+          "parser_version": "4B.1.0",
+          "provider": "NOAA PMEL / OceanSITES / GTMBA",
+          "source_system": "rama"
+        },
+        "qc_flag_counts": {},
+        "qc_standard": "Unavailable - PMEL BOBOA product exposes no QC variable (range/finite checks only)",
+        "qc_state_counts": {
+          "ACCEPTED_DOCUMENTED": 0,
+          "QC_METADATA_MALFORMED": 0,
+          "QC_UNAVAILABLE": 735,
+          "QC_UNKNOWN": 0,
+          "REJECTED_DOCUMENTED": 0
+        },
+        "rejected_duplicate_records": 0,
+        "rejected_missing_or_nan": 734,
+        "rejected_physical_bounds": 0,
+        "rejected_qc_measurements": 0,
+        "rejected_qc_unavailable": 1,
+        "source_dataset_id": "rama_d8316ed2aa34",
+        "source_system": "rama",
+        "temporal_end_utc": null,
+        "temporal_start_utc": null,
+        "total_raw_measurements": 735,
+        "unique_dates": 0,
+        "valid_fraction": 0.0
+      }
+    ]
+  },
+  "source_checksums": {
+    "argo_surface_files": [
+      {
+        "filename": "argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_0.0_5.0.nc",
+        "sha256": "7ced7c68b587e1ba0ce30ce8bfdd6f7ac6ce86a0a1409a840d2237775e6e51eb"
+      }
+    ],
+    "oisst_days_used": [
+      {
+        "day": "2024-01-01",
+        "filename": "oisst_bob_20240101.nc",
+        "sha256": "5f5817c6bcb86187eb4b832e082a6041fbb780b8bfcde0116c3f99b1161e2425"
+      },
+      {
+        "day": "2024-01-04",
+        "filename": "oisst_bob_20240104.nc",
+        "sha256": "ed0a94e792115a2fe647c56d5eb871f8dd070c5b5bedc70cf07d42a335cf0962"
+      },
+      {
+        "day": "2024-01-06",
+        "filename": "oisst_bob_20240106.nc",
+        "sha256": "f472b9a3779b328b395db8e0a1444a5d6c95f13d19f81c5a7485080aa37db15e"
+      },
+      {
+        "day": "2024-01-07",
+        "filename": "oisst_bob_20240107.nc",
+        "sha256": "385e404af692899cfd5ba8f0e65d81b2e49eaf9e35826007452a6f06daab2e61"
+      },
+      {
+        "day": "2024-01-08",
+        "filename": "oisst_bob_20240108.nc",
+        "sha256": "d89fd0dbc685ba64a109fcd447db7a37730430a68765c370f490d1ff8ddfb825"
+      },
+      {
+        "day": "2024-01-09",
+        "filename": "oisst_bob_20240109.nc",
+        "sha256": "6b1ff0a3ed4ae7d1913fc825cd2f0f8ddb2417f2138cfb6dcb8af80e94f17b72"
+      },
+      {
+        "day": "2024-01-10",
+        "filename": "oisst_bob_20240110.nc",
+        "sha256": "5ab479d53b2548c884e2cf132296bf44684c984cb162d8a0d67ccd1f4828ebc2"
+      },
+      {
+        "day": "2024-01-11",
+        "filename": "oisst_bob_20240111.nc",
+        "sha256": "43b2f323974cc526a173854346b5dadec7c13bbeef66d98fa7d11f186b409274"
+      },
+      {
+        "day": "2024-01-14",
+        "filename": "oisst_bob_20240114.nc",
+        "sha256": "a1fca7cf073717d8239909609d5c9c938a60e0211785ec5d94c3755b835197fe"
+      },
+      {
+        "day": "2024-01-16",
+        "filename": "oisst_bob_20240116.nc",
+        "sha256": "68d784a64b49e688c20f92750621d667ad04d34243c248932a41959eb5ae653f"
+      },
+      {
+        "day": "2024-01-17",
+        "filename": "oisst_bob_20240117.nc",
+        "sha256": "ed9b44e9b230edfdf879225a12e2679167b95a35dd84ab431267fdc35c9cb089"
+      },
+      {
+        "day": "2024-01-18",
+        "filename": "oisst_bob_20240118.nc",
+        "sha256": "561c8db5a0b7ee2a204c56274311216cb5f694adc5670478b5623929208d2008"
+      },
+      {
+        "day": "2024-01-19",
+        "filename": "oisst_bob_20240119.nc",
+        "sha256": "779bb23dcc69c1311e8cba6cf1b5d02187a7d59df183d597aaa9e45ed0b33070"
+      },
+      {
+        "day": "2024-01-20",
+        "filename": "oisst_bob_20240120.nc",
+        "sha256": "9dcdc7e4788ec333c6094ab0c07c25f09718242b726a481f65c051816ccb8297"
+      },
+      {
+        "day": "2024-01-21",
+        "filename": "oisst_bob_20240121.nc",
+        "sha256": "6550d9f53e0b44d99dfbb7fdddaf7b137635dfc151d6f89aa2daa394254dd0ad"
+      },
+      {
+        "day": "2024-01-24",
+        "filename": "oisst_bob_20240124.nc",
+        "sha256": "0150ed6fe07e5555b0a2addc8e92d1d9bf30ad184beb4f977320a62b374a4ed5"
+      },
+      {
+        "day": "2024-01-25",
+        "filename": "oisst_bob_20240125.nc",
+        "sha256": "436d93e17eb7dbfbd725107c404b99656d05f9739241ce55469982e6c19cb5ce"
+      },
+      {
+        "day": "2024-01-26",
+        "filename": "oisst_bob_20240126.nc",
+        "sha256": "d51a9ab97bdcf3044d01e46622c0ffe78d217025f0ba9ce0effc3631b7ddd726"
+      },
+      {
+        "day": "2024-01-27",
+        "filename": "oisst_bob_20240127.nc",
+        "sha256": "39d1440addc172fafa152d6d3db92b5015ce5b9f4134cbb722ef01c1a0b4de43"
+      },
+      {
+        "day": "2024-01-28",
+        "filename": "oisst_bob_20240128.nc",
+        "sha256": "213c7095c475cbfb0a984060f76bdb4020ef22c1e844dc92d44619f4ae24e906"
+      },
+      {
+        "day": "2024-01-29",
+        "filename": "oisst_bob_20240129.nc",
+        "sha256": "e6c5940cbd62d0b843a52ad45d5729924449637c4538952cf2b8a5327380f008"
+      },
+      {
+        "day": "2024-01-30",
+        "filename": "oisst_bob_20240130.nc",
+        "sha256": "4d131404b6ca5e2e3e2a8fb9c82c10f7ec332c274c2b44f66be6d5020e6eb7c5"
+      },
+      {
+        "day": "2024-01-31",
+        "filename": "oisst_bob_20240131.nc",
+        "sha256": "30df879d2ad6cf296747129a29d6ea31967a6073fcf464afacfcbe618ad1c1eb"
+      }
+    ],
+    "rama_files": [
+      {
+        "filename": "rama_hourly_2024-01-01_2024-01-03_all_sites.nc",
+        "sha256": "f3523f298b288ef3c352b763f9f9cc0e52ed462097d4d7ba900d2dd891f1a431"
+      },
+      {
+        "filename": "boboa_2021-01-01_2021-04-04.nc",
+        "sha256": "20e558c085adf8c70e5b53abac2c0405cb6e1e5633bebb1c846ad7d854ef7623"
+      }
+    ]
+  },
+  "statistical_outputs": {
+    "descriptive_agreement": {
+      "classification": null,
+      "cluster_definition": "distinct (platform_or_station_id, UTC date)",
+      "cluster_mean_delta_c": 0.073837,
+      "cluster_sd_delta_c": 0.230517,
+      "depth_max_m": 4.972,
+      "depth_min_m": 0.0,
+      "distance_km_max": 18.3126,
+      "distance_km_mean": 9.868562,
+      "equivalence_claimed": false,
+      "inferential_limitation": "Pairs are autocorrelated and spatially clustered; this summary does not support trend-difference equivalence, TOST, RSI, or stability classification.",
+      "mae_c": 0.166129,
+      "max_delta_c": 1.110001,
+      "mean_abs_error_c": 0.166129,
+      "mean_delta_c": 0.070436,
+      "median_delta_c": 0.0525,
+      "method": "Descriptive colocated point-vs-grid summary (non-inferential)",
+      "min_delta_c": -1.028,
+      "n_clusters": 57,
+      "n_days": 23,
+      "n_pairs": 294,
+      "n_platforms": 18,
+      "naive_ci95_halfwidth_c": 0.028309,
+      "p05_delta_c": -0.115999,
+      "p95_delta_c": 0.431,
+      "per_day": {
+        "2024-01-01": {
+          "mean_delta_c": 0.248417,
+          "n": 12.0,
+          "sd_delta_c": 0.227207
+        },
+        "2024-01-04": {
+          "mean_delta_c": -0.013887,
+          "n": 9.0,
+          "sd_delta_c": 0.017808
+        },
+        "2024-01-06": {
+          "mean_delta_c": 0.0256,
+          "n": 10.0,
+          "sd_delta_c": 0.02834
+        },
+        "2024-01-07": {
+          "mean_delta_c": -0.399222,
+          "n": 18.0,
+          "sd_delta_c": 0.454635
+        },
+        "2024-01-08": {
+          "mean_delta_c": 0.33139,
+          "n": 18.0,
+          "sd_delta_c": 0.128957
+        },
+        "2024-01-09": {
+          "mean_delta_c": 0.200295,
+          "n": 17.0,
+          "sd_delta_c": 0.114206
+        },
+        "2024-01-10": {
+          "mean_delta_c": 0.154078,
+          "n": 13.0,
+          "sd_delta_c": 0.110027
+        },
+        "2024-01-11": {
+          "mean_delta_c": 0.216418,
+          "n": 12.0,
+          "sd_delta_c": 0.048243
+        },
+        "2024-01-14": {
+          "mean_delta_c": 0.1325,
+          "n": 10.0,
+          "sd_delta_c": 0.07443
+        },
+        "2024-01-16": {
+          "mean_delta_c": 0.0813,
+          "n": 10.0,
+          "sd_delta_c": 0.054447
+        },
+        "2024-01-17": {
+          "mean_delta_c": -0.005058,
+          "n": 17.0,
+          "sd_delta_c": 0.046235
+        },
+        "2024-01-18": {
+          "mean_delta_c": 0.007439,
+          "n": 16.0,
+          "sd_delta_c": 0.028858
+        },
+        "2024-01-19": {
+          "mean_delta_c": 0.023353,
+          "n": 17.0,
+          "sd_delta_c": 0.057421
+        },
+        "2024-01-20": {
+          "mean_delta_c": 0.065929,
+          "n": 14.0,
+          "sd_delta_c": 0.079388
+        },
+        "2024-01-21": {
+          "mean_delta_c": -0.027454,
+          "n": 11.0,
+          "sd_delta_c": 0.02439
+        },
+        "2024-01-24": {
+          "mean_delta_c": 0.284779,
+          "n": 9.0,
+          "sd_delta_c": 0.133623
+        },
+        "2024-01-25": {
+          "mean_delta_c": 0.2155,
+          "n": 4.0,
+          "sd_delta_c": 0.000577
+        },
+        "2024-01-26": {
+          "mean_delta_c": 0.044,
+          "n": 6.0,
+          "sd_delta_c": 0.002098
+        },
+        "2024-01-27": {
+          "mean_delta_c": 0.099313,
+          "n": 16.0,
+          "sd_delta_c": 0.160427
+        },
+        "2024-01-28": {
+          "mean_delta_c": -0.18925,
+          "n": 16.0,
+          "sd_delta_c": 0.318924
+        },
+        "2024-01-29": {
+          "mean_delta_c": 0.285751,
+          "n": 16.0,
+          "sd_delta_c": 0.099905
+        },
+        "2024-01-30": {
+          "mean_delta_c": -0.056071,
+          "n": 14.0,
+          "sd_delta_c": 0.094728
+        },
+        "2024-01-31": {
+          "mean_delta_c": 0.176223,
+          "n": 9.0,
+          "sd_delta_c": 0.408297
+        }
+      },
+      "per_platform": {
+        "1902594": {
+          "mean_delta_c": 0.0185,
+          "n": 8.0,
+          "sd_delta_c": 0.113024
+        },
+        "1902669": {
+          "mean_delta_c": -0.008823,
+          "n": 17.0,
+          "sd_delta_c": 0.048627
+        },
+        "2902394": {
+          "mean_delta_c": 0.088643,
+          "n": 14.0,
+          "sd_delta_c": 0.085104
+        },
+        "2902765": {
+          "mean_delta_c": 0.228876,
+          "n": 16.0,
+          "sd_delta_c": 0.209598
+        },
+        "2902766": {
+          "mean_delta_c": 0.066876,
+          "n": 16.0,
+          "sd_delta_c": 0.094004
+        },
+        "2902768": {
+          "mean_delta_c": 0.182644,
+          "n": 14.0,
+          "sd_delta_c": 0.186929
+        },
+        "2902775": {
+          "mean_delta_c": 0.086144,
+          "n": 14.0,
+          "sd_delta_c": 0.077092
+        },
+        "2903891": {
+          "mean_delta_c": 0.214688,
+          "n": 16.0,
+          "sd_delta_c": 0.135898
+        },
+        "2903892": {
+          "mean_delta_c": 0.154436,
+          "n": 23.0,
+          "sd_delta_c": 0.267522
+        },
+        "4903775": {
+          "mean_delta_c": -0.370529,
+          "n": 17.0,
+          "sd_delta_c": 0.497332
+        },
+        "4903776": {
+          "mean_delta_c": 0.132471,
+          "n": 17.0,
+          "sd_delta_c": 0.055054
+        },
+        "5907082": {
+          "mean_delta_c": 0.059625,
+          "n": 16.0,
+          "sd_delta_c": 0.053489
+        },
+        "5907083": {
+          "mean_delta_c": 0.04506,
+          "n": 17.0,
+          "sd_delta_c": 0.193006
+        },
+        "6990608": {
+          "mean_delta_c": 0.183159,
+          "n": 19.0,
+          "sd_delta_c": 0.203921
+        },
+        "6990609": {
+          "mean_delta_c": 0.066167,
+          "n": 18.0,
+          "sd_delta_c": 0.128254
+        },
+        "7901125": {
+          "mean_delta_c": -0.09311,
+          "n": 18.0,
+          "sd_delta_c": 0.384577
+        },
+        "7901126": {
+          "mean_delta_c": 0.158059,
+          "n": 17.0,
+          "sd_delta_c": 0.197307
+        },
+        "7901127": {
+          "mean_delta_c": 0.037178,
+          "n": 17.0,
+          "sd_delta_c": 0.136405
+        }
+      },
+      "rejection_notes": [
+        "No interpolation, gap filling, or cross-day matching was applied; each pair is a same-day nearest-cell co-location.",
+        "Pooled n=294 over 57 independent platform-day clusters; the pooled standard deviation is an optimistic summary of information content."
+      ],
+      "rmse_c": 0.257068,
+      "rsi_computed": false,
+      "sd_delta_c": 0.247652,
+      "target_quantity": "sea water temperature",
+      "tost_performed": false,
+      "units": "degree_Celsius"
+    },
+    "inference_performed": false,
+    "instability_attribution": null,
+    "reason_no_inference": "Cross-source inference is UNSUPPORTED by the ratified comparability policy, and the ARGO support window is far shorter than the annual cycle required to identify the Model A trend coefficient.",
+    "rsi": null,
+    "stability_classification": null,
+    "tost": null
+  },
+  "trend_estimand_feasibility": {
+    "argo_surface": {
+      "accepted_measurements": 294,
+      "annual_cycle_coverage_fraction": 0.08328,
+      "blocking_requirements": [
+        "Observed support is 30.4 days (8.3% of the 365.25-day annual cycle required by Model A). The trend coefficient b1 is not separable from the annual harmonic."
+      ],
+      "minimum_measurements": 30,
+      "observed_span_days": 30.418,
+      "required_span_days": 365.25,
+      "trend_estimand_verdict": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE",
+      "unique_dates": 23
+    },
+    "noaa_oisst_baseline": {
+      "annual_cycle_coverage_fraction": 4.999316,
+      "observed_span_days": 1826,
+      "required_span_days": 365.25,
+      "trend_estimand_verdict": "SUPPORTED"
+    },
+    "rama": {
+      "rama_492a38ce44cd": {
+        "accepted_measurements": 1141,
+        "annual_cycle_coverage_fraction": 0.008099,
+        "blocking_requirements": [
+          "Observed support is 3.0 days (0.8% of the 365.25-day annual cycle required by Model A). The trend coefficient b1 is not separable from the annual harmonic."
+        ],
+        "minimum_measurements": 30,
+        "observed_span_days": 2.9583,
+        "required_span_days": 365.25,
+        "trend_estimand_verdict": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE",
+        "unique_dates": 3
+      },
+      "rama_d8316ed2aa34": {
+        "accepted_measurements": 0,
+        "annual_cycle_coverage_fraction": null,
+        "blocking_requirements": [
+          "Only 0 QC-accepted measurements are available; at least 30 are required to form a time series."
+        ],
+        "minimum_measurements": 30,
+        "observed_span_days": null,
+        "required_span_days": 365.25,
+        "trend_estimand_verdict": "UNSUPPORTED_INSUFFICIENT_OBSERVATIONS",
+        "unique_dates": 0
+      }
+    }
+  },
+  "unsupported_experiments": [
+    {
+      "experiment": "Experiment A - source-removal stability",
+      "reason": "Requires a valid multisource evidence set that already supports the trend estimand. No such set exists: ARGO spans 31 days and RAMA 2021 yields zero QC-accepted observations.",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "experiment": "Experiment B - source-specific trend evidence",
+      "reason": "Each non-OISST source lacks one full annual cycle of QC-accepted support, so the Model A harmonic is not identifiable per source.",
+      "status": "UNSUPPORTED"
+    },
+    {
+      "experiment": "Experiment C - controlled source composition",
+      "reason": "Composing sources cannot create temporal support; the constituent sources individually fail the annual-cycle requirement.",
+      "status": "UNSUPPORTED"
+    }
+  ]
+}

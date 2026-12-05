@@ -1,0 +1,272 @@
+{
+  "benchmark_id": "T1-STABILITY-PRECEDENCE",
+  "criteria_results": [
+    {
+      "actual": "STABLE",
+      "criterion_id": "stable_case",
+      "detail": "actual='STABLE' expected='STABLE' (exact)",
+      "expected": "STABLE",
+      "passed": true,
+      "rationale": "90% CI inside PROT.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "UNSTABLE",
+      "criterion_id": "unstable_case",
+      "detail": "actual='UNSTABLE' expected='UNSTABLE' (exact)",
+      "expected": "UNSTABLE",
+      "passed": true,
+      "rationale": "|delta|>=PROT and 95% CI excludes zero.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "INCONCLUSIVE",
+      "criterion_id": "inconclusive_case",
+      "detail": "actual='INCONCLUSIVE' expected='INCONCLUSIVE' (exact)",
+      "expected": "INCONCLUSIVE",
+      "passed": true,
+      "rationale": "90% CI extends beyond PROT and 95% CI spans zero.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": -0.013224268134757362,
+      "criterion_id": "inconclusive_ci_breaches_corridor",
+      "detail": "actual=-0.0132242681348; acceptance interval [-inf, -0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "Demonstrates why the evidence is insufficient.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": "DIRECTIONAL_REVERSAL",
+      "criterion_id": "reversal_case",
+      "detail": "actual='DIRECTIONAL_REVERSAL' expected='DIRECTIONAL_REVERSAL' (exact)",
+      "expected": "DIRECTIONAL_REVERSAL",
+      "passed": true,
+      "rationale": "Opposing signs, |b|>floor, 95% CI excludes zero.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "INVALID",
+      "criterion_id": "invalid_non_finite",
+      "detail": "actual='INVALID' expected='INVALID' (exact)",
+      "expected": "INVALID",
+      "passed": true,
+      "rationale": "Invalid input must never be classified STABLE/UNSTABLE.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.001384,
+    "executed_at_utc": "2026-12-02T15:31:59.852348+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "cases": [
+      {
+        "case_id": "stable",
+        "ci90_lower": -0.0002897072539029444,
+        "ci90_upper": 0.006289707253902944,
+        "delta": 0.003,
+        "is_directional_reversal": false,
+        "status": "STABLE",
+        "tost_p_value": 0.00023262907903552502,
+        "uncertainty_method_selected": "paired"
+      },
+      {
+        "case_id": "unstable",
+        "ci90_lower": -0.02657941450780589,
+        "ci90_upper": -0.01342058549219411,
+        "delta": -0.02,
+        "is_directional_reversal": false,
+        "status": "UNSTABLE",
+        "tost_p_value": 0.9937903346742238,
+        "uncertainty_method_selected": "paired"
+      },
+      {
+        "case_id": "inconclusive",
+        "ci90_lower": -0.013224268134757362,
+        "ci90_upper": 0.0032242681347573613,
+        "delta": -0.005,
+        "is_directional_reversal": false,
+        "status": "INCONCLUSIVE",
+        "tost_p_value": 0.15865525393145707,
+        "uncertainty_method_selected": "paired"
+      },
+      {
+        "case_id": "directional_reversal",
+        "ci90_lower": -0.04822426813475736,
+        "ci90_upper": -0.03177573186524264,
+        "delta": -0.04,
+        "is_directional_reversal": true,
+        "status": "DIRECTIONAL_REVERSAL",
+        "tost_p_value": 0.9999999990134123,
+        "uncertainty_method_selected": "paired"
+      },
+      {
+        "case_id": "invalid_non_finite_se",
+        "ci90_lower": null,
+        "ci90_upper": null,
+        "delta": 0.003,
+        "is_directional_reversal": false,
+        "status": "INVALID",
+        "tost_p_value": null,
+        "uncertainty_method_selected": "paired"
+      }
+    ],
+    "prot_threshold": 0.01
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "5a2c64b0bd12faab0f532b51d520ef346c5160da6abf6e3439f53f13479ae7be",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T1-STABILITY-PRECEDENCE",
+    "criteria": [
+      {
+        "criterion_id": "stable_case",
+        "description": "Equivalence case is STABLE.",
+        "expected": "STABLE",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.0.status",
+        "rationale": "90% CI inside PROT.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "unstable_case",
+        "description": "Significant breach is UNSTABLE.",
+        "expected": "UNSTABLE",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.1.status",
+        "rationale": "|delta|>=PROT and 95% CI excludes zero.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "inconclusive_case",
+        "description": "Imprecise case is INCONCLUSIVE.",
+        "expected": "INCONCLUSIVE",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.2.status",
+        "rationale": "90% CI extends beyond PROT and 95% CI spans zero.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "inconclusive_ci_breaches_corridor",
+        "description": "The inconclusive case genuinely breaches the corridor.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.2.ci90_lower",
+        "rationale": "Demonstrates why the evidence is insufficient.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": -0.01
+      },
+      {
+        "criterion_id": "reversal_case",
+        "description": "Opposite significant trends are DIRECTIONAL_REVERSAL.",
+        "expected": "DIRECTIONAL_REVERSAL",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.3.status",
+        "rationale": "Opposing signs, |b|>floor, 95% CI excludes zero.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "invalid_non_finite",
+        "description": "NaN SE yields INVALID, not a silent verdict.",
+        "expected": "INVALID",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.4.status",
+        "rationale": "Invalid input must never be classified STABLE/UNSTABLE.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Deterministic (delta, SE, trends) analytic cases.",
+    "data_kind": "synthetic",
+    "expected_behavior": "One case per status, plus INVALID for a non-finite SE.",
+    "hypothesis": "The classifier returns the correct tier for controlled effect sizes and SEs.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify DIRECTIONAL_REVERSAL > STABLE > UNSTABLE > INCONCLUSIVE precedence.",
+    "representation_config": "Alternative IDs chosen to exercise same-cadence paired routing.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "5 decision cases",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "alpha": 0.05,
+      "noise_floor": 0.002,
+      "prot_threshold": 0.01
+    },
+    "seed": null,
+    "statistical_method": "classify_finding_stability with se_choice='paired'",
+    "tier": "tier_1_fast_regression",
+    "title": "Finding stability four-tier precedence and INVALID handling"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "Finding stability four-tier precedence and INVALID handling",
+  "validation_status": "PASSED"
+}

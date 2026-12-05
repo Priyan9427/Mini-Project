@@ -1,0 +1,151 @@
+{
+  "benchmark_id": "T1-REPLAY-CANONICAL",
+  "criteria_results": [
+    {
+      "actual": true,
+      "criterion_id": "key_order_invariant",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "JCS requires deterministic key ordering.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "negative_zero_normalized",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "IEEE 754 -0.0 is normalized to 0.0.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": true,
+      "criterion_id": "nan_rejected",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Silent NaN serialization would corrupt replay identity.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.000199,
+    "executed_at_utc": "2026-12-02T15:31:59.866919+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "hash_a": "6590f60c6b5c1239acb76147406bf1eae22dea869371fa7ceed915bfcc51556d",
+    "hash_b": "6590f60c6b5c1239acb76147406bf1eae22dea869371fa7ceed915bfcc51556d",
+    "key_order_invariant": true,
+    "negative_zero_normalised": true,
+    "non_finite_rejected": true
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "6347a74142afba2b3ed76534d3ca0cc1d6bc3637f206ad1db940f411f7e85304",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T1-REPLAY-CANONICAL",
+    "criteria": [
+      {
+        "criterion_id": "key_order_invariant",
+        "description": "Reordered keys hash equally.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "key_order_invariant",
+        "rationale": "JCS requires deterministic key ordering.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "negative_zero_normalized",
+        "description": "-0.0 and 0.0 hash equally.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "negative_zero_normalised",
+        "rationale": "IEEE 754 -0.0 is normalized to 0.0.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "nan_rejected",
+        "description": "Non-finite floats are rejected.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "non_finite_rejected",
+        "rationale": "Silent NaN serialization would corrupt replay identity.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Deterministic dictionaries.",
+    "data_kind": "synthetic",
+    "expected_behavior": "Equal hashes for reordered keys; -0.0 normalized; NaN rejected.",
+    "hypothesis": "RFC 8785 canonicalization is key-order invariant and rejects NaN.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify representation identity serialization is deterministic.",
+    "representation_config": "Identical representation described in different key order.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "4 canonicalization checks",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "canonicalization": "RFC 8785",
+      "hash": "sha256"
+    },
+    "seed": null,
+    "statistical_method": "compute_canonical_sha256 (RFC 8785 JCS)",
+    "tier": "tier_1_fast_regression",
+    "title": "Canonical replay determinism and non-finite rejection"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "Canonical replay determinism and non-finite rejection",
+  "validation_status": "PASSED"
+}

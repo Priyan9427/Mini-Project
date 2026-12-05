@@ -1,0 +1,1148 @@
+{
+  "checks": [
+    {
+      "check_id": "confusion.true_unstable_tp",
+      "detail": "actual=652 expected=652 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.false_unstable_fp",
+      "detail": "actual=29 expected=29 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.true_stable_tn",
+      "detail": "actual=520 expected=520 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.false_stable_fn",
+      "detail": "actual=3 expected=3 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.inconclusive",
+      "detail": "actual=196 expected=196 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.decided_total",
+      "detail": "actual=1204 expected=1204 exact",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.accuracy_decided",
+      "detail": "actual=0.973421926910299 expected=0.973421926910299 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.sensitivity_unstable_recall",
+      "detail": "actual=0.9954198473282443 expected=0.9954198473282443 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.specificity_stable_recall",
+      "detail": "actual=0.9471766848816029 expected=0.9471766848816029 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.precision_unstable",
+      "detail": "actual=0.9574155653450808 expected=0.9574155653450808 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.precision_stable",
+      "detail": "actual=0.994263862332696 expected=0.994263862332696 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "confusion.critical_false_stable_rate",
+      "detail": "actual=0.004580152671755725 expected=0.004580152671755725 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "attribution.total_evaluations",
+      "detail": "actual=1400 expected=1400 exact",
+      "passed": true
+    },
+    {
+      "check_id": "attribution.correct_attributions",
+      "detail": "actual=1400 expected=1400 exact",
+      "passed": true
+    },
+    {
+      "check_id": "attribution.overall_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-12",
+      "passed": true
+    },
+    {
+      "check_id": "scenario_ids",
+      "detail": "actual=['EDGE_01', 'EDGE_02', 'EDGE_03', 'EDGE_04', 'SCEN_01', 'SCEN_02', 'SCEN_03', 'SCEN_04', 'SCEN_05', 'SCEN_06', 'SCEN_07', 'SCEN_08', 'SCEN_09', 'SCEN_10'] expected=['EDGE_01', 'EDGE_02', 'EDGE_03', 'EDGE_04', 'SCEN_01', 'SCEN_02', 'SCEN_03', 'SCEN_04', 'SCEN_05', 'SCEN_06', 'SCEN_07', 'SCEN_08', 'SCEN_09', 'SCEN_10'] exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.stable_count",
+      "detail": "actual=20 expected=20 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.unstable_count",
+      "detail": "actual=22 expected=22 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.reversal_count",
+      "detail": "actual=3 expected=3 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.inconclusive_count",
+      "detail": "actual=58 expected=58 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.mean_delta_estimated",
+      "detail": "actual=0.00884115318252109 expected=0.00884115318252109 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.std_delta_estimated",
+      "detail": "actual=0.00141149530991339 expected=0.00141149530991339 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.mean_tost_p_value",
+      "detail": "actual=0.2846810339564106 expected=0.2846810339564106 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.mean_rsi",
+      "detail": "actual=0.4394779379212899 expected=0.4394779379212899 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.stable_rate",
+      "detail": "actual=0.2 expected=0.2 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.unstable_rate",
+      "detail": "actual=0.22 expected=0.22 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.reversal_rate",
+      "detail": "actual=0.03 expected=0.03 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.inconclusive_rate",
+      "detail": "actual=0.58 expected=0.58 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_01.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.2, 'prot_0_015_stable_rate': 0.97} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.2, 'prot_0_015_stable_rate': 0.97} exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.stable_count",
+      "detail": "actual=3 expected=3 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.unstable_count",
+      "detail": "actual=52 expected=52 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.reversal_count",
+      "detail": "actual=6 expected=6 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.inconclusive_count",
+      "detail": "actual=45 expected=45 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.mean_delta_estimated",
+      "detail": "actual=0.010018565265861647 expected=0.010018565265861647 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.std_delta_estimated",
+      "detail": "actual=0.0015397845584715084 expected=0.0015397845584715084 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.mean_tost_p_value",
+      "detail": "actual=0.489003649386568 expected=0.489003649386568 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.mean_rsi",
+      "detail": "actual=0.3015427700864262 expected=0.3015427700864262 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.stable_rate",
+      "detail": "actual=0.03 expected=0.03 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.unstable_rate",
+      "detail": "actual=0.52 expected=0.52 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.reversal_rate",
+      "detail": "actual=0.06 expected=0.06 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.inconclusive_rate",
+      "detail": "actual=0.45 expected=0.45 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_02.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.03, 'prot_0_015_stable_rate': 0.87} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.03, 'prot_0_015_stable_rate': 0.87} exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.stable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.unstable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.mean_delta_estimated",
+      "detail": "actual=0.0018982365316847646 expected=0.0018982365316847646 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.std_delta_estimated",
+      "detail": "actual=0.001564200217268904 expected=0.001564200217268904 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.mean_tost_p_value",
+      "detail": "actual=5.313683226003194e-05 expected=5.313683226003194e-05 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.mean_rsi",
+      "detail": "actual=0.917256732738092 expected=0.917256732738092 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.stable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.unstable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_03.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.66, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} expected={'prot_0_005_stable_rate': 0.66, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.stable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.unstable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.mean_delta_estimated",
+      "detail": "actual=-0.0020263167550419727 expected=-0.0020263167550419727 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.std_delta_estimated",
+      "detail": "actual=0.0014515361430008735 expected=0.0014515361430008735 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.mean_tost_p_value",
+      "detail": "actual=2.4293347660286284e-05 expected=2.4293347660286284e-05 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.mean_rsi",
+      "detail": "actual=0.9127313607245476 expected=0.9127313607245476 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.stable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.unstable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "EDGE_04.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.65, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} expected={'prot_0_005_stable_rate': 0.65, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.stable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.unstable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.mean_delta_estimated",
+      "detail": "actual=0.000714151609869811 expected=0.000714151609869811 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.std_delta_estimated",
+      "detail": "actual=0.0013829364864583777 expected=0.0013829364864583777 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.mean_tost_p_value",
+      "detail": "actual=8.293055973271318e-07 expected=8.293055973271318e-07 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.mean_rsi",
+      "detail": "actual=0.9513425875019358 expected=0.9513425875019358 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.stable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.unstable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_01.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.92, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} expected={'prot_0_005_stable_rate': 0.92, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.reversal_count",
+      "detail": "actual=12 expected=12 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.mean_delta_estimated",
+      "detail": "actual=-0.02494695742677547 expected=-0.02494695742677547 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.std_delta_estimated",
+      "detail": "actual=0.0014504730152061327 expected=0.0014504730152061327 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.mean_tost_p_value",
+      "detail": "actual=0.9999999999997832 expected=0.9999999999997832 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.mean_rsi",
+      "detail": "actual=0.07084699516024841 expected=0.07084699516024841 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.reversal_rate",
+      "detail": "actual=0.12 expected=0.12 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_02.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.reversal_count",
+      "detail": "actual=10 expected=10 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.mean_delta_estimated",
+      "detail": "actual=0.02524387570080576 expected=0.02524387570080576 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.std_delta_estimated",
+      "detail": "actual=0.0012501504914624426 expected=0.0012501504914624426 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.mean_tost_p_value",
+      "detail": "actual=0.9999999999998672 expected=0.9999999999998672 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.mean_rsi",
+      "detail": "actual=0.07165796383365358 expected=0.07165796383365358 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.reversal_rate",
+      "detail": "actual=0.1 expected=0.1 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_03.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.reversal_count",
+      "detail": "actual=54 expected=54 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.mean_delta_estimated",
+      "detail": "actual=-0.05007842453311487 expected=-0.05007842453311487 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.std_delta_estimated",
+      "detail": "actual=0.0014733449226462447 expected=0.0014733449226462447 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.mean_tost_p_value",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.mean_rsi",
+      "detail": "actual=0.01838727080288401 expected=0.01838727080288401 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.reversal_rate",
+      "detail": "actual=0.54 expected=0.54 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_04.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.reversal_count",
+      "detail": "actual=10 expected=10 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.mean_delta_estimated",
+      "detail": "actual=-0.018104937715687438 expected=-0.018104937715687438 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.std_delta_estimated",
+      "detail": "actual=0.0014750620722709053 expected=0.0014750620722709053 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.mean_tost_p_value",
+      "detail": "actual=0.9999662410812787 expected=0.9999662410812787 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.mean_rsi",
+      "detail": "actual=0.10018465673095318 expected=0.10018465673095318 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.reversal_rate",
+      "detail": "actual=0.1 expected=0.1 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_05.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.reversal_count",
+      "detail": "actual=18 expected=18 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.mean_delta_estimated",
+      "detail": "actual=0.021704947815836994 expected=0.021704947815836994 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.std_delta_estimated",
+      "detail": "actual=0.001286764547808105 expected=0.001286764547808105 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.mean_tost_p_value",
+      "detail": "actual=0.9999999999467982 expected=0.9999999999467982 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.mean_rsi",
+      "detail": "actual=0.07567847048096168 expected=0.07567847048096168 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.reversal_rate",
+      "detail": "actual=0.18 expected=0.18 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_06.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.unstable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.reversal_count",
+      "detail": "actual=8 expected=8 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.mean_delta_estimated",
+      "detail": "actual=0.0196932517857242 expected=0.0196932517857242 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.std_delta_estimated",
+      "detail": "actual=0.0015829618178626443 expected=0.0015829618178626443 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.mean_tost_p_value",
+      "detail": "actual=0.999998179562396 expected=0.999998179562396 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.mean_rsi",
+      "detail": "actual=0.09408117792126955 expected=0.09408117792126955 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.unstable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.reversal_rate",
+      "detail": "actual=0.08 expected=0.08 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_07.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.stable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.unstable_count",
+      "detail": "actual=7 expected=7 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.inconclusive_count",
+      "detail": "actual=93 expected=93 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.mean_delta_estimated",
+      "detail": "actual=0.001583980799709328 expected=0.001583980799709328 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.std_delta_estimated",
+      "detail": "actual=0.01084474983378393 expected=0.01084474983378393 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.mean_tost_p_value",
+      "detail": "actual=0.45915740857849047 expected=0.45915740857849047 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.mean_rsi",
+      "detail": "actual=0.2115253373852708 expected=0.2115253373852708 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.stable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.unstable_rate",
+      "detail": "actual=0.07 expected=0.07 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.inconclusive_rate",
+      "detail": "actual=0.93 expected=0.93 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_08.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} expected={'prot_0_005_stable_rate': 0.0, 'prot_0_010_stable_rate': 0.0, 'prot_0_015_stable_rate': 0.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.stable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.unstable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.mean_delta_estimated",
+      "detail": "actual=0.0021456707434674314 expected=0.0021456707434674314 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.std_delta_estimated",
+      "detail": "actual=0.0014778606434690943 expected=0.0014778606434690943 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.mean_tost_p_value",
+      "detail": "actual=0.000777725112789521 expected=0.000777725112789521 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.mean_rsi",
+      "detail": "actual=0.9102211555218325 expected=0.9102211555218325 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.stable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.unstable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_09.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.55, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} expected={'prot_0_005_stable_rate': 0.55, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.replications",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.stable_count",
+      "detail": "actual=100 expected=100 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.unstable_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.reversal_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.inconclusive_count",
+      "detail": "actual=0 expected=0 exact",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.mean_delta_estimated",
+      "detail": "actual=0.001024068222258876 expected=0.001024068222258876 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.std_delta_estimated",
+      "detail": "actual=0.0015562661757606744 expected=0.0015562661757606744 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.mean_tost_p_value",
+      "detail": "actual=3.1940082289316588e-06 expected=3.1940082289316588e-06 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.mean_rsi",
+      "detail": "actual=0.9386347665678066 expected=0.9386347665678066 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.stable_rate",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.unstable_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.reversal_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.inconclusive_rate",
+      "detail": "actual=0.0 expected=0.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.attribution_accuracy",
+      "detail": "actual=1.0 expected=1.0 abs_tol=1e-10",
+      "passed": true
+    },
+    {
+      "check_id": "SCEN_10.threshold_sensitivity",
+      "detail": "actual={'prot_0_005_stable_rate': 0.85, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} expected={'prot_0_005_stable_rate': 0.85, 'prot_0_010_stable_rate': 1.0, 'prot_0_015_stable_rate': 1.0} exact",
+      "passed": true
+    }
+  ],
+  "checks_failed": 0,
+  "checks_total": 226,
+  "committed_evidence": "docs\\remediation\\PHASE_7_2_BENCHMARK_RESULTS.json",
+  "generated_at_utc": "2026-12-02T15:31:22.208829+00:00",
+  "phase": "7.2",
+  "provenance_limitations": [
+    "The original generator hard-codes benchmark_metadata.execution_date='2026-11-22' and git_commit='cb12426'; regenerated metadata therefore does not record the actual regeneration time or commit.",
+    "The 'temporal cadence' scenarios pass same-cadence daily series labelled with PMBB, so they exercise the paired route rather than the cross-cadence independent route."
+  ],
+  "regenerated_evidence": "docs\\remediation\\reproducibility\\phase7\\PHASE_7_2_REGENERATED.json",
+  "replications": 100,
+  "reproducibility_class": "REGENERATED_END_TO_END",
+  "schema_version": "oceanx.phase7.regeneration.v1",
+  "seed": 42
+}

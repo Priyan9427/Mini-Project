@@ -1,0 +1,12 @@
+# OceanX V2 — aggregate full-environment lock.
+#
+# This file is an entry point, not a competing pin source. It installs the
+# complete development superset, which already contains every runtime pin.
+#
+#   pip install --require-hashes -r requirements.lock
+#
+# Canonical sources:
+#   requirements.in      -> requirements.txt      (runtime, hash-pinned)
+#   requirements-dev.in  -> requirements-dev.txt  (runtime + dev, hash-pinned)
+
+-r requirements-dev.txt

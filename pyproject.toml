@@ -1,0 +1,78 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oceanx"
+version = "0.5.0"
+description = "OceanX V2: Representation-aware stability analysis of heterogeneous ocean observations"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "OceanX Research Team" }
+]
+license = { text = "MIT" }
+dependencies = [
+    "fastapi==0.163.1",
+    "uvicorn[standard]==0.54.0",
+    "xarray==2026.9.0",
+    "netCDF4==1.7.5.1.post1",
+    "numpy==2.5.5",
+    "pandas==3.1.1",
+    "requests==2.34.2",
+    "pydantic==2.14.3",
+    "scipy==1.18.1",
+    "rfc8785==0.1.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+    "pytest-cov>=4.1.0",
+    "httpx==0.28.1",
+]
+
+[project.scripts]
+oceanx-migrate = "oceanx.oceanx_engine.orchestration.migrate:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["oceanx*"]
+
+# Deployment assets installed alongside the Python package. The NOAA land-sea mask
+# is small, versioned with the source tree, and required at runtime, so it ships in
+# the wheel. The compiled SPA is built by `npm run build` and is copied into the
+# image/bundle by the Dockerfile and scripts/build_release_bundle.py; it is listed
+# here as well so an installed wheel can serve it when the dist directory is built
+# before packaging.
+[tool.setuptools.data-files]
+"share/oceanx/data/ancillary" = ["data/ancillary/lsmask.oisst.nc"]
+"share/oceanx/frontend/dist" = [
+    "frontend/dist/index.html",
+    "frontend/dist/*.js",
+    "frontend/dist/*.css",
+    "frontend/dist/*.svg",
+    "frontend/dist/*.ico",
+    "frontend/dist/*.png",
+    "frontend/dist/*.webmanifest",
+]
+"share/oceanx/frontend/dist/assets" = ["frontend/dist/assets/*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra -q --strict-markers --basetemp=.pytest_temp"
+markers = [
+    "integration: Integration tests exercising real pipelines, persistence, and API workflows",
+    "real_noaa: Integration tests requiring locally cached genuine NOAA OISST v2.1 NetCDF files",
+    "benchmark_tier2: Seeded scientific regression benchmarks through the production pipeline (moderate runtime)",
+    "benchmark_tier3: Extended Monte Carlo calibration benchmarks (opt-in only, long runtime)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning:xarray.*",
+]

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500" width="600" height="500">
+  <style>
+    .radar-title { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 15px; font-weight: bold; fill: #0f172a; text-anchor: middle; }
+    .axis-lbl { font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 11px; fill: #1e293b; text-anchor: middle; font-weight: 500; }
+    .grid-circle { fill: none; stroke: #cbd5e1; stroke-width: 0.8; stroke-dasharray: 2,2; }
+    .polygon { fill: rgba(16, 185, 129, 0.25); stroke: #10b981; stroke-width: 2.2; }
+  </style>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="300" y="35" class="radar-title">OceanX V2 — Multi-Dimensional Representation Stability Profile</text>
+  <circle cx="300" cy="260" r="32.0" class="grid-circle" />
+  <text x="305" y="238.0" font-family="monospace" font-size="9" fill="#94a3b8">0.2</text>
+  <circle cx="300" cy="260" r="64.0" class="grid-circle" />
+  <text x="305" y="206.0" font-family="monospace" font-size="9" fill="#94a3b8">0.4</text>
+  <circle cx="300" cy="260" r="96.0" class="grid-circle" />
+  <text x="305" y="174.0" font-family="monospace" font-size="9" fill="#94a3b8">0.6</text>
+  <circle cx="300" cy="260" r="128.0" class="grid-circle" />
+  <text x="305" y="142.0" font-family="monospace" font-size="9" fill="#94a3b8">0.8</text>
+  <circle cx="300" cy="260" r="160.0" class="grid-circle" />
+  <text x="305" y="110.0" font-family="monospace" font-size="9" fill="#94a3b8">1.0</text>
+  <line x1="300" y1="260" x2="300.0" y2="100.0" stroke="#94a3b8" stroke-width="1" />
+  <text x="300.0" y="80.0" class="axis-lbl">Spatial Resolution
+(1.00)</text>
+  <line x1="300" y1="260" x2="452.1690426072246" y2="210.5572809000084" stroke="#94a3b8" stroke-width="1" />
+  <text x="478.7986250634889" y="204.37694101250946" class="axis-lbl">Temporal Cadence
+(0.20)</text>
+  <line x1="300" y1="260" x2="394.04564036679574" y2="389.44271909999156" stroke="#94a3b8" stroke-width="1" />
+  <text x="410.5036274309849" y="405.62305898749054" class="axis-lbl">Temporal Window
+(0.20)</text>
+  <line x1="300" y1="260" x2="205.95435963320432" y2="389.44271909999156" stroke="#94a3b8" stroke-width="1" />
+  <text x="189.49637256901508" y="405.62305898749054" class="axis-lbl">Sampling & Missingness
+(0.20)</text>
+  <line x1="300" y1="260" x2="147.83095739277542" y2="210.55728090000844" stroke="#94a3b8" stroke-width="1" />
+  <text x="121.20137493651112" y="204.3769410125095" class="axis-lbl">Observation Subsets
+(0.20)</text>
+  <polygon points="300.0,100.1 330.4,250.1 318.8,285.9 281.2,285.9 269.5,250.1" class="polygon" />
+  <circle cx="300.0" cy="100.1" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="330.4" cy="250.1" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="318.8" cy="285.9" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="281.2" cy="285.9" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+  <circle cx="269.5" cy="250.1" r="4" fill="#10b981" stroke="#ffffff" stroke-width="1.5" />
+</svg>

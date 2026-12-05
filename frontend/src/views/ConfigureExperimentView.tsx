@@ -1,0 +1,906 @@
+import React, { useState, useRef } from 'react';
+import {
+  Sliders,
+  Play,
+  ShieldAlert,
+  Info,
+  Lock,
+  Settings2,
+  Calendar,
+  Layers,
+  Activity
+} from 'lucide-react';
+import { api, extractFastApiErrorMessage, type ExperimentCreatePayload } from '../api/client';
+import {
+  DEFAULT_CONFIG_DRAFT,
+  validateExperimentDraft,
+  validateSpatialSubdomain,
+  type ExperimentConfigDraft,
+  type SamplingStrategyOption,
+  type SpatialSubdomainDraft,
+} from './experimentConfig';
+
+const TEMPORAL_OPTIONS: ReadonlyArray<{ value: 'weekly' | 'monthly'; repId: string; label: string; desc: string }> = [
+  { value: 'weekly', repId: 'REP_1', label: 'Weekly (0.25°)', desc: 'ISO Monday–Sunday boxcar mean with >=50% calendar days' },
+  { value: 'monthly', repId: 'REP_2', label: 'Monthly (0.25°)', desc: 'Calendar-month aggregation preserving missingness' },
+];
+
+const SPATIAL_OPTIONS: ReadonlyArray<{ value: 0.50 | 1.00; repId: string; label: string; desc: string }> = [
+  { value: 0.50, repId: 'REP_3', label: '0.50° Daily', desc: '2×2 spherical quadrangle area-weighted coarsening' },
+  { value: 1.00, repId: 'REP_4', label: '1.00° Daily', desc: '4×4 spherical quadrangle area-weighted coarsening' },
+];
+
+const SAMPLING_PRESETS: ReadonlyArray<{ value: number; repId: string; label: string }> = [
+  { value: 0.75, repId: 'REP_SAMP_75', label: '75% Retained' },
+  { value: 0.50, repId: 'REP_SAMP_50', label: '50% Retained' },
+  { value: 0.25, repId: 'REP_SAMP_25', label: '25% Retained' },
+];
+
+interface ConfigureExperimentViewProps {
+  draft?: ExperimentConfigDraft;
+  onDraftChange?: (next: ExperimentConfigDraft) => void;
+  onExperimentCreated: (experimentId: string) => void;
+  isAuthenticated?: boolean;
+  onRequestAuth?: () => void;
+}
+
+export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = ({
+  draft,
+  onDraftChange,
+  onExperimentCreated,
+  isAuthenticated = true,
+  onRequestAuth,
+}) => {
+  const [localDraft, setLocalDraft] = useState<ExperimentConfigDraft>(draft ?? DEFAULT_CONFIG_DRAFT);
+  const current = draft ?? localDraft;
+  const [subdomainForm, setSubdomainForm] = useState<SpatialSubdomainDraft>({
+    latMin: 6.0,
+    latMax: 12.0,
+    lonMin: 82.0,
+    lonMax: 88.0,
+  });
+
+  const updateField = <K extends keyof ExperimentConfigDraft>(key: K, val: ExperimentConfigDraft[K]) => {
+    const next = { ...current, [key]: val };
+    setLocalDraft(next);
+    onDraftChange?.(next);
+  };
+
+  const subdomainFormErrors = validateSpatialSubdomain(subdomainForm, current);
+  const subdomainFormIsDuplicate = current.spatialSubdomains.some(
+    (sub) =>
+      Math.abs(sub.latMin - subdomainForm.latMin) < 1e-9 &&
+      Math.abs(sub.latMax - subdomainForm.latMax) < 1e-9 &&
+      Math.abs(sub.lonMin - subdomainForm.lonMin) < 1e-9 &&
+      Math.abs(sub.lonMax - subdomainForm.lonMax) < 1e-9,
+  );
+
+  const updateSubdomainForm = (key: keyof SpatialSubdomainDraft, val: number) => {
+    setSubdomainForm((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const addSubdomain = () => {
+    if (subdomainFormErrors.length > 0) {
+      return;
+    }
+    const duplicate = current.spatialSubdomains.some(
+      (sub) =>
+        Math.abs(sub.latMin - subdomainForm.latMin) < 1e-9 &&
+        Math.abs(sub.latMax - subdomainForm.latMax) < 1e-9 &&
+        Math.abs(sub.lonMin - subdomainForm.lonMin) < 1e-9 &&
+        Math.abs(sub.lonMax - subdomainForm.lonMax) < 1e-9,
+    );
+    if (duplicate) {
+      return;
+    }
+    updateField('spatialSubdomains', [...current.spatialSubdomains, { ...subdomainForm }]);
+  };
+
+  const removeSubdomain = (index: number) => {
+    updateField(
+      'spatialSubdomains',
+      current.spatialSubdomains.filter((_, i) => i !== index),
+    );
+  };
+
+  const toggleTemporal = (val: 'weekly' | 'monthly') => {
+    const exists = current.temporalResolutions.includes(val);
+    const next = exists
+      ? current.temporalResolutions.filter((v) => v !== val)
+      : [...current.temporalResolutions, val];
+    updateField('temporalResolutions', next);
+  };
+
+  const toggleSpatial = (val: number) => {
+    const exists = current.spatialResolutions.some((s) => Math.abs(s - val) < 1e-6);
+    const next = exists
+      ? current.spatialResolutions.filter((s) => Math.abs(s - val) >= 1e-6)
+      : [...current.spatialResolutions, val].sort((a, b) => a - b);
+    updateField('spatialResolutions', next);
+  };
+
+  const toggleSampling = (val: number) => {
+    const exists = current.samplingDensities.some((d) => Math.abs(d - val) < 1e-6);
+    const next = exists
+      ? current.samplingDensities.filter((d) => Math.abs(d - val) >= 1e-6)
+      : [...current.samplingDensities, val].sort((a, b) => b - a);
+    updateField('samplingDensities', next);
+  };
+
+  const handleResetDefaults = () => {
+    setLocalDraft(DEFAULT_CONFIG_DRAFT);
+    onDraftChange?.(DEFAULT_CONFIG_DRAFT);
+    setError(null);
+  };
+
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submitInFlightRef = useRef(false);
+  const lastSubmittedAtRef = useRef(0);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitInFlightRef.current || isSubmitting || Date.now() - lastSubmittedAtRef.current < 500) {
+      return;
+    }
+
+    const validationErrors = validateExperimentDraft(current);
+    if (validationErrors.length > 0) {
+      setError(validationErrors.join(' '));
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setError('Authentication required: enter an API key before launching an experiment.');
+      onRequestAuth?.();
+      return;
+    }
+
+    submitInFlightRef.current = true;
+    setIsSubmitting(true);
+    setError(null);
+
+    const payload: ExperimentCreatePayload = {
+      name: current.name.trim(),
+      description: current.description.trim() || undefined,
+      research_question: current.researchQuestion.trim() || undefined,
+      start_date: current.startDate,
+      end_date: current.endDate,
+      lat_min: current.latMin,
+      lat_max: current.latMax,
+      lon_min: current.lonMin,
+      lon_max: current.lonMax,
+      analysis_spec: {
+        harmonic_period_days: 365.25,
+        min_observations: current.minObservations,
+        bootstrap_replications: current.bootstrapReps,
+        prot_threshold: current.protThreshold,
+        operational_phase_cutoff: 0.05,
+        evaluate_seasonal_diagnostic: current.evaluateSeasonalDiagnostic,
+        seasonal_diagnostic_alpha: current.seasonalDiagnosticAlpha,
+        seasonal_diagnostic_bootstraps: current.seasonalDiagnosticBootstraps,
+        seasonal_diagnostic_seed: current.seasonalDiagnosticSeed,
+      },
+      global_seed: current.globalSeed,
+      use_fast_synthetic: current.useFastSynthetic,
+      temporal_resolutions: current.temporalResolutions,
+      spatial_resolutions: current.spatialResolutions,
+      spatial_subdomains: current.spatialSubdomains.map((sub) => ({
+        lat_min: sub.latMin,
+        lat_max: sub.latMax,
+        lon_min: sub.lonMin,
+        lon_max: sub.lonMax,
+      })),
+      sampling_densities: current.samplingDensities,
+      sampling_strategy: current.samplingStrategy,
+      sampling_seed: current.samplingSeed,
+    };
+
+    try {
+      const res = await api.createExperiment(payload);
+      lastSubmittedAtRef.current = Date.now();
+      onExperimentCreated(res.experiment_id);
+    } catch (err: unknown) {
+      setError(extractFastApiErrorMessage(err));
+    } finally {
+      submitInFlightRef.current = false;
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-5xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-slate-800 pb-4">
+        <div className="flex items-center space-x-2 text-xs font-mono text-blue-400">
+          <Sliders className="w-4 h-4" />
+          <span>EXPERIMENT SPECIFICATION</span>
+        </div>
+        <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          Configure Controlled Representation Experiment
+        </h1>
+        <p className="text-xs text-slate-400 mt-1">
+          Specify geographic support, temporal horizon, and statistical inference thresholds matching backend contracts.
+        </p>
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="p-4 rounded-lg border border-rose-800 bg-rose-950/30 text-rose-300 flex items-start space-x-3 text-xs"
+        >
+          <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-semibold">Validation / Submission Error: </span>
+            <span className="font-mono">{error}</span>
+          </div>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {/* Experiment Identity */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+            <Settings2 className="w-4 h-4 text-blue-400" />
+            <span>Experiment Metadata &amp; Data Source Mode</span>
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div className="md:col-span-2 space-y-1.5">
+              <label htmlFor="exp-name" className="text-slate-300 font-medium">
+                Experiment Name
+              </label>
+              <input
+                id="exp-name"
+                type="text"
+                value={current.name}
+                onChange={(e) => updateField('name', e.target.value)}
+                required
+                minLength={3}
+                maxLength={120}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-slate-100 font-sans"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="exp-seed" className="text-slate-300 font-medium">
+                PRNG Global Seed
+              </label>
+              <input
+                id="exp-seed"
+                type="number"
+                min={0}
+                step={1}
+                value={Number.isNaN(current.globalSeed) ? '' : current.globalSeed}
+                onChange={(e) => updateField('globalSeed', parseInt(e.target.value, 10))}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-slate-100 font-mono"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="space-y-1.5">
+              <label htmlFor="exp-research-question" className="text-slate-300 font-medium">
+                Scientific Research Question (Optional)
+              </label>
+              <input
+                id="exp-research-question"
+                type="text"
+                maxLength={500}
+                placeholder="e.g. Does Bay of Bengal warming hold across coarsening and 25% sampling?"
+                value={current.researchQuestion}
+                onChange={(e) => updateField('researchQuestion', e.target.value)}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-slate-100 font-sans"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="exp-description" className="text-slate-300 font-medium">
+                Experiment Description / Notes (Optional)
+              </label>
+              <input
+                id="exp-description"
+                type="text"
+                maxLength={1000}
+                placeholder="Notes on hypothesis, period, or observational justification"
+                value={current.description}
+                onChange={(e) => updateField('description', e.target.value)}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 focus:border-blue-500 focus:outline-none text-slate-100 font-sans"
+              />
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <label className="flex items-start space-x-3 p-3 rounded-lg border border-slate-800 bg-slate-950/60 cursor-pointer">
+              <input
+                id="exp-synthetic-toggle"
+                type="checkbox"
+                checked={current.useFastSynthetic}
+                onChange={(e) => updateField('useFastSynthetic', e.target.checked)}
+                className="rounded border-slate-700 text-blue-600 focus:ring-blue-500 bg-slate-900 w-4 h-4 mt-0.5"
+              />
+              <div className="text-xs">
+                <span className="font-semibold text-slate-200">
+                  Use Synthetic Demonstration Mode (Optional — Off by default; Real NOAA OISST v2.1 is default)
+                </span>
+                <p className="text-slate-400 text-[11px] mt-0.5">
+                  When unchecked (recommended for scientific evaluation), experiments assemble genuine NOAA OISST v2.1 observations and never fall back silently to synthetic fields.
+                </p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        {/* Spatial & Temporal Constraints */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+            <Calendar className="w-4 h-4 text-emerald-400" />
+            <span>Spatiotemporal Bounds</span>
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs font-mono">
+            <div className="space-y-1.5">
+              <label htmlFor="exp-start-date" className="text-slate-300 font-medium font-sans">
+                Start Date
+              </label>
+              <input
+                id="exp-start-date"
+                type="date"
+                value={current.startDate}
+                onChange={(e) => updateField('startDate', e.target.value)}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="exp-end-date" className="text-slate-300 font-medium font-sans">
+                End Date
+              </label>
+              <input
+                id="exp-end-date"
+                type="date"
+                value={current.endDate}
+                onChange={(e) => updateField('endDate', e.target.value)}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-slate-300 font-medium font-sans block">Latitude Min / Max (°N)</span>
+              <div className="flex space-x-2">
+                <input
+                  aria-label="Latitude Min"
+                  type="number"
+                  step="0.25"
+                  min={-90}
+                  max={90}
+                  value={Number.isNaN(current.latMin) ? '' : current.latMin}
+                  onChange={(e) => updateField('latMin', parseFloat(e.target.value))}
+                  className="w-1/2 px-2 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                />
+                <input
+                  aria-label="Latitude Max"
+                  type="number"
+                  step="0.25"
+                  min={-90}
+                  max={90}
+                  value={Number.isNaN(current.latMax) ? '' : current.latMax}
+                  onChange={(e) => updateField('latMax', parseFloat(e.target.value))}
+                  className="w-1/2 px-2 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-slate-300 font-medium font-sans block">Longitude Min / Max (°E)</span>
+              <div className="flex space-x-2">
+                <input
+                  aria-label="Longitude Min"
+                  type="number"
+                  step="0.25"
+                  min={-180}
+                  max={360}
+                  value={Number.isNaN(current.lonMin) ? '' : current.lonMin}
+                  onChange={(e) => updateField('lonMin', parseFloat(e.target.value))}
+                  className="w-1/2 px-2 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                />
+                <input
+                  aria-label="Longitude Max"
+                  type="number"
+                  step="0.25"
+                  min={-180}
+                  max={360}
+                  value={Number.isNaN(current.lonMax) ? '' : current.lonMax}
+                  onChange={(e) => updateField('lonMax', parseFloat(e.target.value))}
+                  className="w-1/2 px-2 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                />
+              </div>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-500 font-mono">
+            Note: Subdomains targeting 1.00° spatial coarsening (REP_4) require 0.25° cell counts divisible by 4 (e.g., whole-degree spans).
+          </p>
+        </div>
+
+        {/* Statistical Equivalence & Inference Spec */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+            <Sliders className="w-4 h-4 text-purple-400" />
+            <span>Statistical Inference &amp; Stability Thresholds</span>
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label htmlFor="exp-prot" className="text-slate-300 font-medium font-sans">
+                  Equivalence Margin (PROT)
+                </label>
+                <span className="text-[10px] text-blue-400 font-mono">
+                  &plusmn;{Number.isFinite(current.protThreshold) ? current.protThreshold : '--'} °C/yr
+                </span>
+              </div>
+              <input
+                id="exp-prot"
+                type="number"
+                step="0.001"
+                min="0.001"
+                max="0.100"
+                value={Number.isNaN(current.protThreshold) ? '' : current.protThreshold}
+                onChange={(e) => updateField('protThreshold', parseFloat(e.target.value))}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100 font-mono"
+              />
+              <span className="text-[10px] text-slate-500 font-sans block">
+                Approved range [0.001, 0.100] °C/yr; default 0.010 °C/yr.
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="exp-bootstraps" className="text-slate-300 font-medium font-sans">
+                Bootstrap Replications (B)
+              </label>
+              <input
+                id="exp-bootstraps"
+                type="number"
+                min="10"
+                max="1000"
+                step="10"
+                value={Number.isNaN(current.bootstrapReps) ? '' : current.bootstrapReps}
+                onChange={(e) => updateField('bootstrapReps', parseInt(e.target.value, 10))}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100 font-mono"
+              />
+              <span className="text-[10px] text-slate-500 font-sans block">
+                Validated backend bounds: 10–1,000 circular block bootstrap resamples.
+              </span>
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="exp-min-obs" className="text-slate-300 font-medium font-sans">
+                Min Observations per Cell (N_min)
+              </label>
+              <input
+                id="exp-min-obs"
+                type="number"
+                min="4"
+                max="1000"
+                value={Number.isNaN(current.minObservations) ? '' : current.minObservations}
+                onChange={(e) => updateField('minObservations', parseInt(e.target.value, 10))}
+                className="w-full px-3 py-2 rounded bg-slate-950 border border-slate-800 text-slate-100 font-mono"
+              />
+              <span className="text-[10px] text-slate-500 font-sans block">
+                Backend range: 4–1,000 valid timestamps for harmonic fit.
+              </span>
+            </div>
+          </div>
+
+          {/* Supported Seasonal Diagnostic Configuration */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-3">
+            <div className="flex items-center justify-between">
+              <label className="flex items-center space-x-2 text-xs text-slate-200 cursor-pointer">
+                <input
+                  id="exp-seasonal-diag-toggle"
+                  type="checkbox"
+                  checked={current.evaluateSeasonalDiagnostic}
+                  onChange={(e) => updateField('evaluateSeasonalDiagnostic', e.target.checked)}
+                  className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                />
+                <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                <span className="font-semibold">Evaluate Null-Imposed Sieve Bootstrap Seasonal Diagnostic</span>
+              </label>
+              <span className="text-[10px] font-mono text-slate-400">0.05 °C reference remains exploratory &amp; non-gating</span>
+            </div>
+
+            {current.evaluateSeasonalDiagnostic && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono">
+                <div className="space-y-1">
+                  <label htmlFor="exp-diag-alpha" className="text-slate-300 font-sans font-medium">
+                    Diagnostic Alpha (&alpha;)
+                  </label>
+                  <input
+                    id="exp-diag-alpha"
+                    type="number"
+                    step="0.005"
+                    min="0.001"
+                    max="0.10"
+                    value={Number.isNaN(current.seasonalDiagnosticAlpha) ? '' : current.seasonalDiagnosticAlpha}
+                    onChange={(e) => updateField('seasonalDiagnosticAlpha', parseFloat(e.target.value))}
+                    className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="exp-diag-bootstraps" className="text-slate-300 font-sans font-medium">
+                    Sieve Bootstraps (B_diag)
+                  </label>
+                  <input
+                    id="exp-diag-bootstraps"
+                    type="number"
+                    min="99"
+                    max="20000"
+                    step="100"
+                    value={
+                      Number.isNaN(current.seasonalDiagnosticBootstraps)
+                        ? ''
+                        : current.seasonalDiagnosticBootstraps
+                    }
+                    onChange={(e) => updateField('seasonalDiagnosticBootstraps', parseInt(e.target.value, 10))}
+                    className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="exp-diag-seed" className="text-slate-300 font-sans font-medium">
+                    Diagnostic RNG Seed
+                  </label>
+                  <input
+                    id="exp-diag-seed"
+                    type="number"
+                    min="0"
+                    step={1}
+                    value={Number.isNaN(current.seasonalDiagnosticSeed) ? '' : current.seasonalDiagnosticSeed}
+                    onChange={(e) => updateField('seasonalDiagnosticSeed', parseInt(e.target.value, 10))}
+                    className="w-full px-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-100"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Configurable Multi-Dimension Representation Suite */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <h2 className="text-sm font-semibold text-slate-200 flex items-center space-x-2">
+              <Layers className="w-4 h-4 text-blue-400" />
+              <span>Multi-Dimension Representation Suite (Spatial, Temporal &amp; Sampling)</span>
+            </h2>
+            <span className="inline-flex items-center space-x-1.5 text-[11px] text-blue-300 font-mono">
+              <Lock className="w-3 h-3" />
+              <span>
+                1 Baseline (REP_0) + {current.temporalResolutions.length + current.spatialResolutions.length + current.spatialSubdomains.length + current.samplingDensities.length} Alternative(s) &bull; {current.temporalResolutions.length + current.spatialResolutions.length + current.spatialSubdomains.length + current.samplingDensities.length} Comparison(s)
+              </span>
+            </span>
+          </div>
+
+          <p className="text-[11px] text-slate-400">
+            REP_0 (0.25° daily, 100% valid observations) is always anchored as the baseline finding. Method A (<code className="font-mono text-slate-300">se_choice=&quot;auto&quot;</code>) evaluates equivalence within &plusmn;{current.protThreshold.toFixed(3)} °C/yr; Method B remains restricted cleanly when sampling density is active.
+          </p>
+
+          {/* Mandatory Baseline */}
+          <div className="p-3 rounded-lg border border-blue-500/60 bg-blue-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div className="font-mono font-bold text-slate-100">REP_0 &bull; Baseline Daily 0.25° (100% Observations)</div>
+              <div className="text-[11px] text-slate-400">Mandatory empirical anchor held invariant during comparisons.</div>
+            </div>
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-bold">
+              BASELINE • SUPPORTED
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+            {/* Temporal Scale */}
+            <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-200">Temporal Scale Alternatives</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  SUPPORTED
+                </span>
+              </div>
+              <div className="space-y-2">
+                {TEMPORAL_OPTIONS.map((opt) => {
+                  const checked = current.temporalResolutions.includes(opt.value);
+                  return (
+                    <label
+                      key={opt.repId}
+                      className="flex items-start space-x-2.5 p-2 rounded border border-slate-800/80 bg-slate-900/40 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Temporal ${opt.label}`}
+                        checked={checked}
+                        onChange={() => toggleTemporal(opt.value)}
+                        className="mt-0.5 rounded border-slate-700 bg-slate-900 text-blue-600"
+                      />
+                      <div>
+                        <div className="font-mono font-bold text-slate-200">
+                          {opt.repId} &bull; {opt.label}
+                        </div>
+                        <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Spatial Scale */}
+            <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-200">Spatial Scale Alternatives</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  SUPPORTED
+                </span>
+              </div>
+              <div className="space-y-2">
+                {SPATIAL_OPTIONS.map((opt) => {
+                  const checked = current.spatialResolutions.some((s) => Math.abs(s - opt.value) < 1e-6);
+                  return (
+                    <label
+                      key={opt.repId}
+                      className="flex items-start space-x-2.5 p-2 rounded border border-slate-800/80 bg-slate-900/40 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Spatial ${opt.label}`}
+                        checked={checked}
+                        onChange={() => toggleSpatial(opt.value)}
+                        className="mt-0.5 rounded border-slate-700 bg-slate-900 text-purple-600"
+                      />
+                      <div>
+                        <div className="font-mono font-bold text-slate-200">
+                          {opt.repId} &bull; {opt.label}
+                        </div>
+                        <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sampling Density */}
+            <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-200">Sampling Density Alternatives</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                  SUPPORTED
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {SAMPLING_PRESETS.map((opt) => {
+                  const checked = current.samplingDensities.some((d) => Math.abs(d - opt.value) < 1e-6);
+                  return (
+                    <label
+                      key={opt.repId}
+                      className={`inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded border text-[11px] font-mono cursor-pointer ${
+                        checked
+                          ? 'border-cyan-500/60 bg-cyan-950/40 text-cyan-200'
+                          : 'border-slate-800 bg-slate-900/40 text-slate-400'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Sampling ${opt.label}`}
+                        checked={checked}
+                        onChange={() => toggleSampling(opt.value)}
+                        className="rounded border-slate-700 bg-slate-900 text-cyan-600"
+                      />
+                      <span>{opt.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 font-mono text-[11px]">
+                <div className="space-y-1">
+                  <label htmlFor="exp-sampling-strategy" className="text-slate-300 font-sans block">
+                    Sampling Strategy
+                  </label>
+                  <select
+                    id="exp-sampling-strategy"
+                    value={current.samplingStrategy}
+                    onChange={(e) => updateField('samplingStrategy', e.target.value as SamplingStrategyOption)}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                  >
+                    <option value="stratified_observation">Stratified Daily Cell-Obs (Recommended)</option>
+                    <option value="spatial_pixel">Spatial Pixel Subset</option>
+                    <option value="temporal_random">Temporal Date Subset</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="exp-sampling-seed" className="text-slate-300 font-sans block">
+                    Sampling PRNG Seed
+                  </label>
+                  <input
+                    id="exp-sampling-seed"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={Number.isNaN(current.samplingSeed) ? '' : current.samplingSeed}
+                    onChange={(e) => updateField('samplingSeed', parseInt(e.target.value, 10))}
+                    className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                  />
+                </div>
+              </div>
+              <p className="text-[10px] text-slate-500">
+                Uses genuine observations only (no interpolation/zero-filling); same-cadence PMBB on common daily support, Method B disallowed.
+              </p>
+            </div>
+          </div>
+
+          {/* Nested Spatial Subdomains */}
+          <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-semibold text-slate-200">Nested Spatial Subdomains</span>
+                <p className="text-[10px] text-slate-400 mt-0.5">
+                  Daily 0.25° restrictions of the same evidence, strictly nested and grid-aligned. The
+                  estimand is the area-weighted subdomain mean, so each comparison is a controlled
+                  geographic-sensitivity test rather than an identical-support replicate.
+                </p>
+              </div>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                CONTROLLED
+              </span>
+            </div>
+
+            {current.spatialSubdomains.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label="Selected spatial subdomains">
+                {current.spatialSubdomains.map((sub, idx) => (
+                  <li
+                    key={`${sub.latMin}-${sub.latMax}-${sub.lonMin}-${sub.lonMax}`}
+                    className="inline-flex items-center space-x-2 px-2.5 py-1.5 rounded border border-amber-500/40 bg-amber-950/20 text-[11px] font-mono text-amber-200"
+                  >
+                    <span>
+                      {sub.latMin}–{sub.latMax}°N, {sub.lonMin}–{sub.lonMax}°E
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`Remove subdomain ${sub.latMin}-${sub.latMax}N ${sub.lonMin}-${sub.lonMax}E`}
+                      onClick={() => removeSubdomain(idx)}
+                      className="text-amber-300/80 hover:text-amber-100 font-bold"
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[11px] text-slate-500">
+                No subdomains selected. Add one below to run a geographic-sensitivity alternative.
+              </p>
+            )}
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 font-mono text-[11px]">
+              <div className="space-y-1">
+                <label htmlFor="exp-subdomain-lat-min" className="text-slate-300 font-sans block">
+                  Subdomain Lat Min (°N)
+                </label>
+                <input
+                  id="exp-subdomain-lat-min"
+                  type="number"
+                  step="0.25"
+                  min={-90}
+                  max={90}
+                  value={Number.isNaN(subdomainForm.latMin) ? '' : subdomainForm.latMin}
+                  onChange={(e) => updateSubdomainForm('latMin', parseFloat(e.target.value))}
+                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="exp-subdomain-lat-max" className="text-slate-300 font-sans block">
+                  Subdomain Lat Max (°N)
+                </label>
+                <input
+                  id="exp-subdomain-lat-max"
+                  type="number"
+                  step="0.25"
+                  min={-90}
+                  max={90}
+                  value={Number.isNaN(subdomainForm.latMax) ? '' : subdomainForm.latMax}
+                  onChange={(e) => updateSubdomainForm('latMax', parseFloat(e.target.value))}
+                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="exp-subdomain-lon-min" className="text-slate-300 font-sans block">
+                  Subdomain Lon Min (°E)
+                </label>
+                <input
+                  id="exp-subdomain-lon-min"
+                  type="number"
+                  step="0.25"
+                  min={-180}
+                  max={360}
+                  value={Number.isNaN(subdomainForm.lonMin) ? '' : subdomainForm.lonMin}
+                  onChange={(e) => updateSubdomainForm('lonMin', parseFloat(e.target.value))}
+                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                />
+              </div>
+              <div className="space-y-1">
+                <label htmlFor="exp-subdomain-lon-max" className="text-slate-300 font-sans block">
+                  Subdomain Lon Max (°E)
+                </label>
+                <input
+                  id="exp-subdomain-lon-max"
+                  type="number"
+                  step="0.25"
+                  min={-180}
+                  max={360}
+                  value={Number.isNaN(subdomainForm.lonMax) ? '' : subdomainForm.lonMax}
+                  onChange={(e) => updateSubdomainForm('lonMax', parseFloat(e.target.value))}
+                  className="w-full px-2 py-1.5 rounded bg-slate-900 border border-slate-800 text-slate-100"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[10px] text-slate-500">
+                Requires 0.25°-aligned edges inside the baseline bounds and at least one cell per axis.
+              </span>
+              <button
+                type="button"
+                onClick={addSubdomain}
+                disabled={subdomainFormErrors.length > 0 || subdomainFormIsDuplicate}
+                className="px-3 py-1.5 rounded border border-amber-600/60 bg-amber-600/10 text-amber-200 text-[11px] font-medium hover:bg-amber-600/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                Add Subdomain
+              </button>
+            </div>
+            {subdomainFormErrors.length > 0 && (
+              <p role="status" className="text-[10px] text-rose-400">
+                {subdomainFormErrors.join(' ')}
+              </p>
+            )}
+            {subdomainFormErrors.length === 0 && subdomainFormIsDuplicate && (
+              <p role="status" className="text-[10px] text-rose-400">
+                This subdomain is already selected.
+              </p>
+            )}
+          </div>
+
+          {/* Explicit Multisource Capability & Inferential Scope Boundaries */}
+          <div
+            data-testid="configure-scope-boundaries"
+            className="pt-2 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-[10px] font-mono"
+          >
+            <span className="text-slate-400">Multisource &amp; Inferential Scope:</span>
+            <span className="px-2 py-0.5 rounded bg-cyan-950/40 border border-cyan-800/60 text-cyan-300">
+              ARGO / RAMA Ingestion, Depth Inspection &amp; Colocation: AVAILABLE (Phase 4B Multisource Diagnostic Only)
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+              Cross-Sensor / Subsurface Depth TOST Inference: UNSUPPORTED
+            </span>
+            <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
+              Multi-Sensor Satellite Fusion: UNSUPPORTED
+            </span>
+          </div>
+        </div>
+
+        {/* Submit Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex items-center space-x-2 text-xs text-slate-400">
+            <Info className="w-4 h-4 text-blue-400" />
+            <span>All run parameters are canonicalized into an RFC 8785 manifest hash for auditability.</span>
+          </div>
+          <div className="flex items-center space-x-3">
+            <button
+              type="button"
+              onClick={handleResetDefaults}
+              disabled={isSubmitting}
+              className="px-4 py-2.5 rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-200 font-medium text-sm transition disabled:opacity-50"
+            >
+              Reset Defaults
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center space-x-2 px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-medium text-sm shadow-md transition disabled:opacity-50"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>{isSubmitting ? 'Launching Process Worker...' : 'Launch Experiment'}</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  );
+};

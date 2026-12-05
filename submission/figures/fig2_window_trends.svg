@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="360" viewBox="0 0 720 360" role="img" aria-labelledby="fig2title fig2desc">
+  <title id="fig2title">Regional SST trend estimate by temporal window</title>
+  <desc id="fig2desc">Bar chart of the area-weighted regional linear trend in degrees Celsius per year for four temporal windows over the Bay of Bengal. Full period 2021 to 2025 is 0.080738. Early window 2021 to 2023 is 0.036615. Middle window 2021 to 2024 is 0.153248. Late window 2023 to 2025 is 0.125943. The early-versus-late difference is not statistically significant at p equals 0.28, so the figure does not establish acceleration.</desc>
+
+  <rect width="720" height="360" fill="#ffffff"/>
+
+  <!-- gridlines -->
+  <g stroke="#eef1f5" stroke-width="1">
+    <line x1="90" y1="229.4" x2="680" y2="229.4"/>
+    <line x1="90" y1="158.8" x2="680" y2="158.8"/>
+    <line x1="90" y1="88.2" x2="680" y2="88.2"/>
+  </g>
+
+  <!-- full-period reference -->
+  <line x1="90" y1="186.0" x2="680" y2="186.0" stroke="#9aa5b1" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="676" y="180" text-anchor="end" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#52606d">full period +0.080738</text>
+
+  <!-- bars -->
+  <rect x="130" y="186.0" width="70" height="114.0" fill="#2b6cb0"/>
+  <rect x="280" y="248.3" width="70" height="51.7" fill="#c05621"/>
+  <rect x="430" y="83.65" width="70" height="216.35" fill="#c05621"/>
+  <rect x="580" y="122.2" width="70" height="177.8" fill="#c05621"/>
+
+  <!-- value labels -->
+  <g font-family="Consolas, Menlo, monospace" font-size="12" fill="#1f2933" text-anchor="middle">
+    <text x="165" y="178">+0.080738</text>
+    <text x="315" y="240">+0.036615</text>
+    <text x="465" y="75">+0.153248</text>
+    <text x="615" y="114">+0.125943</text>
+  </g>
+
+  <!-- category labels -->
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#1f2933" text-anchor="middle">
+    <text x="165" y="318">Full period</text>
+    <text x="165" y="333" fill="#6b7280" font-size="10">2021&#8211;2025</text>
+    <text x="315" y="318">Early</text>
+    <text x="315" y="333" fill="#6b7280" font-size="10">2021&#8211;2023</text>
+    <text x="465" y="318">Middle</text>
+    <text x="465" y="333" fill="#6b7280" font-size="10">2021&#8211;2024</text>
+    <text x="615" y="318">Late</text>
+    <text x="615" y="333" fill="#6b7280" font-size="10">2023&#8211;2025</text>
+  </g>
+
+  <!-- y axis -->
+  <line x1="90" y1="300" x2="90" y2="60" stroke="#3e4c59" stroke-width="1.2"/>
+  <line x1="90" y1="300" x2="680" y2="300" stroke="#3e4c59" stroke-width="1.2"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#3e4c59" text-anchor="end">
+    <text x="82" y="303">0.00</text>
+    <text x="82" y="233">0.05</text>
+    <text x="82" y="162">0.10</text>
+    <text x="82" y="92">0.15</text>
+  </g>
+  <text x="26" y="180" text-anchor="middle" transform="rotate(-90 26 180)" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="11.5" fill="#3e4c59">Trend (&#176;C/yr)</text>
+
+  <text x="360" y="352" text-anchor="middle" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10" fill="#8a6d3b" font-style="italic">Windows overlap in 2023. Early-vs-late difference p = 0.28: no acceleration is claimed.</text>
+</svg>

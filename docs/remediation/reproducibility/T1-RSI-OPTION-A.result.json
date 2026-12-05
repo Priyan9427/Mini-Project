@@ -1,0 +1,399 @@
+{
+  "benchmark_id": "T1-RSI-OPTION-A",
+  "criteria_results": [
+    {
+      "actual": 1.0,
+      "criterion_id": "all_stable_final",
+      "detail": "actual=1.0 expected=1.0 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 1.0,
+      "passed": true,
+      "rationale": "Mean of four S_k=1.0 with full coverage.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": "Robustly Stable",
+      "criterion_id": "all_stable_category",
+      "detail": "actual='Robustly Stable' expected='Robustly Stable' (exact)",
+      "expected": "Robustly Stable",
+      "passed": true,
+      "rationale": "Threshold is >=0.80.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 1.0,
+      "criterion_id": "coverage_raw",
+      "detail": "actual=1.0 expected=1.0 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 1.0,
+      "passed": true,
+      "rationale": "Raw mean ignores coverage.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.5,
+      "criterion_id": "coverage_ratio",
+      "detail": "actual=0.5 expected=0.5 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 0.5,
+      "passed": true,
+      "rationale": "2 valid of 4 expected.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.5,
+      "criterion_id": "coverage_final",
+      "detail": "actual=0.5 expected=0.5 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 0.5,
+      "passed": true,
+      "rationale": "1.0 * 0.5.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.3,
+      "criterion_id": "reversal_cap_value",
+      "detail": "actual=0.3 expected=0.3 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 0.3,
+      "passed": true,
+      "rationale": "REVERSAL_MAX_CAP is a fixed invariant.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": true,
+      "criterion_id": "reversal_penalty_flag",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Penalty must not be silent.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "Unavailable",
+      "criterion_id": "empty_unavailable",
+      "detail": "actual='Unavailable' expected='Unavailable' (exact)",
+      "expected": "Unavailable",
+      "passed": true,
+      "rationale": "Missing coverage must not be scored as stable.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.8,
+      "criterion_id": "single_score_arithmetic",
+      "detail": "actual=0.8 expected=0.8 |deviation|=0 <= abs_tol=1e-12",
+      "expected": 0.8,
+      "passed": true,
+      "rationale": "Closed-form Option A STABLE branch.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 1.0,
+      "criterion_id": "dimension_temporal_present",
+      "detail": "actual=1.0 is present and finite",
+      "expected": null,
+      "passed": true,
+      "rationale": "REP_1 is mapped to temporal_resolution.",
+      "required": true,
+      "tolerance_kind": "present"
+    },
+    {
+      "actual": 1.0,
+      "criterion_id": "dimension_spatial_present",
+      "detail": "actual=1.0 is present and finite",
+      "expected": null,
+      "passed": true,
+      "rationale": "REP_3 is mapped to spatial_resolution.",
+      "required": true,
+      "tolerance_kind": "present"
+    },
+    {
+      "actual": 1.0,
+      "criterion_id": "dimension_sampling_present",
+      "detail": "actual=1.0 is present and finite",
+      "expected": null,
+      "passed": true,
+      "rationale": "REP_SAMP_50 is mapped to sampling_density.",
+      "required": true,
+      "tolerance_kind": "present"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.000617,
+    "executed_at_utc": "2026-12-02T15:31:59.856452+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "all_stable": {
+      "category": "Robustly Stable",
+      "coverage_ratio": 1.0,
+      "reversal_penalty_applied": false,
+      "rsi_final": 1.0,
+      "rsi_raw": 1.0
+    },
+    "dimension_attribution": {
+      "dimension_weights": {
+        "sampling_density": 0.3333333333333333,
+        "spatial_resolution": 0.3333333333333333,
+        "temporal_resolution": 0.3333333333333333
+      },
+      "sampling": 1.0,
+      "spatial": 1.0,
+      "temporal": 1.0
+    },
+    "empty": {
+      "category": "Unavailable",
+      "rsi_final": 0.0,
+      "valid_representations_count": 0
+    },
+    "reversal": {
+      "category": "Unstable",
+      "coverage_ratio": 1.0,
+      "reversal_penalty_applied": true,
+      "rsi_final": 0.3,
+      "rsi_raw": 0.75
+    },
+    "reversal_cap": 0.3,
+    "single_stable_delta_0p005_score": 0.8,
+    "two_of_four": {
+      "coverage_ratio": 0.5,
+      "rsi_final": 0.5,
+      "rsi_raw": 1.0
+    }
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "225775783d6a6061ac0bdb0f089d2abb6b0cf573028edd121471e38c216be1d0",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T1-RSI-OPTION-A",
+    "criteria": [
+      {
+        "criterion_id": "all_stable_final",
+        "description": "Four stable reps give RSI 1.0.",
+        "expected": 1.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "all_stable.rsi_final",
+        "rationale": "Mean of four S_k=1.0 with full coverage.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "all_stable_category",
+        "description": "Category is Robustly Stable.",
+        "expected": "Robustly Stable",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "all_stable.category",
+        "rationale": "Threshold is >=0.80.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "coverage_raw",
+        "description": "Two-of-four raw mean stays 1.0.",
+        "expected": 1.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "two_of_four.rsi_raw",
+        "rationale": "Raw mean ignores coverage.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "coverage_ratio",
+        "description": "Coverage ratio is 0.5.",
+        "expected": 0.5,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "two_of_four.coverage_ratio",
+        "rationale": "2 valid of 4 expected.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "coverage_final",
+        "description": "Coverage discount halves RSI.",
+        "expected": 0.5,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "two_of_four.rsi_final",
+        "rationale": "1.0 * 0.5.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "reversal_cap_value",
+        "description": "Reversal caps RSI at 0.30.",
+        "expected": 0.3,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "reversal.rsi_final",
+        "rationale": "REVERSAL_MAX_CAP is a fixed invariant.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "reversal_penalty_flag",
+        "description": "Cap application is reported.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "reversal.reversal_penalty_applied",
+        "rationale": "Penalty must not be silent.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "empty_unavailable",
+        "description": "No valid reps yields Unavailable.",
+        "expected": "Unavailable",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "empty.category",
+        "rationale": "Missing coverage must not be scored as stable.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "single_score_arithmetic",
+        "description": "S_k = 1 - 0.4*(0.005/0.010) = 0.8.",
+        "expected": 0.8,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "single_stable_delta_0p005_score",
+        "rationale": "Closed-form Option A STABLE branch.",
+        "required": true,
+        "tolerance": 1e-12,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "dimension_temporal_present",
+        "description": "Temporal sub-index computed.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "dimension_attribution.temporal",
+        "rationale": "REP_1 is mapped to temporal_resolution.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "present",
+        "upper": null
+      },
+      {
+        "criterion_id": "dimension_spatial_present",
+        "description": "Spatial sub-index computed.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "dimension_attribution.spatial",
+        "rationale": "REP_3 is mapped to spatial_resolution.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "present",
+        "upper": null
+      },
+      {
+        "criterion_id": "dimension_sampling_present",
+        "description": "Sampling sub-index computed.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "dimension_attribution.sampling",
+        "rationale": "REP_SAMP_50 is mapped to sampling_density.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "present",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Deterministic constructed classifications.",
+    "data_kind": "synthetic",
+    "expected_behavior": "Perfect stability 1.0; half coverage 0.5; reversal capped at 0.30; gaps unavailable.",
+    "hypothesis": "RSI = coverage-adjusted mean S_k, capped at 0.30 on directional reversal.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify RSI arithmetic and degradation semantics without altering them.",
+    "representation_config": "REP_1/REP_2 temporal, REP_3/REP_4 spatial, REP_SAMP_50 sampling.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "4 coverage scenarios + 1 single-rep score + 1 dimension mix",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "prot_threshold": 0.01,
+      "reversal_cap": 0.3,
+      "total_expected_reps": 4
+    },
+    "seed": null,
+    "statistical_method": "compute_rsi / compute_representation_score",
+    "tier": "tier_1_fast_regression",
+    "title": "RSI Option A arithmetic, coverage scaling, reversal cap, gaps"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "RSI Option A arithmetic, coverage scaling, reversal cap, gaps",
+  "validation_status": "PASSED"
+}

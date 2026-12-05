@@ -1,0 +1,413 @@
+"""
+Representation Finding Discrepancy Attribution Engine.
+
+Identifies the representation dimension associated with any observed instability:
+1. Temporal Resolution: Baseline Daily (REP_0) -> Weekly (REP_1) or Monthly (REP_2).
+2. Spatial Resolution: Baseline 0.25° (REP_0) -> 0.50° (REP_3) or 1.00° (REP_4).
+
+Implements single-factor attribution and experiment-level multidimensional decomposition:
+- Temporal Impact: I_temporal = mean(|Delta_REP_1|, |Delta_REP_2|)
+- Spatial Impact: I_spatial = mean(|Delta_REP_3|, |Delta_REP_4|)
+- Dimension Weights: W_temporal = I_temporal / (I_temporal + I_spatial)
+- Preserves unavailable comparisons without substituting zeros.
+- Enforces strict non-causal interpretation caveats.
+"""
+
+import logging
+from typing import Any, Dict, List, Literal, Optional, Tuple
+import numpy as np
+
+from oceanx.oceanx_engine.analysis.contracts import (
+    AttributionResult,
+    MultidimensionalAttributionResult,
+    StabilityClassificationResult,
+    StabilityStatus,
+)
+from oceanx.oceanx_engine.representation.dimensions import try_resolve_dimension
+
+logger = logging.getLogger(__name__)
+
+
+AttributionDimension = Literal[
+    "temporal_resolution",
+    "spatial_resolution",
+    "sampling_density",
+    "temporal_window",
+    "spatial_subdomain",
+    "depth_regime",
+    "source_composition",
+]
+
+DIMENSION_MAPPING: Dict[str, Tuple[AttributionDimension, str, str]] = {
+    "REP_1": ("temporal_resolution", "daily (0.25°)", "weekly (0.25°)"),
+    "REP_2": ("temporal_resolution", "daily (0.25°)", "monthly (0.25°)"),
+    "REP_3": ("spatial_resolution", "0.25° (daily)", "0.50° (daily)"),
+    "REP_4": ("spatial_resolution", "0.25° (daily)", "1.00° (daily)"),
+}
+
+
+def _resolve_dimension_metadata(
+    alt_id: str,
+    changed_dimension: Optional[str] = None,
+    evidence_cfg: Optional[Any] = None,
+) -> Tuple[AttributionDimension, str, str]:
+    """Resolve dimension tuple and human-readable baseline/alternative factor labels."""
+    if alt_id in DIMENSION_MAPPING and changed_dimension is None and evidence_cfg is None:
+        return DIMENSION_MAPPING[alt_id]
+
+    rep_meta = getattr(evidence_cfg, "representation", None)
+    if rep_meta is None and isinstance(evidence_cfg, dict):
+        rep_meta = evidence_cfg.get("representation", evidence_cfg)
+
+    def _get_field(name: str, default: Any = None) -> Any:
+        if rep_meta is None:
+            return default
+        if isinstance(rep_meta, dict):
+            return rep_meta.get(name, default)
+        return getattr(rep_meta, name, default)
+
+    if alt_id in DIMENSION_MAPPING and (changed_dimension in (None, DIMENSION_MAPPING[alt_id][0])):
+        return DIMENSION_MAPPING[alt_id]
+
+    dim = changed_dimension or _get_field("dimension_role")
+    if dim is not None:
+        _resolved = try_resolve_dimension(dim)
+        if _resolved is not None:
+            dim = _resolved.value
+    # An explicit canonical dimension always wins over field-based inference, so a
+    # spatial/temporal/window/subdomain/depth/source intervention is never
+    # silently reclassified as sampling density.
+    if dim in (None, "sampling_density") and (
+        "samp" in alt_id.lower()
+        or (
+            _get_field("sampling_density") is not None
+            and float(_get_field("sampling_density")) < 1.0
+        )
+    ):
+        samp_d = _get_field("sampling_density")
+        if samp_d is None and "samp_" in alt_id.lower():
+            raw_tok = alt_id.lower().split("samp_", 1)[1].replace("p", ".")
+            try:
+                samp_d = float(raw_tok) / 100.0
+            except ValueError:
+                samp_d = None
+        strat = _get_field("sampling_strategy") or "stratified_observation"
+        pct_str = f"{float(samp_d):.0%}" if samp_d is not None else alt_id
+        return ("sampling_density", "100% observations (daily 0.25°)", f"{pct_str} ({strat})")
+
+    if dim == "temporal_resolution":
+        t_res = str(_get_field("temporal_resolution") or "weekly")
+        return ("temporal_resolution", "daily (0.25°)", f"{t_res} (0.25°)")
+    if dim == "spatial_resolution":
+        s_res = float(_get_field("spatial_resolution") or 0.50)
+        return ("spatial_resolution", "0.25° (daily)", f"{s_res:.2f}° (daily)")
+    if dim == "temporal_window":
+        windows = _get_field("temporal_windows") or []
+        seasons = _get_field("seasonal_selections") or []
+        labels = [str(s) for s in seasons]
+        for w in windows:
+            labels.append(str(w.get("label", w)) if isinstance(w, dict) else str(w))
+        return (
+            "temporal_window",
+            "full study period",
+            ", ".join(labels) if labels else "restricted analysis window",
+        )
+    if dim == "spatial_subdomain":
+        bbox = _get_field("bounding_box") or {}
+        return ("spatial_subdomain", "full domain", f"subdomain {bbox}")
+    if dim == "depth_regime":
+        scope = _get_field("depth_scope") or "surface"
+        layers = _get_field("vertical_layers") or []
+        return ("depth_regime", "surface", f"{scope} (layers={layers})")
+    if dim == "source_composition":
+        included = _get_field("included_sources") or []
+        excluded = _get_field("excluded_sources") or []
+        return (
+            "source_composition",
+            "all sources included",
+            f"included={included}, excluded={excluded}",
+        )
+
+    raise ValueError(f"Attribution not configured for alternative representation '{alt_id}'.")
+
+
+def attribute_representation_effect(
+    stability_result: StabilityClassificationResult,
+    changed_dimension: Optional[str] = None,
+    evidence_cfg: Optional[Any] = None,
+) -> AttributionResult:
+    """
+    Attribute an observed finding discrepancy to a single representation dimension.
+    """
+    alt_id = stability_result.alternative_id
+    dimension, factor_baseline, factor_alt = _resolve_dimension_metadata(
+        alt_id,
+        changed_dimension=changed_dimension,
+        evidence_cfg=evidence_cfg,
+    )
+    delta = stability_result.delta_trend
+    status = stability_result.status
+
+    if status == StabilityStatus.STABLE:
+        stmt = (
+            f"The finding is STABLE under the {dimension} dimension. Modifying representation "
+            f"from {factor_baseline} to {factor_alt} produces an empirically negligible trend shift "
+            f"(Delta = {delta:+.4f} °C/yr) within the practical tolerance."
+        )
+    elif status == StabilityStatus.DIRECTIONAL_REVERSAL:
+        stmt = (
+            f"DIRECTIONAL REVERSAL ATTRIBUTED TO {dimension.upper()}: Shifting from {factor_baseline} to "
+            f"{factor_alt} flips the scientific direction of the trend (Delta = {delta:+.4f} °C/yr). "
+            f"The sign of the oceanographic effect depends qualitatively on this scale choice."
+        )
+    elif status == StabilityStatus.UNSTABLE:
+        stmt = (
+            f"FINDING INSTABILITY ATTRIBUTED TO {dimension.upper()}: Shifting from {factor_baseline} to "
+            f"{factor_alt} induces a practically substantial discrepancy (Delta = {delta:+.4f} °C/yr) "
+            f"exceeding the PROT threshold. The scientific conclusion is sensitive to this scale choice."
+        )
+    elif status == StabilityStatus.INCONCLUSIVE:
+        stmt = (
+            f"The impact of the {dimension} dimension is INCONCLUSIVE: Discrepancy Delta = {delta:+.4f} °C/yr "
+            f"has confidence bounds spanning beyond the equivalence margin. Data precision is insufficient to rule out instability."
+        )
+    else:
+        stmt = f"Comparison under {dimension} is INVALID due to data limitations or fit failure."
+
+    logger.info(f"Attribution ({alt_id}): Dimension={dimension} -> {status.value}")
+
+    return AttributionResult(
+        baseline_id=stability_result.baseline_id,
+        alternative_id=alt_id,
+        dimension=dimension,
+        factor_level_baseline=factor_baseline,
+        factor_level_alternative=factor_alt,
+        delta_trend=delta,
+        stability_status=status,
+        attribution_statement=stmt,
+    )
+
+
+def compute_multidimensional_attribution(
+    stability_results: Dict[str, StabilityClassificationResult],
+    dimension_by_rep: Optional[Dict[str, str]] = None,
+    evidence_configs: Optional[Dict[str, Any]] = None,
+) -> MultidimensionalAttributionResult:
+    """
+    Compute multidimensional representation attribution.
+
+    The legacy ``temporal_impact`` / ``spatial_impact`` / ``sampling_impact``
+    summary fields remain limited to the three RSI-aligned buckets for backward
+    compatibility. ``dimension_impacts`` additionally records the mean absolute
+    divergence for every canonical dimension (all seven), and
+    ``unresolved_rep_ids`` lists comparisons whose dimension is ambiguous,
+    unknown, or multi-dimensional.
+    """
+    temporal_deltas: List[float] = []
+    spatial_deltas: List[float] = []
+    sampling_deltas: List[float] = []
+    temporal_reps: List[str] = []
+    spatial_reps: List[str] = []
+    sampling_reps: List[str] = []
+    canonical_deltas: Dict[str, List[float]] = {}
+    canonical_reps: Dict[str, List[str]] = {}
+    unresolved_reps: List[str] = []
+    single_attrs: Dict[str, AttributionResult] = {}
+
+    max_delta: float = -1.0
+    max_rep: Optional[str] = None
+
+    for rep_id, res in stability_results.items():
+        if res is None or res.status == StabilityStatus.INVALID:
+            continue
+
+        delta_mag = abs(float(res.delta_trend))
+        if not np.isfinite(delta_mag):
+            continue
+
+        if delta_mag > max_delta:
+            max_delta = delta_mag
+            max_rep = rep_id
+
+        hint_dim = (dimension_by_rep or {}).get(rep_id)
+        cfg_obj = (evidence_configs or {}).get(rep_id)
+        try:
+            dim_resolved, _, _ = _resolve_dimension_metadata(
+                rep_id,
+                changed_dimension=hint_dim,
+                evidence_cfg=cfg_obj,
+            )
+            single_attrs[rep_id] = attribute_representation_effect(
+                res,
+                changed_dimension=dim_resolved,
+                evidence_cfg=cfg_obj,
+            )
+        except ValueError:
+            dim_resolved = hint_dim  # type: ignore[assignment]
+
+        if dim_resolved == "temporal_resolution" or (
+            dim_resolved is None and rep_id in ("REP_1", "REP_2")
+        ):
+            temporal_deltas.append(delta_mag)
+            temporal_reps.append(rep_id)
+        elif dim_resolved == "spatial_resolution" or (
+            dim_resolved is None and rep_id in ("REP_3", "REP_4")
+        ):
+            spatial_deltas.append(delta_mag)
+            spatial_reps.append(rep_id)
+        elif dim_resolved == "sampling_density" or (
+            dim_resolved is None and "samp" in rep_id.lower()
+        ):
+            sampling_deltas.append(delta_mag)
+            sampling_reps.append(rep_id)
+
+        # Canonical identity is tracked for every dimension, independent of the
+        # three legacy RSI-aligned buckets above.
+        resolved_canonical = (
+            try_resolve_dimension(dim_resolved) if dim_resolved is not None else None
+        )
+        if resolved_canonical is None:
+            if rep_id not in unresolved_reps:
+                unresolved_reps.append(rep_id)
+        else:
+            canonical_deltas.setdefault(resolved_canonical.value, []).append(delta_mag)
+            canonical_reps.setdefault(resolved_canonical.value, []).append(rep_id)
+
+    has_temp = len(temporal_deltas) > 0
+    has_spat = len(spatial_deltas) > 0
+    has_samp = len(sampling_deltas) > 0
+
+    i_temp = float(np.mean(temporal_deltas)) if has_temp else None
+    i_spat = float(np.mean(spatial_deltas)) if has_spat else None
+    i_samp = float(np.mean(sampling_deltas)) if has_samp else None
+
+    w_temp: Optional[float] = None
+    w_spat: Optional[float] = None
+    w_samp: Optional[float] = None
+
+    # Compute relative weights across evaluated dimensions preserving exact 1.05 dominance rule
+    dim_entries: List[Tuple[str, float]] = []
+    if has_temp and i_temp is not None:
+        dim_entries.append(("temporal_aggregation", i_temp))
+    if has_spat and i_spat is not None:
+        dim_entries.append(("spatial_coarsening", i_spat))
+    if has_samp and i_samp is not None:
+        dim_entries.append(("sampling_density", i_samp))
+
+    if not dim_entries:
+        dom = "unavailable"
+    elif len(dim_entries) == 1:
+        dom, _ = dim_entries[0]
+        if dom == "temporal_aggregation":
+            w_temp = 1.0
+        elif dom == "spatial_coarsening":
+            w_spat = 1.0
+        else:
+            w_samp = 1.0
+    else:
+        denom = sum(v for _, v in dim_entries)
+        if denom > 0:
+            weights = {k: float(v / denom) for k, v in dim_entries}
+        else:
+            eq = float(1.0 / len(dim_entries))
+            weights = {k: eq for k, _ in dim_entries}
+        w_temp = weights.get("temporal_aggregation")
+        w_spat = weights.get("spatial_coarsening")
+        w_samp = weights.get("sampling_density")
+
+        ranked = sorted(dim_entries, key=lambda kv: kv[1], reverse=True)
+        top_dim, top_val = ranked[0]
+        _, second_val = ranked[1]
+        if top_val > second_val * 1.05:
+            dom = top_dim
+        else:
+            dom = "co_equal"
+
+    # Construct formal narrative statement (explicitly scoped to point-estimate |Delta_trend|)
+    point_est_note = (
+        " Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and "
+        "is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status."
+    )
+    if not has_samp:
+        if dom == "temporal_aggregation":
+            stmt = (
+                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by TEMPORAL AGGREGATION "
+                f"(I_temporal = {i_temp:.4f} °C/yr, W_temporal = {w_temp * 100:.1f}%), "
+                f"exceeding spatial coarsening impact (I_spatial = {f'{i_spat:.4f}' if i_spat is not None else 'N/A'} °C/yr). "
+                f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
+                f"{point_est_note}"
+            )
+        elif dom == "spatial_coarsening":
+            stmt = (
+                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING "
+                f"(I_spatial = {i_spat:.4f} °C/yr, W_spatial = {w_spat * 100:.1f}%), "
+                f"exceeding temporal aggregation impact (I_temporal = {f'{i_temp:.4f}' if i_temp is not None else 'N/A'} °C/yr). "
+                f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
+                f"{point_est_note}"
+            )
+        elif dom == "co_equal":
+            stmt = (
+                f"Both temporal aggregation and spatial coarsening exert comparable influence on point-estimate trend shift "
+                f"(I_temporal = {i_temp:.4f} °C/yr, I_spatial = {i_spat:.4f} °C/yr; co-equal weights ~50%). "
+                f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
+                f"{point_est_note}"
+            )
+        else:
+            stmt = "No valid representation comparisons available for multidimensional attribution."
+    else:
+        summary_parts = []
+        if i_temp is not None and w_temp is not None:
+            summary_parts.append(f"I_temporal = {i_temp:.4f} °C/yr ({w_temp * 100:.1f}%)")
+        if i_spat is not None and w_spat is not None:
+            summary_parts.append(f"I_spatial = {i_spat:.4f} °C/yr ({w_spat * 100:.1f}%)")
+        if i_samp is not None and w_samp is not None:
+            summary_parts.append(f"I_sampling = {i_samp:.4f} °C/yr ({w_samp * 100:.1f}%)")
+        breakdown = "; ".join(summary_parts)
+        label_map = {
+            "temporal_aggregation": "TEMPORAL AGGREGATION",
+            "spatial_coarsening": "SPATIAL COARSENING",
+            "sampling_density": "SAMPLING DENSITY",
+        }
+        if dom in label_map:
+            stmt = (
+                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by {label_map[dom]} ({breakdown}). "
+                f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
+                f"{point_est_note}"
+            )
+        elif dom == "co_equal":
+            stmt = (
+                f"Evaluated representation dimensions exert comparable influence on point-estimate trend shift ({breakdown}). "
+                f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
+                f"{point_est_note}"
+            )
+        else:
+            stmt = "No valid representation comparisons available for multidimensional attribution."
+
+    logger.info(f"Multidimensional attribution: Dominant={dom} (I_temp={i_temp}, I_spat={i_spat}, I_samp={i_samp})")
+
+    return MultidimensionalAttributionResult(
+        temporal_impact=i_temp,
+        spatial_impact=i_spat,
+        sampling_impact=i_samp,
+        weight_temporal=w_temp,
+        weight_spatial=w_spat,
+        weight_sampling=w_samp,
+        dominant_dimension=dom,
+        max_discrepancy_rep=max_rep,
+        max_discrepancy_delta=max_delta if max_delta >= 0 else None,
+        temporal_reps_evaluated=temporal_reps,
+        spatial_reps_evaluated=spatial_reps,
+        sampling_reps_evaluated=sampling_reps,
+        dimension_impacts={
+            dim: float(np.mean(vals)) for dim, vals in canonical_deltas.items()
+        },
+        dimension_reps_evaluated=canonical_reps,
+        unresolved_rep_ids=unresolved_reps,
+        single_attributions=single_attrs,
+        attribution_statement=stmt,
+        limitations=(
+            "Measures point-estimate trend shift |Delta_trend| across evaluated representations; "
+            "independent of inference SE width, Method A cross-cadence conservatism, or TOST INCONCLUSIVE classification. "
+            "Observational representation sensitivity; does not imply physical causality. Spatio-temporal interactions unmodeled."
+        ),
+    )

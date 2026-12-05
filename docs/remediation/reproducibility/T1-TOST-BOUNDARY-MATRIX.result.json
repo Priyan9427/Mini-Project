@@ -1,0 +1,413 @@
+{
+  "benchmark_id": "T1-TOST-BOUNDARY-MATRIX",
+  "criteria_results": [
+    {
+      "actual": true,
+      "criterion_id": "inside_is_equivalent",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Deterministic decision at delta=0, SE=0.002: 90% CI lies inside PROT.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.0032897072539029445,
+      "criterion_id": "inside_ci_inside_corridor_upper",
+      "detail": "actual=0.0032897072539; acceptance interval [-inf, 0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "TOST equivalence requires the 90% interval strictly inside the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": -0.0032897072539029445,
+      "criterion_id": "inside_ci_inside_corridor_lower",
+      "detail": "actual=-0.0032897072539; acceptance interval [-0.01, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "TOST equivalence requires the 90% interval strictly inside the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": false,
+      "criterion_id": "near_positive_not_equivalent",
+      "detail": "actual=False expected=False (exact)",
+      "expected": false,
+      "passed": true,
+      "rationale": "t2 = (0.010-0.009)/0.004 = 0.25, so p2 ~ 0.40 > alpha.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.015579414507805887,
+      "criterion_id": "near_positive_ci_breaches_upper",
+      "detail": "actual=0.0155794145078; acceptance interval [0.01, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "delta + 1.6449*SE = 0.01558 exceeds the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": false,
+      "criterion_id": "near_negative_not_equivalent",
+      "detail": "actual=False expected=False (exact)",
+      "expected": false,
+      "passed": true,
+      "rationale": "Symmetric boundary case.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": -0.015579414507805887,
+      "criterion_id": "near_negative_ci_breaches_lower",
+      "detail": "actual=-0.0155794145078; acceptance interval [-inf, -0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "delta - 1.6449*SE = -0.01558 is below the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": false,
+      "criterion_id": "outside_positive_not_equivalent",
+      "detail": "actual=False expected=False (exact)",
+      "expected": false,
+      "passed": true,
+      "rationale": "delta=0.020 lies outside PROT regardless of SE.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.016710292746097057,
+      "criterion_id": "outside_positive_ci_outside",
+      "detail": "actual=0.0167102927461; acceptance interval [0.01, +inf]",
+      "expected": null,
+      "passed": true,
+      "rationale": "The whole 90% interval lies above the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": false,
+      "criterion_id": "outside_negative_not_equivalent",
+      "detail": "actual=False expected=False (exact)",
+      "expected": false,
+      "passed": true,
+      "rationale": "Symmetric outside case.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": -0.016710292746097057,
+      "criterion_id": "outside_negative_ci_outside",
+      "detail": "actual=-0.0167102927461; acceptance interval [-inf, -0.01]",
+      "expected": null,
+      "passed": true,
+      "rationale": "The whole 90% interval lies below the corridor.",
+      "required": true,
+      "tolerance_kind": "statistical_acceptance_interval"
+    },
+    {
+      "actual": true,
+      "criterion_id": "tost_ci_duality_consistent",
+      "detail": "actual=True expected=True (exact)",
+      "expected": true,
+      "passed": true,
+      "rationale": "Schuirmann's theorem; a discrete invariant, not a float comparison.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.002426,
+    "executed_at_utc": "2026-12-02T15:31:59.847933+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "alpha": 0.05,
+    "cases": [
+      {
+        "case_id": "inside_zero",
+        "ci90_lower": -0.0032897072539029445,
+        "ci90_upper": 0.0032897072539029445,
+        "delta": 0.0,
+        "is_equivalent": true,
+        "se": 0.002,
+        "tost_p_value": 2.866515718791933e-07
+      },
+      {
+        "case_id": "near_positive_boundary",
+        "ci90_lower": 0.0024205854921941104,
+        "ci90_upper": 0.015579414507805887,
+        "delta": 0.009,
+        "is_equivalent": false,
+        "se": 0.004,
+        "tost_p_value": 0.4012936743170762
+      },
+      {
+        "case_id": "near_negative_boundary",
+        "ci90_lower": -0.015579414507805887,
+        "ci90_upper": -0.0024205854921941104,
+        "delta": -0.009,
+        "is_equivalent": false,
+        "se": 0.004,
+        "tost_p_value": 0.4012936743170762
+      },
+      {
+        "case_id": "outside_positive",
+        "ci90_lower": 0.016710292746097057,
+        "ci90_upper": 0.023289707253902944,
+        "delta": 0.02,
+        "is_equivalent": false,
+        "se": 0.002,
+        "tost_p_value": 0.9999997133484281
+      },
+      {
+        "case_id": "outside_negative",
+        "ci90_lower": -0.023289707253902944,
+        "ci90_upper": -0.016710292746097057,
+        "delta": -0.02,
+        "is_equivalent": false,
+        "se": 0.002,
+        "tost_p_value": 0.9999997133484281
+      }
+    ],
+    "prot_threshold": 0.01,
+    "tost_ci_duality_consistent": true
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "b31ce826fd3b3a2c23c40193e316f7ba409a32a318976ebc4eb5060939e6ecab",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T1-TOST-BOUNDARY-MATRIX",
+    "criteria": [
+      {
+        "criterion_id": "inside_is_equivalent",
+        "description": "A zero discrepancy with small SE is declared equivalent.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.0.is_equivalent",
+        "rationale": "Deterministic decision at delta=0, SE=0.002: 90% CI lies inside PROT.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "inside_ci_inside_corridor_upper",
+        "description": "90% upper bound stays inside +PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.0.ci90_upper",
+        "rationale": "TOST equivalence requires the 90% interval strictly inside the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": 0.01
+      },
+      {
+        "criterion_id": "inside_ci_inside_corridor_lower",
+        "description": "90% lower bound stays inside -PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": -0.01,
+        "metric_path": "cases.0.ci90_lower",
+        "rationale": "TOST equivalence requires the 90% interval strictly inside the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      },
+      {
+        "criterion_id": "near_positive_not_equivalent",
+        "description": "delta=0.009, SE=0.004 is not equivalent.",
+        "expected": false,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.1.is_equivalent",
+        "rationale": "t2 = (0.010-0.009)/0.004 = 0.25, so p2 ~ 0.40 > alpha.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "near_positive_ci_breaches_upper",
+        "description": "90% upper bound exceeds +PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": 0.01,
+        "metric_path": "cases.1.ci90_upper",
+        "rationale": "delta + 1.6449*SE = 0.01558 exceeds the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      },
+      {
+        "criterion_id": "near_negative_not_equivalent",
+        "description": "delta=-0.009, SE=0.004 is not equivalent.",
+        "expected": false,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.2.is_equivalent",
+        "rationale": "Symmetric boundary case.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "near_negative_ci_breaches_lower",
+        "description": "90% lower bound is below -PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.2.ci90_lower",
+        "rationale": "delta - 1.6449*SE = -0.01558 is below the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": -0.01
+      },
+      {
+        "criterion_id": "outside_positive_not_equivalent",
+        "description": "A large positive discrepancy is not equivalent.",
+        "expected": false,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.3.is_equivalent",
+        "rationale": "delta=0.020 lies outside PROT regardless of SE.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "outside_positive_ci_outside",
+        "description": "90% lower bound exceeds +PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": 0.01,
+        "metric_path": "cases.3.ci90_lower",
+        "rationale": "The whole 90% interval lies above the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": null
+      },
+      {
+        "criterion_id": "outside_negative_not_equivalent",
+        "description": "A large negative discrepancy is not equivalent.",
+        "expected": false,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.4.is_equivalent",
+        "rationale": "Symmetric outside case.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "outside_negative_ci_outside",
+        "description": "90% upper bound is below -PROT.",
+        "expected": null,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "cases.4.ci90_upper",
+        "rationale": "The whole 90% interval lies below the corridor.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "statistical_acceptance_interval",
+        "upper": -0.01
+      },
+      {
+        "criterion_id": "tost_ci_duality_consistent",
+        "description": "Every case satisfies the TOST/90% CI duality.",
+        "expected": true,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "tost_ci_duality_consistent",
+        "rationale": "Schuirmann's theorem; a discrete invariant, not a float comparison.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Deterministic analytic (delta, SE) pairs; no randomness.",
+    "data_kind": "synthetic",
+    "expected_behavior": "Inside case equivalent; boundary and outside cases not equivalent.",
+    "hypothesis": "TOST declares equivalence exactly when the 90% interval lies inside [-PROT, +PROT].",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify equivalence decisions and the TOST/CI duality at the PROT boundary.",
+    "representation_config": "Not applicable (decision stage only).",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "5 analytic cases",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "alpha": 0.05,
+      "distribution": "normal",
+      "prot_threshold": 0.01
+    },
+    "seed": null,
+    "statistical_method": "Schuirmann two one-sided tests via compute_tost_equivalence",
+    "tier": "tier_1_fast_regression",
+    "title": "Schuirmann TOST corridor boundary behavior"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "Schuirmann TOST corridor boundary behavior",
+  "validation_status": "PASSED"
+}

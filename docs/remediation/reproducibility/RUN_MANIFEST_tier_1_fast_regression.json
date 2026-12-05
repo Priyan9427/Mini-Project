@@ -1,0 +1,109 @@
+{
+  "benchmark_count": 8,
+  "blocked": 0,
+  "entries": [
+    {
+      "benchmark_id": "T1-TOST-BOUNDARY-MATRIX",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.002426,
+      "fingerprint": "b31ce826fd3b3a2c23c40193e316f7ba409a32a318976ebc4eb5060939e6ecab",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-STABILITY-PRECEDENCE",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.001384,
+      "fingerprint": "5a2c64b0bd12faab0f532b51d520ef346c5160da6abf6e3439f53f13479ae7be",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-RSI-OPTION-A",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.000617,
+      "fingerprint": "225775783d6a6061ac0bdb0f089d2abb6b0cf573028edd121471e38c216be1d0",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-ATTRIBUTION-DIMENSIONS",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.000398,
+      "fingerprint": "7e9af9b17516f02b0c1b0eaf01e4b183b82b714462d45a7dcc327a0b92a2bfae",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-CADENCE-ROUTING",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.000198,
+      "fingerprint": "8a8c314e76b51014ae72b32be3d37dd6bcb65d4779319e9ddf4311cdbd2814e2",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-DEPTH-UNSUPPORTED",
+      "data_kind": "real",
+      "duration_seconds": 0.000482,
+      "fingerprint": "53db8daf847f272fb5d286ba16ca53424c3d598cae1d45bd069972c7996720b5",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-REPLAY-CANONICAL",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.000199,
+      "fingerprint": "6347a74142afba2b3ed76534d3ca0cc1d6bc3637f206ad1db940f411f7e85304",
+      "reproducibility_class": "REGENERATED_COMPONENT",
+      "seed": null,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    },
+    {
+      "benchmark_id": "T1-PMBB-SEED-DETERMINISM",
+      "data_kind": "synthetic",
+      "duration_seconds": 0.133226,
+      "fingerprint": "42fa8438410083e641f11b58d67277dad898791f35e68d9986d0d4bcf1e1a053",
+      "reproducibility_class": "REGENERATED_END_TO_END",
+      "seed": 42,
+      "tier": "tier_1_fast_regression",
+      "validation_status": "PASSED"
+    }
+  ],
+  "failed": 0,
+  "generated_at_utc": "2026-12-02T15:32:00.006087+00:00",
+  "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+  "harness_version": "1.0.0",
+  "oceanx_version": "0.5.0",
+  "passed": 8,
+  "python_version": "3.13.12",
+  "schema_version": "oceanx.benchmark.manifest.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "tier": "tier_1_fast_regression"
+}

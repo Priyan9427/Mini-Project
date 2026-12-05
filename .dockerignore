@@ -1,0 +1,58 @@
+# Version control & local Python environments
+.git/
+.gitignore
+.venv/
+venv/
+ENV/
+
+# Python caches, test state & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.pytest_temp/
+.pytest_temp*/
+.coverage
+htmlcov/
+
+# Tests, E2E suites, scratch workspaces & documentation (keep README.md for pyproject metadata)
+tests/
+e2e/
+playwright.config.ts
+scratch/
+archive/
+docs/
+*.md
+!README.md
+
+# Environment & secret files
+.env
+.env.*
+
+# Local Node/Frontend build & test artifacts
+frontend/node_modules/
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Local databases, caches & runtime user data (mount runtime state via volumes; preserve data/ancillary/)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+data/artifacts/
+data/cache/
+data/raw_sample/
+data/sources/
+data/staging/
+data/empirical_archives/
+data/backups/
+
+# IDE & OS metadata
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

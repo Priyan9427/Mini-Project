@@ -1,0 +1,382 @@
+"""
+OceanX Implementation 04 — Phase 6:
+Multidimensional Stability Profile Builder.
+
+Produces a transparent, researcher-readable multidimensional profile across
+spatial, temporal-scale, temporal-window, depth, sampling, observation-subset,
+and source dimensions — alongside approved RSI Option A, supporting comparisons,
+effect differences, attribution evidence, warnings, and explicit scope limitations.
+Never collapses everything into a single black-box score or coerces INCONCLUSIVE/MISSING.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List, Literal, Optional, Sequence
+import numpy as np
+from pydantic import BaseModel, Field
+
+from oceanx.oceanx_engine.analysis.calibration import (
+    CALIBRATION_STATUS_RATIONALE,
+    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+)
+from oceanx.oceanx_engine.analysis.contracts import RSIResult, StabilityClassificationResult, StabilityStatus
+from oceanx.oceanx_engine.analysis.rsi import compute_rsi
+from oceanx.oceanx_engine.analysis.stability import DEFAULT_PROT_THRESHOLD
+from oceanx.oceanx_engine.evidence.schemas import EvidenceConfigSpec
+from oceanx.oceanx_engine.orchestration.investigation_contracts import ControlledInvestigationResult
+from oceanx.oceanx_engine.representation.dimensions import (
+    ATTRIBUTION_BUCKET_TO_CANONICAL,
+    UNRESOLVED_DIMENSION,
+)
+from oceanx.oceanx_engine.stability.attribution import (
+    DIMENSION_DISPLAY_LABELS,
+    InstabilityAttributionEngine,
+    InstabilityAttributionReport,
+    SUPPORTED_ATTRIBUTION_DIMENSIONS,
+    resolve_fine_dimensions,
+)
+from oceanx.oceanx_engine.stability.comparator import (
+    ComparisonCategory,
+    ConclusionFlipType,
+    FindingComparisonEngine,
+    FindingComparisonRecord,
+)
+from oceanx.oceanx_engine.stability.normalizer import (
+    NormalizedFinding,
+    normalize_alternative_run,
+    normalize_baseline_finding,
+)
+
+
+DimensionStabilityLevel = Literal["HIGH", "MEDIUM", "LOW", "INCONCLUSIVE", "NOT_ASSESSED"]
+
+
+class DimensionProfileEntry(BaseModel):
+    """Stability summary for one representation or composition dimension."""
+
+    dimension: str
+    display_label: str
+    rating: DimensionStabilityLevel
+    tested_count: int = 0
+    valid_count: int = 0
+    stable_count: int = 0
+    unstable_count: int = 0
+    reversal_count: int = 0
+    inconclusive_count: int = 0
+    failed_or_ineligible_count: int = 0
+    mean_abs_delta_effect: Optional[float] = None
+    notes: str = ""
+
+
+class MultidimensionalStabilityProfile(BaseModel):
+    """Researcher-readable stability profile without black-box score collapse."""
+
+    investigation_id: Optional[str] = None
+    research_question: str
+    overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNAVAILABLE"]
+    dimension_ratings: Dict[str, DimensionStabilityLevel] = Field(default_factory=dict)
+    dimension_profiles: Dict[str, DimensionProfileEntry] = Field(default_factory=dict)
+    interaction_detected: bool = False
+
+    tested_configurations_count: int = 0
+    valid_comparisons_count: int = 0
+    failed_or_ineligible_count: int = 0
+    inconclusive_count: int = 0
+    reversals_count: int = 0
+
+    supporting_comparisons: List[FindingComparisonRecord] = Field(default_factory=list)
+    effect_differences: List[Dict[str, Any]] = Field(default_factory=list)
+    attribution: InstabilityAttributionReport
+    rsi_result: Optional[RSIResult] = None
+    warnings: List[str] = Field(default_factory=list)
+    scope_limitations: List[str] = Field(default_factory=list)
+    rendered_summary: str = ""
+
+
+def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> DimensionProfileEntry:
+    label = DIMENSION_DISPLAY_LABELS.get(dim, dim)
+    if not recs:
+        return DimensionProfileEntry(
+            dimension=dim,
+            display_label=label,
+            rating="NOT_ASSESSED",
+            notes="No configurations tested along this dimension.",
+        )
+
+    valid = [r for r in recs if r.is_valid_comparison]
+    invalid = [r for r in recs if not r.is_valid_comparison]
+    stable_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.STABLE)
+    rev_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.DIRECTIONAL_REVERSAL)
+    inc_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.INCONCLUSIVE)
+    unst_c = sum(
+        1
+        for r in valid
+        if r.conclusion_category in (
+            ComparisonCategory.UNSTABLE,
+            ComparisonCategory.WEAKENED,
+            ComparisonCategory.DISAPPEARED,
+            ComparisonCategory.DIFFERENTLY_EXPLAINED,
+        )
+    )
+    abs_d = [abs(float(r.delta_effect)) for r in valid if r.delta_effect is not None]
+    mean_abs = float(np.mean(abs_d)) if abs_d else None
+
+    if len(valid) == 0:
+        rating: DimensionStabilityLevel = "INCONCLUSIVE" if invalid else "NOT_ASSESSED"
+        notes = f"All {len(recs)} comparison(s) failed or were ineligible for valid evaluation."
+    elif rev_c > 0 or unst_c > 0 and (unst_c + rev_c) >= max(1, len(valid) // 2):
+        rating = "LOW"
+        notes = f"{unst_c} unstable / {rev_c} reversal out of {len(valid)} valid comparisons."
+    elif unst_c > 0:
+        rating = "MEDIUM"
+        notes = f"Mixed stability: {stable_c} stable, {unst_c} unstable out of {len(valid)} valid comparisons."
+    elif inc_c == len(valid):
+        rating = "INCONCLUSIVE"
+        notes = f"All {inc_c} valid comparison(s) were statistically inconclusive under TOST."
+    elif inc_c > 0 or len(invalid) > 0:
+        rating = "MEDIUM"
+        notes = f"{stable_c} stable with {inc_c} inconclusive and {len(invalid)} failed/ineligible comparisons."
+    else:
+        rating = "HIGH"
+        notes = f"All {stable_c} comparison(s) passed TOST practical equivalence."
+
+    return DimensionProfileEntry(
+        dimension=dim,
+        display_label=label,
+        rating=rating,
+        tested_count=len(recs),
+        valid_count=len(valid),
+        stable_count=stable_c,
+        unstable_count=unst_c,
+        reversal_count=rev_c,
+        inconclusive_count=inc_c,
+        failed_or_ineligible_count=len(invalid),
+        mean_abs_delta_effect=mean_abs,
+        notes=notes,
+    )
+
+
+def build_multidimensional_stability_profile(
+    *,
+    baseline: NormalizedFinding,
+    alternatives_by_rep: Dict[str, NormalizedFinding],
+    comparisons: Sequence[FindingComparisonRecord],
+    investigation_id: Optional[str] = None,
+    prot_threshold: float = DEFAULT_PROT_THRESHOLD,
+    rsi_stability_inputs: Optional[Dict[str, StabilityClassificationResult]] = None,
+    extra_warnings: Optional[Sequence[str]] = None,
+) -> MultidimensionalStabilityProfile:
+    """Assemble the complete researcher-facing Multidimensional Stability Profile."""
+    att_engine = InstabilityAttributionEngine(prot_threshold=prot_threshold)
+    attribution = att_engine.attribute(
+        baseline=baseline,
+        alternatives_by_rep=alternatives_by_rep,
+        comparisons=comparisons,
+    )
+
+    # Group comparisons by fine dimensions for per-dimension ratings
+    dim_recs: Dict[str, List[FindingComparisonRecord]] = {d: [] for d in SUPPORTED_ATTRIBUTION_DIMENSIONS}
+    for comp in comparisons:
+        alt_norm = alternatives_by_rep.get(comp.rep_id)
+        dims = (
+            resolve_fine_dimensions(baseline, alt_norm, comp)
+            if alt_norm is not None
+            else [d for d in comp.changed_dimensions if d in SUPPORTED_ATTRIBUTION_DIMENSIONS]
+        )
+        for d in dims:
+            if d in dim_recs:
+                dim_recs[d].append(comp)
+
+    dim_profiles: Dict[str, DimensionProfileEntry] = {}
+    dim_ratings: Dict[str, DimensionStabilityLevel] = {}
+    for d in SUPPORTED_ATTRIBUTION_DIMENSIONS:
+        entry = _rate_dimension(dim_recs[d], d)
+        dim_profiles[d] = entry
+        dim_ratings[entry.display_label] = entry.rating
+
+    tested_cnt = len(comparisons)
+    valid_comps = [c for c in comparisons if c.is_valid_comparison]
+    failed_cnt = tested_cnt - len(valid_comps)
+    inconclusive_cnt = sum(1 for c in valid_comps if c.conclusion_category == ComparisonCategory.INCONCLUSIVE)
+    reversals_cnt = sum(1 for c in valid_comps if c.conclusion_category == ComparisonCategory.DIRECTIONAL_REVERSAL)
+    unstable_cnt = sum(
+        1
+        for c in valid_comps
+        if c.conclusion_category in (
+            ComparisonCategory.UNSTABLE,
+            ComparisonCategory.WEAKENED,
+            ComparisonCategory.DISAPPEARED,
+            ComparisonCategory.DIFFERENTLY_EXPLAINED,
+        )
+    )
+
+    # Determine Overall Finding Status strictly without masking missing/failed runs or coercing INCONCLUSIVE
+    if tested_cnt == 0 or len(valid_comps) == 0 or failed_cnt > 0:
+        overall_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNAVAILABLE"] = "UNAVAILABLE"
+    elif reversals_cnt > 0:
+        overall_status = "DIRECTIONAL_REVERSAL"
+    elif unstable_cnt > 0:
+        overall_status = "UNSTABLE"
+    elif inconclusive_cnt > 0:
+        overall_status = "INCONCLUSIVE"
+    elif len(valid_comps) == tested_cnt:
+        overall_status = "STABLE"
+    else:
+        overall_status = "UNAVAILABLE"
+
+    # Preserve Option A RSI computation when StabilityClassificationResult inputs are available
+    rsi_res: Optional[RSIResult] = None
+    if rsi_stability_inputs:
+        dim_map: Dict[str, str] = {}
+        for comp in comparisons:
+            buckets = [d for d, lst in dim_recs.items() if comp in lst]
+            canonical_dims = []
+            for bucket in buckets:
+                dim = ATTRIBUTION_BUCKET_TO_CANONICAL.get(bucket)
+                if dim is not None and dim not in canonical_dims:
+                    canonical_dims.append(dim)
+            # Only a single, RSI-sub-indexed canonical dimension may populate a
+            # sub-index. Windows/subdomains/depth/composition are never folded
+            # into the resolution sub-indices.
+            if len(canonical_dims) == 1 and canonical_dims[0].has_rsi_subindex:
+                dim_map[comp.rep_id] = canonical_dims[0].value
+            else:
+                dim_map[comp.rep_id] = UNRESOLVED_DIMENSION
+        rsi_res = compute_rsi(
+            rsi_stability_inputs,
+            prot_threshold=prot_threshold,
+            total_expected_reps=max(1, tested_cnt),
+            dimension_by_rep=dim_map,
+        )
+
+    effect_diffs = [
+        {
+            "rep_id": c.rep_id,
+            "alternative_config_id": c.alternative_config_id,
+            "changed_dimensions": c.changed_dimensions,
+            "eligibility": c.eligibility,
+            "baseline_effect": c.baseline_effect,
+            "alternative_effect": c.alternative_effect,
+            "delta_effect": c.delta_effect,
+            "approved_stability_status": c.approved_stability_status,
+            "conclusion_category": c.conclusion_category.value,
+            "flips": [f.value for f in c.conclusion_flips],
+            "tost_p_value": c.tost_p_value,
+        }
+        for c in comparisons
+    ]
+
+    warnings: List[str] = list(extra_warnings or [])
+    if failed_cnt > 0:
+        warnings.append(
+            f"{failed_cnt} of {tested_cnt} comparison(s) failed or were ineligible/missing and were NOT treated as stable."
+        )
+    if inconclusive_cnt > 0:
+        warnings.append(
+            f"{inconclusive_cnt} valid comparison(s) remained INCONCLUSIVE; precision is insufficient to establish equivalence."
+        )
+    if attribution.interaction_attributions:
+        warnings.append(
+            f"Multi-dimensional interaction effects detected across {len(attribution.interaction_attributions)} joint configuration(s)."
+        )
+
+    limitations = [
+        f"Method status is {METHOD_STATUS_CALIBRATION_NOT_ACCEPTED}: {CALIBRATION_STATUS_RATIONALE}",
+        "Attribution reports statistical associations across tested configurations; it does not establish physical causation.",
+        "Satellite NOAA OISST baseline covers surface temperature (~0.2 m) only; subsurface depth stability is NOT_ASSESSED unless genuine depth profiles are provided.",
+        "Leave-one-source-out sensitivity describes source dependency without implying causal instrument validity.",
+    ]
+
+    summary_lines = [
+        f"Spatial Stability: {dim_profiles['spatial_scale'].rating}",
+        f"Temporal-Scale Stability: {dim_profiles['temporal_scale'].rating}",
+        f"Temporal-Window Stability: {dim_profiles['temporal_window'].rating}",
+        f"Depth Stability: {dim_profiles['depth'].rating}",
+        f"Sampling Stability: {dim_profiles['sampling_density'].rating}",
+        f"Observation-Subset Stability: {dim_profiles['observation_subset'].rating}",
+        f"Source Stability: {dim_profiles['source_dependency'].rating}",
+        f"Interaction Effects Detected: {'YES' if attribution.interaction_attributions else 'NO'}",
+        f"Overall Finding Status: {overall_status}",
+    ]
+
+    return MultidimensionalStabilityProfile(
+        investigation_id=investigation_id,
+        research_question=baseline.research_question,
+        overall_finding_status=overall_status,
+        dimension_ratings=dim_ratings,
+        dimension_profiles=dim_profiles,
+        interaction_detected=bool(attribution.interaction_attributions),
+        tested_configurations_count=tested_cnt,
+        valid_comparisons_count=len(valid_comps),
+        failed_or_ineligible_count=failed_cnt,
+        inconclusive_count=inconclusive_cnt,
+        reversals_count=reversals_cnt,
+        supporting_comparisons=list(comparisons),
+        effect_differences=effect_diffs,
+        attribution=attribution,
+        rsi_result=rsi_res,
+        warnings=warnings,
+        scope_limitations=limitations,
+        rendered_summary="\n".join(summary_lines),
+    )
+
+
+def analyze_controlled_investigation_stability(
+    investigation: ControlledInvestigationResult,
+    *,
+    config_lookup: Optional[Dict[str, EvidenceConfigSpec]] = None,
+    prot_threshold: float = DEFAULT_PROT_THRESHOLD,
+) -> MultidimensionalStabilityProfile:
+    """
+    Convenience adapter transforming a completed or partial `ControlledInvestigationResult`
+    into a full `MultidimensionalStabilityProfile`.
+    """
+    if investigation.baseline_finding is None:
+        raise ValueError(
+            f"Cannot build stability profile for '{investigation.investigation_id}': baseline finding missing."
+        )
+
+    cfg_map = config_lookup or {}
+    base_cfg = cfg_map.get(investigation.baseline_finding.evidence_configuration.get("config_id", ""))
+    baseline_norm = normalize_baseline_finding(investigation.baseline_finding, config=base_cfg)
+
+    comp_engine = FindingComparisonEngine(prot_threshold=prot_threshold)
+    alt_norms: Dict[str, NormalizedFinding] = {}
+    comparisons: List[FindingComparisonRecord] = []
+    rsi_inputs: Dict[str, StabilityClassificationResult] = {}
+
+    for run in investigation.runs:
+        if run.role != "alternative":
+            continue
+        alt_cfg = cfg_map.get(run.config_id)
+        alt_norm = normalize_alternative_run(run, baseline_norm, alt_config=alt_cfg)
+        alt_norms[run.rep_id] = alt_norm
+        comp = comp_engine.compare(baseline_norm, alt_norm, run_record=run)
+        comparisons.append(comp)
+        if comp.is_valid_comparison and comp.delta_effect is not None and comp.tost_p_value is not None:
+            ci90 = comp.paired_ci_90 or (0.0, 0.0)
+            ci95 = comp.paired_ci_95 or ci90
+            rsi_inputs[run.rep_id] = StabilityClassificationResult(
+                baseline_id="REP_0",
+                alternative_id=run.rep_id,
+                delta_trend=float(comp.delta_effect),
+                prot_threshold=prot_threshold,
+                status=StabilityStatus(comp.approved_stability_status),
+                paired_ci_90=ci90,
+                paired_ci_95=ci95,
+                tost_p_value=float(comp.tost_p_value),
+                is_directional_reversal=(comp.approved_stability_status == StabilityStatus.DIRECTIONAL_REVERSAL.value),
+                uncertainty_method_selected=comp.se_method,
+                justification=comp.summary,
+            )
+
+    extra_w = [investigation.error_message] if investigation.error_message else []
+    return build_multidimensional_stability_profile(
+        baseline=baseline_norm,
+        alternatives_by_rep=alt_norms,
+        comparisons=comparisons,
+        investigation_id=investigation.investigation_id,
+        prot_threshold=prot_threshold,
+        rsi_stability_inputs=rsi_inputs or None,
+        extra_warnings=extra_w,
+    )

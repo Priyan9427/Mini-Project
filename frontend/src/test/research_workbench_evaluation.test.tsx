@@ -1,0 +1,360 @@
+import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ResearchWorkbenchView } from '../views/ResearchWorkbenchView';
+import { EvaluationPlatformView } from '../views/EvaluationPlatformView';
+import { api } from '../api/client';
+
+describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('ResearchWorkbenchView exposes dataset info, accepts/rejects representations, displays NOT_ASSESSED stability & replay tier', async () => {
+    vi.spyOn(api, 'getDatasetInfo').mockResolvedValue({
+      dataset_id: 'noaa_oisst_v21_bob',
+      dataset_name: 'NOAA Daily Optimum Interpolation SST (OISST) v2.1',
+      product_type: 'AVHRR-only Daily',
+      version: 'v02r01',
+      provider: 'NOAA NCEI',
+      study_domain: 'Bay of Bengal',
+      observation_level_note: 'Depth/cross-sensor TOST unsupported for gridded satellite surface OISST.',
+      temporal_range: { start_date: '2021-01-01', end_date: '2025-12-31' },
+      bounding_box: { lat_min: 5, lat_max: 15, lon_min: 80, lon_max: 90 },
+      spatial_resolution: 0.25,
+      variables: [],
+      effective_ocean_area_km2: 1152651,
+      total_grid_cells: 1600,
+      admitted_ocean_cells: 1517,
+      excluded_land_cells: 83,
+      mask_source: 'NOAA lsmask',
+      area_weighting_method: 'Spherical',
+    });
+
+    vi.spyOn(api, 'listEvidenceConfigurations').mockResolvedValue([
+      {
+        config_id: 'cfg_wb_base',
+        version: 1,
+        name: 'BoB Baseline',
+        role: 'baseline',
+        parent_baseline_id: null,
+        config_hash: 'h1',
+        latest_validation_outcome: 'VALID',
+        is_executable: true,
+      },
+    ]);
+
+    const invRecord = {
+      investigation_id: 'inv_wb_001',
+      name: 'Workbench E2E Study',
+      research_question: 'Does warming persist?',
+      tenant_id: 'default_tenant',
+      status: 'COMPLETED',
+      execution_mode: 'parallel' as const,
+      baseline_config_id: 'cfg_wb_base',
+      alternative_config_ids: ['cfg_wb_alt'],
+      schedule_policy: {
+        execution_mode: 'parallel' as const,
+        max_workers: 2,
+        max_retries: 1,
+        max_runs: 24,
+        max_cell_timesteps: 50000000,
+        continue_on_error: true,
+      },
+      progress: {
+        total_runs: 2,
+        completed_runs: 2,
+        succeeded_runs: 1,
+        inconclusive_runs: 0,
+        failed_runs: 0,
+        unsupported_runs: 0,
+        insufficient_obs_runs: 0,
+        invalid_config_runs: 0,
+        cancelled_runs: 0,
+        pending_runs: 0,
+        total_duration_ms: 120,
+      },
+      analysis_lock: {
+        analysis_method: 'harmonic_regression_hac_mbb',
+        model_specification: 'model_a',
+        uncertainty_method: 'method_a_pmbb_auto',
+        comparison_method: 'schuirmann_tost_pmbb',
+        analysis_version: 'HarmonicRegression v2.1.0',
+        lock_sha256: 'lock999',
+      },
+      baseline_finding: { finding_id: 'bf_wb' },
+      runs: [
+        {
+          run_id: 'r1',
+          investigation_id: 'inv_wb_001',
+          rep_id: 'REP_0',
+          role: 'baseline' as const,
+          config_id: 'cfg_wb_base',
+          config_version: 1,
+          config_hash: 'h1234567890abcdef',
+          changed_dimensions: [],
+          outcome_status: 'SUCCESS',
+          stability_status: 'BASELINE_REFERENCE',
+          effect_estimate: 0.04,
+          delta_trend: 0.0,
+          uncertainty_se: 0.004,
+          sample_size: 731,
+          attempt_count: 1,
+          duration_ms: 60,
+          worker_id: 'MainThread',
+          warnings: [],
+          started_at_utc: '2026-11-30T00:00:00Z',
+        },
+        {
+          run_id: 'r2',
+          investigation_id: 'inv_wb_001',
+          rep_id: 'REP_ALT_1',
+          role: 'alternative' as const,
+          config_id: 'cfg_wb_alt',
+          config_version: 1,
+          config_hash: 'a1234567890abcdef',
+          changed_dimensions: ['spatial'],
+          transformation_id: 'tx_123',
+          outcome_status: 'SUCCESS',
+          stability_status: 'STABLE',
+          effect_estimate: 0.041,
+          delta_trend: 0.001,
+          uncertainty_se: 0.004,
+          paired_se: 0.002,
+          tost_p_value: 0.0001,
+          sample_size: 731,
+          attempt_count: 1,
+          duration_ms: 60,
+          worker_id: 'oceanx-inv_0',
+          warnings: [],
+          started_at_utc: '2026-11-30T00:00:01Z',
+        },
+      ],
+      overall_stability: 'STABLE',
+      rsi_score: 0.9,
+      execution_metadata_comparison: [],
+      is_synthetic: false,
+      global_seed: 42,
+      created_at_utc: '2026-11-30T00:00:00Z',
+    };
+
+    vi.spyOn(api, 'listControlledInvestigations').mockResolvedValue([invRecord]);
+    vi.spyOn(api, 'getControlledInvestigation').mockResolvedValue(invRecord);
+    vi.spyOn(api, 'getControlledInvestigationStabilityProfile').mockResolvedValue({
+      investigation_id: 'inv_wb_001',
+      research_question: 'Does warming persist?',
+      overall_finding_status: 'STABLE',
+      dimension_ratings: { 'Spatial Scale': 'HIGH', 'Depth Representation': 'NOT_ASSESSED' },
+      dimension_profiles: {
+        spatial_scale: {
+          dimension: 'spatial_scale',
+          display_label: 'Spatial Scale',
+          rating: 'HIGH',
+          tested_count: 1,
+          valid_count: 1,
+          stable_count: 1,
+          unstable_count: 0,
+          reversal_count: 0,
+          inconclusive_count: 0,
+          failed_or_ineligible_count: 0,
+          notes: 'Equivalent',
+        },
+        depth: {
+          dimension: 'depth',
+          display_label: 'Depth Representation',
+          rating: 'NOT_ASSESSED',
+          tested_count: 0,
+          valid_count: 0,
+          stable_count: 0,
+          unstable_count: 0,
+          reversal_count: 0,
+          inconclusive_count: 0,
+          failed_or_ineligible_count: 0,
+          notes: 'Not tested',
+        },
+      },
+      interaction_detected: false,
+      tested_configurations_count: 1,
+      valid_comparisons_count: 1,
+      failed_or_ineligible_count: 0,
+      inconclusive_count: 0,
+      reversals_count: 0,
+      supporting_comparisons: [],
+      effect_differences: [],
+      attribution: {
+        attribution_mode: 'none_observed',
+        primary_associated_dimensions: [],
+        dimension_evidence: {},
+        interaction_attributions: [],
+        unattributed_rep_ids: [],
+        overall_statement: 'No instability observed across tested representations.',
+        causal_caveat: 'Associated non-causal sensitivity only.',
+      },
+      rsi_result: { rsi_final: 0.9 },
+      warnings: [],
+      scope_limitations: ['OISST surface only'],
+      rendered_summary: 'Spatial Stability: HIGH\nDepth Stability: NOT_ASSESSED',
+    });
+    const replayListSpy = vi.spyOn(api, 'listControlledInvestigationReplays').mockResolvedValue([
+      {
+        investigation_id: 'inv_wb_001',
+        replay_verified: true,
+        replay_tier: 'EXACT_REPLAY',
+        baseline_parity_verified: true,
+        run_parity_verified: true,
+        classification_parity_verified: true,
+        lineage_hash_verified: true,
+        max_abs_diff: 0.0,
+        details: {},
+        verified_at_utc: '2026-11-30T00:05:00Z',
+      },
+    ]);
+    const reportSpy = vi.spyOn(api, 'getControlledInvestigationReport').mockResolvedValue({
+      investigation_id: 'inv_wb_001',
+      evidence_origin: 'REAL_NOAA_OISST_EMPIRICAL',
+      is_synthetic: false,
+      report: {},
+      markdown: '# OceanX Scientific Stability Report — Workbench E2E Study\n## 11. Provenance, Lineage & Replay Verification',
+    });
+    vi.spyOn(api, 'generateRepresentations').mockResolvedValue({
+      baseline_config_id: 'cfg_wb_base',
+      generated_count: 2,
+      accepted_count: 1,
+      rejected_count: 1,
+      total_estimated_workload: {},
+      accepted: [{ config: { config_id: 'cfg_wb_alt', name: '0.50d Daily' }, changed_dimensions: ['spatial'] }],
+      rejected: [{ validation: { overall_outcome: 'INVALID', primary_reason: 'Upsampling rejected' } }],
+      relationships: {},
+    });
+    vi.spyOn(api, 'replayControlledInvestigation').mockResolvedValue({
+      investigation_id: 'inv_wb_001',
+      replay_verified: true,
+      replay_tier: 'EXACT_REPLAY',
+      baseline_parity_verified: true,
+      run_parity_verified: true,
+      classification_parity_verified: true,
+      lineage_hash_verified: true,
+      max_abs_diff: 0.0,
+      details: {},
+      verified_at_utc: '2026-11-30T00:05:00Z',
+    });
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <ResearchWorkbenchView isAuthenticated={true} />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByText(/REAL NOAA OISST v2\.1 EMPIRICAL/i)).toBeInTheDocument();
+    expect(await screen.findByTestId('workbench-stability-profile')).toBeInTheDocument();
+    expect(screen.getByText('NOT_ASSESSED')).toBeInTheDocument();
+    expect(screen.getByTestId('calibration-status-banner')).toHaveTextContent('CALIBRATION_NOT_ACCEPTED');
+
+    // Generate & validate shows both accepted and rejected
+    fireEvent.click(screen.getByRole('button', { name: /Generate & Validate/i }));
+    expect(await screen.findByText(/Upsampling rejected/i)).toBeInTheDocument();
+
+    // Verify Evidence Inspector drawer opens on Inspect click
+    const inspectBtns = screen.getAllByRole('button', { name: /Inspect/i });
+    fireEvent.click(inspectBtns[1]);
+    expect(await screen.findByTestId('evidence-inspector-panel')).toBeInTheDocument();
+    expect(screen.getByText(/Transformation: tx_123/i)).toBeInTheDocument();
+
+    // Replay displays EXACT_REPLAY tier, persists replay history, and refreshes Section 11 report
+    fireEvent.click(screen.getByRole('button', { name: /Verify Deterministic Replay/i }));
+    const replayBanner = await screen.findByTestId('replay-tier-banner');
+    expect(replayBanner.textContent).toContain('EXACT_REPLAY');
+
+    const historyPanel = await screen.findByTestId('workbench-replay-history');
+    expect(historyPanel).toHaveTextContent('Persisted Replay Verification History (1)');
+    expect(historyPanel).toHaveTextContent('EXACT_REPLAY');
+    expect(replayListSpy).toHaveBeenCalledWith('inv_wb_001');
+    expect(reportSpy).toHaveBeenCalledWith('inv_wb_001');
+
+    expect(await screen.findByText(/# OceanX Scientific Stability Report/i)).toBeInTheDocument();
+  });
+
+  it('EvaluationPlatformView separates synthetic benchmarks from real empirical telemetry', async () => {
+    vi.spyOn(api, 'getPlatformEvaluationSummary').mockResolvedValue({
+      synthetic_benchmark: {
+        n_scenarios: 6,
+        stability_classification_accuracy: 1.0,
+        instability_detection_sensitivity: 1.0,
+        false_stable_rate: 0.0,
+        false_instability_rate: 0.0,
+        attribution_precision: 1.0,
+        attribution_recall: 1.0,
+        interaction_detection_rate: 1.0,
+        scenarios: [
+          {
+            scenario_id: 'S1_KNOWN_STABLE',
+            description: 'Stable',
+            expected_status: 'STABLE',
+            observed_status: 'STABLE',
+            passed: true,
+          },
+        ],
+      },
+      real_data_summary: {
+        total_empirical_investigations: 2,
+        completed_count: 2,
+        partial_failure_count: 0,
+        failed_count: 0,
+        cancelled_count: 0,
+        mean_duration_seconds: 1.9,
+        synthetic_investigations_count: 1,
+      },
+      workflow_comparison: [
+        {
+          capability: 'Repeated Analysis',
+          conventional_single_run: 'Single scale only',
+          oceanx_platform: 'AnalysisProcedureLock enforced',
+        },
+      ],
+      evidence_separation_note:
+        'Synthetic ground-truth benchmarks must never be presented as empirical real-ocean accuracy.',
+    });
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <EvaluationPlatformView />
+      </QueryClientProvider>
+    );
+
+    expect(await screen.findByTestId('evaluation-separation-banner')).toHaveTextContent(
+      /never be presented as empirical real-ocean accuracy/i
+    );
+    expect(screen.getByText(/SYNTHETIC GROUND TRUTH/i)).toBeInTheDocument();
+    expect(screen.getByText(/EMPIRICAL ARCHIVE/i)).toBeInTheDocument();
+    expect(screen.getByText(/AnalysisProcedureLock enforced/i)).toBeInTheDocument();
+  });
+
+  it('skips protected queries when unauthenticated on workbench and evaluation views', () => {
+    vi.spyOn(api, 'getDatasetInfo').mockResolvedValue({
+      dataset_name: 'NOAA OISST v2.1 AVHRR-Only Daily SST (Bay of Bengal)',
+      spatial_resolution: 0.25,
+      effective_ocean_area_km2: 1152651.66,
+      admitted_ocean_cells: 1517,
+      observation_level_note: 'Surface bulk SST (~0.2m)',
+    } as never);
+    const listCfgSpy = vi.spyOn(api, 'listEvidenceConfigurations');
+    const listInvSpy = vi.spyOn(api, 'listControlledInvestigations');
+    const evalSpy = vi.spyOn(api, 'getPlatformEvaluationSummary');
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <ResearchWorkbenchView isAuthenticated={false} />
+        <EvaluationPlatformView isAuthenticated={false} />
+      </QueryClientProvider>
+    );
+
+    expect(screen.getByText(/Session authentication is required to register configurations/i)).toBeInTheDocument();
+    expect(screen.getByText(/Session authentication is required to query evaluation metrics/i)).toBeInTheDocument();
+    expect(listCfgSpy).not.toHaveBeenCalled();
+    expect(listInvSpy).not.toHaveBeenCalled();
+    expect(evalSpy).not.toHaveBeenCalled();
+  });
+});

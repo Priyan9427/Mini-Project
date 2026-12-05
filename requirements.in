@@ -1,0 +1,28 @@
+# OceanX V2 — direct runtime dependency sources.
+#
+# This is the human-maintained input for the hash-pinned runtime lock
+# (`requirements.txt`). It mirrors the `[project].dependencies` list in
+# `pyproject.toml`; change both together.
+#
+# Regeneration (from the repository root):
+#   uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes -o requirements.txt
+#
+# `uv pip compile` preserves versions already present in `requirements.txt`
+# unless `--upgrade` is passed. See docs/operations/DEPENDENCY_REPRODUCIBILITY.md.
+
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+xarray==2026.9.0
+netCDF4==1.7.5.1.post1
+numpy==2.5.5
+pandas==3.1.1
+requests==2.34.2
+pydantic==2.14.3
+scipy==1.18.1
+rfc8785==0.1.4
+
+# Retained from the Task 11 runtime set. uvicorn 0.54.0 no longer declares
+# colorama, but pytest 9.2.0 requires it on Windows; pinning it here keeps the
+# Windows install set identical to the verified environment. The marker keeps
+# Linux installs unchanged.
+colorama==0.4.6 ; sys_platform == "win32"

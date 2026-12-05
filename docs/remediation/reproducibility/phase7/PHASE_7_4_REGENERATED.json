@@ -1,0 +1,199 @@
+{
+  "benchmark_id": "T2-PHASE7.4-DECISION-REGEN",
+  "criteria_results": [
+    {
+      "actual": 10,
+      "criterion_id": "all_stress_tests_recomputed",
+      "detail": "actual=10 expected=10 (exact)",
+      "expected": 10,
+      "passed": true,
+      "rationale": "Committed stress-test count is fixed.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0,
+      "criterion_id": "zero_status_mismatch",
+      "detail": "actual=0 expected=0 (exact)",
+      "expected": 0,
+      "passed": true,
+      "rationale": "Same production decision function on the same inputs.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": 0.0,
+      "criterion_id": "ci_deviation_bounded",
+      "detail": "actual=0.0 expected=0.0 |deviation|=0 <= abs_tol=1e-09",
+      "expected": 0.0,
+      "passed": true,
+      "rationale": "Closed-form CI.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    },
+    {
+      "actual": 0.0,
+      "criterion_id": "p_deviation_bounded",
+      "detail": "actual=0.0 expected=0.0 |deviation|=0 <= abs_tol=1e-09",
+      "expected": 0.0,
+      "passed": true,
+      "rationale": "Same closed-form statistic.",
+      "required": true,
+      "tolerance_kind": "absolute"
+    }
+  ],
+  "data_kind": "hybrid",
+  "execution_metadata": {
+    "duration_seconds": 0.007279,
+    "executed_at_utc": "2026-12-02T15:31:22.226305+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "committed_summary_counts": {
+      "inconclusive_count": 10,
+      "stable_count": 0,
+      "total_stress_tests": 10,
+      "unstable_count": 0
+    },
+    "regenerated": {
+      "experiments_available": 10,
+      "experiments_recomputed": 10,
+      "experiments_skipped_non_finite": 0,
+      "max_ci90_95_abs_deviation": 0.0,
+      "max_tost_p_abs_deviation": 0.0,
+      "status_mismatch_count": 0,
+      "status_mismatches": []
+    },
+    "simulation_note": "Committed Phase 7.4 in-situ series were synthesized from seed 20261122; they are not observed ARGO, RAMA, or buoy records.",
+    "source_evidence": "docs\\remediation\\PHASE_7_4_MULTISOURCE_RESULTS.json",
+    "source_provenance_labels_in_committed_output": [
+      "ARGO CTD Float Barrier Layer / Top Thermocline",
+      "ARGO CTD Float Deep Main Thermocline",
+      "ARGO CTD Float Intermediate Subsurface Layer",
+      "ARGO CTD Float Uppermost Mixed Layer",
+      "In-Situ Profiling Floats + Moored Buoys Synthesis",
+      "International ARGO GDAC Float Array",
+      "Joint Inverse-Variance Weighted Satellite-InSitu Synthesis",
+      "RAMA / INCOIS Moored Marine Buoy Network",
+      "Satellite Radiometry + In-Situ ARGO Floats",
+      "Satellite Radiometry + Moored Marine Buoys"
+    ]
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "3394a1208e6f1f7d20001c7c8aacba8ff374e4bbcb5269548210981f9280a1be",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T2-PHASE7.4-DECISION-REGEN",
+    "criteria": [
+      {
+        "criterion_id": "all_stress_tests_recomputed",
+        "description": "Every stress test is recomputed.",
+        "expected": 10,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.experiments_recomputed",
+        "rationale": "Committed stress-test count is fixed.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "zero_status_mismatch",
+        "description": "No classification differs.",
+        "expected": 0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.status_mismatch_count",
+        "rationale": "Same production decision function on the same inputs.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "ci_deviation_bounded",
+        "description": "CIs agree to 1e-9.",
+        "expected": 0.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.max_ci90_95_abs_deviation",
+        "rationale": "Closed-form CI.",
+        "required": true,
+        "tolerance": 1e-09,
+        "tolerance_kind": "absolute",
+        "upper": null
+      },
+      {
+        "criterion_id": "p_deviation_bounded",
+        "description": "TOST p-values agree to 1e-9.",
+        "expected": 0.0,
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "regenerated.max_tost_p_abs_deviation",
+        "rationale": "Same closed-form statistic.",
+        "required": true,
+        "tolerance": 1e-09,
+        "tolerance_kind": "absolute",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Committed stress-test trend/SE estimates; in-situ series were simulated (seed 20261122).",
+    "data_kind": "hybrid",
+    "expected_behavior": "Zero status mismatches; synthetic provenance is surfaced, not hidden.",
+    "hypothesis": "Committed Phase 7.4 decisions are exactly reproducible from stored effect sizes.",
+    "notes": "Phase 7.4 in-situ evidence is simulated. Only the inference decision stage is regenerated; real ARGO/RAMA observations are not available in this repository.",
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Recompute TOST and stability classification for all Phase 7.4 stress tests.",
+    "representation_config": "Source removal and vertical depth decoupling.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 240.0,
+    "sample_size": "10 committed stress tests",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "alpha": 0.05,
+      "prot_threshold": 0.01
+    },
+    "seed": null,
+    "statistical_method": "classify_finding_stability on committed delta/se_delta",
+    "tier": "tier_2_scientific_regression",
+    "title": "Phase 7.4 inference decision regeneration"
+  },
+  "tier": "tier_2_scientific_regression",
+  "title": "Phase 7.4 inference decision regeneration",
+  "validation_status": "PASSED"
+}

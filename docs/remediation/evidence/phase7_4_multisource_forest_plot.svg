@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460">
+  <style>
+    .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: bold; fill: #0f172a; }
+    .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; fill: #64748b; }
+    .axis-text { font-family: monospace; font-size: 10px; fill: #475569; text-anchor: middle; }
+    .label { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #1e293b; }
+    .stat-text { font-family: monospace; font-size: 10px; fill: #0f172a; }
+    .corridor { fill: #ecfdf5; stroke: #10b981; stroke-dasharray: 4,4; stroke-width: 1.5; }
+  </style>
+  <rect width="100%" height="100%" fill="#ffffff" />
+  <text x="340" y="30" class="title">OceanX V2 — Independent Multisource &amp; Vertical Stability Forest Plot</text>
+  <text x="340" y="48" class="subtitle">NOAA OISST vs. ARGO In-Situ Floats &amp; RAMA Buoys (2021–2025, Bay of Bengal). Corridor: PROT = ±0.010 °C/yr</text>
+  <rect x="620.0" y="80" width="70.0" height="320" class="corridor" />
+  <line x1="655.0" y1="80" x2="655.0" y2="400" stroke="#94a3b8" stroke-width="1" />
+  <line x1="375.0" y1="80" x2="375.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="375.0" y="418" class="axis-text">-0.08</text>
+  <line x1="445.0" y1="80" x2="445.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="445.0" y="418" class="axis-text">-0.06</text>
+  <line x1="515.0" y1="80" x2="515.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="515.0" y="418" class="axis-text">-0.04</text>
+  <line x1="585.0" y1="80" x2="585.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="585.0" y="418" class="axis-text">-0.02</text>
+  <line x1="620.0" y1="80" x2="620.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="620.0" y="418" class="axis-text">-0.01</text>
+  <line x1="655.0" y1="80" x2="655.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="655.0" y="418" class="axis-text">+0.00</text>
+  <line x1="690.0" y1="80" x2="690.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="690.0" y="418" class="axis-text">+0.01</text>
+  <line x1="725.0" y1="80" x2="725.0" y2="400" stroke="#e2e8f0" stroke-width="0.8" />
+  <text x="725.0" y="418" class="axis-text">+0.02</text>
+  <text x="655.0" y="434" class="axis-text" font-weight="bold">Discrepancy Delta (deg C/year) vs Satellite Baseline</text>
+  <rect x="10" y="80.0" width="960" height="32" fill="#f8fafc" />
+  <text x="20" y="100.0" class="label">TEST_SR01: Source B Only (ARGO In-Situ Mixed Laye</text>
+  <line x1="340" y1="96.0" x2="760" y2="96.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="646.1101238912829" cy="96.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="100.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0025</text>
+  <rect x="10" y="112.0" width="960" height="32" fill="#ffffff" />
+  <text x="20" y="132.0" class="label">TEST_SR02: Source C Only (RAMA Moored Buoys, z = </text>
+  <line x1="340" y1="128.0" x2="760" y2="128.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="662.0568398246628" cy="128.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="132.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=+0.0020</text>
+  <rect x="10" y="144.0" width="960" height="32" fill="#f8fafc" />
+  <text x="20" y="164.0" class="label">TEST_SR03: Multi-Source Ensemble (Satellite + ARG</text>
+  <line x1="340" y1="160.0" x2="760" y2="160.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="657.3510647169426" cy="160.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="164.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=+0.0007</text>
+  <rect x="10" y="176.0" width="960" height="32" fill="#ffffff" />
+  <text x="20" y="196.0" class="label">TEST_SR04: Leave-Out-A: Satellite Removed (In-Sit</text>
+  <line x1="340" y1="192.0" x2="760" y2="192.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="659.2214924204602" cy="192.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="196.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=+0.0012</text>
+  <rect x="10" y="208.0" width="960" height="32" fill="#f8fafc" />
+  <text x="20" y="228.0" class="label">TEST_SR05: Leave-Out-B: Floats Removed (Satellite</text>
+  <line x1="340" y1="224.0" x2="760" y2="224.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="658.5226352612956" cy="224.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="228.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=+0.0010</text>
+  <rect x="10" y="240.0" width="960" height="32" fill="#ffffff" />
+  <text x="20" y="260.0" class="label">TEST_SR06: Leave-Out-C: Buoys Removed (Satellite </text>
+  <line x1="340" y1="256.0" x2="760" y2="256.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="653.6292569299978" cy="256.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="260.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0004</text>
+  <rect x="10" y="272.0" width="960" height="32" fill="#f8fafc" />
+  <text x="20" y="292.0" class="label">TEST_DEP01: Surface (z=0m) vs Upper Mixed Layer (z</text>
+  <line x1="340" y1="288.0" x2="760" y2="288.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="646.1101238912829" cy="288.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="292.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0025</text>
+  <rect x="10" y="304.0" width="960" height="32" fill="#ffffff" />
+  <text x="20" y="324.0" class="label">TEST_DEP02: Surface (z=0m) vs Shallow Thermocline </text>
+  <line x1="340" y1="320.0" x2="760" y2="320.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="569.0096340337979" cy="320.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="324.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0246</text>
+  <rect x="10" y="336.0" width="960" height="32" fill="#f8fafc" />
+  <text x="20" y="356.0" class="label">TEST_DEP03: Surface (z=0m) vs Deep Thermocline (z=</text>
+  <line x1="340" y1="352.0" x2="760" y2="352.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="445.7849132692962" cy="352.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="356.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0598</text>
+  <rect x="10" y="368.0" width="960" height="32" fill="#ffffff" />
+  <text x="20" y="388.0" class="label">TEST_DEP04: Surface (z=0m) vs Intermediate Ocean (</text>
+  <line x1="340" y1="384.0" x2="760" y2="384.0" stroke="#f59e0b" stroke-width="2.5" />
+  <circle cx="415.9999294190733" cy="384.0" r="3.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1" />
+  <text x="775" y="388.0" class="stat-text" fill="#f59e0b">[INCONCLUSIVE] Delta=-0.0683</text>
+</svg>

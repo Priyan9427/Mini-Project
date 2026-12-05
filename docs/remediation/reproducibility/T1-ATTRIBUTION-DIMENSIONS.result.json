@@ -1,0 +1,327 @@
+{
+  "benchmark_id": "T1-ATTRIBUTION-DIMENSIONS",
+  "criteria_results": [
+    {
+      "actual": "temporal_resolution",
+      "criterion_id": "repl1_temporal",
+      "detail": "actual='temporal_resolution' expected='temporal_resolution' (exact)",
+      "expected": "temporal_resolution",
+      "passed": true,
+      "rationale": "ISO weekly aggregation.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "temporal_resolution",
+      "criterion_id": "repl2_temporal",
+      "detail": "actual='temporal_resolution' expected='temporal_resolution' (exact)",
+      "expected": "temporal_resolution",
+      "passed": true,
+      "rationale": "Monthly aggregation.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "spatial_resolution",
+      "criterion_id": "repl3_spatial",
+      "detail": "actual='spatial_resolution' expected='spatial_resolution' (exact)",
+      "expected": "spatial_resolution",
+      "passed": true,
+      "rationale": "0.50 degree coarsening.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "spatial_resolution",
+      "criterion_id": "repl4_spatial",
+      "detail": "actual='spatial_resolution' expected='spatial_resolution' (exact)",
+      "expected": "spatial_resolution",
+      "passed": true,
+      "rationale": "1.00 degree coarsening.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "depth_regime",
+      "criterion_id": "depth_regime",
+      "detail": "actual='depth_regime' expected='depth_regime' (exact)",
+      "expected": "depth_regime",
+      "passed": true,
+      "rationale": "Explicit canonical dimension wins.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "sampling_density",
+      "criterion_id": "sampling_density",
+      "detail": "actual='sampling_density' expected='sampling_density' (exact)",
+      "expected": "sampling_density",
+      "passed": true,
+      "rationale": "Sampling intervention.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "temporal_window",
+      "criterion_id": "temporal_window",
+      "detail": "actual='temporal_window' expected='temporal_window' (exact)",
+      "expected": "temporal_window",
+      "passed": true,
+      "rationale": "JJAS seasonal window.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "spatial_subdomain",
+      "criterion_id": "spatial_subdomain",
+      "detail": "actual='spatial_subdomain' expected='spatial_subdomain' (exact)",
+      "expected": "spatial_subdomain",
+      "passed": true,
+      "rationale": "Bounding-box restriction.",
+      "required": true,
+      "tolerance_kind": "exact"
+    },
+    {
+      "actual": "source_composition",
+      "criterion_id": "source_composition",
+      "detail": "actual='source_composition' expected='source_composition' (exact)",
+      "expected": "source_composition",
+      "passed": true,
+      "rationale": "Leave-one-source-out design.",
+      "required": true,
+      "tolerance_kind": "exact"
+    }
+  ],
+  "data_kind": "synthetic",
+  "execution_metadata": {
+    "duration_seconds": 0.000398,
+    "executed_at_utc": "2026-12-02T15:31:59.858846+00:00",
+    "git_commit": "cb12426d4e00b2627983896b0c7d8dbac178c24b",
+    "harness_version": "1.0.0",
+    "oceanx_version": "0.5.0",
+    "platform": "Windows 11 (AMD64)",
+    "python_version": "3.13.12",
+    "runtime_within_budget": true
+  },
+  "payload": {
+    "records": [
+      {
+        "alternative_id": "REP_1",
+        "dimension": "temporal_resolution"
+      },
+      {
+        "alternative_id": "REP_2",
+        "dimension": "temporal_resolution"
+      },
+      {
+        "alternative_id": "REP_3",
+        "dimension": "spatial_resolution"
+      },
+      {
+        "alternative_id": "REP_4",
+        "dimension": "spatial_resolution"
+      },
+      {
+        "alternative_id": "REP_DEPTH_50_100",
+        "dimension": "depth_regime"
+      },
+      {
+        "alternative_id": "REP_SAMP_50",
+        "dimension": "sampling_density"
+      },
+      {
+        "alternative_id": "REP_WINDOW_JJAS",
+        "dimension": "temporal_window"
+      },
+      {
+        "alternative_id": "REP_SUBDOMAIN",
+        "dimension": "spatial_subdomain"
+      },
+      {
+        "alternative_id": "REP_SOURCE_LOO",
+        "dimension": "source_composition"
+      }
+    ]
+  },
+  "reproducibility_class": "REGENERATED_COMPONENT",
+  "reproducibility_fingerprint": "7e9af9b17516f02b0c1b0eaf01e4b183b82b714462d45a7dcc327a0b92a2bfae",
+  "schema_version": "oceanx.benchmark.result.v1",
+  "scientific_invariants": {
+    "alpha": 0.05,
+    "equivalence_test": "schuirmann_tost",
+    "model": "model_a",
+    "paired_inference": "paired_moving_block_bootstrap",
+    "prot_threshold": 0.01,
+    "rsi_option": "A",
+    "rsi_reversal_cap": 0.3,
+    "se_choice": "auto",
+    "type_i_error_gate": [
+      0.005,
+      0.015
+    ]
+  },
+  "seed": null,
+  "spec": {
+    "benchmark_id": "T1-ATTRIBUTION-DIMENSIONS",
+    "criteria": [
+      {
+        "criterion_id": "repl1_temporal",
+        "description": "REP_1 -> temporal_resolution.",
+        "expected": "temporal_resolution",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.0.dimension",
+        "rationale": "ISO weekly aggregation.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "repl2_temporal",
+        "description": "REP_2 -> temporal_resolution.",
+        "expected": "temporal_resolution",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.1.dimension",
+        "rationale": "Monthly aggregation.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "repl3_spatial",
+        "description": "REP_3 -> spatial_resolution.",
+        "expected": "spatial_resolution",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.2.dimension",
+        "rationale": "0.50 degree coarsening.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "repl4_spatial",
+        "description": "REP_4 -> spatial_resolution.",
+        "expected": "spatial_resolution",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.3.dimension",
+        "rationale": "1.00 degree coarsening.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "depth_regime",
+        "description": "Depth is not misattributed.",
+        "expected": "depth_regime",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.4.dimension",
+        "rationale": "Explicit canonical dimension wins.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "sampling_density",
+        "description": "Sampling density is explicit.",
+        "expected": "sampling_density",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.5.dimension",
+        "rationale": "Sampling intervention.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "temporal_window",
+        "description": "Window restriction is explicit.",
+        "expected": "temporal_window",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.6.dimension",
+        "rationale": "JJAS seasonal window.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "spatial_subdomain",
+        "description": "Subdomain is explicit.",
+        "expected": "spatial_subdomain",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.7.dimension",
+        "rationale": "Bounding-box restriction.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      },
+      {
+        "criterion_id": "source_composition",
+        "description": "Source composition is explicit.",
+        "expected": "source_composition",
+        "interval_high_path": null,
+        "interval_low_path": null,
+        "lower": null,
+        "metric_path": "records.8.dimension",
+        "rationale": "Leave-one-source-out design.",
+        "required": true,
+        "tolerance": null,
+        "tolerance_kind": "exact",
+        "upper": null
+      }
+    ],
+    "data_generating_process": "Deterministic constructed classifications.",
+    "data_kind": "synthetic",
+    "expected_behavior": "No dimension is silently reclassified as sampling density.",
+    "hypothesis": "Attribution maps each representation to its true changed dimension.",
+    "notes": null,
+    "output_schema": [
+      "schema_version",
+      "benchmark_id",
+      "tier",
+      "validation_status",
+      "reproducibility_class",
+      "criteria_results",
+      "payload",
+      "execution_metadata",
+      "reproducibility_fingerprint"
+    ],
+    "purpose": "Verify every declared representation axis is attributed explicitly.",
+    "representation_config": "REP_1..REP_4 plus depth/sampling/window/subdomain/source IDs.",
+    "reproducibility_class": "REGENERATED_COMPONENT",
+    "runtime_budget_seconds": 30.0,
+    "sample_size": "9 attribution cases",
+    "schema_version": "oceanx.benchmark.spec.v1",
+    "scientific_parameters": {
+      "prot_threshold": 0.01
+    },
+    "seed": null,
+    "statistical_method": "attribute_representation_effect",
+    "tier": "tier_1_fast_regression",
+    "title": "Representation dimension attribution mapping"
+  },
+  "tier": "tier_1_fast_regression",
+  "title": "Representation dimension attribution mapping",
+  "validation_status": "PASSED"
+}

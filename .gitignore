@@ -11,6 +11,8 @@ ENV/
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+build/
 .pytest_cache/
 .pytest_temp/
 .pytest_temp*/

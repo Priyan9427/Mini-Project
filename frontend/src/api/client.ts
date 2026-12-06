@@ -1003,6 +1003,43 @@ export async function downloadAuthenticatedBlob(url: string, fallbackFilename: s
 }
 
 // API Client Functions
+
+/**
+ * Build an experiment-scoped API path with the identifier percent-encoded.
+ *
+ * Experiment IDs normally originate from the server (`exp_...`), but the SPA
+ * also accepts an `exp` deep-link parameter that is fully user-controlled.
+ * Without encoding, a value containing `../` or `?` is normalized by the
+ * browser into a different route, so the client would silently query (or POST
+ * to) the wrong endpoint. Every other identifier in this module is already
+ * encoded; experiments must match.
+ */
+export function experimentPath(id: string, suffix: string = ''): string {
+  let encoded = encodeURIComponent(id);
+  // `encodeURIComponent` leaves `.` unescaped, so a bare `.` or `..` segment
+  // would still be collapsed by URL normalization before the request leaves
+  // the browser. Escape the dots for exactly those two cases.
+  if (encoded === '.' || encoded === '..') {
+    encoded = encoded.replace(/\./g, '%2E');
+  }
+  return `/experiments/${encoded}${suffix}`;
+}
+
+export const CancelExperimentResponseSchema = z.object({
+  status: z.string(),
+  message: z.string(),
+});
+export type CancelExperimentResponse = z.infer<typeof CancelExperimentResponseSchema>;
+
+export const ControlledInvestigationReportSchema = z.object({
+  investigation_id: z.string(),
+  evidence_origin: z.string(),
+  is_synthetic: z.boolean(),
+  report: z.record(z.string(), z.unknown()),
+  markdown: z.string(),
+});
+export type ControlledInvestigationReport = z.infer<typeof ControlledInvestigationReportSchema>;
+
 export const api = {
   getHealth: async (): Promise<Health> => {
     const res = await apiClient.get('/health');
@@ -1063,12 +1100,12 @@ export const api = {
   },
 
   getExperimentReportPreview: async (id: string): Promise<ReportPreview> => {
-    const res = await apiClient.get(`/experiments/${id}/report`);
+    const res = await apiClient.get(experimentPath(id, '/report'));
     return ReportPreviewSchema.parse(res.data);
   },
 
   getExperiment: async (id: string): Promise<ExperimentSummary> => {
-    const res = await apiClient.get(`/experiments/${id}`);
+    const res = await apiClient.get(experimentPath(id));
     return ExperimentSummarySchema.parse(res.data);
   },
 
@@ -1085,39 +1122,39 @@ export const api = {
       .parse(res.data);
   },
 
-  cancelExperiment: async (id: string): Promise<{ status: string; message: string }> => {
-    const res = await apiClient.post(`/experiments/${id}/cancel`);
-    return res.data;
+  cancelExperiment: async (id: string): Promise<CancelExperimentResponse> => {
+    const res = await apiClient.post(experimentPath(id, '/cancel'));
+    return CancelExperimentResponseSchema.parse(res.data);
   },
 
   getExperimentStatus: async (id: string): Promise<ExperimentStatus> => {
-    const res = await apiClient.get(`/experiments/${id}/status`);
+    const res = await apiClient.get(experimentPath(id, '/status'));
     return ExperimentStatusSchema.parse(res.data);
   },
 
   getExperimentEvents: async (id: string): Promise<LifecycleEvent[]> => {
-    const res = await apiClient.get(`/experiments/${id}/events`);
+    const res = await apiClient.get(experimentPath(id, '/events'));
     return z.array(LifecycleEventSchema).parse(res.data);
   },
 
   getExperimentResults: async (id: string): Promise<ExperimentResults> => {
-    const res = await apiClient.get(`/experiments/${id}/results`);
+    const res = await apiClient.get(experimentPath(id, '/results'));
     return ExperimentResultsSchema.parse(res.data);
   },
 
   getProvenance: async (id: string): Promise<Provenance> => {
-    const res = await apiClient.get(`/experiments/${id}/provenance`);
+    const res = await apiClient.get(experimentPath(id, '/provenance'));
     return ProvenanceSchema.parse(res.data);
   },
 
   listArtifacts: async (id: string): Promise<ArtifactMetadata[]> => {
-    const res = await apiClient.get(`/experiments/${id}/artifacts`);
+    const res = await apiClient.get(experimentPath(id, '/artifacts'));
     return z.array(ArtifactMetadataSchema).parse(res.data);
   },
 
   downloadArtifact: async (experimentId: string, artifactId: string, fallbackFilename: string): Promise<string> => {
     return downloadAuthenticatedBlob(
-      `/experiments/${experimentId}/artifacts/${encodeURIComponent(artifactId)}/download`,
+      experimentPath(experimentId, `/artifacts/${encodeURIComponent(artifactId)}/download`),
       fallbackFilename
     );
   },
@@ -1125,31 +1162,31 @@ export const api = {
   downloadExport: async (id: string, format: 'json' | 'csv' | 'markdown' = 'json'): Promise<string> => {
     const ext = format === 'markdown' ? 'md' : format;
     const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'export';
-    return downloadAuthenticatedBlob(`/experiments/${id}/export?format=${format}`, `oceanx_experiment_${safeId}.${ext}`);
+    return downloadAuthenticatedBlob(experimentPath(id, `/export?format=${format}`), `oceanx_experiment_${safeId}.${ext}`);
   },
 
   replayExperiment: async (id: string): Promise<ReplayVerification> => {
-    const res = await apiClient.post(`/experiments/${id}/replay`, undefined, { timeout: 120000 });
+    const res = await apiClient.post(experimentPath(id, '/replay'), undefined, { timeout: 120000 });
     return ReplayVerificationSchema.parse(res.data);
   },
 
   startReplayJob: async (id: string): Promise<ReplayJobStatus> => {
-    const res = await apiClient.post(`/experiments/${id}/replay/jobs`);
+    const res = await apiClient.post(experimentPath(id, '/replay/jobs'));
     return ReplayJobStatusSchema.parse(res.data);
   },
 
   getReplayJobStatus: async (id: string, replayId: string): Promise<ReplayJobStatus> => {
-    const res = await apiClient.get(`/experiments/${id}/replay/jobs/${encodeURIComponent(replayId)}`);
+    const res = await apiClient.get(experimentPath(id, `/replay/jobs/${encodeURIComponent(replayId)}`));
     return ReplayJobStatusSchema.parse(res.data);
   },
 
   cancelReplayJob: async (id: string, replayId: string): Promise<ReplayJobStatus> => {
-    const res = await apiClient.post(`/experiments/${id}/replay/jobs/${encodeURIComponent(replayId)}/cancel`);
+    const res = await apiClient.post(experimentPath(id, `/replay/jobs/${encodeURIComponent(replayId)}/cancel`));
     return ReplayJobStatusSchema.parse(res.data);
   },
 
   listReplayJobs: async (id: string): Promise<ReplayJobStatus[]> => {
-    const res = await apiClient.get(`/experiments/${id}/replays`);
+    const res = await apiClient.get(experimentPath(id, '/replays'));
     return z.array(ReplayJobStatusSchema).parse(res.data);
   },
 
@@ -1317,15 +1354,9 @@ export const api = {
     return MultidimensionalStabilityProfileSchema.parse(res.data);
   },
 
-  getControlledInvestigationReport: async (id: string): Promise<{
-    investigation_id: string;
-    evidence_origin: string;
-    is_synthetic: boolean;
-    report: Record<string, unknown>;
-    markdown: string;
-  }> => {
+  getControlledInvestigationReport: async (id: string): Promise<ControlledInvestigationReport> => {
     const res = await apiClient.get(`/investigations/${encodeURIComponent(id)}/report`);
-    return res.data;
+    return ControlledInvestigationReportSchema.parse(res.data);
   },
 
   exportControlledInvestigation: async (id: string, format: 'json' | 'csv' | 'markdown' = 'json'): Promise<string> => {

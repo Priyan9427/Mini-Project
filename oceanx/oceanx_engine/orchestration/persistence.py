@@ -632,7 +632,7 @@ class ExperimentDatabase:
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
             filename = (
                 f"{self.db_path.stem}__v{source_version}_to_v{self.SCHEMA_VERSION}"
-                f"__{stamp}__pid{os.getpid()}.db"
+                f"__{stamp}__pid{os.getpid()}__{uuid.uuid4().hex[:12]}.db"
             )
             backup_path = self._unique_backup_path(backup_dir / filename)
             metadata_path = backup_path.with_name(backup_path.name + ".json")

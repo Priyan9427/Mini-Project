@@ -28,7 +28,7 @@ import xarray as xr
 from oceanx.api.main import create_app
 from oceanx.api.schemas import DatasetCoverageResponse
 from oceanx.api.services.dataset_service import DatasetService
-from oceanx.oceanx_engine.config.settings import settings
+from oceanx.oceanx_engine.config.settings import get_data_dir, settings
 from oceanx.oceanx_engine.preprocessing.masks import load_official_noaa_land_sea_mask
 
 
@@ -77,7 +77,7 @@ def _create_daily_netcdf(
 @pytest.fixture
 def mock_dataset_env(tmp_path):
     """Fixture providing a temporary data directory with official NOAA mask."""
-    repo_mask = Path("data/ancillary/lsmask.oisst.nc")
+    repo_mask = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     dest_mask_dir = tmp_path / "ancillary"
     dest_mask_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy(repo_mask, dest_mask_dir / "lsmask.oisst.nc")
@@ -235,6 +235,7 @@ def test_correct_five_year_study_period_denominator(mock_dataset_env):
     assert res.total_expected_days == 1826
 
 
+@pytest.mark.real_noaa
 def test_real_noaa_repository_dataset_integration():
     """Integration test against actual repository files in data/cache and data/ancillary."""
     service = DatasetService()
@@ -262,7 +263,7 @@ def test_real_noaa_repository_dataset_integration():
     assert len(dates_in_ts) == len(set(dates_in_ts))
 
 
-def test_api_coverage_endpoint_custom_query_params():
+def test_api_coverage_endpoint_custom_query_params(synthetic_dataset_env):
     """Test REST API endpoint /api/v1/dataset/coverage with custom start and end dates."""
     app = create_app()
     with TestClient(app) as client:
@@ -445,7 +446,7 @@ def test_n_points_downsampling_does_not_affect_completeness_metrics(mock_dataset
     assert res.is_complete_archive is True
 
 
-def test_api_coverage_endpoint_n_points_param():
+def test_api_coverage_endpoint_n_points_param(synthetic_dataset_env):
     """REST API endpoint preserves completeness metrics when n_points downsampling is requested."""
     app = create_app()
     with TestClient(app) as client:

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from oceanx.oceanx_engine.config.settings import BoundingBox
+from oceanx.oceanx_engine.config.settings import BoundingBox, get_data_dir
 from oceanx.oceanx_engine.ingestion.validation import CoordinateError, VariableError
 from oceanx.oceanx_engine.preprocessing.masks import (
     load_official_noaa_land_sea_mask,
@@ -84,14 +84,16 @@ def test_missing_ocean_observation_vs_permanent_land():
     assert bool(analysis_mask.sel(time=ds.time.values[0]).sel(lat=land_lat, lon=land_lon, method="nearest").values) is False
 
 
+@pytest.mark.real_noaa
 def test_invariant_geographic_mask_across_real_noaa_samples():
     """Verify that real NOAA OISST samples across multiple dates have an identical geographic mask."""
-    sample1 = Path("data/raw_sample/oisst-avhrr-v02r01.20210101.nc")
-    sample2 = Path("data/raw_sample/oisst-avhrr-v02r01.20210701.nc")
-    sample3 = Path("data/raw_sample/oisst-avhrr-v02r01.20230101.nc")
+    data_dir = get_data_dir()
+    sample1 = data_dir / "raw_sample" / "oisst-avhrr-v02r01.20210101.nc"
+    sample2 = data_dir / "raw_sample" / "oisst-avhrr-v02r01.20210701.nc"
+    sample3 = data_dir / "raw_sample" / "oisst-avhrr-v02r01.20230101.nc"
 
     if not (sample1.exists() and sample2.exists() and sample3.exists()):
-        pytest.skip("Multi-date real samples not present in data/raw_sample.")
+        pytest.skip("Multi-date real samples not present in the repository data/raw_sample.")
 
     from oceanx.oceanx_engine.preprocessing.spatial import extract_spatial_subset
 
@@ -130,9 +132,9 @@ def test_pilot_threshold_verification():
 
 def test_official_noaa_land_sea_mask_loading():
     """Verify loading and properties of the official NOAA PSL land-sea mask."""
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
+    mask_file = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if not mask_file.exists():
-        pytest.skip("Official NOAA mask data/ancillary/lsmask.oisst.nc not downloaded.")
+        pytest.skip("Official NOAA mask not present in the isolated data directory.")
 
     geo_mask = load_official_noaa_land_sea_mask(mask_path=mask_file)
     assert geo_mask.name == "geographic_ocean_mask"
@@ -143,10 +145,12 @@ def test_official_noaa_land_sea_mask_loading():
     assert geo_mask.attrs["authority"] == "NOAA PSL / NCEI"
 
 
+@pytest.mark.real_noaa
 def test_zero_divergence_official_noaa_mask_vs_oisst_missing_cells():
     """Verify that the official NOAA land-sea mask has 0 differing cells against real OISST samples."""
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
-    sample_file = Path("data/raw_sample/oisst-avhrr-v02r01.20210101.nc")
+    data_dir = get_data_dir()
+    mask_file = data_dir / "ancillary" / "lsmask.oisst.nc"
+    sample_file = data_dir / "raw_sample" / "oisst-avhrr-v02r01.20210101.nc"
     if not (mask_file.exists() and sample_file.exists()):
         pytest.skip("Ancillary mask or raw sample file missing.")
 
@@ -162,7 +166,7 @@ def test_zero_divergence_official_noaa_mask_vs_oisst_missing_cells():
 
 def test_coverage_calculations_distinction():
     """Verify distinct calculations for grid-cell coverage, geographic fraction, and area-weighted coverage."""
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
+    mask_file = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if mask_file.exists():
         geo_mask = load_official_noaa_land_sea_mask(mask_path=mask_file)
     else:
@@ -194,9 +198,9 @@ def test_empirical_proxy_metadata_and_scientific_limitations():
 
 def test_singleton_time_removal():
     """Verify that singleton time dimension in raw NOAA mask is removed, yielding exactly (lat, lon)."""
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
+    mask_file = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if not mask_file.exists():
-        pytest.skip("data/ancillary/lsmask.oisst.nc not downloaded.")
+        pytest.skip("Official NOAA mask not present in the isolated data directory.")
 
     # Inspect raw file has time dimension
     with xr.open_dataset(mask_file) as ds_raw:
@@ -226,7 +230,7 @@ def test_coordinate_mismatch_raises(tmp_path: Path):
         load_official_noaa_land_sea_mask(mask_path=shifted_path)
 
     # 2. Passing a dataset with mismatched coordinates to create_geographic_ocean_mask
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
+    mask_file = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if mask_file.exists():
         ds_mismatch = create_synthetic_oisst_dataset()
         ds_mismatch["lat"] = ds_mismatch["lat"] + 0.1  # Shift coordinates
@@ -252,10 +256,12 @@ def test_unexpected_values_in_land_sea_mask_raises(tmp_path: Path):
         load_official_noaa_land_sea_mask(mask_path=corrupt_path)
 
 
+@pytest.mark.real_noaa
 def test_exact_alignment_with_valid_sst_mask():
     """Verify that geographic mask aligns exactly with valid_sst_mask to form analysis_mask."""
-    mask_file = Path("data/ancillary/lsmask.oisst.nc")
-    sample_file = Path("data/raw_sample/oisst-avhrr-v02r01.20210101.nc")
+    data_dir = get_data_dir()
+    mask_file = data_dir / "ancillary" / "lsmask.oisst.nc"
+    sample_file = data_dir / "raw_sample" / "oisst-avhrr-v02r01.20210101.nc"
     if not (mask_file.exists() and sample_file.exists()):
         pytest.skip("Ancillary mask or raw sample file missing.")
 

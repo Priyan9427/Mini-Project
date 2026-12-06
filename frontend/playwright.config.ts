@@ -1,22 +1,29 @@
 import crypto from 'node:crypto';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from '@playwright/test';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '..');
-const pythonExe =
-  process.platform === 'win32'
-    ? path.join(repoRoot, '.venv', 'Scripts', 'python.exe')
-    : path.join(repoRoot, '.venv', 'bin', 'python');
-const scratchDb = path.join(repoRoot, 'scratch', 'e2e_pw.db');
-const scratchArtDir = path.join(repoRoot, 'scratch', 'e2e_pw_artifacts');
-const scratchSourcesDir = path.join(repoRoot, 'scratch', 'e2e_pw_sources');
-const dataDir = path.join(repoRoot, 'data');
+import {
+  dataDir,
+  realFixtures,
+  scratchArtDir,
+  scratchDb,
+  scratchSourcesDir,
+} from './e2e/paths';
+import { repoRoot, resolvePythonExecutable } from './e2e/python';
+
+const pythonExe = resolvePythonExecutable();
 const e2eApiKey = process.env.OCEANX_E2E_API_KEY || `pw-e2e-${crypto.randomBytes(12).toString('hex')}`;
 const e2eSynthApiKey = process.env.OCEANX_SYNTH_E2E_KEY || `pw-synth-${crypto.randomBytes(12).toString('hex')}`;
 process.env.OCEANX_E2E_API_KEY = e2eApiKey;
 process.env.OCEANX_SYNTH_E2E_KEY = e2eSynthApiKey;
+
+// Specs that require the untracked production research DB, production
+// multisource catalog, or a multi-year genuine NOAA cache. They are opt-in via
+// OCEANX_E2E_REAL_FIXTURES=1 and are documented in frontend/e2e/README.md.
+const realFixtureSpecs = [
+  /phase4c_p1\.spec\.ts/,
+  /multisource_auth\.spec\.ts/,
+  /workbench_evaluation\.spec\.ts/,
+];
 
 export default defineConfig({
   testDir: './e2e',
@@ -28,6 +35,11 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: 'list',
+  projects: [
+    realFixtures
+      ? { name: 'real-fixtures', testMatch: realFixtureSpecs }
+      : { name: 'synthetic', testIgnore: realFixtureSpecs },
+  ],
   use: {
     baseURL: 'http://127.0.0.1:8019',
     headless: true,

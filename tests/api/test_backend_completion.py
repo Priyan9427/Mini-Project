@@ -38,7 +38,8 @@ from oceanx.api.schemas import AnalysisSpecificationInput, ExperimentCreateReque
 from oceanx.api.security import auth as auth_sec
 from oceanx.api.services.dataset_service import DatasetService
 from oceanx.api.services.orchestration_service import OrchestrationService
-from oceanx.oceanx_engine.config.settings import validate_runtime_environment
+from oceanx.oceanx_engine.config.settings import get_data_dir, settings, validate_runtime_environment
+from oceanx.oceanx_engine.preprocessing.masks import load_official_noaa_land_sea_mask
 from oceanx.oceanx_engine.orchestration.contracts import (
     AnalysisSpecification,
     ArtifactMetadata,
@@ -50,6 +51,7 @@ from oceanx.oceanx_engine.orchestration.lifecycle import LifecycleManager
 from oceanx.oceanx_engine.orchestration.manifest import build_experiment_manifest
 from oceanx.oceanx_engine.orchestration.persistence import AdminContext, ExperimentDatabase
 from oceanx.oceanx_engine.orchestration.worker import run_experiment_process_worker
+from tests.fixtures.synthetic_datasets import populate_synthetic_oisst_cache
 
 
 def _wait_terminal(client: TestClient, exp_id: str, headers: dict, timeout_s: float = 45.0) -> dict:
@@ -524,9 +526,13 @@ def test_environment_config_and_api_keys_security(tmp_path: Path, monkeypatch, c
     (data_dir / "ancillary").mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy real lsmask & 1 real NOAA day so DatasetService works under custom env paths
-    shutil.copy(Path("data/ancillary/lsmask.oisst.nc"), data_dir / "ancillary" / "lsmask.oisst.nc")
-    shutil.copy(Path("data/cache/oisst_bob_20210101.nc"), cache_dir / "oisst_bob_20210101.nc")
+    # Copy real lsmask & build one deterministic synthetic NOAA-shaped day so
+    # DatasetService works under custom env paths without ignored production cache files.
+    shutil.copy(get_data_dir() / "ancillary" / "lsmask.oisst.nc", data_dir / "ancillary" / "lsmask.oisst.nc")
+    mask = load_official_noaa_land_sea_mask(
+        mask_path=data_dir / "ancillary" / "lsmask.oisst.nc", bbox=settings.bbox
+    )
+    populate_synthetic_oisst_cache(cache_dir, ["2021-01-01"], mask=mask)
 
     secret_custom_key = "super-secret-env-key-999"
     monkeypatch.setenv("OCEANX_DATA_DIR", str(data_dir))
@@ -597,7 +603,32 @@ def test_dataset_routes_domain_checksums_and_no_synthetic_sst_fallback(tmp_path:
     exp_routes.reset_orchestration_service()
     ds_headers = {"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_alpha"}
     try:
-        # Part A: Real repository data with custom sub-domain + date bounds + SHA-256 checksums
+        # Part A: isolated synthetic repository data with custom sub-domain +
+        # date bounds + SHA-256 checksums. The official NOAA mask is real; the
+        # five daily SST files are deterministic synthetic observations written
+        # through NetCDFCache so the manifest checksums are genuine.
+        route_data_dir = tmp_path / "route_data"
+        (route_data_dir / "ancillary").mkdir(parents=True, exist_ok=True)
+        shutil.copy(
+            get_data_dir() / "ancillary" / "lsmask.oisst.nc",
+            route_data_dir / "ancillary" / "lsmask.oisst.nc",
+        )
+        route_cache_dir = route_data_dir / "cache"
+        route_mask = load_official_noaa_land_sea_mask(
+            mask_path=route_data_dir / "ancillary" / "lsmask.oisst.nc",
+            bbox=settings.bbox,
+        )
+        populate_synthetic_oisst_cache(
+            route_cache_dir,
+            [f"2021-01-0{day}" for day in range(1, 6)],
+            mask=route_mask,
+        )
+        monkeypatch.setenv("OCEANX_DATA_DIR", str(route_data_dir))
+        monkeypatch.setenv("OCEANX_CACHE_DIR", str(route_cache_dir))
+        monkeypatch.setenv("OCEANX_DB_PATH", str(tmp_path / "ds_routes.db"))
+        monkeypatch.setenv("OCEANX_ARTIFACT_DIR", str(tmp_path / "ds_routes_art"))
+        exp_routes.reset_orchestration_service()
+
         with TestClient(create_app()) as client:
             info_resp = client.get(
                 "/api/v1/dataset/info",
@@ -648,7 +679,7 @@ def test_dataset_routes_domain_checksums_and_no_synthetic_sst_fallback(tmp_path:
         empty_cache_dir = tmp_path / "empty_sst_cache"
         (empty_data_dir / "ancillary").mkdir(parents=True, exist_ok=True)
         empty_cache_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy(Path("data/ancillary/lsmask.oisst.nc"), empty_data_dir / "ancillary" / "lsmask.oisst.nc")
+        shutil.copy(get_data_dir() / "ancillary" / "lsmask.oisst.nc", empty_data_dir / "ancillary" / "lsmask.oisst.nc")
 
         monkeypatch.setenv("OCEANX_DATA_DIR", str(empty_data_dir))
         monkeypatch.setenv("OCEANX_CACHE_DIR", str(empty_cache_dir))

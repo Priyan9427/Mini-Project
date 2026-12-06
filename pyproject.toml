@@ -65,7 +65,7 @@ include = ["oceanx*"]
 minversion = "8.0"
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra -q --strict-markers --basetemp=.pytest_temp"
+addopts = '-ra -q --strict-markers --basetemp=.pytest_temp -m "not real_noaa"'
 markers = [
     "integration: Integration tests exercising real pipelines, persistence, and API workflows",
     "real_noaa: Integration tests requiring locally cached genuine NOAA OISST v2.1 NetCDF files",

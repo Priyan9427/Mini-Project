@@ -530,11 +530,15 @@ def test_seven_way_failure_inconclusive_retry_cancellation_and_resume(tmp_path: 
     assert resumed_res.overall_stability in ("STABLE", "UNSTABLE", "INCONCLUSIVE", "DIRECTIONAL_REVERSAL")
 
 
+@pytest.mark.real_noaa
 def test_real_cached_noaa_oisst_api_orchestration_and_replay(tmp_path: Path, monkeypatch):
     """Phase 7 & 8: Full API orchestration over genuine cached 2024 NOAA OISST v2.1 + replay + hash check."""
     cache_dir = REPO_ROOT / "data" / "cache"
-    if not (cache_dir / "cache_manifest.json").exists():
-        pytest.skip("Real cached NOAA 2024 archive not present.")
+    required_dates = ("20230101", "20241231")
+    if not (cache_dir / "cache_manifest.json").exists() or not all(
+        (cache_dir / f"oisst_bob_{day}.nc").exists() for day in required_dates
+    ):
+        pytest.skip("Real cached NOAA 2023-2024 archive not present.")
 
     before_hashes = _snapshot_hashes()
 

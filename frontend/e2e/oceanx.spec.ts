@@ -6,8 +6,21 @@ test('OceanX Phase 4A workflow: Dataset -> Configure -> Execute -> Representatio
   test.setTimeout(300_000);
   await page.goto('/');
 
-  // 1. Dataset Explorer: public dataset metadata, QC breakdown, and domain filtering
+  // 1. Session Authentication (isolated synthetic test tenant so empirical tenant_alpha workspace summary stays clean)
+  const e2eApiKey = process.env.OCEANX_SYNTH_E2E_KEY || process.env.OCEANX_E2E_API_KEY;
+  if (!e2eApiKey) {
+    throw new Error('OCEANX_E2E_API_KEY environment variable is required to authenticate E2E runs.');
+  }
   await expect(page.getByText('OceanX', { exact: true }).first()).toBeVisible();
+  await page.getByTestId('auth-session-button').click();
+  await page.locator('#oceanx-api-key-input').fill(e2eApiKey);
+  await page.getByRole('button', { name: /Save Credentials/i }).click();
+  await expect(page.getByTestId('auth-session-button')).toContainText('Session');
+
+  const lsValue = await page.evaluate(() => window.localStorage.getItem('oceanx_session_credentials'));
+  expect(lsValue).toBeNull();
+
+  // 2. Dataset Explorer: authenticated dataset metadata, QC breakdown, and domain filtering
   await page.getByRole('button', { name: 'Dataset Explorer', exact: true }).click();
   await expect(page.getByText(/NOAA Daily Optimum Interpolation SST/i)).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText(/1,152,651\.66|1152651\.66/)).toBeVisible();
@@ -17,19 +30,6 @@ test('OceanX Phase 4A workflow: Dataset -> Configure -> Execute -> Representatio
   await page.locator('#explorer-end-date').fill('2021-01-10');
   await page.getByRole('button', { name: /Apply Domain & Dates/i }).click();
   await expect(page.getByText(/10 Avail \/ 0 Missing/i)).toBeVisible();
-
-  // 2. Session Authentication (isolated synthetic test tenant so empirical tenant_alpha workspace summary stays clean)
-  const e2eApiKey = process.env.OCEANX_SYNTH_E2E_KEY || process.env.OCEANX_E2E_API_KEY;
-  if (!e2eApiKey) {
-    throw new Error('OCEANX_E2E_API_KEY environment variable is required to authenticate E2E runs.');
-  }
-  await page.getByTestId('auth-session-button').click();
-  await page.locator('#oceanx-api-key-input').fill(e2eApiKey);
-  await page.getByRole('button', { name: /Save Credentials/i }).click();
-  await expect(page.getByTestId('auth-session-button')).toContainText('Session');
-
-  const lsValue = await page.evaluate(() => window.localStorage.getItem('oceanx_session_credentials'));
-  expect(lsValue).toBeNull();
 
   // 3. Configure Experiment with Research Question & Multi-Dimension Suite
   await page.getByRole('button', { name: 'Configure Experiment', exact: true }).click();

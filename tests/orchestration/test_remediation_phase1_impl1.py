@@ -149,6 +149,7 @@ def test_explicit_synthetic_execution(orch_service: OrchestrationService):
 # ---------------------------------------------------------------------------
 # 2. Explicit real NOAA execution success
 # ---------------------------------------------------------------------------
+@pytest.mark.real_noaa
 def test_explicit_real_noaa_execution_success(orch_service: OrchestrationService):
     """Verify use_fast_synthetic=False executes real NOAA pipeline in process worker and produces NOAA provenance."""
     req = ExperimentCreateRequest(
@@ -194,6 +195,7 @@ def test_explicit_real_noaa_execution_success(orch_service: OrchestrationService
 # ---------------------------------------------------------------------------
 # 3. Real NOAA assembly directly from local disk cache
 # ---------------------------------------------------------------------------
+@pytest.mark.real_noaa
 def test_real_noaa_assembly_from_disk_cache():
     """Verify assemble_multi_year_dataset executes directly against cached NOAA NetCDF files."""
     ingestor = OISSTIngestor()
@@ -512,13 +514,15 @@ def test_worker_lifecycle_consistency(orch_service: OrchestrationService, tmp_pa
             n_enum = LifecycleState(new_s)
             assert n_enum in LifecycleManager.LEGAL_TRANSITIONS[p_enum]
 
-    # B. Test success path lifecycle with real NOAA cache
-    monkeypatch.delenv("OCEANX_CACHE_DIR", raising=False)
+    # B. Test success path lifecycle with explicit synthetic data.
+    # The lifecycle state machine is independent of the data source; using
+    # synthetic mode keeps this transition test deterministic and free of any
+    # dependency on ignored production NOAA cache files.
     req_succ = ExperimentCreateRequest(
         name="Lifecycle Success Test",
         start_date="2021-01-01",
-        end_date="2022-01-03",
-        use_fast_synthetic=False,
+        end_date="2021-06-30",
+        use_fast_synthetic=True,
         analysis_spec=AnalysisSpecificationInput(
             min_observations=4,
             bootstrap_replications=10,

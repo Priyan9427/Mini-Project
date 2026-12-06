@@ -48,10 +48,14 @@ def _snapshot_hashes() -> dict[Path, str]:
     return {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in PROTECTED_FILES if p.exists()}
 
 
+@pytest.mark.real_noaa
 def test_complete_end_to_end_researcher_platform_real_noaa_workflow(tmp_path: Path, monkeypatch):
     cache_dir = REPO_ROOT / "data" / "cache"
-    if not (cache_dir / "cache_manifest.json").exists():
-        pytest.skip("Real cached NOAA archive not present.")
+    required_dates = ("20230101", "20241231")
+    if not (cache_dir / "cache_manifest.json").exists() or not all(
+        (cache_dir / f"oisst_bob_{day}.nc").exists() for day in required_dates
+    ):
+        pytest.skip("Real cached NOAA 2023-2024 archive not present.")
 
     before_hashes = _snapshot_hashes()
 

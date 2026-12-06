@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:real": "node e2e/run-real.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

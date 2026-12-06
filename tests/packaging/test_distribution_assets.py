@@ -202,6 +202,9 @@ def test_dataset_service_mask_missing_clear_error(tmp_path, monkeypatch):
     monkeypatch.setattr(settings_mod, "_REPO_ROOT", fake_repo)
     monkeypatch.delenv("OCEANX_MASK_PATH", raising=False)
     monkeypatch.delenv("OCEANX_DATA_DIR", raising=False)
+    # Neutralize the installed-prefix fallback so the test remains valid when
+    # the wheel under test is already installed in the active interpreter.
+    monkeypatch.setattr(sys, "prefix", str(tmp_path / "empty_prefix"))
 
     svc = DatasetService(data_dir=data_dir)
     with pytest.raises(FileNotFoundError, match="land-sea mask not found"):

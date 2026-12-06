@@ -9,6 +9,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import threading
 import time
@@ -193,7 +194,12 @@ class NetCDFCache:
     def cleanup_orphaned_temporary_files(self, max_age_seconds: float = 1800) -> List[Path]:
         """
         Scan cache_dir for orphaned temporary files (*.tmp.*.nc, *.tmp, manifest.tmp.*)
-        and remove any that are older than max_age_seconds or 0-bytes and unlocked.
+        and remove any that are older than max_age_seconds.
+
+        Fresh zero-byte temporary files are deliberately preserved. A concurrent
+        writer creates its temporary file before writing the first chunk, so a
+        zero-byte file may be a live stream rather than an orphan. Age is the only
+        safe orphan signal; deleting by size alone can corrupt an in-flight write.
         Idempotent and safe: never touches verified manifest entries.
         """
         now = time.time()
@@ -206,7 +212,7 @@ class NetCDFCache:
             try:
                 stat = tmp_file.stat()
                 age = now - stat.st_mtime
-                if age > max_age_seconds or stat.st_size == 0:
+                if age > max_age_seconds:
                     if _safe_unlink(tmp_file):
                         logger.info(f"Cleaned up orphaned temporary file: {tmp_file.name} (age={age:.1f}s, size={stat.st_size}b)")
                         removed.append(tmp_file)
@@ -328,7 +334,28 @@ class NetCDFCache:
         """
         Return the resolved path for a cache key (ending with .nc) within the cache directory.
         Raises ValueError if key attempts directory traversal outside the cache directory.
+
+        Keys are validated against both POSIX ('/') and Windows ('\\') separator
+        conventions regardless of host platform. On POSIX a backslash is a legal
+        filename character, so a key such as '..\\..\\secret.nc' would otherwise
+        resolve inside the cache directory and bypass the containment check.
         """
+        if not isinstance(key, str) or not key or "\x00" in key:
+            raise ValueError(f"Invalid cache key: {key!r}")
+
+        # Normalize separators for validation only. The original key is preserved
+        # for the actual filename so legitimate POSIX names containing backslashes
+        # retain their existing behavior.
+        portable = key.replace("\\", "/")
+        if portable.startswith("/") or re.match(r"^[A-Za-z]:", portable):
+            raise ValueError(
+                f"Path traversal detected: '{key}' is an absolute or drive-qualified path."
+            )
+        if any(part == ".." for part in portable.split("/")):
+            raise ValueError(
+                f"Path traversal detected: '{key}' contains a parent-directory component."
+            )
+
         filename = self._normalize_key(key)
         base_dir = self.cache_dir.resolve()
         candidate = Path(filename)

@@ -2,7 +2,7 @@ name: OceanX CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci-fixes]
   pull_request:
   workflow_dispatch:
 
@@ -42,7 +42,65 @@ jobs:
       - name: Full backend test suite (isolated temporary databases)
         run: |
           python -m pytest tests/ \
+            -m "not real_noaa" \
             --basetemp="$RUNNER_TEMP/oceanx_pytest" \
+            -q --tb=short
+
+  # ---------------------------------------------------------------------------
+  # Genuine NOAA OISST integration subset. Downloads a minimal 11-day archive
+  # from NCEI (2021-01-01..2021-01-11), adds the repository duplicate layout and
+  # three real global files used by the invalid-file audit, then runs only the
+  # real_noaa tests that fit this archive. Extended 368-day/731-day observational
+  # tests remain marked real_noaa and require the full local archive.
+  # ---------------------------------------------------------------------------
+  real-noaa:
+    name: Real NOAA OISST integration (minimal archive)
+    needs: backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install reproducible dependencies and package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps -e .
+      - name: Download genuine NOAA OISST subset (11 days)
+        env:
+          OCEANX_ENFORCE_TEST_ISOLATION: "0"
+        run: |
+          python scripts/ingest_oisst_multiyear.py \
+            --start-date 2021-01-01 \
+            --end-date 2021-01-11 \
+            --limit 11 \
+            --workers 2 \
+            --staging-dir data/staging \
+            --cache-dir data/cache
+      - name: Add repository duplicate and real global-file invalid fixtures
+        run: |
+          mkdir -p data/raw_sample
+          cp data/cache/oisst_bob_20210101.nc data/raw_sample/oisst_bob_20210101.nc
+          for d in 20210101 20210701 20230101; do
+            ym=${d:0:6}
+            curl -fL --retry 3 --retry-delay 5 \
+              -o "data/cache/oisst-avhrr-v02r01.${d}.nc" \
+              "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/${ym}/oisst-avhrr-v02r01.${d}.nc"
+          done
+      - name: Real NOAA integration subset
+        env:
+          OCEANX_ENFORCE_TEST_ISOLATION: "1"
+        run: |
+          python -m pytest \
+            tests/api/test_coverage_semantics.py::test_real_noaa_repository_dataset_integration \
+            tests/orchestration/test_remediation_phase1_impl1.py::test_real_noaa_assembly_from_disk_cache \
+            tests/orchestration/test_e2e_scenarios.py::test_scenario_e_api_frontend_consistency \
+            -m real_noaa \
+            --basetemp="$RUNNER_TEMP/oceanx_pytest_real_noaa" \
             -q --tb=short
 
   # ---------------------------------------------------------------------------
@@ -75,6 +133,7 @@ jobs:
             tests/test_data_integrity_remediation.py \
             tests/test_tenant_cache_remediation.py \
             tests/ingestion/test_cache.py \
+            -m "not real_noaa" \
             --basetemp="$RUNNER_TEMP/oceanx_pytest_migrations" \
             -q --tb=short
 
@@ -105,6 +164,7 @@ jobs:
             tests/security \
             tests/api/test_api_endpoints.py \
             tests/test_p1_remediation.py \
+            -m "not real_noaa" \
             --basetemp="$RUNNER_TEMP/oceanx_pytest_security" \
             -q --tb=short
 
@@ -127,7 +187,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.12"
+          node-version: "24.12.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: Install reproducible dependencies
@@ -186,6 +246,7 @@ jobs:
             tests/security/test_production_hardening.py \
             tests/test_def043_packaging_docker_hygiene.py \
             tests/analysis/test_tost.py \
+            -m "not real_noaa" \
             --basetemp="$RUNNER_TEMP/oceanx_pytest_py312" \
             -q --tb=short
 
@@ -204,7 +265,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.12"
+          node-version: "24.12.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
@@ -220,6 +281,11 @@ jobs:
   # Browser end-to-end tests are opt-in (workflow_dispatch) because they need a
   # live backend, a Playwright browser download, and longer runner time. They
   # are not part of the default PR gate.
+  #
+  # A fresh runner executes the synthetic workflow: tracked official mask plus
+  # deterministic OISST days in scratch/, isolated DB/sources, and the built SPA.
+  # Specs asserting untracked production research fixtures are excluded and
+  # documented in frontend/e2e/README.md for opt-in real-data execution.
   # ---------------------------------------------------------------------------
   frontend-e2e:
     name: Frontend Playwright E2E (opt-in)
@@ -233,15 +299,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.12"
+          node-version: "24.12.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install backend dependencies
+        working-directory: .
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --require-hashes -r requirements-dev.txt
+          python -m pip install --no-deps -e .
       - run: npm ci
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - name: Run synthetic browser workflow
+        env:
+          OCEANX_PYTHON: python
+          OCEANX_E2E_REAL_FIXTURES: "0"
+        run: npm run test:e2e
 
   # ---------------------------------------------------------------------------
   # Advisory dependency audit. Never blocks merges.
@@ -262,7 +341,7 @@ jobs:
           pip-audit -r requirements.txt --desc || true
       - uses: actions/setup-node@v4
         with:
-          node-version: "22.12"
+          node-version: "24.12.0"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - name: npm audit (advisory)

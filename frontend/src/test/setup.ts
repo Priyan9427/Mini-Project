@@ -1,6 +1,13 @@
 import React from 'react';
+import { configure } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
+
+// Route views are lazy-loaded and the full suite creates eight jsdom
+// environments. A cold lazy-route render can exceed Testing Library's 1s
+// default even though every query resolves; keep the assertions unchanged and
+// give asynchronous UI updates a deterministic 3s window.
+configure({ asyncUtilTimeout: 3000 });
 
 if (typeof URL.createObjectURL !== 'function') {
   URL.createObjectURL = vi.fn(() => 'blob:mock-object-url');

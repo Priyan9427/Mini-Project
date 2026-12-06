@@ -6,7 +6,7 @@ Vectorized for sub-millisecond execution.
 
 from datetime import datetime
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Optional, Sequence, Tuple
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -136,6 +136,124 @@ def create_synthetic_oisst_dataset(
     }
 
     return xr.Dataset(data_vars=data_vars, coords=coords, attrs=attrs)
+
+
+def create_official_mask_oisst_dataset(
+    mask: xr.DataArray,
+    date: str,
+    valid_fraction: float = 1.0,
+    mean_sst: float = 28.5,
+    include_aux_vars: bool = True,
+) -> xr.Dataset:
+    """
+    Create one deterministic daily OISST-shaped dataset aligned to the official NOAA mask.
+
+    SST is finite exactly on admitted ocean cells (mask == 1), so coverage computed
+    against the official mask is 100% when ``valid_fraction`` is 1.0. Auxiliary
+    variables (anom/err/ice) are included by default so the same fixture also
+    exercises the real dataset-assembly path.
+    """
+    lats = np.asarray(mask.lat.values, dtype=np.float32)
+    lons = np.asarray(mask.lon.values, dtype=np.float32)
+    ocean = np.asarray(mask.values) == 1
+    shape = (1, 1, len(lats), len(lons))
+
+    sst = np.full(shape, mean_sst, dtype=np.float32)
+    sst[0, 0, ~ocean] = np.nan
+    if valid_fraction < 1.0:
+        ocean_coords = np.argwhere(ocean)
+        n_to_mask = int(len(ocean_coords) * (1.0 - valid_fraction))
+        for r, c in ocean_coords[:n_to_mask]:
+            sst[0, 0, r, c] = np.nan
+
+    data_vars = {
+        "sst": (
+            ("time", "zlev", "lat", "lon"),
+            sst,
+            {"long_name": "Daily sea surface temperature", "units": "Celsius"},
+        ),
+    }
+
+    if include_aux_vars:
+        anom = np.zeros(shape, dtype=np.float32)
+        anom[0, 0, ~ocean] = np.nan
+        err = np.full(shape, 0.25, dtype=np.float32)
+        err[0, 0, ~ocean] = np.nan
+        ice = np.zeros(shape, dtype=np.float32)
+        ice[0, 0, ~ocean] = np.nan
+        data_vars.update(
+            {
+                "anom": (
+                    ("time", "zlev", "lat", "lon"),
+                    anom,
+                    {"long_name": "Daily sea surface temperature anomalies", "units": "Celsius"},
+                ),
+                "err": (
+                    ("time", "zlev", "lat", "lon"),
+                    err,
+                    {"long_name": "Estimated error standard deviation", "units": "Celsius"},
+                ),
+                "ice": (
+                    ("time", "zlev", "lat", "lon"),
+                    ice,
+                    {"long_name": "Sea ice concentration", "units": "%"},
+                ),
+            }
+        )
+
+    return xr.Dataset(
+        data_vars=data_vars,
+        coords={
+            "time": pd.date_range(date, periods=1, freq="D"),
+            "zlev": np.array([0.0], dtype=np.float32),
+            "lat": lats,
+            "lon": lons,
+        },
+        attrs={
+            "title": "Synthetic NOAA/NCEI OISST v2.1 Test Fixture",
+            "institution": "OceanX Testing Framework",
+            "is_synthetic": 1,
+            "data_source": "Synthetic Test Fixture",
+            "n_expected_observations": 1,
+            "n_available_observations": 1,
+            "n_missing_observations": 0,
+        },
+    )
+
+
+def populate_synthetic_oisst_cache(
+    cache_dir: Path,
+    dates: Sequence[str],
+    mask: Optional[xr.DataArray] = None,
+    mean_sst: float = 28.5,
+) -> Path:
+    """
+    Populate a NetCDF cache with deterministic synthetic daily files and a manifest.
+
+    When ``mask`` is supplied the files are aligned to the official NOAA land-sea
+    mask; otherwise the default synthetic OISST land patch is used. Files are
+    written through :class:`NetCDFCache` so the manifest and SHA-256 checksums are
+    genuine and exercise the same integrity path as production writes.
+    """
+    from oceanx.oceanx_engine.ingestion.cache import NetCDFCache
+
+    cache_path = Path(cache_dir)
+    cache = NetCDFCache(cache_dir=cache_path)
+    for date in dates:
+        if mask is not None:
+            ds = create_official_mask_oisst_dataset(mask, date, mean_sst=mean_sst)
+        else:
+            ds = create_synthetic_oisst_dataset(start_date=date, num_days=1, mean_sst=mean_sst)
+        try:
+            cache.atomic_save_dataset(
+                f"oisst_bob_{date.replace('-', '')}.nc",
+                ds,
+                source_url="internal://synthetic_test_fixture",
+                extra_metadata={"date": date, "synthetic": True},
+            )
+        finally:
+            ds.close()
+    return cache_path
 
 
 def create_synthetic_harmonic_dataset(

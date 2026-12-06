@@ -21,7 +21,7 @@ import xarray as xr
 
 from oceanx.api.services import dataset_service as dataset_service_mod
 from oceanx.api.services.dataset_service import DatasetService
-from oceanx.oceanx_engine.config.settings import settings
+from oceanx.oceanx_engine.config.settings import get_data_dir, settings
 from oceanx.oceanx_engine.preprocessing.masks import load_official_noaa_land_sea_mask
 
 
@@ -70,7 +70,7 @@ def isolated_cov_env(tmp_path: Path):
     cache_dir.mkdir(parents=True, exist_ok=True)
     raw_dir.mkdir(parents=True, exist_ok=True)
 
-    shutil.copy(Path("data/ancillary/lsmask.oisst.nc"), anc_dir / "lsmask.oisst.nc")
+    shutil.copy(get_data_dir() / "ancillary" / "lsmask.oisst.nc", anc_dir / "lsmask.oisst.nc")
     mask = load_official_noaa_land_sea_mask(mask_path=anc_dir / "lsmask.oisst.nc", bbox=settings.bbox)
 
     for day in ("2021-01-01", "2021-01-02", "2021-01-03"):
@@ -240,7 +240,7 @@ def test_coverage_cache_timing_and_memory_profile(tmp_path: Path):
     cache_dir = tmp_path / "cache"
     anc_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy(Path("data/ancillary/lsmask.oisst.nc"), anc_dir / "lsmask.oisst.nc")
+    shutil.copy(get_data_dir() / "ancillary" / "lsmask.oisst.nc", anc_dir / "lsmask.oisst.nc")
     mask = load_official_noaa_land_sea_mask(mask_path=anc_dir / "lsmask.oisst.nc", bbox=settings.bbox)
 
     for day_ts in pd.date_range("2021-02-01", "2021-03-02", freq="D"):

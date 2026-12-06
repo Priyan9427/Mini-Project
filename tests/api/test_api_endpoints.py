@@ -27,7 +27,7 @@ def test_health_endpoint(client: TestClient):
     assert "OceanX" in data["scientific_engine"]
 
 
-def test_dataset_info_and_coverage(client: TestClient):
+def test_dataset_info_and_coverage(client: TestClient, synthetic_dataset_env):
     """Verify dataset metadata and coverage endpoints return authoritative information."""
     resp = client.get("/api/v1/dataset/info")
     assert resp.status_code == 200

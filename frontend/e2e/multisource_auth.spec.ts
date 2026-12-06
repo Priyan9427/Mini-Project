@@ -1,16 +1,12 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test, expect, type Page } from '@playwright/test';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, '../..');
-const pythonExe =
-  process.platform === 'win32'
-    ? path.join(repoRoot, '.venv', 'Scripts', 'python.exe')
-    : path.join(repoRoot, '.venv', 'bin', 'python');
-const scratchSourcesDir = path.join(repoRoot, 'scratch', 'e2e_pw_sources');
+import { scratchSourcesDir } from './paths';
+import { repoRoot, resolvePythonExecutable } from './python';
+
+const pythonExe = resolvePythonExecutable();
 
 function requireE2EKey(): string {
   const key = process.env.OCEANX_E2E_API_KEY;

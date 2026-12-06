@@ -225,6 +225,10 @@ def test_assemble_spatial_domain_slicing_and_mask_consistency(tmp_path):
         def fetch_day(self, target_date, **kwargs):
             return ingestor.fetch_day(target_date, **kwargs)
 
+    # Assign outside the class body: a class-body ``cache = cache`` would be a
+    # class-local name lookup and would not see the enclosing function local.
+    _PerDayIngestor.cache = cache
+
     ds_per_day = assemble_multi_year_dataset(
         start_date="2024-02-28",
         end_date="2024-03-01",
@@ -507,8 +511,9 @@ def test_exact_date_mismatch_rejected_in_cached_and_per_day_paths(tmp_path):
     from pathlib import Path
     import shutil
     from oceanx.api.services.dataset_service import DatasetService
+    from oceanx.oceanx_engine.config.settings import get_data_dir
 
-    mask_src = Path("data/ancillary/lsmask.oisst.nc")
+    mask_src = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if mask_src.exists():
         ds_data_dir = tmp_path / "cov_data"
         (ds_data_dir / "ancillary").mkdir(parents=True, exist_ok=True)
@@ -520,6 +525,7 @@ def test_exact_date_mismatch_rejected_in_cached_and_per_day_paths(tmp_path):
         assert cov.unique_available_valid_dates == 2
 
 
+@pytest.mark.real_noaa
 def test_real_1826_day_noaa_archive_exact_daily_sequence():
     """Verify the full 5-year 2021-2025 cached NOAA OISST archive passes exact daily timestamp validation."""
     from pathlib import Path
@@ -527,8 +533,11 @@ def test_real_1826_day_noaa_archive_exact_daily_sequence():
     from oceanx.oceanx_engine.ingestion.cache import NetCDFCache
 
     cache_dir = Path("data/cache")
-    if not (cache_dir / "oisst_bob_20210101.nc").exists() or not (cache_dir / "cache_manifest.json").exists():
-        pytest.skip("Full NOAA local cache not present.")
+    expected_dates = pd.date_range("2021-01-01", "2025-12-31", freq="D")
+    if not (cache_dir / "cache_manifest.json").exists() or not all(
+        (cache_dir / f"oisst_bob_{d:%Y%m%d}.nc").exists() for d in expected_dates
+    ):
+        pytest.skip("Full 1,826-day NOAA local cache not present.")
 
     cfg = OceanXSettings(cache_dir=cache_dir, allow_remote_downloads=False)
     ingestor = OISSTIngestor(config=cfg, cache=NetCDFCache(cache_dir=cache_dir))

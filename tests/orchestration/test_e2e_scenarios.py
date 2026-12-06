@@ -27,13 +27,15 @@ from oceanx.api.schemas import (
 )
 from oceanx.api.services.dataset_service import DatasetService
 from oceanx.api.services.orchestration_service import OrchestrationService
-from oceanx.oceanx_engine.config.settings import settings
+from oceanx.oceanx_engine.config.settings import get_data_dir, settings
+from oceanx.oceanx_engine.preprocessing.masks import load_official_noaa_land_sea_mask
 from oceanx.oceanx_engine.ingestion.dataset_assembly import (
     DatasetAssemblyError,
     assemble_multi_year_dataset,
 )
 from oceanx.oceanx_engine.orchestration.contracts import LifecycleState
 from oceanx.oceanx_engine.orchestration.persistence import ExperimentDatabase
+from tests.fixtures.synthetic_datasets import create_official_mask_oisst_dataset
 
 
 @pytest.fixture
@@ -151,6 +153,7 @@ def test_scenario_a_explicit_synthetic_execution_end_to_end(client_and_service):
 # SCENARIO B: Real NOAA Observational Execution with Available Local Data
 # ==============================================================================
 
+@pytest.mark.real_noaa
 def test_scenario_b_real_noaa_execution_on_available_local_data(client_and_service):
     """
     Scenario B:
@@ -329,13 +332,14 @@ def test_scenario_d_corrupt_file_isolation_and_reporting(tmp_path: Path):
     anc_dir.mkdir(parents=True)
 
     # Copy real landsea mask
-    mask_src = Path("data/ancillary/lsmask.oisst.nc")
+    mask_src = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     shutil.copy(mask_src, anc_dir / "lsmask.oisst.nc")
 
-    # Copy 1 valid file
-    valid_src = Path(settings.cache_dir) / "oisst_bob_20210101.nc"
-    valid_dest = cache_dir / "oisst_bob_20210101.nc"
-    shutil.copy(valid_src, valid_dest)
+    # Build 1 valid file aligned to the official NOAA mask (no ignored production cache dependency)
+    mask = load_official_noaa_land_sea_mask(mask_path=anc_dir / "lsmask.oisst.nc", bbox=settings.bbox)
+    valid_ds = create_official_mask_oisst_dataset(mask, "2021-01-01")
+    valid_ds.to_netcdf(cache_dir / "oisst_bob_20210101.nc", engine="netcdf4")
+    valid_ds.close()
 
     # Create a 0-byte corrupt file
     zero_file = cache_dir / "oisst_bob_20210102.nc"
@@ -368,6 +372,7 @@ def test_scenario_d_corrupt_file_isolation_and_reporting(tmp_path: Path):
 # SCENARIO E: API and Frontend Semantic Consistency
 # ==============================================================================
 
+@pytest.mark.real_noaa
 def test_scenario_e_api_frontend_consistency(client_and_service):
     """
     Scenario E:

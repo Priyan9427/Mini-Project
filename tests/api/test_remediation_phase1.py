@@ -253,7 +253,8 @@ def test_dataset_api_uses_real_noaa_mask_and_exact_coordinates(api_client):
 
 
 # 11: Dataset coverage endpoint returns genuine non-fabricated coverage points
-def test_dataset_coverage_returns_real_points(api_client):
+def test_dataset_coverage_returns_real_points(synthetic_dataset_env, api_client):
+    """Dataset coverage endpoint returns genuine non-fabricated points from the active cache."""
     ds_headers = {"X-API-Key": "key-tenant-alpha"}
     resp_cov = api_client.get("/api/v1/dataset/coverage", headers=ds_headers)
     assert resp_cov.status_code == 200

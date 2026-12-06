@@ -18,8 +18,12 @@ from oceanx.api.routes import experiments as exp_routes
 from oceanx.oceanx_engine.config.settings import (
     assert_test_paths_isolated,
     get_artifact_dir,
+    get_cache_dir,
+    get_data_dir,
     get_db_path,
+    get_mask_path,
     get_production_storage_paths,
+    get_sources_dir,
     validate_runtime_environment,
 )
 from oceanx.oceanx_engine.orchestration.persistence import ExperimentDatabase
@@ -27,6 +31,10 @@ from oceanx.oceanx_engine.orchestration.persistence import ExperimentDatabase
 
 def _read_prod_db_state():
     prod_db, _ = get_production_storage_paths()
+    if not prod_db.exists():
+        # A fresh clone/CI runner legitimately has no production research DB.
+        # Treat "absent before and after" as an unchanged state.
+        return (None, None, None)
     stat = prod_db.stat()
     conn = sqlite3.connect(f"file:{prod_db}?mode=ro", uri=True)
     try:
@@ -46,6 +54,49 @@ def test_default_paths_resolve_inside_pytest_tmp_path(tmp_path: Path):
     assert active_art != prod_art
     assert active_db.is_relative_to(tmp_path.resolve())
     assert active_art.is_relative_to(tmp_path.resolve())
+
+
+def test_default_data_cache_sources_and_mask_avoid_repository_data(isolated_session_root: Path):
+    """DEF-041: ordinary tests cannot resolve the developer repository data tree."""
+    repo_data = (Path(__file__).resolve().parents[2] / "data").resolve()
+    root = isolated_session_root.resolve()
+
+    assert get_data_dir().resolve() == (root / "data").resolve()
+    assert get_cache_dir().resolve() == (root / "data" / "cache").resolve()
+    assert get_sources_dir().resolve() == (root / "data" / "sources").resolve()
+    assert get_mask_path().resolve() == (root / "data" / "ancillary" / "lsmask.oisst.nc").resolve()
+
+    active_paths = (
+        get_data_dir().resolve(),
+        get_cache_dir().resolve(),
+        get_sources_dir().resolve(),
+        get_mask_path().resolve(),
+    )
+    for active in active_paths:
+        assert not active.is_relative_to(repo_data), f"test path escaped into repository data/: {active}"
+
+    # The tracked official mask is copied into the isolated root, so application
+    # code still loads the real mask without touching developer data/cache.
+    assert get_mask_path().is_file()
+
+    runtime_paths = validate_runtime_environment()
+    assert runtime_paths["data_dir"].resolve() == (root / "data").resolve()
+    assert runtime_paths["cache_dir"].resolve() == (root / "data" / "cache").resolve()
+
+
+def test_dataset_service_default_paths_do_not_reference_repository_data(isolated_session_root: Path):
+    """DEF-041: application services inherit the isolated roots, not developer caches."""
+    from oceanx.api.services.dataset_service import DatasetService
+
+    repo_data = (Path(__file__).resolve().parents[2] / "data").resolve()
+    service = DatasetService()
+
+    assert service.data_dir.resolve() == get_data_dir().resolve()
+    assert not service.data_dir.resolve().is_relative_to(repo_data)
+
+    for cache_dir in service._cache_dirs():
+        resolved = cache_dir.resolve()
+        assert not resolved.is_relative_to(repo_data), f"service cache escaped into repository data/: {resolved}"
 
 
 def test_fail_closed_rejects_production_db_and_artifacts(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
@@ -140,3 +191,53 @@ def test_subprocess_inherits_isolated_paths_and_enforces_fail_closed(tmp_path: P
     assert len(out_lines) == 2
     assert Path(out_lines[0]).is_relative_to(tmp_path.resolve())
     assert Path(out_lines[1]).is_relative_to(tmp_path.resolve())
+
+
+def test_presence_gated_real_sample_tests_carry_real_noaa_marker():
+    """Raw-sample tests must be deselected by default instead of reading developer data."""
+    from tests.ingestion import test_oisst
+    from tests.preprocessing import test_masks
+
+    real_sample_tests = (
+        test_oisst.test_real_noaa_sample_variables_and_encoding_preservation,
+        test_masks.test_invariant_geographic_mask_across_real_noaa_samples,
+        test_masks.test_zero_divergence_official_noaa_mask_vs_oisst_missing_cells,
+        test_masks.test_exact_alignment_with_valid_sst_mask,
+    )
+    for test_fn in real_sample_tests:
+        marker_names = {marker.name for marker in getattr(test_fn, "pytestmark", [])}
+        assert "real_noaa" in marker_names, f"{test_fn.__name__} must be marked real_noaa"
+
+
+@pytest.mark.parametrize("raw_sample_exists", [True, False])
+def test_cwd_raw_sample_presence_cannot_redirect_isolated_data_dir(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    raw_sample_exists: bool,
+):
+    """A developer ``data/raw_sample`` in the CWD must not influence ordinary test paths."""
+    fake_cwd = tmp_path / "fake_repo"
+    fake_cwd.mkdir()
+    if raw_sample_exists:
+        raw_sample = fake_cwd / "data" / "raw_sample"
+        raw_sample.mkdir(parents=True)
+        (raw_sample / "oisst-avhrr-v02r01.20210101.nc").write_bytes(b"developer-local-sentinel")
+
+    monkeypatch.chdir(fake_cwd)
+    resolved = get_data_dir().resolve()
+    assert resolved != (fake_cwd / "data").resolve()
+    assert not resolved.is_relative_to((fake_cwd / "data").resolve())
+
+
+def test_ingestion_and_mask_tests_do_not_hardcode_cwd_data_paths():
+    """Raw-sample and ancillary access must resolve through settings, never CWD-relative literals."""
+    import inspect
+
+    from tests.ingestion import test_oisst
+    from tests.preprocessing import test_masks
+
+    for module in (test_oisst, test_masks):
+        source = inspect.getsource(module)
+        for literal in ('Path("data/raw_sample', 'Path("data/ancillary', 'Path("data/cache'):
+            assert literal not in source, f"{module.__name__} still contains {literal}"
+        assert "get_data_dir()" in source

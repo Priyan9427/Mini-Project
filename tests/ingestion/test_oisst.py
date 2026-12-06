@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import xarray as xr
 
-from oceanx.oceanx_engine.config.settings import OceanXSettings
+from oceanx.oceanx_engine.config.settings import OceanXSettings, get_data_dir
 from oceanx.oceanx_engine.ingestion.cache import NetCDFCache
 from oceanx.oceanx_engine.ingestion.oisst import OISSTIngestor, OISSTDownloadError
 from tests.fixtures.synthetic_datasets import create_synthetic_oisst_dataset
@@ -93,11 +93,12 @@ def test_fetch_day_http_error(ingestor: OISSTIngestor):
         ingestor.fetch_day("2099-01-01", extract_bob=True, use_cache=False)
 
 
+@pytest.mark.real_noaa
 def test_real_noaa_sample_variables_and_encoding_preservation(ingestor: OISSTIngestor):
     """Test using the real NOAA sample to verify full pipeline and encoding preservation."""
-    sample_path = Path("data/raw_sample/oisst-avhrr-v02r01.20210101.nc")
+    sample_path = get_data_dir() / "raw_sample" / "oisst-avhrr-v02r01.20210101.nc"
     if not sample_path.exists():
-        pytest.skip("Real raw sample not present in data/raw_sample.")
+        pytest.skip("Real raw sample not present in the repository data/raw_sample.")
 
     import netCDF4 as nc
     with xr.open_dataset(sample_path) as ds_real:
@@ -124,9 +125,9 @@ def test_real_noaa_sample_variables_and_encoding_preservation(ingestor: OISSTIng
 
 def test_fetch_official_land_sea_mask(ingestor: OISSTIngestor):
     """Test downloading or retrieving the official NOAA land-sea mask."""
-    ancillary_file = Path("data/ancillary/lsmask.oisst.nc")
+    ancillary_file = get_data_dir() / "ancillary" / "lsmask.oisst.nc"
     if not ancillary_file.exists():
-        pytest.skip("data/ancillary/lsmask.oisst.nc not downloaded.")
+        pytest.skip("Official NOAA mask not present in the isolated data directory.")
 
     with open(ancillary_file, "rb") as f:
         file_bytes = f.read()

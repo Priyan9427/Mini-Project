@@ -157,7 +157,7 @@ Mini-Project/
 │   ├── reporting/             # Researcher-readable stability report generator
 │   └── oceanx_engine/         # Core scientific engine (evidence, representation, orchestration, stability, analysis)
 ├── scripts/                   # Operational, benchmark, validation, & promoted `experiments/` scripts
-├── tests/                     # 120-module pytest suite (1,256 collected items) + integration/security gates
+├── tests/                     # 120-module pytest suite (1,263 collected; 1,246 selected by default) + integration/security gates
 ├── PHASE_4C_ACCEPTANCE_CHECKLIST.md            # P1-reconciled Phase 4C acceptance checklist
 ├── PHASE_4C_SCIENTIFIC_DEMONSTRATION_REPORT.md # Phase 4C scientific demonstration report
 ├── Dockerfile                 # Multi-stage container definition
@@ -270,7 +270,7 @@ curl http://localhost:8000/api/v1/health
 
 ## 9. Verification & Test Suites
 
-### Backend & Scientific Engine (`pytest` — `94` test modules)
+### Backend & Scientific Engine (`pytest` — `120` test modules)
 ```powershell
 # Complete backend + scientific test suite (using external basetemp to keep workspace clean)
 .\.venv\Scripts\python.exe -m pytest tests/ -ra --basetemp="$env:TEMP\oceanx_pytest"
@@ -282,7 +282,7 @@ curl http://localhost:8000/api/v1/health
 .\.venv\Scripts\python.exe -m pytest tests/ingestion tests/representation tests/regression tests/analysis -ra --basetemp="$env:TEMP\oceanx_pytest"
 ```
 
-### Frontend (`frontend/` — `7` Vitest suites, `67` tests + Playwright E2E)
+### Frontend (`frontend/` — `8` Vitest suites, `78` tests + Playwright E2E)
 ```powershell
 cd frontend
 npm run lint        # oxlint

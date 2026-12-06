@@ -278,23 +278,34 @@ def test_key_normalization_consistency(temp_cache: NetCDFCache):
 # ==============================================================================
 
 def test_cache_path_traversal_parent_dir_rejected(temp_cache: NetCDFCache):
-    """Parent directory traversal (e.g., ../../secret) must be rejected with ValueError."""
+    """Parent directory traversal must be rejected for both POSIX and Windows separators."""
     traversal_keys = [
         "../../secret.nc",
         "../test.nc",
         "nested/../../outside.nc",
         "..\\..\\windows_traversal.nc",
+        "..\\secret.nc",
+        "nested\\..\\..\\outside.nc",
+        "nested/..\\../mixed_separator.nc",
     ]
     for key in traversal_keys:
         with pytest.raises(ValueError, match="Path traversal detected"):
             temp_cache.get_path(key)
 
 
-def test_cache_path_traversal_absolute_path_outside_rejected(temp_cache: NetCDFCache, tmp_path: Path):
-    """Absolute paths outside the configured cache directory must be rejected."""
+def test_cache_path_traversal_absolute_and_drive_qualified_rejected(temp_cache: NetCDFCache, tmp_path: Path):
+    """Absolute, drive-qualified, drive-relative, and UNC paths must all be rejected."""
     outside_file = tmp_path / "outside_dir" / "evil.nc"
-    with pytest.raises(ValueError, match="Path traversal detected"):
-        temp_cache.get_path(str(outside_file.resolve()))
+    traversal_keys = [
+        str(outside_file.resolve()),
+        "/absolute/path/file.nc",
+        "C:\\Windows\\system32\\evil.nc",
+        "C:relative_drive.nc",
+        "\\\\server\\share\\evil.nc",
+    ]
+    for key in traversal_keys:
+        with pytest.raises(ValueError, match="Path traversal detected"):
+            temp_cache.get_path(key)
 
 
 def test_cache_nested_valid_filename_allowed(temp_cache: NetCDFCache):

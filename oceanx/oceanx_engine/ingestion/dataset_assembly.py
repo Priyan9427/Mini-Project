@@ -278,7 +278,10 @@ def assemble_multi_year_dataset(
             and target_bbox.lon_max <= cfg_bbox.lon_max + 1e-6
         )
 
-    if not can_dl:
+    # The cache pre-flight below knows only the standard OISSTIngestor layout.
+    # Custom ingestors are authoritative for their own fetch_day sources, so let
+    # the per-day path resolve them instead of failing before fetch_day runs.
+    if not can_dl and isinstance(ingestor, OISSTIngestor):
         pre_missing = []
         for ts in date_range:
             date_s = ts.strftime("%Y%m%d")

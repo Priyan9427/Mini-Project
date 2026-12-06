@@ -1053,13 +1053,17 @@ def test_non_contamination_of_valid_pixels_by_invalid_neighbors():
     )
     fit_3d = model.fit(da_3x3)
 
-    # Pixel (1, 1) in 3D grid must match 1D fit bit-for-bit
-    assert fit_3d["trend"].values[1, 1] == pytest.approx(float(fit_1d["trend"].values), abs=1e-14)
-    assert fit_3d["intercept"].values[1, 1] == pytest.approx(float(fit_1d["intercept"].values), abs=1e-14)
-    assert fit_3d["amplitude"].values[1, 1] == pytest.approx(float(fit_1d["amplitude"].values), abs=1e-14)
-    assert fit_3d["phase_radians"].values[1, 1] == pytest.approx(float(fit_1d["phase_radians"].values), abs=1e-14)
-    assert fit_3d["rmse"].values[1, 1] == pytest.approx(float(fit_1d["rmse"].values), abs=1e-14)
-    assert fit_3d["r_squared"].values[1, 1] == pytest.approx(float(fit_1d["r_squared"].values), abs=1e-14)
+    # Pixel (1, 1) in 3D grid must match the 1D fit within the project-wide
+    # numerical parity tolerance. The 1D path solves a BLAS gemv system while
+    # the batched 3D path solves gemm; the same least-squares problem can differ
+    # by a few 1e-13 on some BLAS builds. Any genuine neighbor contamination is
+    # orders of magnitude larger than this tolerance.
+    assert fit_3d["trend"].values[1, 1] == pytest.approx(float(fit_1d["trend"].values), abs=1e-12)
+    assert fit_3d["intercept"].values[1, 1] == pytest.approx(float(fit_1d["intercept"].values), abs=1e-12)
+    assert fit_3d["amplitude"].values[1, 1] == pytest.approx(float(fit_1d["amplitude"].values), abs=1e-12)
+    assert fit_3d["phase_radians"].values[1, 1] == pytest.approx(float(fit_1d["phase_radians"].values), abs=1e-12)
+    assert fit_3d["rmse"].values[1, 1] == pytest.approx(float(fit_1d["rmse"].values), abs=1e-12)
+    assert fit_3d["r_squared"].values[1, 1] == pytest.approx(float(fit_1d["r_squared"].values), abs=1e-12)
 
 
 def test_numerical_reproducibility_identical_inputs():

@@ -83,6 +83,11 @@ logger = logging.getLogger(__name__)
 SOLAR_YEAR_DAYS: float = 365.25
 MAX_CONDITION_NUMBER: float = 1e12
 DEFAULT_MIN_AMPLITUDE: float = 0.05  # °C: operational threshold for identifiable phase
+# Absolute tolerance for the operational cutoff comparison. A series generated
+# exactly at the cutoff can produce a least-squares amplitude a few ulps below
+# it depending on the BLAS/LAPACK kernel; that roundoff must not flip the
+# identifiability decision.
+AMPLITUDE_CUTOFF_ATOL: float = 1e-12
 
 
 class HarmonicRegression:
@@ -99,8 +104,9 @@ class HarmonicRegression:
         model parameters and diagnostics, while preserving the actual valid count (default: 30).
     min_amplitude : float
         Configurable operational amplitude cutoff (°C) used to suppress spurious phase
-        angle and peak timing estimation on flat or near-constant series. When A < min_amplitude,
-        phase, day_of_peak, annual_peak_doy, and annual_peak_date evaluate to NaN / empty string,
+        angle and peak timing estimation on flat or near-constant series. When A is below
+        min_amplitude by more than a 1e-12 °C numerical tolerance, phase, day_of_peak,
+        annual_peak_doy, and annual_peak_date evaluate to NaN / empty string,
         while baseline intercept, trend, harmonic coefficients, and amplitude remain fully
         available. Default: 0.05°C (operational guardrail, not a physical noise floor).
     include_residuals : bool
@@ -837,7 +843,7 @@ class HarmonicRegression:
         amplitude = float(np.sqrt(beta_2**2 + beta_3**2))
 
         # Peak timing and phase identifiability check
-        if amplitude < self.min_amplitude or np.isnan(amplitude):
+        if amplitude < self.min_amplitude - AMPLITUDE_CUTOFF_ATOL or np.isnan(amplitude):
             phase_radians = np.nan
             cycle_day_of_peak = np.nan
             annual_peak_doy = np.nan
@@ -947,7 +953,10 @@ class HarmonicRegression:
             beta_4 = float(beta[4])
             beta_5 = float(beta[5])
             semi_amp = float(np.sqrt(beta_4**2 + beta_5**2))
-            semi_phase = float(np.arctan2(beta_5, beta_4)) if semi_amp >= self.min_amplitude else np.nan
+            if semi_amp >= self.min_amplitude - AMPLITUDE_CUTOFF_ATOL:
+                semi_phase = float(np.arctan2(beta_5, beta_4))
+            else:
+                semi_phase = np.nan
             out_res.update({
                 "semiannual_cos_coef": beta_4,
                 "semiannual_sin_coef": beta_5,
@@ -1156,8 +1165,9 @@ class HarmonicRegression:
         zero_rmse_pos_amp = (rmse_map <= 1e-10) & (amplitude_map > 1e-10) & np.isfinite(rmse_map)
         amp_rmse_ratio_map[zero_rmse_pos_amp] = np.inf
 
-        # Identifiability check: when A < min_amplitude, phase & peak metrics are NaN
-        identifiable = (amplitude_map >= self.min_amplitude) & np.isfinite(amplitude_map)
+        # Identifiability check: when A is below min_amplitude (beyond numerical
+        # roundoff), phase & peak metrics are NaN
+        identifiable = (amplitude_map >= self.min_amplitude - AMPLITUDE_CUTOFF_ATOL) & np.isfinite(amplitude_map)
 
         phase_map = np.full((n_lat, n_lon), np.nan, dtype=np.float64)
         cycle_day_map = np.full((n_lat, n_lon), np.nan, dtype=np.float64)
@@ -1238,6 +1248,8 @@ class HarmonicRegression:
         ds.attrs["min_amplitude_description"] = (
             "Configurable operational amplitude cutoff (default: 0.05°C) used to suppress "
             "spurious phase angle and peak date estimation on flat or near-constant series. "
+            "Amplitudes within 1e-12 °C of the cutoff are treated as at the cutoff so the "
+            "identifiability decision does not depend on BLAS/LAPACK roundoff. "
             "This is an operational guardrail, NOT an established physical noise floor of "
             "NOAA AVHRR-only OISST v2.1. Formal inferential phase uncertainty quantification "
             "(accounting for residual variability, temporal autocorrelation, and sample size via "

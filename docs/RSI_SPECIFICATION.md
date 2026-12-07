@@ -5,7 +5,7 @@
 **Date:** 2026-11-20  
 **Status:** **AUTHORITATIVE SCIENTIFIC SPECIFICATION (RATIFIED OPTION A)**  
 **Governing Standard:** Metrological Stability & Representation Invariance  
-**Decision Record:** `SDR-008` in `docs/decisions/SCIENTIFIC_DECISIONS.md` (Project Owner Ratified)  
+**Decision Record:** `SDR-008` (Project Owner Ratified)
 
 ---
 

@@ -40,9 +40,9 @@ from oceanx.oceanx_engine.analysis.calibration import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-REMEDIATION_DIR = REPO_ROOT / "docs" / "remediation"
-HOLDOUT_JSON = REMEDIATION_DIR / "SEASONAL_FINAL_CALIBRATION_HOLDOUT_RESULTS.json"
-DEV_JSON = REMEDIATION_DIR / "SEASONAL_FINAL_CALIBRATION_DEV_RESULTS.json"
+EVIDENCE_DIR = REPO_ROOT / "docs" / "evidence"
+HOLDOUT_JSON = EVIDENCE_DIR / "calibration_holdout_results.json"
+DEV_JSON = EVIDENCE_DIR / "calibration_dev_results.json"
 
 #: The exact blocking observation recorded by governance.
 MA1_REJECTIONS = 60

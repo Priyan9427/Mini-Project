@@ -314,8 +314,8 @@ def test_p1_reconciled_docs_and_frontend_contain_zero_fabricated_values():
     legacy fabricated values or false approval claims.
     """
     checked_files = [
-        REPO_ROOT / "PHASE_4C_SCIENTIFIC_DEMONSTRATION_REPORT.md",
-        REPO_ROOT / "PHASE_4C_ACCEPTANCE_CHECKLIST.md",
+        REPO_ROOT / "README.md",
+        REPO_ROOT / "docs" / "SCIENTIFIC_VALIDATION.md",
         REPO_ROOT / "frontend" / "src" / "components" / "demonstrationStages.ts",
         REPO_ROOT / "frontend" / "src" / "views" / "InterpretationView.tsx",
         REPO_ROOT / "frontend" / "src" / "views" / "DashboardView.tsx",
@@ -338,7 +338,8 @@ def test_p1_reconciled_docs_and_frontend_contain_zero_fabricated_values():
         for tok in forbidden:
             assert tok not in text, f"Forbidden stale P1 token {tok!r} present in {path}"
 
-    report_doc = (REPO_ROOT / "PHASE_4C_SCIENTIFIC_DEMONSTRATION_REPORT.md").read_text(encoding="utf-8")
+    report_doc = (REPO_ROOT / "docs" / "SCIENTIFIC_VALIDATION.md").read_text(encoding="utf-8")
+    assert "CALIBRATION_NOT_ACCEPTED" in report_doc
     assert "NOT APPROVED" in report_doc
     assert "provisional descriptive guidance" in report_doc
     assert "98.17%" in report_doc

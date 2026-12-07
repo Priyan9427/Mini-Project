@@ -485,6 +485,9 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
   });
 
   it('OceanXApp syncs active tab and experiment ID in URL state across popstate back/forward navigation', async () => {
+    // Warm the lazy monitor route so this URL-state test does not race a cold
+    // dynamic import under concurrent jsdom load.
+    await import('../views/ExecutionMonitorView');
     const { OceanXApp } = await import('../App');
     window.history.replaceState({}, '', '/?tab=stability&exp=exp-url-123');
     vi.spyOn(api, 'getHealth').mockResolvedValue({

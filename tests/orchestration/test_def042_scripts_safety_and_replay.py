@@ -23,7 +23,7 @@ from scripts import verify_real_provenance_replay as prov_replay
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-HIST_BENCHMARK_JSON = REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json"
+HIST_BENCHMARK_JSON = REPO_ROOT / "docs" / "evidence" / "benchmark_results.json"
 
 
 def test_def042_observational_study_blocks_production_db_under_isolation(tmp_path: Path, monkeypatch):
@@ -201,8 +201,8 @@ def test_def042_observational_study_auto_isolates_temp_db_and_preserves_prod_whe
 
 
 def test_def042_distinct_benchmark_outputs_preserve_historical_file(tmp_path: Path, monkeypatch):
-    """Benchmark scripts must use distinct non-colliding default outputs and protect PHASE_7_2_BENCHMARK_RESULTS.json."""
-    hist_path = Path("docs/remediation/PHASE_7_2_BENCHMARK_RESULTS.json")
+    """Benchmark scripts must use distinct non-colliding default outputs and protect benchmark_results.json."""
+    hist_path = Path("docs/evidence/benchmark_results.json")
     assert comp_bench.DEFAULT_OUTPUT_PATH != gen_bench.DEFAULT_OUTPUT_PATH
     assert comp_bench.DEFAULT_OUTPUT_PATH != hist_path
     assert gen_bench.DEFAULT_OUTPUT_PATH != hist_path
@@ -219,7 +219,7 @@ def test_def042_distinct_benchmark_outputs_preserve_historical_file(tmp_path: Pa
 
     # Running both with default output_path=None under isolated CWD writes disjoint files without collisions
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "docs" / "remediation").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "docs" / "evidence").mkdir(parents=True, exist_ok=True)
     local_hist = tmp_path / hist_path
     local_hist.write_bytes(before_bytes)
 

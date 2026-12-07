@@ -52,7 +52,7 @@ from oceanx.oceanx_engine.representation.coarsening import coarsen_spatial_repre
 from tests.fixtures.synthetic_datasets import create_synthetic_oisst_dataset
 
 
-_PROTECTED_BENCHMARK_JSON = (REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json").resolve()
+_PROTECTED_BENCHMARK_JSON = (REPO_ROOT / "docs" / "evidence" / "benchmark_results.json").resolve()
 _LEGACY_RESULTS_JSON = (REPO_ROOT / "docs" / "BENCHMARK_RESULTS.json").resolve()
 DEFAULT_OUTPUT_PATH = Path("docs/BENCHMARK_PERFORMANCE_RESULTS.json")
 

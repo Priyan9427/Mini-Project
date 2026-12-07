@@ -23,7 +23,7 @@ PROTECTED_FILES = [
     REPO_ROOT / "data" / "sources" / "multisource_catalog.db",
     REPO_ROOT / "data" / "ancillary" / "lsmask.oisst.nc",
     REPO_ROOT / "data" / "cache" / "cache_manifest.json",
-    REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json",
+    REPO_ROOT / "docs" / "evidence" / "benchmark_results.json",
     REPO_ROOT / "docs" / "BENCHMARK_RESULTS.json",
 ]
 
@@ -61,7 +61,7 @@ def test_def042_benchmark_rejects_production_paths_and_protected_outputs(tmp_pat
         bench_perf.resolve_benchmark_storage_paths(
             db_path=tmp_path / "safe.db",
             artifact_dir=tmp_path / "safe_art",
-            output_path=REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json",
+            output_path=REPO_ROOT / "docs" / "evidence" / "benchmark_results.json",
         )
 
     with pytest.raises(RuntimeError, match="preserved benchmark artifact"):
@@ -122,7 +122,7 @@ def test_def042_benchmark_default_isolation_auth_cleanup_and_bootstrap_parity(tm
         assert res_out.resolve() == expected_default_out
         assert not res_out.resolve().is_relative_to(tmp_root)
         assert res_out.resolve() != (REPO_ROOT / "docs" / "BENCHMARK_RESULTS.json").resolve()
-        assert res_out.resolve() != (REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json").resolve()
+        assert res_out.resolve() != (REPO_ROOT / "docs" / "evidence" / "benchmark_results.json").resolve()
     finally:
         if tmp_obj is not None:
             tmp_obj.cleanup()

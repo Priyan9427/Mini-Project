@@ -838,9 +838,9 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     }
 
     # Generate Visualizations
-    evidence_dir = Path("docs/remediation/evidence")
-    forest_svg_path = evidence_dir / "phase7_3_stability_forest_plot.svg"
-    radar_svg_path = evidence_dir / "phase7_3_representation_radar.svg"
+    evidence_dir = Path("docs/evidence/figures")
+    forest_svg_path = evidence_dir / "sensitivity_stability_forest_plot.svg"
+    radar_svg_path = evidence_dir / "sensitivity_representation_radar.svg"
 
     generate_forest_plot_svg(experiments, forest_svg_path)
     generate_radar_chart_svg(dim_scores, radar_svg_path)
@@ -890,7 +890,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
         "experiments": experiments,
     }
 
-    out_json = Path("docs/remediation/PHASE_7_3_EXPERIMENT_RESULTS.json")
+    out_json = Path("docs/evidence/sensitivity_results.json")
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(results_payload, f, indent=2)
 

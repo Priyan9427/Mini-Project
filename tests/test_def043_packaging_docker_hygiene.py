@@ -134,7 +134,6 @@ def test_docker_compose_and_dockerignore_hygiene() -> None:
         ".venv/",
         "tests/",
         "scratch/",
-        "archive/",
         "docs/",
         "!README.md",
         "frontend/node_modules/",

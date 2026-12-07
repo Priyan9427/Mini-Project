@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-RESULTS_PATH = REPO_ROOT / "docs" / "remediation" / "PHASE_7_3_EXPERIMENT_RESULTS.json"
-FOREST_SVG_PATH = REPO_ROOT / "docs" / "remediation" / "evidence" / "phase7_3_stability_forest_plot.svg"
-RADAR_SVG_PATH = REPO_ROOT / "docs" / "remediation" / "evidence" / "phase7_3_representation_radar.svg"
+RESULTS_PATH = REPO_ROOT / "docs" / "evidence" / "sensitivity_results.json"
+FOREST_SVG_PATH = REPO_ROOT / "docs" / "evidence" / "figures" / "sensitivity_stability_forest_plot.svg"
+RADAR_SVG_PATH = REPO_ROOT / "docs" / "evidence" / "figures" / "sensitivity_representation_radar.svg"
 
 
 @pytest.fixture(scope="module")

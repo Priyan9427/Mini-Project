@@ -39,7 +39,7 @@ PROTECTED_FILES = [
     REPO_ROOT / "data" / "sources" / "multisource_catalog.db",
     REPO_ROOT / "data" / "ancillary" / "lsmask.oisst.nc",
     REPO_ROOT / "data" / "cache" / "cache_manifest.json",
-    REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json",
+    REPO_ROOT / "docs" / "evidence" / "benchmark_results.json",
     REPO_ROOT / "docs" / "BENCHMARK_RESULTS.json",
 ]
 

@@ -87,8 +87,8 @@ class ScenarioSpec:
 
 import os
 
-DEFAULT_OUTPUT_PATH = Path("docs/remediation/PHASE_7_2_SYNTHETIC_GROUND_TRUTH_RESULTS.json")
-PRESERVED_HISTORICAL_BENCHMARK_PATH = (REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json").resolve()
+DEFAULT_OUTPUT_PATH = Path("docs/evidence/synthetic_ground_truth_results.json")
+PRESERVED_HISTORICAL_BENCHMARK_PATH = (REPO_ROOT / "docs" / "evidence" / "benchmark_results.json").resolve()
 
 
 def run_benchmark_simulation(
@@ -468,7 +468,7 @@ def run_benchmark_simulation(
         "scenarios": scenario_results,
     }
 
-    # Save to dedicated non-colliding JSON path (preserving historical PHASE_7_2_BENCHMARK_RESULTS.json)
+    # Save to dedicated non-colliding JSON path (preserving historical benchmark_results.json)
     out_path = Path(output_path) if output_path is not None else DEFAULT_OUTPUT_PATH
     if os.path.normcase(str(out_path.resolve())) == os.path.normcase(str(PRESERVED_HISTORICAL_BENCHMARK_PATH)):
         raise RuntimeError(

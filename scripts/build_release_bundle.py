@@ -43,7 +43,6 @@ _DEPLOYMENT_FILES = (
 _DEPLOYMENT_DIRS = (
     ("data/ancillary", "data/ancillary"),
     ("frontend/dist", "frontend/dist"),
-    ("docs/operations", "docs/operations"),
 )
 
 

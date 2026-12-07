@@ -1,187 +1,193 @@
-# OceanX: Representation-Aware Stability Analysis Platform
+# OceanX
 
-[![Python 3.12+](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
-[![React 19](https://img.shields.io/badge/React-19.0-61dafb.svg)](https://react.dev)
-[![xarray](https://img.shields.io/badge/xarray-2024+-orange.svg)](https://docs.xarray.dev)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+**Representation-aware stability analysis for oceanographic trend findings.**
 
-> **Determining whether oceanographic findings remain stable when the same underlying ocean evidence is represented at scientifically defensible spatial and temporal resolutions.**
+OceanX asks a question that a conventional trend analysis does not answer: *would
+this conclusion survive an equally defensible re-expression of the same
+observations?* It builds alternative spatial and temporal representations of one
+baseline dataset, compares each alternative against the baseline under a fixed
+equivalence margin, and reports whether the finding is stable, unstable,
+inconclusive, or directionally reversed.
 
----
-
-## 1. Executive Summary & Research Motivation
-
-A pervasive hazard in empirical oceanography and climate data science is **representation fragility**: a scientific conclusion (e.g., warming rate, seasonal phase shift, or trend significance) reported at a single arbitrary spatial or temporal resolution may fail, attenuate, or reverse when the underlying physical observations are aggregated at alternative, scientifically plausible scales.
-
-Conventional data-science pipelines often evaluate predictive metrics while treating the observational grid as an immutable given. **OceanX** is a research-grade stability auditing platform that subjects ocean evidence to controlled, paired representation transformations. It distinguishes **statistical significance** from **scientific stability**, quantifying whether detected warming trends hold across spatial coarsening and temporal aggregation using rigorous econometrics, time-series bootstrap methods, and Two One-Sided Tests (TOST) of equivalence.
-
----
-
-## 2. Scientific Pilot Scope: Northern Indian Ocean
-
-- **Target Geographic Domain:** Bay of Bengal (`5.0°N – 15.0°N, 80.0°E – 90.0°E`)
-- **Temporal Baseline Period:** 5-year climatological window (`2021-01-01` to `2025-12-31`, 1,826 daily timestamps)
-- **Primary Observational Dataset:** NOAA High-Resolution Daily OISST v2.1 AVHRR-only (0.25° grid, bulk sea surface temperature ~0.2m depth)
-- **Official Land-Sea Mask:** NOAA `lsmask.oisst.nc` with area-weighted threshold $M_i \ge 0.50$
-- **Target Parameter:** Sea Surface Temperature (SST, °C)
+The platform is a research system, not a validated operational service. Its
+current scientific status is **`INCONCLUSIVE`**, its seasonal calibration gate is
+**`CALIBRATION_NOT_ACCEPTED`**, and **`SCIENTIFICALLY_VALIDATED = 0`**. See
+[docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md) before using or
+citing any result.
 
 ---
 
-## 3. End-to-End System Architecture
+## 1. The problem
 
-```mermaid
-flowchart TD
-    subgraph INGESTION["1. Data Ingestion & Geometry"]
-        NOAA["NOAA OISST v2.1 Daily NetCDF"] --> VAL["Data Validation & Sanity Checks"]
-        MASK["NOAA Land-Sea Mask (lsmask.oisst.nc)"] --> GEOM["Exact Spherical Quadrangle Area Integration"]
-        VAL & GEOM --> BASE["Baseline Dataset (REP_0: Daily 0.25°)"]
-    end
+A single oceanographic trend estimate depends on choices that are often treated
+as neutral: the spatial resolution, the temporal cadence, the observation window,
+the sampling density, and the spatial domain. Re-running the same regression at a
+different resolution can change the estimate, the confidence interval, and even
+the sign of the conclusion. Reporting only the baseline representation hides that
+sensitivity.
 
-    subgraph ENGINE["2. Representation Engine"]
-        BASE --> REP1["REP_1: Weekly Aggregation (0.25°)"]
-        BASE --> REP2["REP_2: Monthly Aggregation (0.25°)"]
-        BASE --> REP3["REP_3: Spatial Coarsening (0.50°)"]
-        BASE --> REP4["REP_4: Spatial Coarsening (1.00°)"]
-    end
+OceanX makes those choices explicit, generates alternatives, and measures whether
+the conclusion is invariant to them.
 
-    subgraph INFERENCE["3. Statistical Inference & UQ"]
-        REP0["REP_0"] & REP1 & REP2 & REP3 & REP4 --> REG["Regional Area-Weighted Time Series"]
-        REG --> HARMONIC["Harmonic Regression (OLS + Annual Cycle)"]
-        HARMONIC --> HAC["Newey-West HAC Bartlett Covariance"]
-        HARMONIC --> BOOT["Moving Block Bootstrap (MBB, B=10..1000)"]
-    end
+## 2. What the platform does
 
-    subgraph COMPARISON["4. Stability & Attribution"]
-        HAC & BOOT --> PAIRED["Paired Differences: Δβ = β_k - β_0"]
-        PAIRED --> COV["Paired Covariance Accounting: Var(Δβ) = Var_0 + Var_k - 2Cov"]
-        COV --> TOST["Two One-Sided Tests (TOST Equivalence vs ±PROT)"]
-        TOST --> ATTR["Dimension Attribution (Spatial vs Temporal)"]
-    end
+1. **Ingest** NOAA OISST v2.1 daily SST (and, for descriptive work, ARGO and
+   RAMA records) into a validated local cache.
+2. **Build representations** of the same baseline: weekly and monthly cadence,
+   conservative spatial coarsening, deterministic subsampling, temporal windows,
+   and nested spatial subdomains.
+3. **Fit** a harmonic regression with an annual cycle to every representation.
+4. **Estimate uncertainty** with Newey-West HAC and paired moving-block
+   bootstrap.
+5. **Test equivalence** between each alternative and the baseline with a
+   fixed-margin TOST procedure.
+6. **Classify** each comparison as `STABLE`, `UNSTABLE`, `INCONCLUSIVE`, or
+   `DIRECTIONAL_REVERSAL`.
+7. **Compute** the Representation Stability Index (RSI) and dimension-level
+   attribution.
+8. **Persist** results, provenance, artifacts, and replay metadata in a
+   tenant-isolated SQLite/NetCDF store, and expose them through a FastAPI service
+   and a React workbench.
 
-    subgraph PERSIST_UI["5. Persistence & Interface"]
-        ATTR --> DB[("SQLite WAL Persistence (oceanx_experiments.db)")]
-        ATTR --> ART["NetCDF & JSON Artifact Storage"]
-        DB & ART --> API["FastAPI REST Backend (Port 8000)"]
-        API --> UI["React 19 / Vite Research Interface"]
-        API --> REPORT["Exportable Scientific Reports (MD / JSON / CSV)"]
-    end
+## 3. Scientific status
+
+| Item | Status |
+|---|---|
+| Overall classification | **`INCONCLUSIVE`** |
+| Seasonal calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
+| Fully validated claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
+| Baseline trend (canonical) | **`0.08073837867954062 °C/year`** |
+| RSI Option A (canonical) | **`0.5959143907173985`** |
+| Representation dimensions fully executable | **4 of 7** |
+
+The baseline trend is positive and statistically distinguishable from zero
+(`+0.080738 °C/year`, HAC SE `0.025396`, 95% CI `[+0.030929, +0.130548]`,
+`p = 0.001502`, `R² = 0.4406`, `N = 1,826` days, 1,517 ocean cells). The committed
+sensitivity evidence records 3 `STABLE`, 18 `INCONCLUSIVE`, 0 `UNSTABLE`, 0
+`DIRECTIONAL_REVERSAL`, and 1 physically unsupported comparison across 22
+experiments.
+
+The committed RSI evidence records four scores whose mean is
+`0.5995581764290283`; the canonical governance value is `0.5959143907173985`.
+The difference is disclosed and unresolved in
+[docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md#22-rsi-option-a).
+Do not present either value as an approved decision instrument.
+
+The seasonal calibration holdout observed `60 / 3982 = 1.5068%` rejections
+(Wilson 95% CI `1.17%–1.93%`), exceeding the predeclared `1.5%` ceiling. The gate
+is **NOT APPROVED**. This is a scientific acceptance failure, not a software
+defect, and no threshold was relaxed.
+
+## 4. Architecture
+
+```text
+React 19 SPA (frontend/)
+        |
+        |  REST /api/v1/*  (X-API-Key, X-Tenant-ID)
+        v
+FastAPI application (oceanx/api/)
+        |
+        +-- dataset, representations, experiments, results, export,
+        |   evidence, investigations, sources, health
+        |
+        v
+Scientific engine (oceanx/oceanx_engine/)
+        |
+        +-- ingestion, preprocessing, representation, regression,
+        |   analysis, stability, orchestration, evidence, multisource
+        |
+        v
+SQLite WAL database + NetCDF/JSON artifacts
 ```
 
----
+The frontend renders stored values; it never recomputes statistics. The engine
+is the single mathematical authority. A full component map and request flow are
+in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 4. Five Canonical Oceanographic Representations
+## 5. Methodology
 
-OceanX tests five reproducible representations generated strictly from the same baseline evidence:
+- **Baseline:** daily 0.25° NOAA OISST v2.1 AVHRR-only over the Bay of Bengal
+  (5°N–15°N, 80°E–90°E), 2021-01-01 through 2025-12-31.
+- **Regression:** OLS with an annual harmonic; regional means use a
+  time-dependent valid-area denominator, with no gap filling.
+- **Uncertainty:** Newey-West HAC for the trend; paired moving-block bootstrap
+  for representation differences.
+- **Equivalence:** two one-sided tests against a fixed practical regional
+  tolerance (`PROT = ±0.010 °C/year`), with an explicit `INCONCLUSIVE` outcome.
+- **Classification:** `DIRECTIONAL_REVERSAL` takes precedence over `STABLE`,
+  `UNSTABLE`, and `INCONCLUSIVE`; invalid inputs are rejected.
+- **RSI:** Option A, a monotone per-representation score with coverage and
+  reversal handling; reported as provisional descriptive guidance.
+- **Attribution:** dimension-level shares of the stability outcome.
 
-| Representation ID | Time Resolution | Spatial Resolution | Aggregation Contract | Valid Support Condition |
-|---|---|---|---|---|
-| **REP_0** (Baseline) | Daily | 0.25° (~27.75 km) | Native sensor grid | $M_i \ge 0.50$, valid SST observed |
-| **REP_1** | Weekly | 0.25° | ISO calendar 7-day mean | $\ge 4$ valid days per week |
-| **REP_2** | Monthly | 0.25° | Calendar month mean | $\ge 15$ valid days per month |
-| **REP_3** | Daily | 0.50° (~55.5 km) | $2 \times 2$ fine-cell block average | $\ge 50\%$ ocean area valid |
-| **REP_4** | Daily | 1.00° (~111.0 km) | $4 \times 4$ fine-cell block average | $\ge 50\%$ ocean area valid |
+The authoritative definitions are
+[docs/SCIENTIFIC_METHODOLOGY.md](docs/SCIENTIFIC_METHODOLOGY.md) and
+[docs/RSI_SPECIFICATION.md](docs/RSI_SPECIFICATION.md).
 
-### Scientific Area-Weighting Contracts
+## 6. Stack
 
-1. **Exact Spherical Quadrangle Integration:**
-   $$A(\phi_1, \phi_2, \Delta\lambda) = R_E^2 \Delta\lambda (\sin\phi_2 - \sin\phi_1)$$
-   where $R_E = 6,371.0072\text{ km}$ (WGS84 authalic sphere). Avoids high-latitude distortion of flat cosine midpoints.
+| Layer | Technology |
+|---|---|
+| Backend | Python 3.12+, FastAPI 0.163.1, Uvicorn 0.54.0 |
+| Science | NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1, xarray 2026.9.0, netCDF4 1.7.5.1 |
+| Persistence | SQLite (WAL), NetCDF, JSON artifacts |
+| Frontend | React 19.3.1, TypeScript 7.0.2, Vite 8.3.6, Tailwind CSS 4.3.5, Plotly |
+| Tests | pytest 9.2.0, Vitest 5.1.2, React Testing Library, Playwright 1.65 |
+| Packaging | setuptools wheel, multi-stage Docker, hash-pinned requirements |
 
-2. **Time-Dependent Valid Ocean Support:**
-   $$A_{\text{valid}}(C, t) = A_{\text{eff}}(C) \cdot f_{\text{valid}}(C, t)$$
-   Regional area-weighted mean SST ensures that cells with missing satellite observations (e.g., monsoon cloud cover) do not bias spatial integrals:
-   $$\bar{T}_{\text{regional}}(t) = \frac{\sum_{C} T(C, t) \cdot A_{\text{valid}}(C, t)}{\sum_{C} A_{\text{valid}}(C, t)}$$
+## 7. Repository layout
 
----
-
-## 5. Statistical Inference & Stability Methodology
-
-### Harmonic Regression with Annual Cycle
-$$T(t) = \beta_0 + \beta_1 t + \beta_2 \cos(\omega t) + \beta_3 \sin(\omega t) + \epsilon(t)$$
-- $\beta_1$: Linear trend rate (°C/year)
-- Annual frequency: $\omega = \frac{2\pi}{365.25}\text{ rad/day}$
-- Amplitude: $A = \sqrt{\beta_2^2 + \beta_3^2}$
-- Phase: $\theta = \text{atan2}(-\beta_3, \beta_2)$ (day of peak annual SST)
-
-### Autocorrelation-Consistent Inference (Newey-West HAC)
-Standard errors for parameter estimates account for temporal serial correlation via Bartlett kernel weighting:
-$$\hat{\Omega}_{\text{HAC}} = \hat{\Gamma}_0 + \sum_{j=1}^{m} \left(1 - \frac{j}{m+1}\right) (\hat{\Gamma}_j + \hat{\Gamma}_j^T)$$
-Lag truncation $m$ is selected automatically via the Newey-West (1994) rule: $m = \lfloor 4 (N/100)^{2/9} \rfloor$.
-
-### Moving Block Bootstrap (MBB)
-To evaluate empirical distribution properties without distributional assumptions, OceanX implements the Moving Block Bootstrap with optimal block length selected via the Politis & White (2004) spectral method.
-
-### Paired Equivalence Testing (TOST) vs PROT
-To establish whether representation $k$ yields results equivalent to baseline $0$:
-$$\Delta_{\text{trend}} = \hat{\beta}_{1,k} - \hat{\beta}_{1,0}$$
-Because both representations share identical underlying data, their estimators strongly co-vary ($\text{Cov}(\hat{\beta}_0, \hat{\beta}_k) > 0$). Paired variance:
-$$\text{Var}(\Delta\hat{\beta}) = \text{Var}(\hat{\beta}_0) + \text{Var}(\hat{\beta}_k) - 2\text{Cov}(\hat{\beta}_0, \hat{\beta}_k)$$
-The Two One-Sided Tests evaluate null hypotheses against the Practically Relevant Objective Threshold ($\pm\text{PROT}$, default $\pm 0.010^\circ\text{C/year}$):
-$$H_{01}: \Delta \le -\text{PROT} \quad \text{vs} \quad H_{02}: \Delta \ge +\text{PROT}$$
-Equivalence is declared if $\max(p_1, p_2) < \alpha = 0.05$.
-
----
-
-## 6. Directory Structure
-
-The tree below shows the full local runtime layout. Git publishes the NOAA land-sea mask, the cache manifest, and the calibration holdout records; the 1,826-file NOAA cache, run artifacts, staging, source records, and SQLite databases are created locally or downloaded (see §8).
-
-```
-Mini-Project/
+```text
+.
+├── .github/workflows/ci.yml       # Backend, NOAA subset, migrations, security, packaging, frontend
 ├── data/
-│   ├── ancillary/             # Official NOAA lsmask.oisst.nc
-│   ├── artifacts/             # Persisted NetCDF and JSON run artifacts
-│   ├── cache/                 # NOAA OISST cache (1,826 daily files, downloaded on setup) + cache_manifest.json
-│   ├── empirical_archives/    # Archived Phase 4B empirical ARGO/RAMA/BOBOA sources
-│   ├── raw_sample/            # Sample AVHRR daily NetCDF files
-│   ├── sources/               # Multisource catalog SQLite DB + ARGO/RAMA records
-│   ├── staging/               # Verified NOAA ingestion staging & state ledger
-│   └── oceanx_experiments.db  # Runtime SQLite WAL ledger (created on first run; code schema v6)
+│   ├── ancillary/lsmask.oisst.nc  # Official NOAA land-sea mask (tracked)
+│   └── cache/cache_manifest.json  # NOAA cache manifest (daily files are not tracked)
 ├── docs/
-│   ├── BENCHMARK_RESULTS.json # Protected baseline & performance benchmark JSON
-│   ├── decisions/             # Canonical ADRs, EDRs, and SDR-001..SDR-011
-│   ├── operations/            # Deployment, migration, backup, and release runbooks
-│   ├── project/               # Architecture, methodology, RSI spec, & testing guide
-│   ├── remediation/           # Pinned Phase 7 evidence, reproducibility records, & calibration data
-│   └── research/              # Academic research evaluation & final scientific validation
-├── submission/                # Self-contained final academic submission package
-├── archive/
-│   └── remediation_reports/   # Three cited scientific reports (Phase 7.2, 7.3, 7.5)
-├── frontend/                  # React 19 + TypeScript + Vite UI (14 views incl. Research Workbench & Evaluation)
-│   ├── src/                   # Components, API client, hooks, charts
-│   └── dist/                  # Compiled production static assets
-├── oceanx/                    # Single mathematical authority (Python)
-│   ├── api/                   # 9 FastAPI routers (57 OpenAPI paths), auth, & orchestration services
-│   ├── benchmarks/            # Synthetic benchmark suite (Cases A through G)
-│   ├── reporting/             # Researcher-readable stability report generator
-│   └── oceanx_engine/         # Core scientific engine (evidence, representation, orchestration, stability, analysis)
-├── scripts/                   # Operational, benchmark, validation, & promoted `experiments/` scripts
-├── tests/                     # 120-module pytest suite (1,263 collected; 1,246 selected by default) + integration/security gates
-├── PHASE_4C_ACCEPTANCE_CHECKLIST.md            # P1-reconciled Phase 4C acceptance checklist
-├── PHASE_4C_SCIENTIFIC_DEMONSTRATION_REPORT.md # Phase 4C scientific demonstration report
-├── Dockerfile                 # Multi-stage container definition
-├── docker-compose.yml         # Container orchestration configuration
-└── pyproject.toml             # Project build and dependency specifications
+│   ├── ARCHITECTURE.md
+│   ├── SCIENTIFIC_METHODOLOGY.md
+│   ├── SCIENTIFIC_VALIDATION.md
+│   ├── RSI_SPECIFICATION.md
+│   ├── BENCHMARK_RESULTS.json
+│   └── evidence/                  # Committed scientific evidence and reproducibility results
+├── frontend/                      # React SPA, Vitest tests, Playwright E2E
+├── oceanx/                        # FastAPI app, scientific engine, benchmarks, reporting
+├── scripts/                       # Ingestion, evidence regeneration, reproducibility, packaging
+├── tests/                         # Backend, scientific, security, packaging, integration tests
+├── Dockerfile
+├── docker-compose.yml
+├── pyproject.toml
+├── requirements.txt               # Runtime, hash-pinned
+├── requirements-dev.txt           # Runtime + development, hash-pinned
+├── requirements.lock              # Aggregate development lock
+├── README.md
+└── LICENSE
 ```
 
----
-
-## 7. Installation, Environment Configuration & Startup (Windows)
+## 8. Install and run
 
 ### Prerequisites
-- **Python:** 3.12+ (validated on 3.13; dependency locks verified on 3.12 and 3.13)
-- **Node.js / npm:** Node 20+ (verified on Node v24.12.0, npm 11.6.2)
 
-### 1. Backend Installation
+- Python 3.12 or newer (CI validates 3.12 and 3.13).
+- Node.js 24.12.0 and npm 11 (the versions used by CI).
+- Windows, Linux, or macOS. The commands below use PowerShell; POSIX
+  equivalents are straightforward.
+
+### Backend
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install --upgrade pip
+python -m pip install --require-hashes -r requirements-dev.txt
+python -m pip install --no-deps -e .
 ```
-Both [pyproject.toml](pyproject.toml) and [requirements.txt](requirements.txt) specify matching runtime dependencies (`fastapi`, `uvicorn[standard]`, `numpy`, `scipy`, `pandas`, `xarray`, `netCDF4`, `pydantic`, `rfc8785`, `requests`), with `pytest` and `httpx` for testing.
 
-### 2. Frontend Build
+For a runtime-only environment, install `requirements.txt` instead of
+`requirements-dev.txt`.
+
+### Frontend
+
 ```powershell
 cd frontend
 npm ci
@@ -189,139 +195,207 @@ npm run build
 cd ..
 ```
 
-### 3. Environment Variable Reference
+### Environment
 
-| Variable | Default | Purpose |
-|---|---|---|
-| `OCEANX_DATA_DIR` | `data` | Root directory for ancillary masks, NetCDF cache, DB, and artifacts |
-| `OCEANX_CACHE_DIR` | `<OCEANX_DATA_DIR>/cache` | Cached daily NOAA NetCDF files & `cache_manifest.json` |
-| `OCEANX_DB_PATH` | `<OCEANX_DATA_DIR>/oceanx_experiments.db` | SQLite WAL persistence database path |
-| `OCEANX_ARTIFACT_DIR` | `<OCEANX_DATA_DIR>/artifacts` | Tenant-isolated NetCDF/JSON artifact root (`<root>/<tenant>/<exp_id>/`) |
-| `OCEANX_API_KEYS` | *(Required in production)* | JSON or semicolon/comma-separated `<api_key>:<tenant_id>:<role>` registry (`OCEANX_DEV_MODE=1` enables local dev keys only when explicitly set) |
-| `OCEANX_ADMIN_TOKEN` | *(Required in production for `admin_*` DB calls)* | Privileged `ExperimentDatabase.admin_*` token (`OCEANX_DEV_MODE=1` enables `DEFAULT_ADMIN_TOKENS` only for local dev) |
-| `OCEANX_DEV_MODE` | `0` (disabled) | Explicit opt-in (`1`) to register documented local development keys when `OCEANX_API_KEYS` is unset |
-| `OCEANX_HOST` / `OCEANX_PORT` | `127.0.0.1` / `8000` | Server bind host/port defaults |
-| `VITE_API_PROXY_TARGET` | `http://localhost:8000` | Vite dev server proxy target for `/api` |
+Copy `.env.example` to `.env` for local development. The essential variables are:
 
-### 4. Starting the Application
+| Variable | Purpose |
+|---|---|
+| `OCEANX_DATA_DIR` | Root for cache, artifacts, sources, and the SQLite database |
+| `OCEANX_CACHE_DIR` | NOAA OISST daily cache |
+| `OCEANX_DB_PATH` | SQLite WAL database path |
+| `OCEANX_ARTIFACT_DIR` | Tenant-isolated artifact root |
+| `OCEANX_API_KEYS` | API-key registry (required outside development) |
+| `OCEANX_ADMIN_TOKEN` | Privileged migration/admin token (required outside development) |
+| `OCEANX_DEV_MODE` | `1` enables documented local development credentials only |
 
-#### Production-Like Single Server (FastAPI serving compiled `frontend/dist`)
+Never enable `OCEANX_DEV_MODE=1` in production, and never commit `.env`.
+
+### Start the application
+
+Single server serving the compiled SPA:
+
 ```powershell
 $env:OCEANX_API_KEYS = "replace-with-key:tenant_alpha:researcher"
-.\.venv\Scripts\uvicorn.exe oceanx.api.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn oceanx.api.main:app --host 127.0.0.1 --port 8000
 ```
-Open:
-- **OceanX Web UI:** `http://127.0.0.1:8000/`
-- **Health Check:** `http://127.0.0.1:8000/api/v1/health`
-- **Swagger API Docs:** `http://127.0.0.1:8000/docs`
 
-#### Development Split Mode (Hot-Reload UI + Backend API)
-Terminal 1 (Backend — explicit dev mode):
+Open `http://127.0.0.1:8000/`, the health check at
+`http://127.0.0.1:8000/api/v1/health`, and the OpenAPI docs at
+`http://127.0.0.1:8000/docs` when docs are enabled.
+
+Split development mode:
+
 ```powershell
+# Terminal 1
 $env:OCEANX_DEV_MODE = "1"
-.\.venv\Scripts\uvicorn.exe oceanx.api.main:app --host 127.0.0.1 --port 8000
-```
-Terminal 2 (Frontend):
-```powershell
+python -m uvicorn oceanx.api.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2
 cd frontend
 npm run dev
 ```
-Open `http://localhost:5173/`. CORS allows `localhost:5173`, `127.0.0.1:5173`, `localhost:8000`, `127.0.0.1:8000`, `localhost:3000`, and `127.0.0.1:3000`. All backend responses enforce strict `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, and `Content-Security-Policy` headers.
 
-#### Docker Container Deployment
+The Vite dev server proxies `/api` to `http://localhost:8000` by default; set
+`VITE_API_PROXY_TARGET` to override it.
+
+### Docker
+
 ```bash
 export OCEANX_API_KEYS="replace-with-key:tenant_alpha:researcher"
-docker-compose up -d --build
+export OCEANX_ADMIN_TOKEN="replace-with-admin-token"
+docker compose up -d --build
 curl http://localhost:8000/api/v1/health
 ```
 
----
+The container runs as a non-root user with a read-only root filesystem, dropped
+capabilities, and `no-new-privileges`. Runtime state is mounted under
+`./data`.
 
-## 8. Dataset Setup & Operational Workflow Guide
+## 9. Dataset setup
 
-### Dataset Setup
-1. Official NOAA land-sea mask: `data/ancillary/lsmask.oisst.nc` (included; NOAA public domain).
-2. NOAA OISST v2.1 daily NetCDF cache: `data/cache/oisst_bob_20210101.nc` through `oisst_bob_20251231.nc` (1,826 files, ~111 MB). The cache is **not stored in Git**; regenerate it from NOAA NCEI with the resumable ingestion script:
-   ```powershell
-   .\.venv\Scripts\python.exe scripts\ingest_oisst_multiyear.py --start-date 2021-01-01 --end-date 2025-12-31 --workers 4
-   ```
-   `data/cache/cache_manifest.json` (included) records the NOAA source URL and SHA-256 digest for every expected file, so completeness and integrity can be audited with `--audit-only`.
-3. Calibration reproduction data: `docs/remediation/SEASONAL_FINAL_CALIBRATION_HOLDOUT_RAW_RECORDS.json` is included because the Tier-2 calibration-gate benchmark reads it. The larger development raw-record file is not published.
+The tracked NOAA land-sea mask is `data/ancillary/lsmask.oisst.nc`. The daily
+OISST cache is **not** stored in Git. Download the five-year archive with the
+resumable ingestion script:
 
-**Data attribution.** NOAA OISST v2.1 and the NOAA land-sea mask are U.S. Government works in the public domain. OceanX redistributes the mask and checksums, and downloads the daily OISST fields directly from NOAA NCEI rather than mirroring them.
-
-### Authentication
-- Click **Session Auth** in the top navigation bar and enter a configured `X-API-Key` (default development key: `key-tenant-alpha`, or custom keys configured via `OCEANX_API_KEYS`) and optional `X-Tenant-ID`.
-- Credentials are kept strictly in browser memory and `sessionStorage` (never `localStorage`) and enforced server-side with tenant isolation.
-
-### Experiment Configuration & Execution
-1. Open **Dataset Explorer** to inspect spatial/temporal coverage (`2021-01-01` to `2025-12-31`), valid ocean area (`1,152,651.66 km²`), domain slices, and SHA-256 checksums.
-2. Open **Configure Experiment** (`useFastSynthetic` defaults to **unchecked / Real NOAA**):
-   - Specify experiment name, date range, geographic bounds (default `5°N–15°N, 80°E–90°E`), `±PROT` margin (default `0.010 °C/yr`), `bootstrap_replications` (`10–1000`, default `200`), and optional Seasonal Diagnostic settings.
-   - All five canonical representations (`REP_0`..`REP_4`) are generated together per experiment.
-3. Click **Launch Experiment** to monitor execution via **Execution Monitor** (`QUEUED -> RUNNING -> COMPLETED | PARTIAL_FAILURE | FAILED`). CPU-bound execution and replay pipelines run in isolated spawned child worker processes (`multiprocessing`) with verified OS termination and reap checks; interrupted runs on server shutdown are marked `FAILED` (`INTERRUPTED_RECOVERY`) on next startup.
-
-### Results, Visualizations, Provenance & Replay
-- **Stability Analysis:** Inspect baseline vs alternative slopes (`°C/yr`), 90% paired confidence intervals vs `±PROT`, classifications (`STABLE`, `UNSTABLE`, `INCONCLUSIVE`, `DIRECTIONAL_REVERSAL`), RSI + Temporal/Spatial sub-indices, and Dimension Attribution.
-- **Representations:** Compare regional time series across `REP_0`..`REP_4` and view the Seasonal Diagnostic output (note: `0.05 °C` amplitude reference is marked **EXPLORATORY / NON-GATING ONLY**).
-- **Provenance & Export:** Inspect runtime environment metadata (`os_platform`, `python_version`, `git_commit`, checksums), download tenant-scoped NetCDF/JSON artifacts or full reports (`.json`, `.csv`, `.md`), and click **Verify Replay** (`POST /api/v1/experiments/{id}/replay`) to re-execute in an isolated child process and verify manifest SHA-256 integrity plus numerical parity (`≤ 1e-12`).
-
----
-
-## 9. Verification & Test Suites
-
-### Backend & Scientific Engine (`pytest` — `120` test modules)
 ```powershell
-# Complete backend + scientific test suite (using external basetemp to keep workspace clean)
-.\.venv\Scripts\python.exe -m pytest tests/ -ra --basetemp="$env:TEMP\oceanx_pytest"
-
-# API, persistence, orchestration, Implementations 1-5 & security suites
-.\.venv\Scripts\python.exe -m pytest tests/api tests/orchestration tests/security tests/integration -ra --basetemp="$env:TEMP\oceanx_pytest"
-
-# Scientific engine suites
-.\.venv\Scripts\python.exe -m pytest tests/ingestion tests/representation tests/regression tests/analysis -ra --basetemp="$env:TEMP\oceanx_pytest"
+python scripts/ingest_oisst_multiyear.py `
+  --start-date 2021-01-01 `
+  --end-date 2025-12-31 `
+  --cache-dir data/cache `
+  --staging-dir data/staging
 ```
 
-### Frontend (`frontend/` — `8` Vitest suites, `78` tests + Playwright E2E)
+The full archive is 1,826 daily files (about 104 MB). CI downloads only an
+11-day subset for integration wiring; that subset is not a multi-year scientific
+validation.
+
+## 10. Tests and verification
+
+Backend:
+
+```powershell
+# Full suite, excluding tests that require the complete NOAA archive
+python -m pytest tests/ -m "not real_noaa" -q
+
+# Extended genuine-NOAA tests (require the full local archive)
+python -m pytest tests/ -m real_noaa -q
+
+# Packaging and wheel assets
+python -m pytest tests/packaging -q
+```
+
+Frontend:
+
 ```powershell
 cd frontend
-npm run lint        # oxlint
-npm run typecheck   # tsc -b
-npm run build       # tsc -b && vite build
-npm test            # vitest unit & React Testing Library component tests
-npm run test:e2e    # Playwright Chromium full-stack E2E against live FastAPI
+npm ci
+npm run lint
+npm run typecheck
+npm run test
+npm run build
 ```
 
----
+Browser E2E (synthetic fixtures; opt-in):
 
-## 10. Known Limitations & Scope Boundaries
-
-1. **Observational & Multisource Pilot Scope:** Primary longitudinal trend stability evaluation is validated against the 5-year NOAA OISST v2.1 AVHRR-only Daily bulk SST archive (`~0.2 m` depth) over the Bay of Bengal (`2021–2025`). Multisource ingestion & compatibility diagnostics for physical ARGO floats and PMEL RAMA/BOBOA moorings are implemented via `/api/v1/sources/*` (`MultisourceView.tsx`), while cross-sensor TOST equivalence remains restricted by physical depth/geometry comparability.
-2. **Legacy Workflow & Multidimensional Controlled Workbench:** The historical 5-representation experiment pipeline (`REP_0`..`REP_4`, `/api/v1/experiments/*`) coexists alongside the Implementation 1-5 **Research Workbench** (`/api/v1/evidence/*`, `/api/v1/representations/generate`, `/api/v1/investigations/*`), which supports configurable multidimensional evidence validation, controlled investigation locks, stability profiles, and evaluation metrics. See [04_SYSTEM_ARCHITECTURE.md](submission/04_SYSTEM_ARCHITECTURE.md) for the integrated architecture.
-3. **No In-Place Cloud Imputation:** Satellite observation gaps caused by monsoon cloud cover are preserved and tracked via time-dependent valid ocean support ($A_{\text{valid}}(C, t)$).
-4. **Seasonal Diagnostic & Threshold Boundaries:** High-autocorrelation 5-year SST series may trigger `INCONCLUSIVE_HIGH_AUTOCORRELATION` under the null-imposed AR sieve bootstrap without silent fallback to HAC/MBB; the `0.05 °C` amplitude reference is non-gating/exploratory only. The diagnostic's calibration status is **`CALIBRATION_NOT_ACCEPTED`** (see `DEFECT-ISSUE-1.3`); results must not be described as authoritatively validated or fully calibrated.
-5. **Single Mathematical Authority:** All statistical computation runs strictly in Python; the frontend is strictly presentational.
-6. **Chart CSP Probe Behavior:** Under strict `script-src 'self'` CSP, `plotly.js-dist-min` probes `eval` once during runtime initialization (triggering a benign `securitypolicyviolation` notice in strict DevTools monitors while falling back cleanly and rendering all SVG charts with zero runtime `pageerror` exceptions).
-
----
-
-## 11. Extensibility: Future Sensor Integrations
-
-The OceanX representation-aware architecture is modular and extensible to additional observational modalities:
-- **Argo Profiling Floats:** Point-source vertical profiles mapped to equivalent spatial bins.
-- **Ocean Colour (MODIS / Sentinel-3):** Chlorophyll-a and particulate backscattering stability.
-- **Copernicus ERA5 / GLORYS12 Reanalysis:** Inter-comparison of physical assimilation models against pure satellite observations.
-
----
-
-## 12. License & Citation
-
-Distributed under the [MIT License](LICENSE). Developed for the OceanX Scientific Pilot.
-```bibtex
-@software{oceanx2026,
-  author = {OceanX Research Team},
-  title = {OceanX: Representation-Aware Stability Analysis Platform for Oceanographic Findings},
-  year = {2026},
-  url = {https://github.com/Priyan9427/Mini-Project}
-}
+```powershell
+cd frontend
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+The real-fixture E2E workflow is described in
+[frontend/e2e/README.md](frontend/e2e/README.md). It requires untracked
+production databases and a multi-year NOAA cache.
+
+## 11. Reproducibility
+
+The reproducibility harness runs declared benchmarks through production code and
+compares them with committed evidence:
+
+```powershell
+# Tier 1: fast deterministic component and decision-logic checks
+python scripts/run_reproducibility_harness.py --tier tier_1 --out scratch/reproducibility
+
+# Tier 2: seeded scientific regression through production inference
+python scripts/run_reproducibility_harness.py --tier tier_2 --out scratch/reproducibility
+```
+
+Use `--out` to keep generated output out of `docs/evidence/`. Committed results
+and run manifests are in `docs/evidence/reproducibility/`.
+
+Evidence regeneration scripts:
+
+| Script | Purpose |
+|---|---|
+| `scripts/generate_phase7_synthetic_benchmarks.py` | Seeded synthetic benchmark suite |
+| `scripts/run_phase7_2_comprehensive_benchmark.py` | Comprehensive performance and scientific benchmark |
+| `scripts/run_phase7_3_multidimensional_evaluation.py` | 22-experiment sensitivity evaluation |
+| `scripts/run_phase7_4_multisource_validation.py` | Analytical multisource stress evaluation |
+| `scripts/final_acceptance_seasonal_validation.py` | Seasonal calibration gate reproduction |
+| `scripts/verify_real_provenance_replay.py` | Provenance and replay verification |
+
+## 12. Results
+
+### Baseline
+
+| Quantity | Value |
+|---|---|
+| Trend | `+0.080738 °C/year` |
+| HAC SE | `0.025396 °C/year` |
+| 95% HAC CI | `[+0.030929, +0.130548] °C/year` |
+| t statistic | `3.1791` |
+| p value | `0.001502` |
+| Annual amplitude | `0.720764 °C` |
+| R² | `0.4406` |
+| RMSE | `0.5832 °C` |
+| N | `1,826` days |
+| Ocean cells | `1,517` |
+
+### Representation sensitivity
+
+The committed evaluation contains 22 experiments across temporal cadence,
+spatial resolution, temporal window, sampling density, missing-data stress,
+observation subsets, depth, and cross-dimension interactions. Summary: 3
+`STABLE`, 18 `INCONCLUSIVE`, 0 `UNSTABLE`, 0 `DIRECTIONAL_REVERSAL`, and 1
+physically unsupported case.
+
+### Multisource descriptive comparison
+
+The only empirical cross-source comparison is ARGO 0–5 m temperature versus
+NOAA OISST for January 2024: 294 same-day pairs, 23 unique days, mean difference
+`+0.070436 °C`, cluster mean difference `+0.073837 °C`, MAE `0.166129 °C`. It is
+descriptive only and spans 30.4 days across 23 unique dates, about 8.3% of one
+annual cycle. The broader multisource evaluation is an analytical
+parameterization, not observed in-situ evidence.
+
+## 13. Limitations
+
+1. The overall classification is `INCONCLUSIVE`; `SCIENTIFICALLY_VALIDATED = 0`.
+2. The seasonal calibration gate is `CALIBRATION_NOT_ACCEPTED`; the holdout rate
+   exceeds the predeclared ceiling.
+3. Only four of seven representation dimensions are fully executable. Depth is
+   unsupported, source composition is schema-only in the production path, and
+   temporal window is partial.
+4. CI uses an 11-day NOAA subset and is not scientific validation.
+5. The empirical multisource evidence is one month of descriptive ARGO data.
+6. RSI is provisional descriptive guidance, not an approved decision instrument.
+7. The canonical RSI value and the committed-evidence value differ; the
+   discrepancy is unresolved.
+8. A known replay-status race can return terminal `VERIFIED` with `result=None`
+   under concurrent replay. It is pre-existing and not fixed by cleanup.
+9. The platform is not production-ready and makes no operational forecasting
+   claim.
+
+The full disclosure is [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md).
+
+## 14. License
+
+MIT. See [LICENSE](LICENSE).
+
+## 15. Citation
+
+If you use this repository, cite it as the OceanX research platform and cite the
+underlying NOAA OISST v2.1 dataset separately. Do not cite the current
+`INCONCLUSIVE` status as a validated scientific result.

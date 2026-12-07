@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-BENCHMARK_RESULTS_PATH = REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json"
+BENCHMARK_RESULTS_PATH = REPO_ROOT / "docs" / "evidence" / "benchmark_results.json"
 
 
 @pytest.fixture(scope="module")

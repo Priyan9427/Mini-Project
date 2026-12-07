@@ -20,7 +20,6 @@ tests/
 e2e/
 playwright.config.ts
 scratch/
-archive/
 docs/
 *.md
 !README.md

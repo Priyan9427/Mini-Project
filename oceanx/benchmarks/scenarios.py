@@ -86,7 +86,7 @@ from oceanx.oceanx_engine.representation.generators import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-REMEDIATION_DIR = REPO_ROOT / "docs" / "remediation"
+EVIDENCE_DIR = REPO_ROOT / "docs" / "evidence"
 
 Z_90 = 1.6448536269514722
 Z_95 = 1.959963984540054
@@ -771,7 +771,7 @@ def _regenerate_inference_decisions(
 
 def run_phase7_3_component_regeneration() -> Mapping[str, Any]:
     """Regenerate the Phase 7.3 inference decisions from committed effect sizes."""
-    path = REMEDIATION_DIR / "PHASE_7_3_EXPERIMENT_RESULTS.json"
+    path = EVIDENCE_DIR / "sensitivity_results.json"
     if not path.exists():
         raise BenchmarkBlocked(f"Committed Phase 7.3 evidence missing at {path}.")
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -793,7 +793,7 @@ def run_phase7_4_component_regeneration() -> Mapping[str, Any]:
     decision stage and explicitly does not claim multisource observational
     reproduction. The synthetic labelling of the committed evidence is reported.
     """
-    path = REMEDIATION_DIR / "PHASE_7_4_MULTISOURCE_RESULTS.json"
+    path = EVIDENCE_DIR / "multisource_results.json"
     if not path.exists():
         raise BenchmarkBlocked(f"Committed Phase 7.4 evidence missing at {path}.")
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -825,7 +825,7 @@ def run_calibration_gate_reproduction() -> Mapping[str, Any]:
     generator. The gate must reproduce as FAIL; this benchmark checks that the
     harness reports the documented failure rather than accepting it.
     """
-    path = REMEDIATION_DIR / "SEASONAL_FINAL_CALIBRATION_HOLDOUT_RAW_RECORDS.json"
+    path = EVIDENCE_DIR / "calibration_holdout_raw_records.json"
     if not path.exists():
         raise BenchmarkBlocked(f"Calibration raw records missing at {path}.")
     records = json.loads(path.read_text(encoding="utf-8"))
@@ -849,7 +849,7 @@ def run_calibration_gate_reproduction() -> Mapping[str, Any]:
     ]
 
     master_seed = None
-    holdout_path = REMEDIATION_DIR / "SEASONAL_FINAL_CALIBRATION_HOLDOUT_RESULTS.json"
+    holdout_path = EVIDENCE_DIR / "calibration_holdout_results.json"
     if holdout_path.exists():
         holdout = json.loads(holdout_path.read_text(encoding="utf-8"))
         master_seed = holdout.get("simulation_seed")

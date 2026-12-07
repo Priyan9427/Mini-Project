@@ -33,7 +33,7 @@ from oceanx.oceanx_engine.analysis.stability import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-PHASE73 = REPO_ROOT / "docs" / "remediation" / "PHASE_7_3_EXPERIMENT_RESULTS.json"
+PHASE73 = REPO_ROOT / "docs" / "evidence" / "sensitivity_results.json"
 
 
 # ---------------------------------------------------------------------------

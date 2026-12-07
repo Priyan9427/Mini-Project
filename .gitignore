@@ -51,7 +51,7 @@ data/backups/
 *.sqlite3
 
 # Internal calibration dev raw records (holdout records are published for T2 reproduction)
-docs/remediation/SEASONAL_FINAL_CALIBRATION_DEV_RAW_RECORDS.json
+docs/evidence/calibration_dev_raw_records.json
 
 # Generated analysis artifacts
 graphify-out/

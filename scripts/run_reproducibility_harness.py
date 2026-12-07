@@ -43,7 +43,7 @@ from oceanx.benchmarks.reproducibility import (  # noqa: E402
     write_run_manifest,
 )
 
-DEFAULT_OUT = REPO_ROOT / "docs" / "remediation" / "reproducibility"
+DEFAULT_OUT = REPO_ROOT / "docs" / "evidence" / "reproducibility"
 
 TIER_ALIASES = {
     "tier_1": Tier.TIER_1,
@@ -57,10 +57,10 @@ TIER_ALIASES = {
 
 def _guard_output_dir(out_dir: Path) -> Path:
     resolved = out_dir.resolve()
-    committed = (REPO_ROOT / "docs" / "remediation").resolve()
+    committed = (REPO_ROOT / "docs" / "evidence").resolve()
     if resolved == committed:
         raise SystemExit(
-            "Refusing to write harness output directly into docs/remediation; "
+            "Refusing to write harness output directly into docs/evidence; "
             "use a dedicated subdirectory so committed evidence is never overwritten."
         )
     return resolved

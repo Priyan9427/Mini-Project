@@ -485,7 +485,7 @@ def float_bbox() -> Dict[str, float]:
 
 def main() -> int:
     repo = _repo_roots()["repo"]
-    out = repo / "docs" / "remediation" / "multisource_real_evidence"
+    out = repo / "docs" / "evidence" / "multisource_evidence"
     payload = run_real_evidence_experiment(out)
     agreement = payload["statistical_outputs"]["descriptive_agreement"]
     print(json.dumps(

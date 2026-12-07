@@ -106,8 +106,8 @@ class ScenarioSpec:
 
 import os
 
-DEFAULT_OUTPUT_PATH = Path("docs/remediation/PHASE_7_2_COMPREHENSIVE_BENCHMARK_RESULTS.json")
-PRESERVED_HISTORICAL_BENCHMARK_PATH = (REPO_ROOT / "docs" / "remediation" / "PHASE_7_2_BENCHMARK_RESULTS.json").resolve()
+DEFAULT_OUTPUT_PATH = Path("docs/evidence/comprehensive_benchmark_results.json")
+PRESERVED_HISTORICAL_BENCHMARK_PATH = (REPO_ROOT / "docs" / "evidence" / "benchmark_results.json").resolve()
 
 
 def run_comprehensive_benchmark(

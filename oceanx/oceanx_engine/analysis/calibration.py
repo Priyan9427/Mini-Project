@@ -2,7 +2,7 @@
 Seasonal-diagnostic calibration acceptance gate.
 
 This module is the executable expression of the governance decision recorded in
-``docs/research/OCEANX_TASK07_FINAL_SCIENTIFIC_VALIDATION.md`` §9
+``docs/SCIENTIFIC_VALIDATION.md`` §6
 (``DEFECT-ISSUE-1.3``):
 
 * The predeclared acceptance corridor for the conditional type-I error rate is

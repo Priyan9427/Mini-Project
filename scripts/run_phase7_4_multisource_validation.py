@@ -522,8 +522,8 @@ def run_phase_7_4_evaluation() -> Dict[str, Any]:
         )
 
     # 7. Generate Visualizations
-    evidence_dir = Path("docs/remediation/evidence")
-    forest_svg_path = evidence_dir / "phase7_4_multisource_forest_plot.svg"
+    evidence_dir = Path("docs/evidence/figures")
+    forest_svg_path = evidence_dir / "multisource_forest_plot.svg"
     generate_multisource_forest_plot_svg(evaluation_results, forest_svg_path)
 
     # 8. Summary Aggregations
@@ -562,7 +562,7 @@ def run_phase_7_4_evaluation() -> Dict[str, Any]:
         "evaluation_results": evaluation_results,
     }
 
-    out_json = Path("docs/remediation/PHASE_7_4_MULTISOURCE_RESULTS.json")
+    out_json = Path("docs/evidence/multisource_results.json")
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(results_payload, f, indent=2)
 

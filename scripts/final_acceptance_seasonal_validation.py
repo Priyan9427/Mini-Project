@@ -534,22 +534,22 @@ def main():
     print(f"Final Statistical Acceptance Validation on {max_workers} workers (B=4,999)", flush=True)
 
     b_eval = evaluate_bootstrap_counts_production()
-    b_path = REPO_ROOT / "docs" / "remediation" / "SEASONAL_FINAL_BOOTSTRAP_COUNT_EVALUATION.json"
+    b_path = REPO_ROOT / "docs" / "evidence" / "bootstrap_count_evaluation.json"
     with open(b_path, "w", encoding="utf-8") as f:
         json.dump(b_eval, f, indent=2)
     print(f"Saved: {b_path}", flush=True)
 
     with ProcessPoolExecutor(max_workers=max_workers) as executor:
         dev_sum, dev_raw = run_programme(seed=12345, is_holdout=False, executor=executor, n_boot=4999)
-        with open(REPO_ROOT / "docs" / "remediation" / "SEASONAL_FINAL_CALIBRATION_DEV_RESULTS.json", "w", encoding="utf-8") as f:
+        with open(REPO_ROOT / "docs" / "evidence" / "calibration_dev_results.json", "w", encoding="utf-8") as f:
             json.dump(dev_sum, f, indent=2)
-        with open(REPO_ROOT / "docs" / "remediation" / "SEASONAL_FINAL_CALIBRATION_DEV_RAW_RECORDS.json", "w", encoding="utf-8") as f:
+        with open(REPO_ROOT / "docs" / "evidence" / "calibration_dev_raw_records.json", "w", encoding="utf-8") as f:
             json.dump(dev_raw, f)
 
         hold_sum, hold_raw = run_programme(seed=20261125, is_holdout=True, executor=executor, n_boot=4999)
-        with open(REPO_ROOT / "docs" / "remediation" / "SEASONAL_FINAL_CALIBRATION_HOLDOUT_RESULTS.json", "w", encoding="utf-8") as f:
+        with open(REPO_ROOT / "docs" / "evidence" / "calibration_holdout_results.json", "w", encoding="utf-8") as f:
             json.dump(hold_sum, f, indent=2)
-        with open(REPO_ROOT / "docs" / "remediation" / "SEASONAL_FINAL_CALIBRATION_HOLDOUT_RAW_RECORDS.json", "w", encoding="utf-8") as f:
+        with open(REPO_ROOT / "docs" / "evidence" / "calibration_holdout_raw_records.json", "w", encoding="utf-8") as f:
             json.dump(hold_raw, f)
 
 

@@ -25,6 +25,7 @@ import os
 from pathlib import Path
 import shutil
 import sys
+import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
@@ -64,6 +65,12 @@ LAT_MIN, LAT_MAX = 5.0, 15.0
 LON_MIN, LON_MAX = 80.0, 90.0
 EXPECTED_LAT_CELLS = 40
 EXPECTED_LON_CELLS = 40
+
+# netCDF4/HDF5 are not thread-safe. Concurrent xr.open_dataset()/to_netcdf()
+# calls from the download worker pool can corrupt native state and segfault
+# the process (observed as exit 139 in CI). Serialize only the native NetCDF
+# sections; HTTP downloads remain concurrent.
+_NETCDF_IO_LOCK = threading.RLock()
 
 
 def get_noaa_url_for_date(dt: pd.Timestamp) -> Tuple[str, str]:
@@ -274,7 +281,8 @@ class MultiYearIngestionEngine:
         6. Physical SST values: in reasonable range for Bay of Bengal (20°C to 35°C).
         7. Non-empty data array.
         """
-        with xr.open_dataset(nc_path) as ds:
+        # netCDF4/HDF5 are not thread-safe; hold the lock for the whole open.
+        with _NETCDF_IO_LOCK, xr.open_dataset(nc_path) as ds:
             # Check variables
             for var in ("sst", "anom", "err", "ice"):
                 if var not in ds.variables:
@@ -403,7 +411,7 @@ class MultiYearIngestionEngine:
             raw_tmp_path.replace(raw_final_path)
 
             # 3. Open raw global dataset and extract Bay of Bengal spatial subset
-            with xr.open_dataset(raw_final_path) as ds_raw:
+            with _NETCDF_IO_LOCK, xr.open_dataset(raw_final_path) as ds_raw:
                 # Bounding box slice: lat 5°N–15°N, lon 80°E–90°E
                 ds_bob = ds_raw.sel(
                     lat=slice(LAT_MIN + 0.125, LAT_MAX - 0.125),

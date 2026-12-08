@@ -1,7 +1,3 @@
-# Existing ignore entries
-bottle.csv
-*.csv
-
 # Python virtual environment
 .venv/
 venv/
@@ -22,14 +18,11 @@ frontend/playwright-report/
 .coverage
 htmlcov/
 
-# Local NetCDF raw data, runtime artifacts, staging, multisource & empirical caches (keep directory structure)
+# Local NetCDF raw data, runtime artifacts, staging, multisource & empirical caches
 data/cache/*
-!data/cache/.gitkeep
 !data/cache/cache_manifest.json
 data/raw_sample/*
-!data/raw_sample/.gitkeep
 data/ancillary/*
-!data/ancillary/.gitkeep
 !data/ancillary/lsmask.oisst.nc
 data/artifacts/
 data/staging/
@@ -52,9 +45,6 @@ data/backups/
 
 # Internal calibration dev raw records (holdout records are published for T2 reproduction)
 docs/evidence/calibration_dev_raw_records.json
-
-# Generated analysis artifacts
-graphify-out/
 
 # Frontend build & dependencies
 frontend/dist/

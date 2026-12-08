@@ -7,7 +7,7 @@
 #   uv pip compile requirements-dev.in --universal --python-version 3.12 --generate-hashes -o requirements-dev.txt
 #
 # `uv pip compile` preserves versions already present in `requirements-dev.txt`
-# unless `--upgrade` is passed. See docs/operations/DEPENDENCY_REPRODUCIBILITY.md.
+# unless `--upgrade` is passed.
 
 -r requirements.in
 pytest==9.2.0

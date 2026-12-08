@@ -2501,7 +2501,14 @@ class OrchestrationService:
             dtl_copy.setdefault("replay_id", replay_id)
             dtl_copy.setdefault("experiment_id", exp_id)
             dtl_copy["cleanup_pending"] = bool(cleanup_pending or dtl_copy.get("cleanup_pending", False))
-            if live_job:
+            live_status = str(live_job.get("status") or "") if live_job else ""
+            live_terminal = live_status in ("VERIFIED", "NUMERICAL_MISMATCH", "FAILED", "CANCELLED")
+            db_terminal = bool(dtl_copy.get("is_terminal"))
+            # Terminal state must only be exposed after it is committed with its
+            # result. Conversely, a committed terminal row must not be downgraded
+            # by a stale non-terminal live entry. Merge live execution metadata
+            # only while both views are non-terminal.
+            if live_job and not db_terminal and not live_terminal:
                 dtl_copy["status"] = live_job.get("status", dtl_copy.get("status", status_str))
                 dtl_copy["stage"] = live_job.get("stage", dtl_copy["stage"])
                 dtl_copy["stage_label"] = live_job.get("stage_label", dtl_copy.get("stage_label", ""))
@@ -2512,7 +2519,7 @@ class OrchestrationService:
                 if live_job.get("workspace_path") is not None:
                     dtl_copy["workspace_path"] = live_job["workspace_path"]
                 dtl_copy["updated_at_utc"] = live_job.get("updated_at_utc", dtl_copy.get("updated_at_utc"))
-            elif status_str in ("QUEUED", "RUNNING", "CANCELLING", "VERIFIED", "NUMERICAL_MISMATCH", "FAILED", "CANCELLED"):
+            elif not live_job and status_str in ("QUEUED", "RUNNING", "CANCELLING", "VERIFIED", "NUMERICAL_MISMATCH", "FAILED", "CANCELLED"):
                 dtl_copy["status"] = status_str
             dtl_copy.setdefault("stage_label", str(dtl_copy.get("stage") or status_str))
             is_term = dtl_copy["status"] in ("VERIFIED", "NUMERICAL_MISMATCH", "FAILED", "CANCELLED")

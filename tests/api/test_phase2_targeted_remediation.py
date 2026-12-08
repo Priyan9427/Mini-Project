@@ -12,7 +12,7 @@ from typing import Any, Dict, Optional
 
 import pytest
 
-from oceanx.api.schemas import AnalysisSpecificationInput, ExperimentCreateRequest
+from oceanx.api.schemas import AnalysisSpecificationInput, ExperimentCreateRequest, ReplayJobStatusResponse
 from oceanx.api.services.orchestration_service import OrchestrationService
 from oceanx.oceanx_engine.orchestration.process_identity import (
     get_process_creation_time_ns,
@@ -327,4 +327,96 @@ def test_cancel_after_terminal_completion_cannot_overwrite_verified(tmp_path: Pa
         assert persisted.status == "VERIFIED"
         assert persisted.result is not None
     finally:
+        svc.shutdown(wait=True)
+
+
+def test_stale_nonterminal_row_cannot_surface_terminal_verified_without_result(tmp_path: Path):
+    """A stale DB snapshot must not be combined with a terminal live status."""
+    db_path = tmp_path / "stale_replay_snapshot.db"
+    art_dir = tmp_path / "stale_replay_snapshot_art"
+    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=1)
+    replay_id = "rep_stale_snapshot"
+
+    try:
+        exp_id = _seed_completed_experiment(svc)
+        stale = ReplayJobStatusResponse(
+            replay_id=replay_id,
+            experiment_id=exp_id,
+            status="RUNNING",
+            stage="RE_EXECUTING_WORKER",
+            stage_label="Executing isolated replay verification",
+            is_terminal=False,
+            started_at_utc="2026-01-01T00:00:00Z",
+            updated_at_utc="2026-01-01T00:00:01Z",
+            elapsed_seconds=1.0,
+        )
+        svc.db.save_replay_verification(
+            replay_id=replay_id,
+            experiment_id=exp_id,
+            tenant_id="tenant_alpha",
+            actor_user_id=None,
+            replay_status="RUNNING",
+            manifest_hash_verified=False,
+            numerical_parity_verified=False,
+            classification_parity_verified=False,
+            max_numerical_diff=None,
+            replay_provenance_sha256=None,
+            details=stale.model_dump(),
+            executed_at_utc="2026-01-01T00:00:00Z",
+        )
+        with svc._replay_state_lock:
+            svc._active_replay_jobs[replay_id] = {
+                "status": "VERIFIED",
+                "stage": "VERIFIED",
+                "stage_label": "Verified — numerical & classification parity confirmed",
+                "terminal_committed": True,
+                "updated_at_utc": "2026-01-01T00:00:02Z",
+            }
+
+        observed = svc.get_replay_job_status(exp_id, replay_id, "tenant_alpha")
+        assert observed.is_terminal is False
+        assert observed.status == "RUNNING"
+        assert observed.result is None
+    finally:
+        with svc._replay_state_lock:
+            svc._active_replay_jobs.pop(replay_id, None)
+        svc.shutdown(wait=True)
+
+
+def test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status(tmp_path: Path):
+    """A committed VERIFIED row must win over a stale non-terminal live entry."""
+    db_path = tmp_path / "terminal_wins.db"
+    art_dir = tmp_path / "terminal_wins_art"
+    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=1)
+
+    try:
+        exp_id = _seed_completed_experiment(svc)
+        job = svc.start_replay_job(exp_id, tenant_id="tenant_alpha")
+
+        deadline = time.perf_counter() + 45.0
+        final = job
+        while time.perf_counter() < deadline:
+            final = svc.get_replay_job_status(exp_id, job.replay_id, "tenant_alpha")
+            if final.is_terminal:
+                break
+            time.sleep(0.05)
+
+        assert final.status == "VERIFIED"
+        assert final.result is not None
+
+        with svc._replay_state_lock:
+            svc._active_replay_jobs[job.replay_id] = {
+                "status": "RUNNING",
+                "stage": "RE_EXECUTING_WORKER",
+                "stage_label": "Stale live entry",
+                "updated_at_utc": "2026-01-01T00:00:03Z",
+            }
+
+        observed = svc.get_replay_job_status(exp_id, job.replay_id, "tenant_alpha")
+        assert observed.status == "VERIFIED"
+        assert observed.is_terminal is True
+        assert observed.result is not None
+    finally:
+        with svc._replay_state_lock:
+            svc._active_replay_jobs.pop(job.replay_id, None)
         svc.shutdown(wait=True)

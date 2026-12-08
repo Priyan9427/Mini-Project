@@ -197,7 +197,17 @@ cd ..
 
 ### Environment
 
-Copy `.env.example` to `.env` for local development. The essential variables are:
+`.env.example` is a template; the application reads variables from the process
+environment. Copy it to `.env` only as a local convenience, then load it
+explicitly or export the variables in your shell:
+
+```powershell
+Copy-Item .env.example .env
+python -m uvicorn oceanx.api.main:app --env-file .env --host 127.0.0.1 --port 8000
+```
+
+`--env-file` is available because `uvicorn[standard]` installs `python-dotenv`.
+The essential variables are:
 
 | Variable | Purpose |
 |---|---|
@@ -208,8 +218,25 @@ Copy `.env.example` to `.env` for local development. The essential variables are
 | `OCEANX_API_KEYS` | API-key registry (required outside development) |
 | `OCEANX_ADMIN_TOKEN` | Privileged migration/admin token (required outside development) |
 | `OCEANX_DEV_MODE` | `1` enables documented local development credentials only |
+| `OCEANX_DB_MIGRATION_POLICY` | `auto` or `manual` schema migration policy |
 
 Never enable `OCEANX_DEV_MODE=1` in production, and never commit `.env`.
+
+### Database initialization and migrations
+
+The first backend startup creates the SQLite database and its schema. Development
+mode (`OCEANX_DEV_MODE=1`) and `OCEANX_DB_MIGRATION_POLICY=auto` apply pending
+upgrades at startup. The production-safe default is `manual`: startup fails
+closed when an upgrade is pending. Inspect and apply migrations explicitly:
+
+```powershell
+oceanx-migrate --dry-run --json
+oceanx-migrate --db-path data/oceanx_experiments.db
+```
+
+The command verifies the database, writes a checksum-recorded durable backup,
+applies pending migrations in one transaction, and re-validates integrity and
+foreign keys. `OCEANX_MIGRATION_BACKUP_DIR` overrides the backup location.
 
 ### Start the application
 
@@ -309,6 +336,27 @@ The real-fixture E2E workflow is described in
 [frontend/e2e/README.md](frontend/e2e/README.md). It requires untracked
 production databases and a multi-year NOAA cache.
 
+### Packaging
+
+Build the wheel with the compiled SPA already in `frontend/dist`:
+
+```powershell
+cd frontend
+npm ci
+npm run build
+cd ..
+python -m pip wheel . --no-deps -w scratch/wheelhouse
+$wheel = (Get-ChildItem scratch\wheelhouse\oceanx-*.whl | Select-Object -First 1).FullName
+python -m pip install --no-deps $wheel
+$env:OCEANX_TEST_WHEEL = $wheel
+python -m pytest tests/packaging -q
+oceanx-migrate --help
+```
+
+The wheel installs the NOAA land-sea mask and the compiled SPA under
+`share/oceanx/` so an installed package can serve the application outside the
+source tree.
+
 ## 11. Reproducibility
 
 The reproducibility harness runs declared benchmarks through production code and
@@ -383,8 +431,9 @@ parameterization, not observed in-situ evidence.
 6. RSI is provisional descriptive guidance, not an approved decision instrument.
 7. The canonical RSI value and the committed-evidence value differ; the
    discrepancy is unresolved.
-8. A known replay-status race can return terminal `VERIFIED` with `result=None`
-   under concurrent replay. It is pre-existing and not fixed by cleanup.
+8. A replay-status race that could return terminal `VERIFIED` with `result=None`
+   under concurrent replay is addressed by a state-merge guard and regression
+   tests; this is a targeted fix, not a general concurrency audit.
 9. The platform is not production-ready and makes no operational forecasting
    claim.
 

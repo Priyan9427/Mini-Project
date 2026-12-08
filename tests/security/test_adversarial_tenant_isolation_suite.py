@@ -360,10 +360,13 @@ def test_11_tenant_identity_checked_during_background_execution(isolated_app_and
     )
     exp_id = r.json()["experiment_id"]
 
-    for _ in range(30):
-        if client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers).json().get("status") == "COMPLETED":
+    status_payload = {}
+    for _ in range(60):
+        status_payload = client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers).json()
+        if status_payload.get("is_terminal"):
             break
-        time.sleep(0.3)
+        time.sleep(0.5)
+    assert status_payload.get("is_terminal"), f"experiment did not finish: {status_payload.get('status')}"
 
     summary = db.get_experiment_summary(exp_id, tenant_id="tenant_alpha")
     assert summary is not None

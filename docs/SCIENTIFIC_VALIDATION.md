@@ -5,9 +5,8 @@
 - **Scope:** What the committed code, data, and evidence do and do not establish.
 
 This document is the authoritative statement of validation status for the public
-repository. It replaces the internal phase reports and audit notes that were
-removed during repository cleanup. It does not change any scientific algorithm,
-threshold, parameter, dataset, or result.
+repository. It does not change any scientific algorithm, threshold, parameter,
+dataset, or result.
 
 ---
 
@@ -64,33 +63,19 @@ mean is `0.5995581764290283`. The canonical governance value is
 `0.5959143907173985`. The difference is `0.0036437857116298`.
 
 This discrepancy is **unresolved**. The canonical value is not reproducible from
-the four committed scores at this revision, and no earlier repository state
-contains it. It is retained as the required governance value and is **not**
+the four committed scores at this revision, and no committed evidence or code
+path derives it. It is retained as the required governance value and is **not**
 presented as a value computed by the current committed evidence. Any future
 change to either value requires an explicit scientific decision record; the
 committed evidence file must not be edited to force agreement.
 
 ### 2.3 Historical path metadata
 
-Some historical evidence files still contain pre-cleanup path strings such as
-`docs/remediation/...` or `docs/research/...` inside their metadata. The files
-themselves were renamed during cleanup. The mapping is:
-
-| Historical path | Current path |
-|---|---|
-| `docs/remediation/PHASE_7_2_BENCHMARK_RESULTS.json` | `docs/evidence/benchmark_results.json` |
-| `docs/remediation/PHASE_7_3_EXPERIMENT_RESULTS.json` | `docs/evidence/sensitivity_results.json` |
-| `docs/remediation/PHASE_7_4_MULTISOURCE_RESULTS.json` | `docs/evidence/multisource_results.json` |
-| `docs/remediation/SEASONAL_FINAL_CALIBRATION_DEV_RESULTS.json` | `docs/evidence/calibration_dev_results.json` |
-| `docs/remediation/SEASONAL_FINAL_CALIBRATION_HOLDOUT_RESULTS.json` | `docs/evidence/calibration_holdout_results.json` |
-| `docs/remediation/SEASONAL_FINAL_CALIBRATION_HOLDOUT_RAW_RECORDS.json` | `docs/evidence/calibration_holdout_raw_records.json` |
-| `docs/remediation/evidence/` | `docs/evidence/figures/` |
-| `docs/remediation/multisource_real_evidence/` | `docs/evidence/multisource_evidence/` |
-| `docs/research/OCEANX_TASK07_FINAL_SCIENTIFIC_VALIDATION.md` | `docs/SCIENTIFIC_VALIDATION.md` |
-
-The historical metadata was intentionally left byte-identical so that evidence
-hashes and provenance records are not silently rewritten. Readers should apply
-the mapping above.
+Some committed evidence files contain historical authority path strings (for
+example, `docs/research/...`) from before the public tree was normalized. Those
+strings are intentionally preserved byte-for-byte so evidence hashes and
+provenance records are not rewritten; they are not current repository paths. The
+authoritative evidence locations are listed in §8.
 
 ---
 
@@ -296,9 +281,12 @@ subset and is not a substitute for multi-year scientific validation.
 6. **RSI is provisional.** Do not use it as an approved decision instrument.
 7. **The RSI canonical value is unresolved.** The governance value and the
    committed-evidence value differ; see §2.2.
-8. **Replay status can race.** A completed run can report terminal `VERIFIED`
-   with `result=None` under concurrent replay; this is a known pre-existing
-   limitation and is not fixed by repository cleanup.
+8. **Replay status race mitigated.** The read path previously could combine a
+   stale non-terminal database row with a terminal live status and report
+   terminal `VERIFIED` with `result=None`. Live state is now merged only while
+   both views are non-terminal, and committed terminal state is authoritative.
+   Regression tests cover the stale-snapshot and stale-live cases; this is a
+   targeted fix, not a general concurrency audit.
 9. **No claim of production readiness.** The repository is a research platform,
    not a validated operational oceanographic service.
 
@@ -306,8 +294,8 @@ subset and is not a substitute for multi-year scientific validation.
 
 ## 11. Change control
 
-Repository cleanup renamed files and removed internal reports. It did not change
-scientific algorithms, thresholds, parameters, datasets, or numerical results.
-Any future change to a canonical value, calibration threshold, or validation
-classification requires an explicit scientific decision record and a new
-evidence run. Editing evidence files to match a desired value is prohibited.
+No scientific algorithm, threshold, parameter, dataset, or numerical result may
+be changed to obtain a preferred classification. Any future change to a canonical
+value, calibration threshold, or validation classification requires an explicit
+scientific decision record and a new evidence run. Editing evidence files to
+match a desired value is prohibited.

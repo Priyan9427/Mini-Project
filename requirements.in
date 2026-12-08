@@ -8,7 +8,7 @@
 #   uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes -o requirements.txt
 #
 # `uv pip compile` preserves versions already present in `requirements.txt`
-# unless `--upgrade` is passed. See docs/operations/DEPENDENCY_REPRODUCIBILITY.md.
+# unless `--upgrade` is passed.
 
 fastapi==0.163.1
 uvicorn[standard]==0.54.0

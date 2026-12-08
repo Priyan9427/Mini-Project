@@ -515,6 +515,21 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
       rsi: null,
       multidimensional_attribution: null,
     });
+    // The monitor route renders an error card instead of the telemetry header
+    // when this query rejects. Mock it so popstate navigation is deterministic
+    // regardless of whether the test environment has a live backend.
+    vi.spyOn(api, 'getExperimentStatus').mockResolvedValue({
+      experiment_id: 'exp-url-123',
+      status: 'COMPLETED',
+      is_terminal: true,
+      events_count: 1,
+      completed_representations: 5,
+      total_representations: 5,
+      completed_comparisons: 4,
+      total_comparisons: 4,
+      error_message: null,
+    });
+    vi.spyOn(api, 'getExperimentEvents').mockResolvedValue([]);
 
     renderWithQuery(<OceanXApp />);
     await waitFor(() => expect(screen.getByText(/Scientific Stability Evaluation/i)).toBeInTheDocument());

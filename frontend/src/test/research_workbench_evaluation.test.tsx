@@ -216,7 +216,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
       report: {},
       markdown: '# OceanX Scientific Stability Report — Workbench E2E Study\n## 11. Provenance, Lineage & Replay Verification',
     });
-    vi.spyOn(api, 'generateRepresentations').mockResolvedValue({
+    const generateSpy = vi.spyOn(api, 'generateRepresentations').mockResolvedValue({
       baseline_config_id: 'cfg_wb_base',
       generated_count: 2,
       accepted_count: 1,
@@ -251,9 +251,17 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     expect(screen.getByText('NOT_ASSESSED')).toBeInTheDocument();
     expect(screen.getByTestId('calibration-status-banner')).toHaveTextContent('CALIBRATION_NOT_ACCEPTED');
 
+    // Each ticked season is one alternative. The backend contract
+    // (GenerationProtocolRequest.seasonal_selections: List[List[int|str]])
+    // rejects a flat ["JJAS"] with HTTP 422, so the request must be nested.
+    fireEvent.click(screen.getByRole('checkbox', { name: 'JJAS' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'DJF' }));
+
     // Generate & validate shows both accepted and rejected
     fireEvent.click(screen.getByRole('button', { name: /Generate & Validate/i }));
     expect(await screen.findByText(/Upsampling rejected/i)).toBeInTheDocument();
+    expect(generateSpy).toHaveBeenCalledTimes(1);
+    expect(generateSpy.mock.calls[0][0].protocol.seasonal_selections).toEqual([['JJAS'], ['DJF']]);
 
     // Verify Evidence Inspector drawer opens on Inspect click
     const inspectBtns = screen.getAllByRole('button', { name: /Inspect/i });

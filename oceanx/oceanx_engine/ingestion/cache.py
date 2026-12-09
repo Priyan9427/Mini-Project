@@ -532,8 +532,14 @@ class NetCDFCache:
                 )
 
         try:
+            # Materialize the data while holding the lock and release the file
+            # handle. A lazily backed dataset would perform native HDF5 reads
+            # later (``.values``/``.load()`` in callers) outside the lock, racing
+            # other threads' NetCDF I/O. Cached OISST files are small (global
+            # daily ~16 MB decoded, regional subsets far smaller).
             with NETCDF_IO_LOCK:
-                ds = xr.open_dataset(target_path, engine="netcdf4", **kwargs)
+                with xr.open_dataset(target_path, engine="netcdf4", **kwargs) as src:
+                    ds = src.load()
 
             def _mark_opened(m: Dict[str, Dict[str, Any]]) -> bool:
                 if norm_key not in m:

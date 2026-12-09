@@ -164,7 +164,8 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         protocol: {
           spatial_resolutions: spatialResChoices,
           temporal_resolutions: temporalChoices,
-          seasonal_selections: seasonChoices,
+          // Each ticked season is a separate alternative representation.
+          seasonal_selections: seasonChoices.map((s) => [s]),
           sampling_densities: samplingChoices,
           depth_bins: testDepthOnOisst ? ['BIN_50_100'] : [],
           sampling_strategy: 'stratified_observation',

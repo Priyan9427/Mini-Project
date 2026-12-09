@@ -1334,7 +1334,11 @@ export const api = {
     protocol: {
       spatial_resolutions?: number[];
       temporal_resolutions?: string[];
-      seasonal_selections?: string[];
+      /**
+       * One inner list per seasonal alternative (e.g. [['JJAS'], ['DJF']]).
+       * Mirrors GenerationProtocolRequest.seasonal_selections: List[List[int|str]].
+       */
+      seasonal_selections?: Array<Array<string | number>>;
       sampling_densities?: number[];
       depth_bins?: string[];
       sampling_strategy?: string;

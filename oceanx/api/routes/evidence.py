@@ -27,7 +27,10 @@ from oceanx.api.security.auth import (
     get_current_tenant,
     require_role,
 )
-from oceanx.api.services.orchestration_service import OrchestrationService
+from oceanx.api.services.orchestration_service import (
+    OrchestrationService,
+    UnsupportedOnExperimentPathError,
+)
 from oceanx.oceanx_engine.evidence import (
     EvidenceComparisonReport,
     EvidenceValidationResult,
@@ -218,6 +221,8 @@ def submit_registered_evidence_experiment(
         return service.submit_registered_experiment(req, tenant_id=tenant.tenant_id)
     except RegistryValidationGateError as exc:
         return _validation_gate_error_response(exc)
+    except UnsupportedOnExperimentPathError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
 

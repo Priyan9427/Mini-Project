@@ -129,21 +129,63 @@ def sanitize_cache_key(raw_key: str) -> str:
     return cleaned[:160]
 
 
+def reject_network_or_device_path(raw: str) -> None:
+    """Reject UNC, extended-length, and device paths without touching the filesystem.
+
+    Resolving ``\\\\host\\share\\...`` on Windows opens an SMB connection to a
+    caller-chosen host (potential NTLM credential leak). Local NetCDF sources
+    must be ordinary local paths.
+    """
+    s = str(raw)
+    if s.startswith(("\\\\", "//", "\\/", "/\\")):
+        raise MultisourceSecurityError("Network (UNC) and device paths are not permitted for local sources.")
+
+
+_NETCDF_SUFFIXES = frozenset({".nc", ".nc4", ".cdf"})
+
+
+def _within_roots(path: Path, roots: List[Path]) -> bool:
+    norm = Path(os.path.normcase(str(path)))
+    return any(norm.is_relative_to(Path(os.path.normcase(str(r)))) for r in roots)
+
+
 def validate_local_source_path(file_path: Path, allowed_roots: Optional[List[Path]] = None) -> Path:
-    """Ensure local NetCDF ingestion path exists, is a regular file, and avoids system escape."""
-    resolved = Path(file_path).resolve()
-    if not resolved.exists() or not resolved.is_file():
-        raise FileNotFoundError(f"Local NetCDF source file not found: {resolved}")
-    if resolved.suffix.lower() not in {".nc", ".nc4", ".cdf"}:
-        raise MultisourceSecurityError(f"Unsupported source extension {resolved.suffix!r}; expected .nc/.nc4/.cdf")
-    if allowed_roots:
-        norm_resolved = Path(os.path.normcase(str(resolved)))
-        ok = any(
-            norm_resolved.is_relative_to(Path(os.path.normcase(str(Path(r).resolve()))))
-            for r in allowed_roots
+    """Ensure a local NetCDF ingestion path is inside the allowed roots and is a regular file.
+
+    Disallowed paths are rejected before any existence check, so callers cannot
+    probe which server paths exist. The resolved path is checked again after
+    resolution to catch symlink/junction escapes.
+
+    Network/device paths are not rejected here unconditionally: server-generated
+    paths (downloads cached under a configured sources dir, which may itself be
+    a UNC share) legitimately reach this function with ``allowed_roots=None``.
+    Caller-supplied paths are screened by ``reject_network_or_device_path``
+    before resolution at the API boundary, and when ``allowed_roots`` is given
+    an out-of-root UNC path fails the lexical check below without any
+    filesystem or network access.
+    """
+    if Path(file_path).suffix.lower() not in _NETCDF_SUFFIXES:
+        raise MultisourceSecurityError(
+            f"Unsupported source extension {Path(file_path).suffix!r}; expected .nc/.nc4/.cdf"
         )
-        if not ok:
-            raise MultisourceSecurityError(f"Local source path {resolved} is outside allowed roots.")
+    roots = [Path(r).resolve() for r in allowed_roots] if allowed_roots else []
+    if roots:
+        # Lexical pre-check: no filesystem access for the caller's path. Roots
+        # are server-controlled, so both their lexical and resolved forms count.
+        lexical_roots = roots + [Path(os.path.abspath(str(r))) for r in allowed_roots or []]
+        lexical = Path(os.path.abspath(str(file_path)))
+        if not _within_roots(lexical, lexical_roots):
+            raise MultisourceSecurityError("Local source path is outside allowed roots.")
+    resolved = Path(file_path).resolve()
+    if roots and not _within_roots(resolved, roots):
+        raise MultisourceSecurityError("Local source path is outside allowed roots.")
+    if resolved.suffix.lower() not in _NETCDF_SUFFIXES:
+        # A link named *.nc must not expose a non-NetCDF target.
+        raise MultisourceSecurityError(
+            f"Unsupported source extension {resolved.suffix!r}; expected .nc/.nc4/.cdf"
+        )
+    if not resolved.exists() or not resolved.is_file():
+        raise FileNotFoundError(f"Local NetCDF source file not found: {Path(file_path).name}")
     return resolved
 
 

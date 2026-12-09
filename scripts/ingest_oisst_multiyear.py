@@ -25,7 +25,6 @@ import os
 from pathlib import Path
 import shutil
 import sys
-import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
@@ -43,6 +42,7 @@ from oceanx.oceanx_engine.config.settings import (
     get_cache_dir,
     is_test_isolation_enforced,
 )
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 
 # Configure logging
 logging.basicConfig(
@@ -69,8 +69,8 @@ EXPECTED_LON_CELLS = 40
 # netCDF4/HDF5 are not thread-safe. Concurrent xr.open_dataset()/to_netcdf()
 # calls from the download worker pool can corrupt native state and segfault
 # the process (observed as exit 139 in CI). Serialize only the native NetCDF
-# sections; HTTP downloads remain concurrent.
-_NETCDF_IO_LOCK = threading.RLock()
+# sections with the process-wide lock shared by all ingestion paths; HTTP
+# downloads remain concurrent.
 
 
 def get_noaa_url_for_date(dt: pd.Timestamp) -> Tuple[str, str]:
@@ -282,7 +282,7 @@ class MultiYearIngestionEngine:
         7. Non-empty data array.
         """
         # netCDF4/HDF5 are not thread-safe; hold the lock for the whole open.
-        with _NETCDF_IO_LOCK, xr.open_dataset(nc_path) as ds:
+        with NETCDF_IO_LOCK, xr.open_dataset(nc_path) as ds:
             # Check variables
             for var in ("sst", "anom", "err", "ice"):
                 if var not in ds.variables:
@@ -411,7 +411,7 @@ class MultiYearIngestionEngine:
             raw_tmp_path.replace(raw_final_path)
 
             # 3. Open raw global dataset and extract Bay of Bengal spatial subset
-            with _NETCDF_IO_LOCK, xr.open_dataset(raw_final_path) as ds_raw:
+            with NETCDF_IO_LOCK, xr.open_dataset(raw_final_path) as ds_raw:
                 # Bounding box slice: lat 5°N–15°N, lon 80°E–90°E
                 ds_bob = ds_raw.sel(
                     lat=slice(LAT_MIN + 0.125, LAT_MAX - 0.125),

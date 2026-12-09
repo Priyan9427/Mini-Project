@@ -87,6 +87,21 @@ reports from persisted results.
 - Authentication uses API keys mapped to tenant and role. Tenant identity is
   enforced server-side on every data-bearing route.
 
+### 4.1 Native NetCDF concurrency
+
+Representation runs execute concurrently (the investigation engine's
+`ThreadPoolExecutor`, background orchestration threads, FastAPI worker threads,
+and the multi-year ingestion download pool). `libnetcdf`/`libhdf5` are not
+thread-safe, so every native NetCDF open, read, and write in `oceanx/` and
+`scripts/` holds the single process-wide reentrant lock
+`oceanx.oceanx_engine.ingestion.netcdf_lock.NETCDF_IO_LOCK`. Modules must import
+that lock rather than define their own. `NetCDFCache.open_dataset` loads data
+into memory under the lock and closes the file, so callers never trigger lazy
+native reads outside it. HTTP downloads stay concurrent.
+`tests/orchestration/test_netcdf_lock_coverage.py` statically fails the build
+if a new unlocked `xr.open_dataset`, `netCDF4.Dataset`, or `.to_netcdf` call
+is added.
+
 ## 5. Frontend
 
 The frontend is a Vite/React 19 single-page application. Routes cover dashboard,

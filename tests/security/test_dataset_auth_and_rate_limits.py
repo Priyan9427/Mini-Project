@@ -216,3 +216,43 @@ def test_concurrent_checks_do_not_corrupt_state() -> None:
     assert not errors, errors
     # The shared bucket must not exceed max_requests admitted hits.
     assert len(limiter._hits["shared-key"]) <= limiter.max_requests
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/v1/evidence/experiments",  # launches a worker process
+        "/api/v1/representations/generate",
+        "/api/v1/representations/transformations/tx_0123456789abcdef/replay",
+        "/api/v1/investigations/inv_001/replay",
+        "/api/v1/investigations/inv_001/resume",
+    ],
+)
+def test_compute_heavy_posts_are_classified_as_expensive(path: str) -> None:
+    assert is_expensive_request("POST", path) is True
+
+
+def test_every_expensive_pattern_matches_a_registered_route() -> None:
+    """Drift guard: a pattern that matches no rate-limited operation protects nothing.
+
+    The limiter applies patterns to mutating methods, plus GET under /dataset/,
+    so a pattern only counts if it matches such an operation.
+    """
+    import re as _re
+
+    from oceanx.api.security.rate_limit import _EXPENSIVE_PATTERNS
+
+    operations = [
+        (method.upper(), _re.sub(r"\{[^}]+\}", "x", path))
+        for path, item in create_app().openapi()["paths"].items()
+        if path.startswith("/api/v1/")
+        for method in item
+    ]
+    assert len(operations) > 20, "route enumeration found too few operations; guard would pass vacuously"
+    limited = [
+        path
+        for method, path in operations
+        if method in ("POST", "PUT", "DELETE", "PATCH") or (method == "GET" and path.startswith("/api/v1/dataset/"))
+    ]
+    dead = [p.pattern for p in _EXPENSIVE_PATTERNS if not any(p.match(c) for c in limited)]
+    assert not dead, f"expensive patterns matching no rate-limited operation: {dead}"

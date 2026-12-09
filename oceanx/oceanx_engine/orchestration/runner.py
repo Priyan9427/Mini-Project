@@ -56,6 +56,7 @@ from oceanx.oceanx_engine.analysis.regional import (
 from oceanx.oceanx_engine.analysis.rsi import compute_rsi
 from oceanx.oceanx_engine.analysis.spatial_comparison import compare_parameter_maps
 from oceanx.oceanx_engine.analysis.stability import classify_finding_stability
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from oceanx.oceanx_engine.orchestration.contracts import (
     AnalysisSpecification,
     ArtifactMetadata,
@@ -103,6 +104,18 @@ from oceanx.oceanx_engine.representation.subdomain import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _write_netcdf_locked(ds: xr.Dataset, path: Path) -> None:
+    """Write a NetCDF artifact under the process-wide native I/O lock.
+
+    Representation runs execute concurrently (investigation ThreadPoolExecutor
+    and background orchestration threads). libnetcdf/libhdf5 are not
+    thread-safe, and ``ds`` may itself be lazily backed by an open NetCDF file,
+    so both the read of source data and the write must be serialized.
+    """
+    with NETCDF_IO_LOCK:
+        ds.to_netcdf(path)
 
 
 def _safe_nanmean(arr: Any) -> Optional[float]:
@@ -172,7 +185,10 @@ class ExperimentRunner:
         now_utc = datetime.now(timezone.utc).isoformat()
 
         meta = ArtifactMetadata(
-            artifact_id=f"art_{associated_id}_{artifact_type}_{sha256_hash[:8]}",
+            # Scoped to the experiment: rep ids (REP_0..REP_n) and deterministic
+            # artifact bytes repeat across experiments, and a shared id let a
+            # later run take over an earlier run's metadata row.
+            artifact_id=f"art_{experiment_id}_{associated_id}_{artifact_type}_{sha256_hash[:8]}",
             experiment_id=experiment_id,
             associated_id=associated_id,
             artifact_type=artifact_type,
@@ -391,7 +407,7 @@ class ExperimentRunner:
                         associated_id=rep_id,
                         artifact_type="netcdf_dataset",
                         filename=f"{rep_id}_dataset.nc",
-                        save_fn=lambda p: rep_ds.to_netcdf(p),
+                        save_fn=lambda p: _write_netcdf_locked(rep_ds, p),
                     )
                     artifacts.append(netcdf_meta)
 
@@ -483,7 +499,7 @@ class ExperimentRunner:
                         associated_id=rep_id,
                         artifact_type="parameter_maps_nc",
                         filename=f"{rep_id}_parameter_maps.nc",
-                        save_fn=lambda p: spatial_maps.to_netcdf(p),
+                        save_fn=lambda p: _write_netcdf_locked(spatial_maps, p),
                     )
                     artifacts.append(spatial_meta)
 

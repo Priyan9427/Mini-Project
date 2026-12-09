@@ -28,14 +28,19 @@ logger = logging.getLogger(__name__)
 # Valid tenant ID: 3-64 characters, lowercase/uppercase alphanumeric, hyphens, and underscores
 TENANT_ID_PATTERN = re.compile(r"^[a-zA-Z0-9_\-]{3,64}$")
 
-# Credentials that are seeded only under explicit development mode. They must never
-# be accepted when OCEANX_DEV_MODE is disabled.
+# Credentials that are seeded only under explicit development mode, plus published
+# placeholders from .env.example. They must never be accepted when OCEANX_DEV_MODE
+# is disabled. tests/security/test_production_hardening.py fails if a dev-mode
+# key is seeded without being listed here.
 KNOWN_DEVELOPMENT_API_KEYS = frozenset(
     {
         "key-admin-global",
         "key-tenant-alpha",
         "key-tenant-beta",
+        "key-tenant-auditor",
+        "key-revoked-sample",
         "key-expired-sample",
+        "dev-key-replace-me",
     }
 )
 

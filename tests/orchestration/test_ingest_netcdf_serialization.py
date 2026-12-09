@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 import xarray as xr
 
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from scripts import ingest_oisst_multiyear as ingest_mod
 
 
@@ -52,6 +53,12 @@ class _FakeResponse:
     def iter_content(self, chunk_size: int = 65536):
         for idx in range(0, len(self._payload), chunk_size):
             yield self._payload[idx : idx + chunk_size]
+
+
+def test_ingestor_reuses_shared_process_wide_netcdf_lock():
+    """The script must not create a second lock that bypasses other ingestion paths."""
+    assert ingest_mod.NETCDF_IO_LOCK is NETCDF_IO_LOCK
+    assert not hasattr(ingest_mod, "_NETCDF_IO_LOCK")
 
 
 def test_ingest_batch_serializes_concurrent_netcdf_access(tmp_path: Path, monkeypatch):
@@ -103,8 +110,34 @@ def test_ingest_batch_serializes_concurrent_netcdf_access(tmp_path: Path, monkey
 
     monkeypatch.setattr(ingest_mod.xr, "open_dataset", tracking_open_dataset)
 
+    write_active = 0
+    max_write_active = 0
+    second_writer_entered = threading.Event()
+    real_to_netcdf = xr.Dataset.to_netcdf
+
+    def tracking_to_netcdf(self, *args, **kwargs):
+        nonlocal write_active, max_write_active
+        with tracker:
+            write_active += 1
+            is_first_writer = write_active == 1
+            if write_active == 2:
+                second_writer_entered.set()
+            max_write_active = max(max_write_active, write_active)
+        if is_first_writer:
+            # The second worker must block on the shared lock. Without write
+            # serialization it enters immediately and max_write_active becomes 2.
+            second_writer_entered.wait(timeout=0.2)
+        try:
+            return real_to_netcdf(self, *args, **kwargs)
+        finally:
+            with tracker:
+                write_active -= 1
+
+    monkeypatch.setattr(xr.Dataset, "to_netcdf", tracking_to_netcdf)
+
     summary = engine.run_ingestion_batch(start_date="2021-01-01", end_date="2021-01-02")
 
     assert summary["batch_success"] == 2
     assert summary["batch_failure"] == 0
     assert max_active == 1, "native NetCDF access was not serialized across workers"
+    assert max_write_active == 1, "NetCDF writes were not serialized across workers"

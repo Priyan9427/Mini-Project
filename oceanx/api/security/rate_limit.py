@@ -90,7 +90,10 @@ _EXPENSIVE_PATTERNS = tuple(
         r"^/api/v1/experiments$",
         r"^/api/v1/experiments/[^/]+/(replay|replay/jobs|export|report)$",
         r"^/api/v1/investigations$",
-        r"^/api/v1/representations/transformations$",
+        r"^/api/v1/investigations/[^/]+/(replay|resume)$",
+        r"^/api/v1/evidence/experiments$",
+        r"^/api/v1/representations/generate$",
+        r"^/api/v1/representations/transformations/[^/]+/replay$",
         r"^/api/v1/sources/(ingest/.+|compatibility/evaluate|experiment-plan)$",
     )
 )

@@ -20,6 +20,7 @@ import pandas as pd
 
 from oceanx.oceanx_engine.config.settings import get_cache_dir, get_data_dir, resolve_sources_dir, settings
 from oceanx.oceanx_engine.ingestion.argo import ArgoIngestor
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from oceanx.oceanx_engine.ingestion.compatibility import (
     describe_noaa_oisst_source_record,
     evaluate_source_compatibility,
@@ -27,6 +28,7 @@ from oceanx.oceanx_engine.ingestion.compatibility import (
 from oceanx.oceanx_engine.ingestion.multisource_cache import (
     MultisourceCache,
     MultisourceSecurityError,
+    reject_network_or_device_path,
     validate_multisource_tenant_id,
 )
 from oceanx.oceanx_engine.ingestion.rama import RamaIngestor
@@ -151,6 +153,8 @@ class MultisourceService:
             raw_s = str(raw)
             if ".." in raw_s or "\x00" in raw_s:
                 raise MultisourceSecurityError(f"Unsafe path traversal characters in local source path: {raw_s}")
+            # Must precede resolve(): resolving a UNC path contacts the named host.
+            reject_network_or_device_path(raw_s)
             resolved = Path(raw_s).resolve()
             norm_res = Path(os.path.normcase(str(resolved)))
             # Explicitly reject any other tenant's private trees
@@ -438,7 +442,7 @@ class MultisourceService:
             if not nc_path.exists():
                 continue
             try:
-                with netCDF4.Dataset(str(nc_path), "r") as ncf:
+                with NETCDF_IO_LOCK, netCDF4.Dataset(str(nc_path), "r") as ncf:
                     matched_dates += 1
                     lats = np.asarray(ncf.variables["lat"][:])
                     lons = np.asarray(ncf.variables["lon"][:])

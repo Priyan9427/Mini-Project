@@ -1610,12 +1610,34 @@ class ExperimentDatabase:
         with self.get_connection() as conn:
             if self._is_aborted_terminal_conn(conn, artifact.experiment_id):
                 return
-            conn.execute(
+            # Never let a write re-point an existing artifact row at another
+            # experiment. ``INSERT OR REPLACE`` previously did exactly that when
+            # two experiments produced the same artifact id, silently removing
+            # the artifact from the first experiment. Re-saving the same
+            # experiment's artifact (resume/replay) stays idempotent.
+            owner = conn.execute(
+                "SELECT experiment_id FROM result_artifacts WHERE artifact_id = ?;",
+                (artifact.artifact_id,),
+            ).fetchone()
+            if owner is not None and owner[0] != artifact.experiment_id:
+                raise ValueError(
+                    f"Artifact id '{artifact.artifact_id}' already belongs to experiment "
+                    f"'{owner[0]}'; refusing to reassign it to '{artifact.experiment_id}'."
+                )
+            cursor = conn.execute(
                 """
-                INSERT OR REPLACE INTO result_artifacts (
+                INSERT INTO result_artifacts (
                     artifact_id, experiment_id, associated_id, artifact_type,
                     file_path, file_size_bytes, sha256_checksum, created_at_utc
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(artifact_id) DO UPDATE SET
+                    associated_id = excluded.associated_id,
+                    artifact_type = excluded.artifact_type,
+                    file_path = excluded.file_path,
+                    file_size_bytes = excluded.file_size_bytes,
+                    sha256_checksum = excluded.sha256_checksum,
+                    created_at_utc = excluded.created_at_utc
+                WHERE result_artifacts.experiment_id = excluded.experiment_id;
                 """,
                 (
                     artifact.artifact_id,
@@ -1628,6 +1650,16 @@ class ExperimentDatabase:
                     artifact.created_at_utc,
                 ),
             )
+            # The owner check above runs outside a write lock, so a concurrent
+            # writer could claim the id between the check and the upsert. The
+            # conditional DO UPDATE then changes nothing; refuse loudly rather
+            # than report a save that did not happen.
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise ValueError(
+                    f"Artifact id '{artifact.artifact_id}' already belongs to another "
+                    f"experiment; refusing to reassign it to '{artifact.experiment_id}'."
+                )
             conn.commit()
 
     def update_experiment_completion(

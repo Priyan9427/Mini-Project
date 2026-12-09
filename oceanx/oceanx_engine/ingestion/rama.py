@@ -25,6 +25,7 @@ from urllib.parse import quote
 import numpy as np
 import xarray as xr
 
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from oceanx.oceanx_engine.ingestion.multisource_cache import (
     MultisourceCache,
     compute_sha256_file,
@@ -257,7 +258,7 @@ class RamaIngestor:
         all_obs: List[PointProfileObservation],
         qc_stats: Dict[str, Any],
     ) -> None:
-        with xr.open_dataset(path) as ds:
+        with NETCDF_IO_LOCK, xr.open_dataset(path) as ds:
             if "TEMP" in ds and ("site_code" in ds or "station" in ds):
                 self._parse_oceansites_rama(ds, path.name, file_sha, qc_allow, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
             elif "SST" in ds and "station_id" in ds:

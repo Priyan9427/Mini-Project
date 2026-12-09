@@ -34,6 +34,7 @@ from oceanx.oceanx_engine.ingestion.compatibility import (
     evaluate_source_compatibility,
 )
 from oceanx.oceanx_engine.ingestion.multisource_cache import MultisourceCache, compute_sha256_file
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from oceanx.oceanx_engine.ingestion.rama import RamaIngestor
 from oceanx.oceanx_engine.multisource.agreement import compute_descriptive_agreement
 from oceanx.oceanx_engine.multisource.contract import (
@@ -98,7 +99,7 @@ def load_oisst_days(
         path = cache_dir / f"oisst_bob_{day.replace('-', '')}.nc"
         if not path.exists():
             continue
-        with xr.open_dataset(path, decode_times=False) as ds:
+        with NETCDF_IO_LOCK, xr.open_dataset(path, decode_times=False) as ds:
             if "sst" not in ds:
                 continue
             lat = np.asarray(ds["lat"].values, dtype=float)

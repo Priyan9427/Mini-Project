@@ -26,6 +26,7 @@ import uuid
 import numpy as np
 import xarray as xr
 
+from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 from oceanx.oceanx_engine.ingestion.multisource_cache import (
     MultisourceCache,
     compute_sha256_file,
@@ -272,7 +273,7 @@ class ArgoIngestor:
         all_obs: List[PointProfileObservation],
         qc_stats: Dict[str, Any],
     ) -> None:
-        with xr.open_dataset(path) as ds:
+        with NETCDF_IO_LOCK, xr.open_dataset(path) as ds:
             if "obs" in ds.sizes and "rowSize" in ds:
                 self._parse_erddap_nccf(
                     ds, path.name, file_sha, qc_allow, allow_raw_fallback,

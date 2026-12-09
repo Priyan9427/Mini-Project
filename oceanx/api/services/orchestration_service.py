@@ -221,6 +221,16 @@ def _drain_result_queue_nonblocking(result_queue: Any, current: Any) -> Any:
         return None
 
 
+class UnsupportedOnExperimentPathError(ValueError):
+    """A registered configuration uses a representation the experiment runner cannot apply.
+
+    ``ExperimentRunner`` applies resolution, bounding box, and sampling only. It
+    does not apply temporal windows or seasonal selections, so accepting them
+    would compute the "alternative" on the full baseline record and report a
+    false STABLE. Controlled investigations apply them and are the supported path.
+    """
+
+
 class ProcessTerminationError(RuntimeError):
     """Raised when a worker process cannot be confirmed terminated and reaped."""
 
@@ -3733,6 +3743,16 @@ class OrchestrationService:
         val_results: List[EvidenceValidationResult],
     ) -> Tuple[ExperimentManifestModel, List[Dict[str, Any]]]:
         """Construct an RFC 8785 verified `ExperimentManifestModel` from registered configs."""
+        for reg in [baseline_reg, *alternative_regs]:
+            tm = reg.config.representation.temporal
+            if tm.temporal_windows or tm.seasonal_selections:
+                raise UnsupportedOnExperimentPathError(
+                    f"Configuration '{reg.config_id}' declares temporal windows or seasonal "
+                    "selections, which the registered experiment runner does not apply; "
+                    "running it would compare the full record against itself. Run windowed "
+                    "or seasonal representations through a controlled investigation "
+                    "(POST /api/v1/investigations) instead."
+                )
         legacy_configs: Dict[str, EvidenceConfiguration] = {
             "REP_0": baseline_reg.config.to_legacy_evidence_configuration(),
         }

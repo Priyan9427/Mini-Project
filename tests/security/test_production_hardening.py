@@ -91,3 +91,29 @@ def test_non_development_keys_still_load(monkeypatch):
     )
 
     assert loaded == 1
+
+
+def test_every_dev_default_key_is_on_the_production_blocklist():
+    """Drift guard: a key seeded by dev mode must be rejected when dev mode is off."""
+    auth_sec.reset_default_keys(allow_dev_defaults=True)
+    with auth_sec._KEY_REGISTRY_LOCK:
+        seeded = set(auth_sec._KEY_REGISTRY)
+    blocked = {auth_sec.hash_api_key(k) for k in auth_sec.KNOWN_DEVELOPMENT_API_KEYS}
+    assert seeded, "dev defaults registered nothing; guard would pass vacuously"
+    assert seeded <= blocked, "dev-mode key(s) missing from KNOWN_DEVELOPMENT_API_KEYS"
+
+
+@pytest.mark.parametrize(
+    "spec",
+    [
+        "key-tenant-auditor:tenant_alpha:auditor",
+        "key-revoked-sample:tenant_alpha:researcher",
+        # Published placeholder from .env.example; copying it verbatim must fail.
+        "dev-key-replace-me:tenant_alpha:researcher",
+        '{"dev-key-replace-me":{"tenant_id":"tenant_alpha","user_id":"alpha_user","role":"researcher"}}',
+    ],
+)
+def test_published_and_seeded_dev_keys_rejected_without_dev_mode(monkeypatch, spec):
+    monkeypatch.delenv("OCEANX_DEV_MODE", raising=False)
+    with pytest.raises(ValueError, match="Development API key"):
+        auth_sec.load_api_keys_from_env(spec)

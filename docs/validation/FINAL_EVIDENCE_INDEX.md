@@ -146,7 +146,7 @@ beyond the Bay of Bengal / 2021–2025 / OISST, and no Docker runtime claim.
 | Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
 | Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
 | Documentation commit | follows the release commit on the same branch (recorded in `git log`) |
-| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — not modified |
+| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 new experiment directories (30 files; no existing artifact changed) |
 | Push / merge / PR | **none** |
 | Secrets | none committed; `.env` git-ignored |
-| Real DB / artifacts | not modified; artifacts read-only; DB SHA-256 `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` (21,262,336 B) |
+| Real DB / artifacts | DB unchanged: SHA-256 `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` (21,262,336 B); existing artifacts unchanged |

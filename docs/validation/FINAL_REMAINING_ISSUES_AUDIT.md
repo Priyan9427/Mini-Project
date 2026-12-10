@@ -5,7 +5,7 @@
 - **Repository:** `C:\Users\admin\Desktop\Mini-Project-reconciliation`
 - **Branch / commit:** `reconcile/local-improvements` @ `ff82311ff6a13daa4619fd03a6dc310fe0af5953`
 - **Scope:** Fresh, evidence-based audit of the remaining defects in the OceanX academic MVP after fixes F1–F5.
-- **Constraint honoured:** the original checkout `C:\Users\admin\Desktop\Mini-Project` (`main` @ `3f73ead`) was not modified, and the real database was only ever opened read-only.
+- **Constraint honoured:** the original checkout `C:\Users\admin\Desktop\Mini-Project` (`main` @ `3f73ead`) was not edited, and the real database was only ever opened read-only. Final live-UI acceptance added two new artifact directories additively (§13.3); no existing artifact or source file changed.
 
 > **Prompt 3 update (2026-12-10):** this document is a historical audit. Every
 > item marked "decision-pending" below (O3, O5, O6, O10, O12) has since been
@@ -633,8 +633,10 @@ Full command ledger and outcomes are in
 
 **Scope:** final-tree running application on `127.0.0.1:8000` (E1 copy,
 `scratch/acceptance_e1/oceanx_experiments.db`) and `127.0.0.1:5173`, using the
-read-only original artifact tree. The real database was never opened for
-writes. No scientific threshold, result, or governance statement was changed.
+shared original artifact tree. Existing artifacts were read only; two new
+experiment directories were added by the acceptance runs. The real database was
+never opened for writes. No scientific threshold, result, or governance
+statement was changed.
 
 ### 13.1 Findings and disposition
 
@@ -669,4 +671,7 @@ captures are in `scratch/ui_audit/` and are intentionally untracked.
 - Implementation commit: `276524479bac1486333535dc2cc3623aefd2cf87`
 - Documentation commit: follows on the same branch.
 - Real DB SHA-256 unchanged: `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`.
+- Original artifact tree: existing files unchanged; 2 new experiment directories
+  (`5f7de959-3206-4268-9cbf-583059ea0d42`, `26d3a9fc-f7b6-4195-9a8d-cf50059472b0`)
+  with 15 files each were added by the live acceptance runs.
 - Branch `reconcile/local-improvements`; no push, merge, PR, reset, or history rewrite.

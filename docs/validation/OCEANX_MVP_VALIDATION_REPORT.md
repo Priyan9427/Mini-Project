@@ -3,8 +3,8 @@
 - **Document ID:** `DOC-MVP-VALIDATION-REPORT`
 - **Date:** 2026-12-10
 - **Branch:** `reconcile/local-improvements`
-- **Base HEAD before this work:** `ff82311ff6a13daa4619fd03a6dc310fe0af5953`
-- **Release commit:** recorded in §11 after the local commit is created
+- **Base HEAD before this remediation:** `19865019f9d2ce061560b6c26bb3b40a209aaa68`
+- **Release commit:** `276524479bac1486333535dc2cc3623aefd2cf87` (full identity in §11)
 - **Final classification:** **DEMONSTRABLE WITH LIMITATIONS**
 
 This report is the top-level acceptance record for the OceanX academic MVP. It
@@ -42,7 +42,7 @@ causal claim is made.
 |---|---|
 | Work only in `C:\Users\admin\Desktop\Mini-Project-reconciliation` | Followed; the original checkout was never modified |
 | Real database immutable | `data/oceanx_experiments.db` hashed before and after every acceptance stage; unchanged |
-| Real artifact tree read-only | `C:\Users\admin\Desktop\Mini-Project\data\artifacts` opened read-only; no repair `--apply` |
+| Real artifact tree integrity | No existing artifact modified or repaired (`--apply` never run). Final live-UI acceptance added two new experiment directories (30 files) under `tenant_alpha`; see §5.4 and §9 item 13 |
 | No skipped test counted as passed | Skips are listed with reasons in §5 |
 | No synthetic result presented as empirical evidence | Live vs fixture outcomes separated in §6 and §7 |
 | No push / merge / PR | Local commit only |
@@ -198,9 +198,10 @@ The O10 static Compose regression uses PyYAML, which was already pinned in
 ### 5.4 Live application acceptance (final tree)
 
 The running application was exercised end to end against the E1 database copy
-and the read-only original artifact tree (development key `key-tenant-alpha`),
-not the real database. Evidence is retained under `scratch/ui_audit/` (untracked;
-not part of the release).
+and the original artifact tree (development key `key-tenant-alpha`), not the
+real database. Existing artifacts were only read; the two newly launched
+experiments each added a new directory. Evidence is retained under
+`scratch/ui_audit/` (untracked; not part of the release).
 
 | Gate | Method | Result |
 |---|---|---|
@@ -369,6 +370,12 @@ by this work.
     ~15 s while the 4.66 MB chart chunk loads. A visible "Loading chart
     runtime..." fallback now covers that interval. This is a performance
     limitation, not a correctness defect.
+13. **The original artifact tree was additively extended.** The two live
+    UI-launched experiments (`5f7de959-3206-4268-9cbf-583059ea0d42` and
+    `26d3a9fc-f7b6-4195-9a8d-cf50059472b0`) created new directories with 15
+    files each under `data/artifacts/tenant_alpha`. No existing artifact file
+    was modified, and the real database hash is unchanged. The original source
+    checkout was not edited.
 
 ---
 
@@ -393,7 +400,7 @@ by this work.
 | Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
 | Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
 | Documentation commit | follows the release commit on the same branch; recorded in `git log` |
-| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — not modified |
+| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 new experiment directories (no existing file changed) |
 | Real database | unchanged (`687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`, 21,262,336 bytes) |
 | Push / merge / PR | none |
 

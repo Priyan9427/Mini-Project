@@ -1,0 +1,358 @@
+# OceanX MVP Validation Report
+
+- **Document ID:** `DOC-MVP-VALIDATION-REPORT`
+- **Date:** 2026-12-10
+- **Branch:** `reconcile/local-improvements`
+- **Base HEAD before this work:** `ff82311ff6a13daa4619fd03a6dc310fe0af5953`
+- **Release commit:** recorded in §11 after the local commit is created
+- **Final classification:** **DEMONSTRABLE WITH LIMITATIONS**
+
+This report is the top-level acceptance record for the OceanX academic MVP. It
+states what was implemented, what was executed, what passed, what could not be
+verified, and which scientific claims remain unsupported. It does not change any
+threshold, calibration parameter, holdout result, canonical RSI value, or
+governance classification.
+
+---
+
+## 1. Executive verdict
+
+The MVP is **demonstrable with limitations**. Within the declared scope — Bay of
+Bengal, NOAA OISST v2.1, 2021–2025, surface SST, local single-tenant execution —
+the system runs end to end on a byte-identical copy of the real research
+database, classifies representation sensitivity, separates `UNSUPPORTED` from
+`INCONCLUSIVE`, records spatial-support qualifications, and produces traceable
+reports and provenance. The approved decisions O3, O5, O6, O10, O12 (and the
+already-completed O1, O2, O11) are implemented and covered by regression tests.
+
+It is **not** scientifically validated. The overall finding remains
+`INCONCLUSIVE`, the seasonal calibration gate remains `CALIBRATION_NOT_ACCEPTED`,
+`SCIENTIFICALLY_VALIDATED = 0`, and the RSI remains provisional. The live pilot
+produces `STABLE` and `INCONCLUSIVE` comparisons only; `WEAKENED`,
+`DISAPPEARED`, `DIRECTIONAL_REVERSAL`, and `DIFFERENTLY_EXPLAINED` are
+demonstrated on deterministic fixtures and benchmarks, not presented as
+empirical NOAA evidence. No depth-stability, cross-sensor, ARGO/RAMA/BOBOA, or
+causal claim is made.
+
+---
+
+## 2. Scope and acceptance rules
+
+| Rule | Application |
+|---|---|
+| Work only in `C:\Users\admin\Desktop\Mini-Project-reconciliation` | Followed; the original checkout was never modified |
+| Real database immutable | `data/oceanx_experiments.db` hashed before and after every acceptance stage; unchanged |
+| Real artifact tree read-only | `C:\Users\admin\Desktop\Mini-Project\data\artifacts` opened read-only; no repair `--apply` |
+| No skipped test counted as passed | Skips are listed with reasons in §5 |
+| No synthetic result presented as empirical evidence | Live vs fixture outcomes separated in §6 and §7 |
+| No push / merge / PR | Local commit only |
+| Governance unchanged | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional |
+
+---
+
+## 3. Decision status
+
+| ID | Decision | Status | Evidence |
+|---|---|---|---|
+| O1 | Tenant-scoped transformation records, schema v7 | **Complete** | `orchestration/persistence.py`; `tests/orchestration/test_transformation_tenant_isolation.py` |
+| O2 | Subdomain candidates labelled `spatial_subdomain` | **Complete** | `representation/generators/protocol.py`; `tests/orchestration/test_spatial_subdomain_generation.py` |
+| O3 | Nested-subdomain eligibility with explicit different-estimand qualification; incompatible support rejected; support metadata recorded | **Complete** | `stability/normalizer.py`, `comparator.py`, `profile.py`, `reporting.py`; `tests/analysis/test_spatial_support_and_unsupported.py` |
+| O5 | Reversal requires opposite signs and both estimates distinguishable from zero under `max(noise_floor, 1.96*SE)` | **Complete** | `analysis/stability.py`; `tests/analysis/test_uncertainty_aware_reversal.py` |
+| O6 | `UNSUPPORTED` distinct from `INCONCLUSIVE` through profile, API, report, frontend; excluded from stability counts | **Complete** | engine/normalizer/profile/reporting, frontend client/components/views; backend and frontend regressions |
+| O10 | Production-safe Compose defaults; development requires explicit override | **Complete (static verification)** | `docker-compose.yml`, `docker-compose.dev.yml`, `README.md`; `tests/security/test_production_hardening.py`; fail-closed startup check |
+| O11 | Canonical capability map with corrected subdomain path scope and limitation | **Complete** | `representation/dimensions.py`, `api/services/dataset_service.py`; `tests/representation/test_capability_map_contract.py` |
+| O12 | Source catalogue stays authenticated; banner corrected; frontend/backend/E2E aligned | **Complete** | `api/routes/sources.py`, `frontend/src/views/MultisourceView.tsx`; API and frontend tests |
+| E1 | Acceptance on a byte-identical DB copy, read-only artifacts | **Executed and passed** | `docs/validation/LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md`; §4 below |
+
+### 3.1 O3 semantics
+
+Nested support is eligible only when the alternative bounding box is strictly
+inside the baseline bounding box **and** the alternative declares
+`dimension_role="spatial_subdomain"`. The comparison is then qualified as a
+different geographic estimand (area-weighted mean over restricted support), and
+the profile/report emit a nested-subdomain warning. A nested result is never
+labelled as same-estimand stability. Partial overlap, disjoint, larger
+alternative, or a declared subdomain without verifiable bounding boxes are
+`INCOMPATIBLE_SUPPORT` and ineligible. Exactly one missing bbox with no declared
+spatial change is `UNKNOWN_SUPPORT`: eligible, but explicitly qualified as
+"identical support unconfirmed" with a profile warning.
+
+The comparison record stores both bounding boxes, both areas, nesting status,
+alternative area fraction, changed-support status, sample-size change, and the
+human-readable qualification.
+
+### 3.2 O5 semantics
+
+`check_directional_reversal` receives both per-trend standard errors from the
+paired bootstrap. A reversal requires opposite signs, practical significance,
+and `abs(effect) >= max(noise_floor, 1.96 * SE)` on **both** sides. A missing,
+non-finite, zero, or negative SE returns "no reversal" with an explicit reason.
+Production call sites pass `se_baseline` and `se_alternative`; absence of
+uncertainty can never silently confirm a reversal.
+
+### 3.3 O6 boundaries
+
+`UNSUPPORTED` is a distinct run outcome and comparison category. Unsupported
+runs are excluded from valid-comparison, stability, instability, and RSI
+evidence — including the RSI coverage denominator — and are reported through
+`unsupported_count`. Historical records are read as stored and are not
+rewritten. The frontend renders `UNSUPPORTED_ANALYSIS` distinctly from
+`INCONCLUSIVE`.
+
+---
+
+## 4. E1 database acceptance
+
+Acceptance ran only against:
+- the byte-identical copy `scratch/acceptance_e1/oceanx_experiments.db`, and
+- the original artifact tree under
+  `C:\Users\admin\Desktop\Mini-Project\data\artifacts`, read-only.
+
+| Item | Result |
+|---|---|
+| Real DB size | `21,262,336` bytes |
+| Real DB SHA-256 (before and after) | `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` |
+| Copy SHA-256 before migration | identical to the real DB hash |
+| Copy size | `21,262,336` bytes |
+| Migration | v3 → v7 with verified durable backup |
+| Backup SHA-256 | `fe257560aa1850b747b092ca782cf653e48e1fd4b11cf19af1f620cc93ac7a63` |
+| Structural acceptance | **PASS** — integrity `ok`, 0 FK violations, 0 orphans, 2,517/2,517 artifact files present |
+| API acceptance | **PASS** — health, dataset, catalogue auth (401 unauthenticated / 200 authenticated), experiments, summary, artifacts, results, comparisons, report |
+| Real DB after acceptance | hash unchanged |
+| Artifact repair `--apply` | not run |
+| Post-migration copy SHA-256 | `D025BFA817845D1ADD043062D2F59BBE22889BF3D5A208F4774C297F13BDA76F` |
+
+Full command ledger: `docs/validation/LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md`.
+
+---
+
+## 5. Verification results
+
+Environment: Windows 11, Python 3.13.12, pytest 9.2.0, Node 24.12.0,
+npm 11.6.2. Project interpreter:
+`C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe`. Docker is not
+installed.
+
+### 5.1 Backend
+
+| Gate | Command | Result |
+|---|---|---|
+| Full backend (excluding opt-in real NOAA) | `pytest tests/ -m "not real_noaa"` | **1,334 passed, 4 skipped, 17 deselected, exit 0** (4,125.97 s) |
+| Collection identity | `pytest tests/ -m "not real_noaa" --collect-only` | 1,338 selected of 1,355 collected (17 deselected) |
+| Focused regression batch (final tree) | `pytest` over the O1/O3/O5/O6/O10/O11 regression files, RSI, migration, and multisource auth tests | **118 passed, exit 0** (34.19 s) |
+| Load-sensitive retry | `test_os_process_identity_helper_real_process_and_pid_reuse`, `test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status`, `test_api_phase3_capabilities_and_validation` | **3 passed in isolation, exit 0** (the first two had failed once under concurrent demo load) |
+
+Skipped tests (not counted as passes):
+
+| Test | Reason |
+|---|---|
+| `tests/ingestion/test_cache.py:339` | Symlink creation not permitted on Windows |
+| `tests/security/test_local_source_path_hardening.py:114` | Symlink creation not permitted on Windows |
+| `tests/security/test_local_source_path_hardening.py:128` | Symlink creation not permitted on Windows |
+| `tests/packaging/test_distribution_assets.py:57` | Wheel build backend unavailable in this interpreter |
+
+An earlier attempt on this same tree stopped at 96% with 15 cascading
+`sqlite3.OperationalError: disk I/O error` failures confined to
+`tests/test_p0_remediation.py`. The cause was environmental: the host volume
+reached 0 bytes free because old generated pytest/venv temp trees had
+accumulated. After removing those generated temp trees, that file passed
+**11/11** in isolation and the suite was rerun; the result above is the
+authoritative run. The invalidated attempt is not counted as a pass.
+
+### 5.2 Real NOAA archive
+
+| Run | Command | Result |
+|---|---|---|
+| Final-tree attempt | `pytest tests/ -m real_noaa` | 16 passed, **1 failed**, 1,338 deselected — the fixed 120 × 0.25 s (30 s) poll in `test_real_cached_noaa_oisst_api_orchestration_and_replay` observed `QUEUED` |
+| Widened test alone | same node id | **1 passed in 69.65 s**, exit 0 |
+| Final-tree authoritative rerun | `pytest tests/ -m real_noaa` | **17 passed, 1,338 deselected, exit 0** (552.58 s; 1,826 genuine daily files) |
+
+Two wall-clock guards were widened during acceptance, with no assertion change:
+the end-to-end platform poll (60 s → 240 s) and the orchestration test's fixed
+120 × 0.25 s loop (→ 300 s time-based deadline). The archive is the genuine
+1,826-file `data/cache` tree; no synthetic substitute was used.
+
+### 5.3 Frontend, E2E, reproducibility, static checks
+
+| Gate | Command | Result |
+|---|---|---|
+| Frontend unit/component | `npm run test` | **9 files, 80/80 tests passed, exit 0** (51.63 s final-tree rerun; an earlier run also passed 80/80) |
+| Frontend production build | `npm run build` | **exit 0** (tsc + Vite; only the pre-existing Plotly chunk-size warning) |
+| E2E (synthetic) | `npm run test:e2e` | **2/2 passed, exit 0** (2.3 m final-tree rerun; `oceanx.spec.ts`, `multisource.spec.ts`) |
+| Reproducibility tier 1 | `python scripts/run_reproducibility_harness.py --tier tier_1 --out scratch/reproducibility_acceptance/tier_1_final` | **8/8 passed, 0 failed, 0 blocked, exit 0** (final tree) |
+| Reproducibility tier 2 | same `--tier tier_2 --out scratch/reproducibility_acceptance/tier_2_final` | **5/5 passed, 0 failed, 0 blocked, exit 0** (final tree) |
+| Python compile | `python -m compileall -q oceanx tests scripts` | exit 0 |
+| Whitespace | `git diff --check` | exit 0 (LF→CRLF warnings only) |
+
+One typecheck defect was found and fixed during this gate: two existing
+`research_workbench_evaluation.test.tsx` profile fixtures predated the O6
+`unsupported_count` and `spatial_support_qualifications` fields. The fixtures
+were completed; the build then passed. No assertion was changed.
+
+The O10 static Compose regression uses PyYAML, which was already pinned in
+`requirements.txt`; it is now also declared in the `dev` extra in
+`pyproject.toml` so a clean development install can run the test.
+
+---
+
+## 6. Fifteen-step demonstration
+
+The demonstration was executed against the E1 copy with the real artifact tree
+read-only, and repeated on the final tree. Result: **PASS — 15/15 checks,
+0 failures** in both runs. The real database hash was re-checked at the end of
+the final run and was unchanged.
+
+| Step | Check | Result |
+|---|---|---|
+| 01 | API health | 200 |
+| 02 | Dataset info (global and bbox) | 200 / 200 |
+| 03 | Cache archive identity | 1,826 files + manifest |
+| 04 | Persisted pilot experiment | direct experiment + status 200 |
+| 05 | Representation results | 200; 5 representations |
+| 06 | Trend estimates | span `0.07944`–`0.08182 °C/yr` |
+| 07 | TOST stability | 2 `STABLE`, 2 `INCONCLUSIVE`, 0 reversal |
+| 08 | Capability map | 7 canonical dimensions; 4 executable |
+| 09 | Attribution | present for 4 comparisons |
+| 10 | Catalogue authentication | 401 unauthenticated / 200 authenticated |
+| 11 | Deterministic scenarios | S1 stable, S2 attenuation, S3 disappearance, S4 reversal, S5 inconclusive, S6 interaction all as declared |
+| 12 | Report | 200; overall `INCONCLUSIVE` |
+| 13 | Provenance and artifacts | 200 / 200; 15 artifacts |
+| 14 | Markdown export | 200; 15,278 bytes |
+| 15 | Classification matrix | Stable, Weakened, Disappeared, Reversed, Different explanation, Inconclusive, Unsupported all distinguishable |
+
+Classification distinction:
+- **Live empirical (pilot):** `STABLE` (2 spatial comparisons), `INCONCLUSIVE`
+  (2 temporal comparisons).
+- **Deterministic fixtures/benchmarks:** `WEAKENED`, `DISAPPEARED`,
+  `DIRECTIONAL_REVERSAL`, `DIFFERENTLY_EXPLAINED`, `UNSUPPORTED`.
+- **Not claimed:** that the empirical pilot contains a weakened, disappeared, or
+  reversed finding.
+
+Benchmark ground-truth accuracy: `1.0` across the six declared scenarios.
+Unsupported-profile fixture: overall `UNSUPPORTED`, `unsupported_count=1`,
+`valid_comparisons=0`.
+
+Runbook: `docs/validation/MVP_DEMONSTRATION_RUNBOOK.md`.
+
+---
+
+## 7. Scientific governance position (unchanged)
+
+| Item | Value |
+|---|---|
+| Overall finding | `INCONCLUSIVE` |
+| Seasonal calibration gate | `CALIBRATION_NOT_ACCEPTED` |
+| `SCIENTIFICALLY_VALIDATED` | `0` |
+| RSI | provisional |
+| Canonical RSI | `0.5959143907173985` |
+| Reproducible RSI mean | `0.5995581764290283` |
+| Canonical RSI reproducibility | **not reproducible**; disclosed, not rewritten |
+| Depth stability | unsupported on surface-only OISST |
+| ARGO / RAMA / BOBOA ingestion | not implemented |
+| Causal attribution | not claimed |
+
+Passing software tests do not validate the oceanographic hypothesis. The
+decision thresholds, calibration corridor, and holdout results were not changed
+by this work.
+
+---
+
+## 8. Documentation delivered
+
+| Document | Purpose |
+|---|---|
+| `SCIENTIFIC_METHOD_AUDIT.md` | Implemented method vs specification |
+| `SCIENTIFIC_DECISION_BRIEFS.md` | Approved decisions O3/O5/O6/O10/O12 and implementation |
+| `REPRESENTATION_DIMENSION_VALIDATION.md` | Which dimensions execute and under what scope |
+| `OCEANX_CLAIM_EVIDENCE_REGISTER.md` | Claim → evidence → permitted wording |
+| `LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md` | E1 copy/migration/acceptance ledger |
+| `REPRODUCIBILITY_PROTOCOL.md` | Tiers, commands, mismatch handling |
+| `KNOWN_LIMITATIONS.md` | Scientific and operational limitations |
+| `MENTOR_QA_EVIDENCE_MATRIX.md` | Questions a reviewer will ask, with evidence |
+| `MVP_DEMONSTRATION_RUNBOOK.md` | Reproducible 15-step demonstration |
+| `FINAL_EVIDENCE_INDEX.md` | Map of all evidence |
+| `FINAL_REMAINING_ISSUES_AUDIT.md` §12 | Prompt 3 remediation log |
+
+---
+
+## 9. Limitations and what was not verified
+
+1. **Scientific validation is not claimed.** The hypothesis remains
+   `INCONCLUSIVE`; calibration is not accepted.
+2. **Canonical RSI is non-reproducible.** The reproducible mean is
+   `0.5995581764290283`, not `0.5959143907173985`. The canonical value is
+   disclosed and preserved, never rewritten.
+3. **Docker/Compose runtime was not executed.** Docker is not installed on this
+   host. O10 was verified by static YAML regression tests, code review, and a
+   production fail-closed startup check. No container launch is claimed.
+4. **`.env.example` could not be edited.** The host permission layer denied the
+   edit. The base Compose file hardcodes `OCEANX_ENV=production`,
+   `OCEANX_DEV_MODE=0`, and manual migration, so a copied `.env` cannot switch
+   the base stack to development mode. The example file is still labelled
+   local-development-only in `README.md`.
+5. **Surface-only evidence.** OISST is surface SST; no depth-resolved stability
+   is claimed. ARGO/RAMA/BOBOA ingestion is not implemented.
+6. **Environment skips.** Four test cases are skipped for host reasons: three
+   symlink-creation tests (not permitted on Windows) and one wheel-build test
+   (packaging backend unavailable in this interpreter). They are reported as
+   skips, not passes.
+7. **Two load-sensitive tests.** `test_os_process_identity_helper_real_process_and_pid_reuse`
+   and `test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status`
+   failed once under concurrent load and passed when re-run in isolation. Their
+   wait budgets were widened (seed/replay 45 s → 180 s; process join 30 s → 120 s)
+   without changing any assertion; the authoritative full-suite result is
+   recorded in §5.
+8. **Live pilot scope.** The persisted pilot contains 5 representations and 4
+   comparisons (2 `STABLE`, 2 `INCONCLUSIVE`). It does not empirically exhibit
+   weakened, disappeared, or reversed behaviour; those are fixture/benchmark
+   demonstrations.
+9. **Real-NOAA suite timing.** On the first full real-NOAA run, the end-to-end
+   platform test polled for 60 s while the investigation was still `RUNNING`;
+   the test passed in isolation in 90 s. The poll budget was widened to 240 s
+   with no change to the `COMPLETED` assertion, and the same test's replay/seed
+   wait budgets were widened from 45 s to 180 s. A second fixed-iteration poll
+   in `test_controlled_investigation_engine.py` (120 × 0.25 s = 30 s) observed
+   `QUEUED` under the same host load; it now uses a 300 s time-based deadline,
+   again with no assertion change. The authoritative rerun result is recorded
+   in §5.2. These were wall-clock timeouts under suite load, not changed
+   scientific assertions.
+10. **No push / merge / PR.** Delivery is a local commit on
+    `reconcile/local-improvements` only.
+
+---
+
+## 10. How to reproduce
+
+1. Read `REPRODUCIBILITY_PROTOCOL.md`.
+2. Reproduce E1 from `LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md`; never migrate the
+   real database.
+3. Run the focused suites, the full backend suite, the real-NOAA suite, frontend
+   tests, E2E, and reproducibility tiers 1–2 with the exact commands in §5.
+4. Run the demonstration with `MVP_DEMONSTRATION_RUNBOOK.md`.
+5. Compare results with the committed evidence in
+   `docs/evidence/reproducibility/`; do not overwrite it.
+
+---
+
+## 11. Release identity
+
+| Item | Value |
+|---|---|
+| Branch | `reconcile/local-improvements` |
+| Base HEAD | `ff82311ff6a13daa4619fd03a6dc310fe0af5953` |
+| Release commit | `9185ecc3242888feb20fd0ee9dce9737fe0f7bd7` |
+| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — not modified |
+| Real database | unchanged (`687C280D…65E4089D`) |
+| Push / merge / PR | none |
+
+---
+
+## 12. Final classification
+
+**DEMONSTRABLE WITH LIMITATIONS.**
+
+The software is demonstrable end to end within its declared scope, with
+traceable evidence and honest separation of empirical from synthetic results.
+It is not a scientifically validated product: the finding is `INCONCLUSIVE`,
+calibration is not accepted, the canonical RSI is not reproducible, Docker
+runtime was not exercised, and only surface OISST is covered.

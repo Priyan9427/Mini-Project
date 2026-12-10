@@ -178,7 +178,9 @@ the end-to-end platform poll (60 s → 240 s) and the orchestration test's fixed
 |---|---|---|
 | Frontend unit/component | `npm run test` | **9 files, 80/80 tests passed, exit 0** (51.63 s final-tree rerun; an earlier run also passed 80/80) |
 | Frontend production build | `npm run build` | **exit 0** (tsc + Vite; only the pre-existing Plotly chunk-size warning) |
-| E2E (synthetic) | `npm run test:e2e` | **2/2 passed, exit 0** (2.3 m final-tree rerun; `oceanx.spec.ts`, `multisource.spec.ts`) |
+| E2E (synthetic) | `$env:OCEANX_PYTHON="C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe"; npm run test:e2e` | **2/2 passed, exit 0** (2.5 m final-tree rerun; `oceanx.spec.ts`, `multisource.spec.ts`). The override is required on this host because the repository-relative `.venv` does not exist here. |
+| Replay guard regression (new) | `pytest tests/api/test_phase2_targeted_remediation.py::test_replay_rejects_non_terminal_experiment -q` | **1 passed, exit 0** |
+| Replay regression file | `pytest tests/api/test_phase2_progress_and_replay.py -q` | **4 passed, exit 0** |
 | Reproducibility tier 1 | `python scripts/run_reproducibility_harness.py --tier tier_1 --out scratch/reproducibility_acceptance/tier_1_final` | **8/8 passed, 0 failed, 0 blocked, exit 0** (final tree) |
 | Reproducibility tier 2 | same `--tier tier_2 --out scratch/reproducibility_acceptance/tier_2_final` | **5/5 passed, 0 failed, 0 blocked, exit 0** (final tree) |
 | Python compile | `python -m compileall -q oceanx tests scripts` | exit 0 |
@@ -192,6 +194,45 @@ were completed; the build then passed. No assertion was changed.
 The O10 static Compose regression uses PyYAML, which was already pinned in
 `requirements.txt`; it is now also declared in the `dev` extra in
 `pyproject.toml` so a clean development install can run the test.
+
+### 5.4 Live application acceptance (final tree)
+
+The running application was exercised end to end against the E1 database copy
+and the read-only original artifact tree (development key `key-tenant-alpha`),
+not the real database. Evidence is retained under `scratch/ui_audit/` (untracked;
+not part of the release).
+
+| Gate | Method | Result |
+|---|---|---|
+| Section sweep | All 14 sections at 1440x900 and 390x844, authenticated | **PASS** - every section rendered substantive content; 0 console errors, 0 page errors, 0 HTTP 4xx/5xx after authentication |
+| Mobile layout | `scrollWidth` vs viewport at 390 px, before/after fix | **PASS** - initial 512 px document width traced to the demonstration-stepper control row; after the responsive fix 390/390 px, 0 unclipped offenders |
+| Dataset Explorer | `/info`, `/coverage`, `/grid-sample` timed directly | **PASS** - 178 ms, 1,532 ms, 4,113 ms; view ready in 4.7 s; 2 Plotly panels rendered at 562x340 |
+| Dashboard launch | "Run Synthetic Benchmark" | **PASS** - `5f7de959-3206-4268-9cbf-583059ea0d42` COMPLETED, STABLE, RSI `0.9999999992163141`, 25.43 s |
+| Report downloads | Markdown / JSON / CSV buttons | **PASS** - 15,341 B / 94,917 B / 870 B with correct filenames and substantive content |
+| Input validation | Dataset date range, Configure date range | **PASS** - "End date must be strictly after start date." and "End date (2021-01-01) must be strictly after start date (2025-12-31)." |
+| Workbench | baseline -> generate -> execute -> report -> replay | **PASS** - baseline `evcfg_89d9be73e9ffeba4`; 6 alternatives accepted, 3 invalid 0.1-degree upsamples rejected; `inv_d661db6a2e67` COMPLETED, STABLE, RSI `0.9856018249215123`; replay `EXACT_REPLAY`, `max_abs_diff=0`, all parity flags true across 6 runs |
+| Replay guard | replay started while experiment non-terminal | **PASS** - `POST /replay/jobs` returned **400** for a QUEUED/RUNNING run; UI showed disabled "Awaiting Run Completion"; after completion it showed enabled "Verify Replay" |
+| Restart recovery | backend killed and restarted mid-run, page reloaded | **PASS** - URL state (`?tab=provenance&exp=...`) preserved, run completed, 15 artifact rows, replay re-enabled; no console/network failures after completion |
+
+Three defects were fixed during this gate:
+
+1. **P1 reproducibility hazard** - replaying a non-terminal experiment could
+   produce a false `NUMERICAL_MISMATCH` while artifacts were still being
+   written (observed max diff 2.8356 during `RUNNING`; the same experiment
+   later replayed `VERIFIED` at 0.0). Both synchronous and asynchronous replay
+   now reject non-terminal experiments at the service layer (HTTP 400), and
+   the Provenance button is disabled until the run is terminal. A deterministic
+   regression test was added.
+2. **P2 mobile overflow** - the stepper control row escaped the 390 px viewport
+   by 122 px on every page. The row now wraps below `xl`, the stage select is
+   width-constrained, and the reference pill is displayed only at `xl` and
+   above. Re-measured overflow: 0.
+3. **P3 blank chart placeholder** - the lazy Plotly fallback was an empty box
+   during the first ~15 s chunk load. It now displays "Loading chart runtime...".
+   Charts rendered correctly once loaded; no chart logic changed.
+
+The previously suspected Dataset Explorer "hang" was a sweep-timing artifact:
+the view needs 4.7 s cold, longer than the 2.2 s audit window.
 
 ---
 
@@ -318,6 +359,16 @@ by this work.
    scientific assertions.
 10. **No push / merge / PR.** Delivery is a local commit on
     `reconcile/local-improvements` only.
+11. **Live-UI evidence is scratch-only.** Screenshots and DOM/network captures
+    under `scratch/ui_audit/` are untracked and excluded from the release. The
+    in-app browser screenshot tool was unavailable (tab visibility), so
+    headless Playwright was used for captures; console, page-error and network
+    assertions came from the authenticated browser session.
+12. **Cold-start latency is disclosed.** On the dev server the first Dataset
+    Explorer load takes ~4.7 s (grid sample 4.1 s) and the first Plotly mount
+    ~15 s while the 4.66 MB chart chunk loads. A visible "Loading chart
+    runtime..." fallback now covers that interval. This is a performance
+    limitation, not a correctness defect.
 
 ---
 
@@ -339,10 +390,11 @@ by this work.
 | Item | Value |
 |---|---|
 | Branch | `reconcile/local-improvements` |
-| Base HEAD | `ff82311ff6a13daa4619fd03a6dc310fe0af5953` |
-| Release commit | `9185ecc3242888feb20fd0ee9dce9737fe0f7bd7` |
+| Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
+| Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
+| Documentation commit | follows the release commit on the same branch; recorded in `git log` |
 | Original checkout | `C:\Users\admin\Desktop\Mini-Project` — not modified |
-| Real database | unchanged (`687C280D…65E4089D`) |
+| Real database | unchanged (`687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`, 21,262,336 bytes) |
 | Push / merge / PR | none |
 
 ---

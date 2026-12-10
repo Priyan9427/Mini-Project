@@ -71,6 +71,9 @@ commands in the protocol document; they are not committed as data.
 | O10 Compose defaults | `docker-compose.yml`, `docker-compose.dev.yml`, `README.md` |
 | O11 capability map | `oceanx/oceanx_engine/representation/dimensions.py`, `oceanx/api/services/dataset_service.py` |
 | O12 catalogue auth/banner | `oceanx/api/routes/sources.py`, `frontend/src/views/MultisourceView.tsx` |
+| Replay terminal-state guard | `oceanx/api/services/orchestration_service.py`, `frontend/src/views/ProvenanceView.tsx` |
+| Mobile stepper overflow | `frontend/src/components/DemonstrationStepper.tsx` |
+| Lazy chart loading fallback | `frontend/src/components/PlotlyChart.tsx` |
 
 ## 5. Regression tests added or updated
 
@@ -85,6 +88,7 @@ commands in the protocol document; they are not committed as data.
 | `frontend/src/test/unsupported_status_rendering.test.tsx` | O6: UI distinguishes `UNSUPPORTED` |
 | `tests/api/test_phase4b_multisource.py` | O12: catalogue authentication |
 | `frontend/src/test/def036_multisource_history.test.tsx` | O12: banner/auth behaviour |
+| `tests/api/test_phase2_targeted_remediation.py` | Replay rejects non-terminal experiments (new deterministic guard test) |
 
 ## 6. Verification command ledger
 
@@ -103,6 +107,11 @@ Python unless noted. Exact outcomes are recorded in
   tests/security/test_production_hardening.py `
   tests/api/test_phase4b_multisource.py
 
+# replay / guard regressions
+& "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m pytest `
+  tests/api/test_phase2_progress_and_replay.py `
+  tests/api/test_phase2_targeted_remediation.py::test_replay_rejects_non_terminal_experiment
+
 # full backend (excludes opt-in real NOAA)
 & "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m pytest tests/ -m "not real_noaa"
 
@@ -112,7 +121,8 @@ Python unless noted. Exact outcomes are recorded in
 # frontend unit/component
 Set-Location frontend; npm run test
 
-# E2E (synthetic)
+# E2E (synthetic; OCEANX_PYTHON required when the repo-local .venv is absent)
+$env:OCEANX_PYTHON="C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe"
 npm run test:e2e
 
 # reproducibility
@@ -133,9 +143,10 @@ beyond the Bay of Bengal / 2021–2025 / OISST, and no Docker runtime claim.
 | Item | Value |
 |---|---|
 | Branch | `reconcile/local-improvements` |
-| Base HEAD before this work | `ff82311ff6a13daa4619fd03a6dc310fe0af5953` |
-| Release commit | `9185ecc3242888feb20fd0ee9dce9737fe0f7bd7` |
+| Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
+| Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
+| Documentation commit | follows the release commit on the same branch (recorded in `git log`) |
 | Original checkout | `C:\Users\admin\Desktop\Mini-Project` — not modified |
 | Push / merge / PR | **none** |
 | Secrets | none committed; `.env` git-ignored |
-| Real DB / artifacts | not modified; artifacts read-only |
+| Real DB / artifacts | not modified; artifacts read-only; DB SHA-256 `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` (21,262,336 B) |

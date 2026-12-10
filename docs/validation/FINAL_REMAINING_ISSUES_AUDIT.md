@@ -626,3 +626,47 @@ enough to satisfy the approved definition. No production threshold changed.
 Full command ledger and outcomes are in
 `docs/validation/OCEANX_MVP_VALIDATION_REPORT.md` §5 and
 `docs/validation/LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md`.
+
+---
+
+## 13. Prompt 4 live UI acceptance and remediation
+
+**Scope:** final-tree running application on `127.0.0.1:8000` (E1 copy,
+`scratch/acceptance_e1/oceanx_experiments.db`) and `127.0.0.1:5173`, using the
+read-only original artifact tree. The real database was never opened for
+writes. No scientific threshold, result, or governance statement was changed.
+
+### 13.1 Findings and disposition
+
+| ID | Finding | Severity | Disposition |
+|---|---|---|---|
+| UI-1 | Replay started while an experiment was still `RUNNING` produced a false `NUMERICAL_MISMATCH` (`rep_68e24d24161f`, max diff 2.8356); the same experiment replayed `VERIFIED` with 0.0 diff after completion (`rep_aede146be54d`) | P1 (reproducibility hazard) | **FIXED** - service rejects non-terminal experiments in both replay paths; Provenance control disabled with "Awaiting Run Completion"; deterministic regression test added |
+| UI-2 | Demonstration-stepper control row overflowed the 390 px mobile viewport by 122 px on every page (document width 512 px) | P2 | **FIXED** - controls wrap below `xl`, select width-constrained, reference pill `xl`-only; re-measured 390/390 px, 0 offenders |
+| UI-3 | Lazy Plotly boundary rendered an empty box during the first ~15 s chunk load | P3 | **FIXED** - visible "Loading chart runtime..." fallback; chart logic unchanged |
+| UI-4 | Dataset Explorer appeared to hang in the first sweep | Not a defect | **DISMISSED** - cold load is 4.7 s (`info` 178 ms, `coverage` 1,532 ms, `grid-sample` 4,113 ms), longer than the 2.2 s sweep window; 2 charts render correctly |
+| UI-5 | Default experiment selection is the latest run, which in the scratch DB is an unrelated failed test artifact | Not a defect | **ACCEPTED** product behaviour; the dashboard CTA creates a fresh, valid run |
+
+### 13.2 Verification evidence
+
+All live checks were run with `key-tenant-alpha` against the E1 copy; scratch
+captures are in `scratch/ui_audit/` and are intentionally untracked.
+
+| Check | Result |
+|---|---|
+| 14-section desktop/mobile sweep | **PASS** - 0 console errors, 0 page errors, 0 HTTP >= 400 |
+| Dashboard synthetic launch | **PASS** - `5f7de959-3206-4268-9cbf-583059ea0d42` COMPLETED/STABLE, RSI `0.9999999992163141`, 25.43 s |
+| Report downloads | **PASS** - Markdown 15,341 B, JSON 94,917 B, CSV 870 B |
+| Dataset and Configure validation | **PASS** - both date-range errors displayed as specified |
+| Replay guard live check | **PASS** - HTTP 400 for a QUEUED/RUNNING run; UI disabled then re-enabled after completion |
+| Backend restart recovery | **PASS** - URL state preserved, run completed, 15 artifact rows, no post-completion console/network failures |
+| Workbench end-to-end | **PASS** - `inv_d661db6a2e67` COMPLETED/STABLE, RSI `0.9856018249215123`; replay `EXACT_REPLAY`, `max_abs_diff=0`, all six runs parity true |
+| Docker Compose runtime | **BLOCKED** - Docker unavailable on this host; static hardening evidence only |
+| In-app browser screenshots | **BLOCKED** - tab visibility limitation; headless Playwright used instead |
+| Full backend suite rerun after the guard change | **NOT RUN** - the change is confined to two replay entry points; the replay files and the new regression test were run (**5 passed**), and the full suite passed on the prior tree |
+
+### 13.3 Release state
+
+- Implementation commit: `276524479bac1486333535dc2cc3623aefd2cf87`
+- Documentation commit: follows on the same branch.
+- Real DB SHA-256 unchanged: `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`.
+- Branch `reconcile/local-improvements`; no push, merge, PR, reset, or history rewrite.

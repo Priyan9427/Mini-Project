@@ -204,24 +204,26 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
             <h3 className="text-xs font-mono text-slate-400 uppercase">
               Conventional Single-Run Workflow vs. OceanX Platform
             </h3>
-            <table className="w-full text-left text-xs">
-              <thead className="text-[10px] font-mono text-slate-400 uppercase border-b border-slate-800">
-                <tr>
-                  <th className="py-1.5 px-2">Dimension</th>
-                  <th className="py-1.5 px-2">Conventional Single-Run</th>
-                  <th className="py-1.5 px-2">OceanX Stability Platform</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                {data.workflow_comparison.map((row, idx) => (
-                  <tr key={idx}>
-                    <td className="py-2 px-2 font-semibold text-white">{row.capability}</td>
-                    <td className="py-2 px-2 text-slate-400">{row.conventional_single_run}</td>
-                    <td className="py-2 px-2 text-cyan-200">{row.oceanx_platform}</td>
+            <div className="overflow-x-auto max-w-full">
+              <table className="w-full text-left text-xs">
+                <thead className="text-[10px] font-mono text-slate-400 uppercase border-b border-slate-800">
+                  <tr>
+                    <th className="py-1.5 px-2">Dimension</th>
+                    <th className="py-1.5 px-2">Conventional Single-Run</th>
+                    <th className="py-1.5 px-2">OceanX Stability Platform</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  {data.workflow_comparison.map((row, idx) => (
+                    <tr key={idx}>
+                      <td className="py-2 px-2 font-semibold text-white">{row.capability}</td>
+                      <td className="py-2 px-2 text-slate-400">{row.conventional_single_run}</td>
+                      <td className="py-2 px-2 text-cyan-200">{row.oceanx_platform}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
       </div>

@@ -886,6 +886,170 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     expect(screen.getByTestId('monitor-polling-state')).toHaveTextContent(/Terminal state — polling stopped/i);
   });
 
+  it('ExecutionMonitorView constrains the run selector so long experiment names cannot overflow narrow viewports', async () => {
+    vi.spyOn(api, 'getExperimentStatus').mockResolvedValue({
+      experiment_id: 'exp-mobile-1',
+      status: 'RUNNING',
+      is_terminal: false,
+      events_count: 1,
+      completed_representations: 0,
+      total_representations: 5,
+      completed_comparisons: 0,
+      total_comparisons: 4,
+      current_stage: 'BASELINE_ANALYSIS',
+      started_at_utc: '2026-01-01T00:00:00Z',
+      last_updated_utc: '2026-01-01T00:00:05Z',
+      elapsed_seconds: 5,
+    });
+    vi.spyOn(api, 'getExperimentEvents').mockResolvedValue([]);
+
+    renderWithQuery(
+      <ExecutionMonitorView
+        experimentId="exp-mobile-1"
+        recentExperiments={[
+          {
+            experiment_id: 'exp-mobile-1',
+            name: 'A very long experiment name that would otherwise force horizontal overflow',
+            status: 'RUNNING',
+            is_full_success: false,
+            is_partial_scientific_failure: false,
+            created_at_utc: '2026-01-01T00:00:00Z',
+            manifest_hash: 'hash-mobile-1',
+            global_seed: 42,
+          },
+          {
+            experiment_id: 'exp-mobile-2',
+            name: 'Another long experiment name for the selector',
+            status: 'COMPLETED',
+            is_full_success: true,
+            is_partial_scientific_failure: false,
+            created_at_utc: '2026-01-01T00:00:00Z',
+            manifest_hash: 'hash-mobile-2',
+            global_seed: 42,
+          },
+        ]}
+        onSelectExperiment={() => {}}
+        onNavigateToStability={() => {}}
+      />
+    );
+
+    const runnerSelect = await screen.findByRole('combobox', { name: /select monitored experiment/i });
+    expect(runnerSelect.className).toContain('min-w-0');
+    expect(runnerSelect.className).toContain('max-w-full');
+  });
+
+  it('ReportsView constrains the report selector so long experiment names cannot overflow narrow viewports', async () => {
+    vi.spyOn(api, 'getExperimentReportPreview').mockResolvedValue({
+      experiment_id: 'exp-report-mobile',
+      experiment_name: 'A very long report experiment name',
+      execution_mode: 'synthetic',
+      generated_at_utc: '2026-01-01T00:00:00Z',
+      markdown: '# Report',
+      json_report: {},
+    });
+
+    renderWithQuery(
+      <ReportsView
+        experimentId="exp-report-mobile"
+        recentExperiments={[
+          {
+            experiment_id: 'exp-report-mobile',
+            name: 'A very long report experiment name that would otherwise force horizontal overflow',
+            status: 'COMPLETED',
+            is_full_success: true,
+            is_partial_scientific_failure: false,
+            created_at_utc: '2026-01-01T00:00:00Z',
+            manifest_hash: 'hash-report-mobile-1',
+            global_seed: 42,
+          },
+          {
+            experiment_id: 'exp-report-mobile-2',
+            name: 'Another long report experiment name for the selector',
+            status: 'COMPLETED',
+            is_full_success: true,
+            is_partial_scientific_failure: false,
+            created_at_utc: '2026-01-01T00:00:00Z',
+            manifest_hash: 'hash-report-mobile-2',
+            global_seed: 42,
+          },
+        ]}
+        onSelectExperiment={() => {}}
+      />
+    );
+
+    const reportSelect = await screen.findByRole('combobox', { name: /select report experiment/i });
+    expect(reportSelect.className).toContain('min-w-0');
+    expect(reportSelect.className).toContain('max-w-full');
+    await waitFor(() => expect(screen.getByTestId('report-evidence-banner')).toBeInTheDocument());
+  });
+
+  it('InterpretationView and ProvenanceView constrain their experiment selectors on narrow viewports', async () => {
+    const longExperiments = [
+      {
+        experiment_id: 'exp-long-1',
+        name: 'A very long experiment name that would otherwise force horizontal overflow',
+        status: 'COMPLETED',
+        is_full_success: true,
+        is_partial_scientific_failure: false,
+        created_at_utc: '2026-01-01T00:00:00Z',
+        manifest_hash: 'hash-long-1',
+        global_seed: 42,
+      },
+      {
+        experiment_id: 'exp-long-2',
+        name: 'Another long experiment name for the selector',
+        status: 'COMPLETED',
+        is_full_success: true,
+        is_partial_scientific_failure: false,
+        created_at_utc: '2026-01-01T00:00:00Z',
+        manifest_hash: 'hash-long-2',
+        global_seed: 42,
+      },
+    ];
+
+    vi.spyOn(api, 'getExperimentReportPreview').mockResolvedValue({
+      experiment_id: 'exp-long-1',
+      experiment_name: 'A very long experiment name',
+      execution_mode: 'synthetic',
+      generated_at_utc: '2026-01-01T00:00:00Z',
+      markdown: '# Report',
+      json_report: {},
+    });
+    const interp = renderWithQuery(
+      <InterpretationView
+        experimentId="exp-long-1"
+        recentExperiments={longExperiments}
+        onSelectExperiment={() => {}}
+        onNavigate={() => {}}
+      />
+    );
+    const interpSelect = await screen.findByRole('combobox', { name: /select interpretation experiment/i });
+    expect(interpSelect.className).toContain('min-w-0');
+    expect(interpSelect.className).toContain('max-w-full');
+    interp.unmount();
+
+    vi.spyOn(api, 'getProvenance').mockResolvedValue({
+      experiment_id: 'exp-long-1',
+      canonical_sha256: 'd'.repeat(64),
+      source_provenance: {},
+      transformation_provenance: {},
+      analysis_provenance: {},
+      software_provenance: {},
+    });
+    vi.spyOn(api, 'listArtifacts').mockResolvedValue([]);
+    vi.spyOn(api, 'listReplayJobs').mockResolvedValue([]);
+    renderWithQuery(
+      <ProvenanceView
+        experimentId="exp-long-1"
+        recentExperiments={longExperiments}
+        onSelectExperiment={() => {}}
+      />
+    );
+    const provSelect = await screen.findByRole('combobox', { name: /select provenance experiment/i });
+    expect(provSelect.className).toContain('min-w-0');
+    expect(provSelect.className).toContain('max-w-full');
+  });
+
   it('Phase 2 Part 6: ProvenanceView reconnects via listReplayJobs, handles transient poll errors, supports Cancel, and shows cleanup_pending', async () => {
     vi.spyOn(api, 'getProvenance').mockResolvedValue({
       experiment_id: 'exp-p-2',

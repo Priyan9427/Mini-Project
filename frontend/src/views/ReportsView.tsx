@@ -141,12 +141,13 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {recentExperiments.length > 1 && (
             <select
               value={experimentId}
               onChange={(e) => onSelectExperiment(e.target.value)}
-              className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
+              aria-label="Select report experiment"
+              className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
             >
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>{exp.name}</option>
@@ -158,7 +159,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             type="button"
             onClick={() => handleDownload('markdown')}
             disabled={downloadBusy === 'markdown'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download Markdown</span>
@@ -167,7 +168,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             type="button"
             onClick={() => handleDownload('json')}
             disabled={downloadBusy === 'json'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download JSON</span>
@@ -176,7 +177,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             type="button"
             onClick={() => handleDownload('csv')}
             disabled={downloadBusy === 'csv'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>
@@ -222,7 +223,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </div>
 
           {/* Preview Format Switcher */}
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-mono">
               {(['structured', 'markdown', 'json'] as const).map((fmt) => (
                 <button
@@ -241,7 +242,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
+              className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Copied Markdown' : 'Copy Markdown'}</span>

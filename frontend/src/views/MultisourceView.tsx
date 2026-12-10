@@ -441,7 +441,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
       {/* 3. Spatial Coverage Overlay + Vertical Depth Profile */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-white flex items-center gap-2">
               <MapPin className="w-4 h-4 text-cyan-400" />
               <span>Geographic Sensor &amp; Grid Overlay</span>
@@ -450,7 +450,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
               aria-label="Select overlay dataset"
               value={activeId}
               onChange={(e) => setSelectedDatasetId(e.target.value)}
-              className="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 max-w-[260px]"
+              className="min-w-0 max-w-full px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200"
             >
               {datasets.map((d) => (
                 <option key={d.source_dataset_id} value={d.source_dataset_id}>

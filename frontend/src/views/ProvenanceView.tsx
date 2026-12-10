@@ -284,14 +284,15 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {recentExperiments.length > 1 && (
             <select
               value={experimentId}
               onChange={(e) => {
                 onSelectExperiment(e.target.value);
               }}
-              className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"
+              aria-label="Select provenance experiment"
+              className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"
             >
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>
@@ -305,7 +306,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
             type="button"
             onClick={() => handleExportDownload('json')}
             disabled={downloadBusy === 'export-json'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export JSON</span>
@@ -315,7 +316,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
             type="button"
             onClick={() => handleExportDownload('csv')}
             disabled={downloadBusy === 'export-csv'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
@@ -325,7 +326,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
             type="button"
             onClick={() => handleExportDownload('markdown')}
             disabled={downloadBusy === 'export-markdown'}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <FileText className="w-3.5 h-3.5" />
             <span>Export Markdown</span>
@@ -341,7 +342,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
                 ? 'Replay verification requires a terminal experiment so persisted artifacts are complete.'
                 : 'Re-execute the experiment in an isolated worker and verify numerical parity.'
             }
-            className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white font-semibold transition shadow-sm disabled:opacity-50"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white font-semibold transition shadow-sm disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>

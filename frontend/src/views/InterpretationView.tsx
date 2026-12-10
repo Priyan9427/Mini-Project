@@ -217,12 +217,13 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {recentExperiments.length > 1 && (
             <select
               value={experimentId}
               onChange={(e) => onSelectExperiment(e.target.value)}
-              className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
+              aria-label="Select interpretation experiment"
+              className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
             >
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>
@@ -235,7 +236,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('reports')}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white transition"
+            className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white transition"
           >
             <span>View Publication Report</span>
             <ArrowRight className="w-3.5 h-3.5" />

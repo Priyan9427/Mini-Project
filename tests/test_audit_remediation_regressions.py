@@ -280,6 +280,8 @@ def test_scientific_edge_guards_and_sign_aware_text():
         covariance=0.0,
         correlation=0.0,
         independent_se_diff=0.005,
+        se_baseline=0.005,
+        se_alternative=0.005,
         paired_ci_90_lower=0.06,
         paired_ci_90_upper=0.08,
         paired_ci_95_lower=0.06,

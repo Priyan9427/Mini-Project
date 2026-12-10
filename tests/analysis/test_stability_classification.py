@@ -45,6 +45,8 @@ def make_paired(
         covariance=0.0001,
         correlation=0.90,
         independent_se_diff=se * 1.5,
+        se_baseline=se,
+        se_alternative=se,
         paired_ci_90_lower=delta - 1.64485 * se,
         paired_ci_90_upper=delta + 1.64485 * se,
         paired_ci_95_lower=delta - 1.95996 * se,

@@ -187,7 +187,10 @@ class SyntheticBenchmarkSuite:
         t = (times - times[0]).total_seconds() / (365.25 * 86400.0)
 
         rng = np.random.default_rng(self.random_seed + 4)
-        noise = rng.normal(0, 0.05, size=N)
+        # O5 requires both trend estimates to exceed max(noise_floor, 1.96*SE).
+        # Keep the synthetic noise low enough that the ground-truth sign reversal
+        # is statistically established (the shared noise cancels in Delta).
+        noise = rng.normal(0, 0.02, size=N)
 
         # Baseline: +0.035 °C/yr; Alternative: -0.020 °C/yr
         y_base = 28.0 + 0.035 * t + noise

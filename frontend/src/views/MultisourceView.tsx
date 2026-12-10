@@ -269,7 +269,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
       {!isAuthenticated && (
         <div className="rounded-lg border border-amber-700/60 bg-amber-950/30 px-4 py-3 text-xs text-amber-200 flex items-center justify-between gap-3">
           <span>
-            Public multisource catalog and NOAA spatial overlay are visible. Sign in with your tenant API key to inspect ingested ARGO/RAMA datasets, ingest live feeds, or run compatibility diagnostics.
+            Source catalogue and NOAA spatial overlay require tenant authentication. Sign in with your tenant API key to inspect the catalogue, ingested ARGO/RAMA datasets, ingest live feeds, or run compatibility diagnostics.
           </span>
           {onRequestAuth && (
             <button

@@ -57,7 +57,11 @@ def test_scenario_02_trend_sign_reversal():
     """Scenario 2: Trend sign reversal (+0.030 °C/yr to -0.020 °C/yr)."""
     times = pd.date_range("2021-01-01", periods=365, freq="D")
     t = (times - times[0]).total_seconds() / (365.25 * 86400.0)
-    noise = np.random.default_rng(2).normal(0, 0.1, 365)
+    # O5 requires each trend to be distinguishable from zero under its own
+    # uncertainty (|beta| >= max(noise_floor, 1.96*SE)). Low noise keeps this
+    # synthetic reversal statistically established instead of accidentally
+    # sub-threshold on one side.
+    noise = np.random.default_rng(2).normal(0, 0.02, 365)
 
     y_A = 28.0 + 0.030 * t + 0.5 * np.cos(2 * np.pi * t) + noise
     y_B = 28.0 - 0.020 * t + 0.5 * np.cos(2 * np.pi * t) + noise

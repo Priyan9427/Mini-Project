@@ -316,11 +316,20 @@ def test_api_phase3_capabilities_and_validation(tmp_path: Path, monkeypatch):
     with TestClient(app) as client:
         cap_resp = client.get("/api/v1/representations/capabilities", headers=headers)
         assert cap_resp.status_code == 200
-        dims = cap_resp.json()["dimensions"]
+        payload = cap_resp.json()
+        dims = payload["dimensions"]
         assert dims["spatial_resolution"]["status"] == "SUPPORTED"
         assert dims["temporal_resolution"]["status"] == "SUPPORTED"
         assert dims["sampling_density"]["status"] == "SUPPORTED"
         assert dims["in_situ_argo"]["status"] == "UNSUPPORTED"
+        # Canonical engine map is serialized verbatim and cannot drift.
+        assert payload["canonical_dimensions"]["spatial_subdomain"] == "IMPLEMENTED_AND_EXECUTABLE"
+        assert payload["canonical_dimensions"]["temporal_window"] == "PARTIALLY_IMPLEMENTED"
+        assert payload["canonical_dimensions"]["depth_regime"] == "UNSUPPORTED"
+        assert payload["canonical_dimensions"]["source_composition"] == "SCHEMA_ONLY"
+        assert dims["source_composition"]["execution_capability"] == "SCHEMA_ONLY"
+        # O3: nested subdomains are executable in controlled investigations too.
+        assert dims["spatial_subdomain"]["path_scope"] == "experiment_and_controlled_investigation"
 
         pres_resp = client.get("/api/v1/representations?include_sampling_presets=true", headers=headers)
         assert pres_resp.status_code == 200

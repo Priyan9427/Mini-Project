@@ -9,10 +9,23 @@ Covers:
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
+import yaml
 
 from oceanx.api.main import _validate_production_configuration, create_app
 from oceanx.api.security import auth as auth_sec
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _compose_service_environment(filename: str) -> dict[str, str]:
+    payload = yaml.safe_load((ROOT / filename).read_text(encoding="utf-8"))
+    raw = payload["services"]["oceanx"]["environment"]
+    if isinstance(raw, list):
+        return dict(item.split("=", 1) for item in raw)
+    return {str(k): str(v).lower() if isinstance(v, bool) else str(v) for k, v in raw.items()}
 
 
 @pytest.fixture(autouse=True)
@@ -65,6 +78,20 @@ def test_production_rejects_development_mode(monkeypatch):
 
     with pytest.raises(RuntimeError, match="OCEANX_DEV_MODE is enabled"):
         _validate_production_configuration()
+
+
+def test_compose_default_is_production_safe_even_with_a_development_dotenv():
+    base = _compose_service_environment("docker-compose.yml")
+    assert base["OCEANX_ENV"] == "production"
+    assert base["OCEANX_DEV_MODE"] in {"0", "false"}
+    assert base["OCEANX_DB_MIGRATION_POLICY"] == "manual"
+
+
+def test_development_container_mode_requires_the_explicit_override_file():
+    dev = _compose_service_environment("docker-compose.dev.yml")
+    assert dev["OCEANX_ENV"] == "development"
+    assert dev["OCEANX_DEV_MODE"] in {"1", "true"}
+    assert dev["OCEANX_DB_MIGRATION_POLICY"] == "auto"
 
 
 def test_production_configuration_passes_with_safe_values(monkeypatch):

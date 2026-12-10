@@ -73,7 +73,14 @@ def build_controlled_investigation_report(
             "tested_configurations_count": profile.tested_configurations_count,
             "valid_comparisons_count": profile.valid_comparisons_count,
             "inconclusive_count": profile.inconclusive_count,
+            "unsupported_count": profile.unsupported_count,
             "failed_or_ineligible_count": profile.failed_or_ineligible_count,
+            "nested_subdomain_comparisons_count": sum(
+                1
+                for c in profile.supporting_comparisons
+                if c.spatial_support_relationship == "NESTED_SUBDOMAIN"
+            ),
+            "spatial_support_qualifications": profile.spatial_support_qualifications,
             "comparisons": [c.model_dump() for c in profile.supporting_comparisons],
         },
         # 8. Instability attribution
@@ -158,6 +165,9 @@ def build_controlled_investigation_report(
             "## 7. Stability Classification & Flips",
             f"- **Overall Finding Status**: `{profile.overall_finding_status}`",
             f"- **RSI Option A**: `{structured['7_stability_classification']['rsi_score']}`",
+            f"- **UNSUPPORTED Comparisons (excluded from evidence)**: `{profile.unsupported_count}`",
+            f"- **Nested-Subdomain Comparisons (different geographic estimand)**: "
+            f"`{structured['7_stability_classification']['nested_subdomain_comparisons_count']}`",
             "",
             "## 8. Instability Attribution (Non-Causal Association)",
             f"- **Mode**: `{profile.attribution.attribution_mode}`",

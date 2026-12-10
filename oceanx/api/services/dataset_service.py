@@ -42,9 +42,73 @@ from oceanx.oceanx_engine.config.settings import (
 )
 from oceanx.oceanx_engine.preprocessing.masks import load_official_noaa_land_sea_mask
 from oceanx.oceanx_engine.representation.builder import FROZEN_REPRESENTATIONS
+from oceanx.oceanx_engine.representation.dimensions import (
+    DIMENSION_CAPABILITIES,
+    DimensionExecutionCapability,
+    RepresentationDimension,
+    capability_report,
+)
 from oceanx.oceanx_engine.representation.spherical import compute_exact_grid_cell_areas
 
 logger = logging.getLogger(__name__)
+
+#: API presentation labels for the canonical execution-capability vocabulary.
+#: Derived from ``DIMENSION_CAPABILITIES``; never hardcode a capability here.
+_CAPABILITY_TO_API_STATUS: Dict[DimensionExecutionCapability, str] = {
+    DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE: "SUPPORTED",
+    DimensionExecutionCapability.PARTIALLY_IMPLEMENTED: "PARTIAL",
+    DimensionExecutionCapability.SCHEMA_ONLY: "SCHEMA_ONLY",
+    DimensionExecutionCapability.UNSUPPORTED: "UNSUPPORTED",
+}
+
+#: Honest per-dimension detail for canonical dimensions the legacy map omitted.
+_ADDITIONAL_DIMENSION_DESCRIPTIONS: Dict[RepresentationDimension, Dict[str, str]] = {
+    RepresentationDimension.SPATIAL_SUBDOMAIN: {
+        "path_scope": "experiment_and_controlled_investigation",
+        "notes": (
+            "Explicit one-factor nested subdomain with a distinct representation ID; the "
+            "evidence validator emits a restricted-support warning rather than a resolution change."
+        ),
+        "limitations": (
+            "A nested subdomain estimates an area-weighted regional mean over restricted support. "
+            "It is eligible for controlled-investigation comparison only with an explicit "
+            "dimension_role='spatial_subdomain'; results are qualified as a different geographic "
+            "estimand (geographic sensitivity), never same-estimand stability, and incompatible "
+            "support is rejected."
+        ),
+    },
+    RepresentationDimension.TEMPORAL_WINDOW: {
+        "path_scope": "controlled_investigation",
+        "notes": (
+            "Seasonal and temporal-window subsets execute inside controlled investigations."
+        ),
+        "limitations": (
+            "Registered-experiment runs fail closed for temporal windows/seasons with a pointer "
+            "to controlled investigations; the dimension is only partially implemented."
+        ),
+    },
+    RepresentationDimension.DEPTH_REGIME: {
+        "path_scope": "source_inspection",
+        "notes": (
+            "Genuine vertical binning and depth slices are available via /api/v1/sources."
+        ),
+        "limitations": (
+            "Cross-depth TOST equivalence inference is unsupported against the ~0.2 m "
+            "surface-only NOAA OISST product."
+        ),
+    },
+    RepresentationDimension.SOURCE_COMPOSITION: {
+        "path_scope": "none",
+        "notes": (
+            "Source composition and leave-one-source-out exist in the schema only; no "
+            "production path materializes composition changes."
+        ),
+        "limitations": (
+            "SCHEMA_ONLY: composition changes are NOT_COMPARABLE and must not be advertised "
+            "as an executable dimension."
+        ),
+    },
+}
 
 _COVERAGE_CACHE_SCHEMA_VERSION = "cov-cache-v1"
 _COVERAGE_LOCKS_GUARD = threading.Lock()
@@ -722,39 +786,59 @@ class DatasetService:
         return RepresentationsListResponse(representations=reps)
 
     def get_representation_capabilities(self) -> Dict[str, Any]:
-        """Return explicit support status across all Phase 3 and deferred dimensions."""
+        """Return explicit support status across all canonical representation dimensions.
+
+        ``canonical_dimensions`` is serialized verbatim from
+        ``representation.dimensions.capability_report()``, the engine's single
+        source of truth. The ``dimensions`` block keeps the legacy keys clients
+        already read and annotates each canonical dimension with the same
+        execution capability, so the two can never disagree.
+        """
+        canonical = capability_report()
+        dimensions: Dict[str, Dict[str, Any]] = {
+            "temporal_resolution": {
+                "status": "SUPPORTED",
+                "baseline": "daily",
+                "alternatives": ["weekly", "monthly"],
+                "notes": "Selectable weekly (W-MON) and monthly (MS) temporal aggregations with contributing observation counts.",
+            },
+            "spatial_resolution": {
+                "status": "SUPPORTED",
+                "baseline": 0.25,
+                "alternatives": [0.50, 1.00],
+                "notes": "Exact spherical quadrangle area-weighted coarsening (0.50 deg requires 0.25 deg cells % 2 == 0; 1.00 deg requires % 4 == 0).",
+            },
+            "sampling_density": {
+                "status": "SUPPORTED",
+                "baseline": 1.0,
+                "presets": [0.75, 0.50, 0.25],
+                "strategies": ["stratified_observation", "spatial_pixel", "temporal_random"],
+                "notes": "Deterministic seeded non-imputing observation retention; same-cadence PMBB on common daily support, Method B strictly disallowed.",
+            },
+            "multi_sensor_satellite": {"status": "UNSUPPORTED", "notes": "Out of scope for NOAA OISST AVHRR-only dataset."},
+            "in_situ_argo": {
+                "status": "UNSUPPORTED",
+                "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion & compatibility active via /api/v1/sources.",
+            },
+            "depth_representation": {
+                "status": "UNSUPPORTED",
+                "notes": "Cross-depth statistical TOST equivalence inference UNSUPPORTED against ~0.2m NOAA SST; genuine vertical binning & depth slices active via /api/v1/sources.",
+            },
+        }
+        for dimension, capability in DIMENSION_CAPABILITIES.items():
+            entry = dimensions.get(dimension.value)
+            if entry is None:
+                entry = {
+                    "status": _CAPABILITY_TO_API_STATUS[capability],
+                    **_ADDITIONAL_DIMENSION_DESCRIPTIONS[dimension],
+                }
+                dimensions[dimension.value] = entry
+            entry["execution_capability"] = capability.value
+
         return {
             "baseline": {"temporal_resolution": "daily", "spatial_resolution": 0.25, "sampling_density": 1.0, "status": "SUPPORTED"},
-            "dimensions": {
-                "temporal_resolution": {
-                    "status": "SUPPORTED",
-                    "baseline": "daily",
-                    "alternatives": ["weekly", "monthly"],
-                    "notes": "Selectable weekly (W-MON) and monthly (MS) temporal aggregations with contributing observation counts.",
-                },
-                "spatial_resolution": {
-                    "status": "SUPPORTED",
-                    "baseline": 0.25,
-                    "alternatives": [0.50, 1.00],
-                    "notes": "Exact spherical quadrangle area-weighted coarsening (0.50 deg requires 0.25 deg cells % 2 == 0; 1.00 deg requires % 4 == 0).",
-                },
-                "sampling_density": {
-                    "status": "SUPPORTED",
-                    "baseline": 1.0,
-                    "presets": [0.75, 0.50, 0.25],
-                    "strategies": ["stratified_observation", "spatial_pixel", "temporal_random"],
-                    "notes": "Deterministic seeded non-imputing observation retention; same-cadence PMBB on common daily support, Method B strictly disallowed.",
-                },
-                "multi_sensor_satellite": {"status": "UNSUPPORTED", "notes": "Out of scope for NOAA OISST AVHRR-only dataset."},
-                "in_situ_argo": {
-                    "status": "UNSUPPORTED",
-                    "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion & compatibility active via /api/v1/sources.",
-                },
-                "depth_representation": {
-                    "status": "UNSUPPORTED",
-                    "notes": "Cross-depth statistical TOST equivalence inference UNSUPPORTED against ~0.2m NOAA SST; genuine vertical binning & depth slices active via /api/v1/sources.",
-                },
-            },
+            "canonical_dimensions": canonical,
+            "dimensions": dimensions,
             "multisource_capabilities": {
                 "argo_ingestion": "SUPPORTED",
                 "rama_boboa_ingestion": "SUPPORTED",

@@ -43,6 +43,8 @@ def create_mock_paired_result(
         covariance=0.0001,
         correlation=0.90,
         independent_se_diff=se * 1.5,
+        se_baseline=se,
+        se_alternative=se,
         paired_ci_90_lower=ci_90[0],
         paired_ci_90_upper=ci_90[1],
         paired_ci_95_lower=ci_95[0],

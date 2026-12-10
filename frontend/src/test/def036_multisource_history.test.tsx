@@ -232,8 +232,8 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
     );
 
     // Catalog and grid queries must not fire when unauthenticated — no 401s from auto-mounted requests.
-    await waitFor(() => expect(screen.getByText(/Public multisource catalog and NOAA spatial overlay are visible/i)).toBeInTheDocument());
-    expect(screen.getByText(/Sign in with your tenant API key to inspect ingested ARGO\/RAMA datasets/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText(/Source catalogue and NOAA spatial overlay require tenant authentication/i)).toBeInTheDocument());
+    expect(screen.getByText(/Sign in with your tenant API key to inspect the catalogue/i)).toBeInTheDocument();
     expect(requestedUrls).not.toContain('/sources/catalog');
     expect(requestedUrls).not.toContain('/dataset/grid-sample');
     expect(requestedUrls).not.toContain('/sources/datasets');

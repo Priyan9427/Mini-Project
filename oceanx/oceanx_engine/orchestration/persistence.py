@@ -321,7 +321,7 @@ class ExperimentDatabase:
     Transactional SQLite persistence layer with Write-Ahead Logging (WAL) enabled.
     """
 
-    SCHEMA_VERSION = 6
+    SCHEMA_VERSION = 7
 
     def __init__(
         self,
@@ -1044,6 +1044,14 @@ class ExperimentDatabase:
                     (now_utc,),
                 )
 
+            if current_version < 7:
+                self._apply_schema_v7(cursor)
+                now_utc = datetime.now(timezone.utc).isoformat()
+                cursor.execute(
+                    "INSERT INTO schema_version (version, applied_at_utc) VALUES (7, ?);",
+                    (now_utc,),
+                )
+
             if current_version < self.SCHEMA_VERSION:
                 # Verify inside the transaction: version rows must never commit ahead
                 # of the schema objects they claim to describe.
@@ -1133,6 +1141,57 @@ class ExperimentDatabase:
         """)
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_ctrl_runs_inv ON controlled_investigation_runs (tenant_id, investigation_id, started_at_utc ASC);"
+        )
+
+    def _apply_schema_v7(self, cursor: sqlite3.Cursor) -> None:
+        """Apply schema version 7: tenant-scoped transformation record identity.
+
+        ``transformation_id`` is content-addressed, so two tenants generating
+        identical transformations derive the same ID. The v5 table keyed on that
+        ID alone, which made the second tenant's insert a silent no-op. The
+        record is therefore re-keyed on ``(tenant_id, transformation_id)``; the
+        public ID keeps its content-addressed meaning and whatever a caller
+        already stored is preserved verbatim.
+        """
+        cursor.execute("""
+            CREATE TABLE transformation_records_v7 (
+                transformation_id TEXT NOT NULL,
+                tenant_id TEXT NOT NULL,
+                parent_config_id TEXT NOT NULL,
+                parent_config_hash TEXT NOT NULL,
+                output_config_id TEXT NOT NULL,
+                output_config_hash TEXT NOT NULL,
+                dimension TEXT NOT NULL,
+                transformation_version TEXT NOT NULL,
+                validation_outcome TEXT NOT NULL,
+                deterministic_seed INTEGER,
+                canonical_sha256 TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                created_at_utc TEXT NOT NULL,
+                PRIMARY KEY (tenant_id, transformation_id)
+            );
+        """)
+        cursor.execute("""
+            INSERT INTO transformation_records_v7 (
+                transformation_id, tenant_id, parent_config_id, parent_config_hash,
+                output_config_id, output_config_hash, dimension, transformation_version,
+                validation_outcome, deterministic_seed, canonical_sha256,
+                record_json, created_at_utc
+            )
+            SELECT
+                transformation_id, tenant_id, parent_config_id, parent_config_hash,
+                output_config_id, output_config_hash, dimension, transformation_version,
+                validation_outcome, deterministic_seed, canonical_sha256,
+                record_json, created_at_utc
+            FROM transformation_records;
+        """)
+        cursor.execute("DROP TABLE transformation_records;")
+        cursor.execute("ALTER TABLE transformation_records_v7 RENAME TO transformation_records;")
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_trans_tenant_parent ON transformation_records (tenant_id, parent_config_id, created_at_utc DESC);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_trans_tenant_dim ON transformation_records (tenant_id, dimension, created_at_utc DESC);"
         )
 
     def _apply_schema_v4(self, cursor: sqlite3.Cursor) -> None:
@@ -3661,7 +3720,7 @@ class ExperimentDatabase:
                     validation_outcome, deterministic_seed, canonical_sha256,
                     record_json, created_at_utc
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(transformation_id) DO NOTHING;
+                ON CONFLICT(tenant_id, transformation_id) DO NOTHING;
                 """,
                 (
                     safe_tx_id,

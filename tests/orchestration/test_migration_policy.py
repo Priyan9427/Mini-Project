@@ -155,8 +155,8 @@ def test_explicit_migration_upgrades_disposable_database(tmp_path):
 
     assert report["migrated"] is True
     assert report["source_schema_version"] == 3
-    assert report["target_schema_version"] == 6
-    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6]
+    assert report["target_schema_version"] == 7
+    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6, 7]
     assert _experiment_ids(db_path) == ["exp-policy-1"]
     assert report["pre_validation"]["integrity_check"] == "ok"
     assert report["post_validation"]["integrity_check"] == "ok"
@@ -168,7 +168,7 @@ def test_explicit_migration_upgrades_disposable_database(tmp_path):
     metadata = json.loads(Path(backup["metadata_path"]).read_text(encoding="utf-8"))
     assert metadata["sha256"] == backup["sha256"]
     assert metadata["source_schema_version"] == 3
-    assert metadata["target_schema_version"] == 6
+    assert metadata["target_schema_version"] == 7
 
 
 def test_explicit_migration_dry_run_does_not_modify(tmp_path):
@@ -205,8 +205,8 @@ def test_explicit_migration_reports_already_current(tmp_path):
     ).migrate_explicit()
 
     assert report["migrated"] is False
-    assert report["source_schema_version"] == 6
-    assert report["target_schema_version"] == 6
+    assert report["source_schema_version"] == 7
+    assert report["target_schema_version"] == 7
     assert report["backup"] is None
 
 
@@ -284,7 +284,7 @@ def test_cli_migrates_and_reports_json(tmp_path, capsys):
     assert payload["ok"] is True
     assert payload["migrated"] is True
     assert payload["source_schema_version"] == 3
-    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6]
+    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6, 7]
 
 
 def test_cli_dry_run_reports_without_modifying(tmp_path, capsys):

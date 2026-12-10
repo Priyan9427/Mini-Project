@@ -34,6 +34,7 @@ const LEVEL_STYLES: Record<string, string> = {
   MEDIUM: 'border-amber-600/60 bg-amber-950/30 text-amber-300',
   LOW: 'border-rose-600/60 bg-rose-950/30 text-rose-300',
   INCONCLUSIVE: 'border-purple-600/60 bg-purple-950/30 text-purple-300',
+  UNSUPPORTED: 'border-orange-600/60 bg-orange-950/30 text-orange-300',
   NOT_ASSESSED: 'border-slate-700 bg-slate-900/60 text-slate-400',
 };
 

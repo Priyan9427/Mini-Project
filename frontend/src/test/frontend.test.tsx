@@ -1958,7 +1958,7 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     const listDatasetsSpy = vi.spyOn(api, 'listSourceDatasets');
 
     renderWithQuery(<MultisourceView isAuthenticated={false} />);
-    await waitFor(() => expect(screen.getByText(/Public multisource catalog and NOAA spatial overlay are visible/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Source catalogue and NOAA spatial overlay require tenant authentication/i)).toBeInTheDocument());
     expect(screen.queryByText('NOAA Daily OISST v2.1')).toBeNull();
     expect(getSourceCatalogSpy).not.toHaveBeenCalled();
     expect(getSpatialGridSampleSpy).not.toHaveBeenCalled();

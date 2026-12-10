@@ -308,8 +308,14 @@ class ControlledRepresentationGenerator:
                         }
                     )
                 )
+        # Subdomains are a distinct one-factor dimension, not a resolution change.
+        # They are kept out of ``spatial_specs`` so they are never mislabelled as
+        # ``spatial_resolution`` nor multiplied into combined candidates whose
+        # role the validator cannot recognise (it requires the exact
+        # ``spatial_subdomain`` role for any bounding-box change).
+        subdomain_specs: List[SpatialRepresentationSpec] = []
         for sub_bbox in request.spatial_subdomains:
-            spatial_specs.append(
+            subdomain_specs.append(
                 b_sp.model_copy(update={"bounding_box": dict(sub_bbox), "spatial_domain_name": "Subdomain"})
             )
 
@@ -377,6 +383,25 @@ class ControlledRepresentationGenerator:
                         "name": f"1D Spatial ({sp_s.grid_resolution_deg}°)",
                         "dimension_role": "spatial_resolution",
                         "representation": baseline.representation.model_copy(update={"spatial": sp_s}),
+                    }
+                )
+            )
+        for sub_s in subdomain_specs:
+            sub_bbox = sub_s.bounding_box
+            sub_name = "1D Spatial Subdomain"
+            if all(k in sub_bbox for k in ("lat_min", "lat_max", "lon_min", "lon_max")):
+                sub_name = (
+                    "1D Spatial Subdomain "
+                    f"{sub_bbox['lat_min']:g}-{sub_bbox['lat_max']:g}°N, "
+                    f"{sub_bbox['lon_min']:g}-{sub_bbox['lon_max']:g}°E"
+                )
+            _add_candidate(
+                baseline.model_copy(
+                    update={
+                        "config_id": None,
+                        "name": sub_name,
+                        "dimension_role": "spatial_subdomain",
+                        "representation": baseline.representation.model_copy(update={"spatial": sub_s}),
                     }
                 )
             )

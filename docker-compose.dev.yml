@@ -1,0 +1,14 @@
+# OceanX V2 — explicit local-development override.
+#
+# Use ONLY for local development:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
+#
+# This file opts in to development mode (known development API keys), automatic
+# schema upgrades, and interactive API docs. It must never be used in production.
+services:
+  oceanx:
+    environment:
+      OCEANX_ENV: development
+      OCEANX_DEV_MODE: "1"
+      OCEANX_DB_MIGRATION_POLICY: auto
+      OCEANX_ENABLE_DOCS: "1"

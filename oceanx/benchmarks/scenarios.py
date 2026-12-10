@@ -313,7 +313,14 @@ def run_stability_precedence() -> Mapping[str, Any]:
     ]
     records = []
     for case_id, base, alt, delta, se in inputs:
-        paired = _paired_result(base, alt, delta, se)
+        paired = _paired_result(
+            base,
+            alt,
+            delta,
+            se,
+            se_baseline=0.003 if case_id == "directional_reversal" else None,
+            se_alternative=0.003 if case_id == "directional_reversal" else None,
+        )
         classified = classify_finding_stability(
             paired, prot_threshold=0.010, alpha=0.05, se_choice="paired", df=None
         )
@@ -728,6 +735,8 @@ def _regenerate_inference_decisions(
             se,
             alternative_id=alternate_id,
             method="Synchronous Paired Moving Block Bootstrap (PMBB)",
+            se_baseline=exp.get("se_baseline"),
+            se_alternative=exp.get("se_alternative"),
         )
         se_choice = "paired" if method == "paired" else "independent"
         classified = classify_finding_stability(

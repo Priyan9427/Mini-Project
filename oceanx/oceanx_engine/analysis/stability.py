@@ -231,12 +231,17 @@ def check_directional_reversal(
     Requirements for directional reversal:
     1. Opposing signs: sign(b_base) != sign(b_alt) and neither is zero.
     2. Baseline trend is statistically distinguishable from zero:
-       |b_base| >= noise_floor (or |b_base| >= 1.96 * se_base if SE provided).
-       Prevents near-zero noise trends from triggering spurious reversals.
-    3. Alternative trend is distinguishable from zero:
-       |b_alt| >= noise_floor (or |b_alt| >= 1.96 * se_alt if SE provided).
+       |b_base| >= max(noise_floor, 1.96 * se_base) using the declared 95%
+       two-sided normal significance convention. If the baseline SE is missing,
+       non-finite, or non-positive, a reversal is NOT confirmed.
+    3. Alternative trend is distinguishable from zero using the same convention
+       and the same missing-uncertainty guard.
     4. Practical discrepancy magnitude: |delta| >= min_delta (default 0.005 °C/yr).
     5. Trend difference is statistically significant: 95% CI of delta excludes zero.
+
+    Missing or invalid per-estimate uncertainty never silently confirms a reversal;
+    the caller falls through to the existing STABLE/UNSTABLE/INCONCLUSIVE
+    classification without ever claiming an established direction flip.
     """
     b_base_val = float(b_base)
     b_alt_val = float(b_alt)
@@ -249,20 +254,34 @@ def check_directional_reversal(
     if np.sign(b_base_val) == np.sign(b_alt_val) or b_base_val == 0.0 or b_alt_val == 0.0:
         return False, "Trends share the same sign direction or are exactly zero."
 
-    # 2. Baseline directionality check (must not be indistinguishable from zero)
-    base_thresh = 1.96 * se_base if (se_base is not None and se_base > 0) else noise_floor
+    # 2. Baseline directionality check (requires valid uncertainty)
+    se_base_val = float(se_base) if se_base is not None else float("nan")
+    if not np.isfinite(se_base_val) or se_base_val <= 0.0:
+        return False, (
+            "Baseline trend standard error SE_0 is missing, non-finite, or non-positive; "
+            "the baseline direction cannot be distinguished from zero, so no directional "
+            "reversal is confirmed."
+        )
+    base_thresh = max(float(noise_floor), 1.96 * se_base_val)
     if abs(b_base_val) < base_thresh:
         return False, (
             f"Baseline trend |beta_0|={abs(b_base_val):.5f} is below the statistical directionality "
-            f"floor ({base_thresh:.5f} °C/yr); cannot assert baseline direction."
+            f"floor ({base_thresh:.5f} °C/yr = max(noise_floor, 1.96*SE_0)); cannot assert baseline direction."
         )
 
-    # 3. Alternative directionality check
-    alt_thresh = 1.96 * se_alt if (se_alt is not None and se_alt > 0) else noise_floor
+    # 3. Alternative directionality check (requires valid uncertainty)
+    se_alt_val = float(se_alt) if se_alt is not None else float("nan")
+    if not np.isfinite(se_alt_val) or se_alt_val <= 0.0:
+        return False, (
+            "Alternative trend standard error SE_alt is missing, non-finite, or non-positive; "
+            "the alternative direction cannot be distinguished from zero, so no directional "
+            "reversal is confirmed."
+        )
+    alt_thresh = max(float(noise_floor), 1.96 * se_alt_val)
     if abs(b_alt_val) < alt_thresh:
         return False, (
             f"Alternative trend |beta_alt|={abs(b_alt_val):.5f} is below the statistical directionality "
-            f"floor ({alt_thresh:.5f} °C/yr); cannot assert alternative direction."
+            f"floor ({alt_thresh:.5f} °C/yr = max(noise_floor, 1.96*SE_alt)); cannot assert alternative direction."
         )
 
     # 4. Practical discrepancy magnitude
@@ -390,12 +409,15 @@ def classify_finding_stability(
             method_b_evaluation=method_b_eval.model_dump() if method_b_eval else None,
         )
 
-    # Directional reversal evaluation with noise floor protection
+    # Directional reversal evaluation with noise floor protection and
+    # per-estimate uncertainty (O5: missing/invalid SE never confirms reversal).
     is_reversal, reversal_reason = check_directional_reversal(
         b_base=b_A,
         b_alt=b_B,
         delta=delta_beta,
         ci_95=ci_95,
+        se_base=getattr(paired_result, "se_baseline", None),
+        se_alt=getattr(paired_result, "se_alternative", None),
         noise_floor=noise_floor,
         min_delta=min_reversal_delta,
     )

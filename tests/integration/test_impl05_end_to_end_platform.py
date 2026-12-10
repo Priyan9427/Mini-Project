@@ -145,7 +145,10 @@ def test_complete_end_to_end_researcher_platform_real_noaa_workflow(tmp_path: Pa
         inv_id = inv_resp.json()["investigation_id"]
 
         detail = None
-        deadline = time.monotonic() + 60.0
+        # Real 2-year OISST execution across four alternatives can exceed 60 s
+        # on a loaded academic host. The assertion still requires COMPLETED;
+        # only the wall-clock budget is widened to avoid a false negative.
+        deadline = time.monotonic() + 240.0
         while time.monotonic() < deadline:
             poll = client.get(f"/api/v1/investigations/{inv_id}", headers=headers)
             assert poll.status_code == 200

@@ -12,8 +12,8 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - OCEANX_LOG_LEVEL=INFO
-      - OCEANX_ENV=${OCEANX_ENV:-production}
-      - OCEANX_DB_MIGRATION_POLICY=${OCEANX_DB_MIGRATION_POLICY:-manual}
+      - OCEANX_ENV=production
+      - OCEANX_DB_MIGRATION_POLICY=manual
       - OCEANX_MIGRATION_BACKUP_DIR=/app/data/backups
       - OCEANX_ENABLE_DOCS=${OCEANX_ENABLE_DOCS:-0}
       - OCEANX_DATA_DIR=/app/data
@@ -23,7 +23,7 @@ services:
       - OCEANX_SOURCES_DIR=/app/data/sources
       - OCEANX_API_KEYS=${OCEANX_API_KEYS:-}
       - OCEANX_ADMIN_TOKEN=${OCEANX_ADMIN_TOKEN:-}
-      - OCEANX_DEV_MODE=${OCEANX_DEV_MODE:-0}
+      - OCEANX_DEV_MODE=0
     volumes:
       # Host bind-mount directory should be writable by container user oceanx (uid/gid 10001).
       # Migration backups are written to /app/data/backups so they survive container recreation.

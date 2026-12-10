@@ -36,6 +36,7 @@ from oceanx.oceanx_engine.orchestration.investigation_contracts import (
 from oceanx.oceanx_engine.stability.normalizer import (
     EligibilityStatus,
     NormalizedFinding,
+    assess_spatial_support,
     evaluate_comparison_eligibility,
 )
 
@@ -50,6 +51,7 @@ class ComparisonCategory(str, Enum):
     DIFFERENTLY_EXPLAINED = "DIFFERENTLY_EXPLAINED"
     UNSTABLE = "UNSTABLE"
     INCONCLUSIVE = "INCONCLUSIVE"
+    UNSUPPORTED = "UNSUPPORTED"
     MISSING_OR_INELIGIBLE = "MISSING_OR_INELIGIBLE"
 
 
@@ -77,6 +79,16 @@ class FindingComparisonRecord(BaseModel):
     eligibility: EligibilityStatus
     ineligibility_reason: Optional[str] = None
     is_valid_comparison: bool = False
+
+    # Geographic support & estimand qualification
+    spatial_support_relationship: Optional[str] = None
+    baseline_bounding_box: Optional[Dict[str, float]] = None
+    alternative_bounding_box: Optional[Dict[str, float]] = None
+    baseline_spatial_area_km2: Optional[float] = None
+    alternative_spatial_area_km2: Optional[float] = None
+    alternative_area_fraction_of_baseline: Optional[float] = None
+    spatial_support_nested: Optional[bool] = None
+    estimand_qualification: Optional[str] = None
 
     # 1. Direction of relationship
     baseline_direction: str
@@ -347,16 +359,37 @@ class FindingComparisonEngine:
     ) -> FindingComparisonRecord:
         comp_id = f"{baseline.rep_id}_vs_{alternative.rep_id}"
         elig, inelig_reason = evaluate_comparison_eligibility(baseline, alternative)
+        support = assess_spatial_support(baseline, alternative)
+        if run_record is not None and run_record.outcome_status == InvestigationRunOutcome.UNSUPPORTED_ANALYSIS:
+            elig = "UNSUPPORTED"
+            inelig_reason = (
+                run_record.error_message
+                or inelig_reason
+                or "Run outcome is UNSUPPORTED_ANALYSIS; no legitimate stability comparison exists."
+            )
+        support_fields: Dict[str, Any] = {
+            "spatial_support_relationship": support.relationship,
+            "baseline_bounding_box": support.baseline_bounding_box,
+            "alternative_bounding_box": support.alternative_bounding_box,
+            "baseline_spatial_area_km2": support.baseline_area_km2,
+            "alternative_spatial_area_km2": support.alternative_area_km2,
+            "alternative_area_fraction_of_baseline": support.alternative_area_fraction_of_baseline,
+            "spatial_support_nested": support.nested,
+            "estimand_qualification": support.estimand_qualification,
+        }
 
         n_base = baseline.sample_size
         n_alt = alternative.sample_size
         n_diff = (n_alt - n_base) if (n_base is not None and n_alt is not None) else None
         n_ratio = (float(n_alt) / float(n_base)) if (n_base and n_alt is not None and n_base > 0) else None
         cov_notes: List[str] = []
+        if support.estimand_qualification:
+            cov_notes.append(support.estimand_qualification)
         if n_ratio is not None and n_ratio < 0.50:
             cov_notes.append(f"Alternative retains {n_ratio * 100:.1f}% of baseline timesteps ({n_alt}/{n_base}).")
 
         if elig != "ELIGIBLE":
+            is_unsupported = elig == "UNSUPPORTED"
             return FindingComparisonRecord(
                 comparison_id=comp_id,
                 baseline_config_id=baseline.config_id,
@@ -366,6 +399,7 @@ class FindingComparisonEngine:
                 eligibility=elig,
                 ineligibility_reason=inelig_reason or alternative.ineligibility_reason,
                 is_valid_comparison=False,
+                **support_fields,
                 baseline_direction=baseline.direction,
                 alternative_direction=alternative.direction,
                 same_direction=None,
@@ -378,15 +412,23 @@ class FindingComparisonEngine:
                 baseline_ci_95=baseline.confidence_interval_95,
                 alternative_ci_95=alternative.confidence_interval_95,
                 prot_threshold=self.prot_threshold,
-                approved_stability_status="INVALID",
+                approved_stability_status="UNSUPPORTED" if is_unsupported else "INVALID",
                 sample_size_baseline=n_base,
                 sample_size_alternative=n_alt,
                 sample_size_diff=n_diff,
                 sample_size_ratio=n_ratio,
                 coverage_notes=cov_notes,
-                conclusion_category=ComparisonCategory.MISSING_OR_INELIGIBLE,
+                conclusion_category=(
+                    ComparisonCategory.UNSUPPORTED
+                    if is_unsupported
+                    else ComparisonCategory.MISSING_OR_INELIGIBLE
+                ),
                 conclusion_flips=[],
-                summary=f"Ineligible or missing comparison: {inelig_reason or alternative.ineligibility_reason}",
+                summary=(
+                    f"Unsupported comparison: {inelig_reason or alternative.ineligibility_reason}"
+                    if is_unsupported
+                    else f"Ineligible or missing comparison: {inelig_reason or alternative.ineligibility_reason}"
+                ),
             )
 
         assert baseline.effect_estimate is not None and alternative.effect_estimate is not None
@@ -487,6 +529,8 @@ class FindingComparisonEngine:
                     b_alt=a_eff,
                     delta=delta,
                     ci_95=p_ci95,
+                    se_base=baseline.uncertainty_se,
+                    se_alt=alternative.uncertainty_se,
                     noise_floor=self.noise_floor,
                     min_delta=self.min_reversal_delta,
                 )
@@ -511,6 +555,7 @@ class FindingComparisonEngine:
                 eligibility="MISSING_DATA",
                 ineligibility_reason=invalid_reason or "TOST standard error or divergence undefined/INVALID.",
                 is_valid_comparison=False,
+                **support_fields,
                 baseline_direction=baseline.direction,
                 alternative_direction=alternative.direction,
                 baseline_effect=b_eff,
@@ -556,6 +601,11 @@ class FindingComparisonEngine:
             else None
         )
 
+        if support.relationship == "NESTED_SUBDOMAIN" and support.estimand_qualification:
+            summary = f"{summary} {support.estimand_qualification}"
+        elif support.relationship == "UNKNOWN_SUPPORT":
+            summary = f"{summary} Spatial support could not be independently verified."
+
         return FindingComparisonRecord(
             comparison_id=comp_id,
             baseline_config_id=baseline.config_id,
@@ -564,6 +614,7 @@ class FindingComparisonEngine:
             changed_dimensions=list(alternative.changed_dimensions),
             eligibility="ELIGIBLE",
             is_valid_comparison=True,
+            **support_fields,
             baseline_direction=baseline.direction,
             alternative_direction=alternative.direction,
             same_direction=(baseline.direction == alternative.direction),

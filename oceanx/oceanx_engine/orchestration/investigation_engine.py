@@ -1460,6 +1460,11 @@ class ControlledInvestigationEngine:
                 InvestigationRunOutcome.STATISTICAL_INCONCLUSIVE,
             )
         )
+        n_alt_unsupported = sum(
+            1
+            for r in alt_runs
+            if r.outcome_status == InvestigationRunOutcome.UNSUPPORTED_ANALYSIS
+        )
 
         rsi_score: Optional[float] = None
         for r in alt_runs:
@@ -1509,7 +1514,9 @@ class ControlledInvestigationEngine:
             rsi_res = compute_rsi(
                 stability_by_rep,
                 prot_threshold=spec.prot_threshold,
-                total_expected_reps=max(1, n_alt_expected),
+                # UNSUPPORTED alternatives are excluded from RSI evidence,
+                # including the coverage denominator.
+                total_expected_reps=max(1, n_alt_expected - n_alt_unsupported),
                 dimension_by_rep=dim_by_rep,
             )
             rsi_score = float(rsi_res.rsi_final)
@@ -1518,6 +1525,13 @@ class ControlledInvestigationEngine:
             term_status = LifecycleState.CANCELLED.value
             overall_stab = "UNAVAILABLE"
             err_summary = "Controlled investigation cancelled cleanly upon request; partial run results preserved."
+        elif n_alt_expected > 0 and n_alt_unsupported == n_alt_expected:
+            term_status = LifecycleState.COMPLETED.value
+            overall_stab = "UNSUPPORTED"
+            err_summary = (
+                "All alternative configurations were scientifically UNSUPPORTED; no stability or "
+                "instability evidence was produced. See per-run diagnostics for the unsupported reason."
+            )
         elif n_alt_expected > 0 and n_alt_valid_eval == 0:
             term_status = LifecycleState.FAILED.value
             overall_stab = "UNAVAILABLE"

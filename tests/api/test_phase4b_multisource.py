@@ -77,7 +77,9 @@ def test_sources_catalog_ingestion_compatibility_rbac_and_tenant_isolation(isola
     headers_b = {"X-API-Key": "key-researcher-b", "X-Tenant-ID": "tenant_b"}
     headers_auditor = {"X-API-Key": "key-auditor-a", "X-Tenant-ID": "tenant_a"}
 
-    # 1. Catalog works & explicitly reports NOAA/ARGO/RAMA statuses
+    # 1. Catalog requires authentication, then works & reports NOAA/ARGO/RAMA statuses
+    unauth = client.get("/api/v1/sources/catalog")
+    assert unauth.status_code in (401, 403), "source catalogue must not be publicly readable"
     cat = client.get("/api/v1/sources/catalog", headers=headers_a)
     assert cat.status_code == 200
     systems = {s["source_system"] for s in cat.json()["sources"]}

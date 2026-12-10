@@ -7,7 +7,7 @@ Covers:
 2. Locked analysis procedure invariant & repeated-analysis execution
 3. Sequential vs. bounded parallel scheduling parity & worker isolation
 4. All 7 failure/inconclusive classifications, retry policy, resource caps, cancellation & resume
-5. Deterministic replay verification & SQLite SCHEMA_VERSION=6 persistence
+5. Deterministic replay verification & SQLite SCHEMA_VERSION=7 persistence
 6. Real cached 2024 NOAA OISST v2.1 API end-to-end lifecycle & replay
 """
 
@@ -119,7 +119,7 @@ def _quick_spec(**overrides) -> AnalysisSpecification:
 def test_baseline_contract_immutability_and_procedure_lock(tmp_path: Path):
     """Phase 2 & 3: Verify complete BaselineFindingRecord contract, immutability, and locked estimator."""
     db = ExperimentDatabase(db_path=tmp_path / "ctrl_base.db", artifact_dir=tmp_path / "art")
-    assert db.SCHEMA_VERSION == 6
+    assert db.SCHEMA_VERSION == 7
     reg = EvidenceConfigurationRegistry(db)
     base_spec = _make_baseline("2021-01-01", "2022-12-31")
     b_reg = reg.register_configuration(base_spec, tenant_id="t_base", role="baseline")
@@ -614,9 +614,12 @@ def test_real_cached_noaa_oisst_api_orchestration_and_replay(tmp_path: Path, mon
         assert start_resp.status_code == 202, start_resp.text
         inv_id = start_resp.json()["investigation_id"]
 
-        # Poll until terminal completion
+        # Poll until terminal completion. Real 2023-2024 OISST execution over
+        # three configurations can queue behind the parallel workers on a loaded
+        # host; only the wall-clock budget is widened, not the status assertion.
         detail = None
-        for _ in range(120):
+        deadline = time.monotonic() + 300.0
+        while time.monotonic() < deadline:
             poll = client.get(f"/api/v1/investigations/{inv_id}", headers=headers)
             assert poll.status_code == 200
             detail = poll.json()

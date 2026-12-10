@@ -33,7 +33,10 @@ def _seed_completed_experiment(svc: OrchestrationService) -> str:
         analysis_spec=AnalysisSpecificationInput(min_observations=4, bootstrap_replications=10),
     )
     created = svc.submit_experiment(req, tenant_id="tenant_alpha")
-    deadline = time.perf_counter() + 45.0
+    # Fast-synthetic execution is normally quick, but the suite may run it under
+    # heavy CPU load. Widen the wait budget; the terminal-status assertion is
+    # unchanged.
+    deadline = time.perf_counter() + 180.0
     while time.perf_counter() < deadline:
         st = svc.get_experiment_status(created.experiment_id, tenant_id="tenant_alpha")
         if st.is_terminal:
@@ -59,7 +62,9 @@ def test_os_process_identity_helper_real_process_and_pid_reuse():
     p.start()
     child_pid = p.pid
     try:
-        p.join(timeout=30.0)
+        # Spawn can be slow while the suite is under load; the exit-code
+        # assertion is unchanged.
+        p.join(timeout=120.0)
         assert p.exitcode == 0
     finally:
         if p.is_alive():
@@ -307,7 +312,7 @@ def test_cancel_after_terminal_completion_cannot_overwrite_verified(tmp_path: Pa
         exp_id = _seed_completed_experiment(svc)
         job = svc.start_replay_job(exp_id, tenant_id="tenant_alpha")
 
-        deadline = time.perf_counter() + 45.0
+        deadline = time.perf_counter() + 180.0
         final = job
         while time.perf_counter() < deadline:
             final = svc.get_replay_job_status(exp_id, job.replay_id, "tenant_alpha")
@@ -393,7 +398,7 @@ def test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status(tmp
         exp_id = _seed_completed_experiment(svc)
         job = svc.start_replay_job(exp_id, tenant_id="tenant_alpha")
 
-        deadline = time.perf_counter() + 45.0
+        deadline = time.perf_counter() + 180.0
         final = job
         while time.perf_counter() < deadline:
             final = svc.get_replay_job_status(exp_id, job.replay_id, "tenant_alpha")

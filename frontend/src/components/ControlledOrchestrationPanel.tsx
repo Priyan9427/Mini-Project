@@ -414,7 +414,9 @@ export const ControlledOrchestrationPanel: React.FC<ControlledOrchestrationPanel
                               ? 'bg-emerald-500/15 text-emerald-300'
                               : run.outcome_status === 'STATISTICAL_INCONCLUSIVE'
                                 ? 'bg-amber-500/15 text-amber-300'
-                                : 'bg-rose-500/15 text-rose-300'
+                                : run.outcome_status === 'UNSUPPORTED_ANALYSIS'
+                                  ? 'bg-orange-500/15 text-orange-300'
+                                  : 'bg-rose-500/15 text-rose-300'
                           }`}
                         >
                           {run.outcome_status}

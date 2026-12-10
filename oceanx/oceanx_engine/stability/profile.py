@@ -48,7 +48,7 @@ from oceanx.oceanx_engine.stability.normalizer import (
 )
 
 
-DimensionStabilityLevel = Literal["HIGH", "MEDIUM", "LOW", "INCONCLUSIVE", "NOT_ASSESSED"]
+DimensionStabilityLevel = Literal["HIGH", "MEDIUM", "LOW", "INCONCLUSIVE", "UNSUPPORTED", "NOT_ASSESSED"]
 
 
 class DimensionProfileEntry(BaseModel):
@@ -63,8 +63,10 @@ class DimensionProfileEntry(BaseModel):
     unstable_count: int = 0
     reversal_count: int = 0
     inconclusive_count: int = 0
+    unsupported_count: int = 0
     failed_or_ineligible_count: int = 0
     mean_abs_delta_effect: Optional[float] = None
+    spatial_support_qualifications: List[str] = Field(default_factory=list)
     notes: str = ""
 
 
@@ -73,7 +75,7 @@ class MultidimensionalStabilityProfile(BaseModel):
 
     investigation_id: Optional[str] = None
     research_question: str
-    overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNAVAILABLE"]
+    overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE"]
     dimension_ratings: Dict[str, DimensionStabilityLevel] = Field(default_factory=dict)
     dimension_profiles: Dict[str, DimensionProfileEntry] = Field(default_factory=dict)
     interaction_detected: bool = False
@@ -82,6 +84,7 @@ class MultidimensionalStabilityProfile(BaseModel):
     valid_comparisons_count: int = 0
     failed_or_ineligible_count: int = 0
     inconclusive_count: int = 0
+    unsupported_count: int = 0
     reversals_count: int = 0
 
     supporting_comparisons: List[FindingComparisonRecord] = Field(default_factory=list)
@@ -89,6 +92,7 @@ class MultidimensionalStabilityProfile(BaseModel):
     attribution: InstabilityAttributionReport
     rsi_result: Optional[RSIResult] = None
     warnings: List[str] = Field(default_factory=list)
+    spatial_support_qualifications: List[Dict[str, Any]] = Field(default_factory=list)
     scope_limitations: List[str] = Field(default_factory=list)
     rendered_summary: str = ""
 
@@ -104,7 +108,12 @@ def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> Dimens
         )
 
     valid = [r for r in recs if r.is_valid_comparison]
-    invalid = [r for r in recs if not r.is_valid_comparison]
+    unsupported = [
+        r for r in recs if (not r.is_valid_comparison) and r.eligibility == "UNSUPPORTED"
+    ]
+    invalid = [
+        r for r in recs if (not r.is_valid_comparison) and r.eligibility != "UNSUPPORTED"
+    ]
     stable_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.STABLE)
     rev_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.DIRECTIONAL_REVERSAL)
     inc_c = sum(1 for r in valid if r.conclusion_category == ComparisonCategory.INCONCLUSIVE)
@@ -120,10 +129,26 @@ def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> Dimens
     )
     abs_d = [abs(float(r.delta_effect)) for r in valid if r.delta_effect is not None]
     mean_abs = float(np.mean(abs_d)) if abs_d else None
+    support_quals = sorted(
+        {r.estimand_qualification for r in recs if r.estimand_qualification}
+    )
 
     if len(valid) == 0:
-        rating: DimensionStabilityLevel = "INCONCLUSIVE" if invalid else "NOT_ASSESSED"
-        notes = f"All {len(recs)} comparison(s) failed or were ineligible for valid evaluation."
+        if unsupported and not invalid:
+            rating: DimensionStabilityLevel = "UNSUPPORTED"
+            notes = (
+                f"All {len(unsupported)} comparison(s) were UNSUPPORTED; no legitimate "
+                "stability or instability evidence was produced."
+            )
+        elif invalid:
+            rating = "INCONCLUSIVE"
+            notes = (
+                f"All {len(recs)} comparison(s) failed or were ineligible for valid evaluation"
+                + (f" ({len(unsupported)} additionally UNSUPPORTED)." if unsupported else ".")
+            )
+        else:
+            rating = "NOT_ASSESSED"
+            notes = "No configurations tested along this dimension."
     elif rev_c > 0 or unst_c > 0 and (unst_c + rev_c) >= max(1, len(valid) // 2):
         rating = "LOW"
         notes = f"{unst_c} unstable / {rev_c} reversal out of {len(valid)} valid comparisons."
@@ -139,6 +164,10 @@ def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> Dimens
     else:
         rating = "HIGH"
         notes = f"All {stable_c} comparison(s) passed TOST practical equivalence."
+    if unsupported and valid:
+        notes = f"{notes} {len(unsupported)} UNSUPPORTED comparison(s) were excluded from this rating."
+    if support_quals:
+        notes = f"{notes} Includes nested-subdomain comparison(s) with a different geographic estimand."
 
     return DimensionProfileEntry(
         dimension=dim,
@@ -150,8 +179,10 @@ def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> Dimens
         unstable_count=unst_c,
         reversal_count=rev_c,
         inconclusive_count=inc_c,
+        unsupported_count=len(unsupported),
         failed_or_ineligible_count=len(invalid),
         mean_abs_delta_effect=mean_abs,
+        spatial_support_qualifications=support_quals,
         notes=notes,
     )
 
@@ -196,7 +227,14 @@ def build_multidimensional_stability_profile(
 
     tested_cnt = len(comparisons)
     valid_comps = [c for c in comparisons if c.is_valid_comparison]
-    failed_cnt = tested_cnt - len(valid_comps)
+    unsupported_comps = [
+        c for c in comparisons if (not c.is_valid_comparison) and c.eligibility == "UNSUPPORTED"
+    ]
+    invalid_comps = [
+        c for c in comparisons if (not c.is_valid_comparison) and c.eligibility != "UNSUPPORTED"
+    ]
+    failed_cnt = len(invalid_comps)
+    unsupported_cnt = len(unsupported_comps)
     inconclusive_cnt = sum(1 for c in valid_comps if c.conclusion_category == ComparisonCategory.INCONCLUSIVE)
     reversals_cnt = sum(1 for c in valid_comps if c.conclusion_category == ComparisonCategory.DIRECTIONAL_REVERSAL)
     unstable_cnt = sum(
@@ -209,24 +247,34 @@ def build_multidimensional_stability_profile(
             ComparisonCategory.DIFFERENTLY_EXPLAINED,
         )
     )
+    nested_comps = [c for c in comparisons if c.spatial_support_relationship == "NESTED_SUBDOMAIN"]
 
-    # Determine Overall Finding Status strictly without masking missing/failed runs or coercing INCONCLUSIVE
-    if tested_cnt == 0 or len(valid_comps) == 0 or failed_cnt > 0:
-        overall_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNAVAILABLE"] = "UNAVAILABLE"
+    # Determine Overall Finding Status strictly without masking missing/failed runs,
+    # coercing INCONCLUSIVE, or counting UNSUPPORTED analyses as stability evidence.
+    if tested_cnt == 0:
+        overall_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE"] = "UNAVAILABLE"
+    elif unsupported_cnt == tested_cnt:
+        overall_status = "UNSUPPORTED"
+    elif len(valid_comps) == 0 or failed_cnt > 0:
+        overall_status = "UNAVAILABLE"
     elif reversals_cnt > 0:
         overall_status = "DIRECTIONAL_REVERSAL"
     elif unstable_cnt > 0:
         overall_status = "UNSTABLE"
     elif inconclusive_cnt > 0:
         overall_status = "INCONCLUSIVE"
-    elif len(valid_comps) == tested_cnt:
-        overall_status = "STABLE"
     else:
-        overall_status = "UNAVAILABLE"
+        overall_status = "STABLE"
 
     # Preserve Option A RSI computation when StabilityClassificationResult inputs are available
     rsi_res: Optional[RSIResult] = None
     if rsi_stability_inputs:
+        unsupported_reps = {c.rep_id for c in unsupported_comps}
+        rsi_inputs = {
+            rep_id: result
+            for rep_id, result in rsi_stability_inputs.items()
+            if rep_id not in unsupported_reps
+        }
         dim_map: Dict[str, str] = {}
         for comp in comparisons:
             buckets = [d for d, lst in dim_recs.items() if comp in lst]
@@ -243,9 +291,11 @@ def build_multidimensional_stability_profile(
             else:
                 dim_map[comp.rep_id] = UNRESOLVED_DIMENSION
         rsi_res = compute_rsi(
-            rsi_stability_inputs,
+            rsi_inputs,
             prot_threshold=prot_threshold,
-            total_expected_reps=max(1, tested_cnt),
+            # UNSUPPORTED analyses are excluded from RSI evidence, including the
+            # coverage denominator; they must not discount the score.
+            total_expected_reps=max(1, tested_cnt - unsupported_cnt),
             dimension_by_rep=dim_map,
         )
 
@@ -262,6 +312,11 @@ def build_multidimensional_stability_profile(
             "conclusion_category": c.conclusion_category.value,
             "flips": [f.value for f in c.conclusion_flips],
             "tost_p_value": c.tost_p_value,
+            "spatial_support_relationship": c.spatial_support_relationship,
+            "baseline_bounding_box": c.baseline_bounding_box,
+            "alternative_bounding_box": c.alternative_bounding_box,
+            "alternative_area_fraction_of_baseline": c.alternative_area_fraction_of_baseline,
+            "estimand_qualification": c.estimand_qualification,
         }
         for c in comparisons
     ]
@@ -270,6 +325,26 @@ def build_multidimensional_stability_profile(
     if failed_cnt > 0:
         warnings.append(
             f"{failed_cnt} of {tested_cnt} comparison(s) failed or were ineligible/missing and were NOT treated as stable."
+        )
+    if unsupported_cnt > 0:
+        warnings.append(
+            f"{unsupported_cnt} of {tested_cnt} comparison(s) were UNSUPPORTED and were excluded from all "
+            "stability and instability evidence."
+        )
+    if nested_comps:
+        warnings.append(
+            f"{len(nested_comps)} comparison(s) use a nested spatial subdomain. Their estimand is the "
+            "area-weighted mean over restricted geographic support, not the full-domain mean; nested "
+            "results are geographic-sensitivity comparisons and must not be read as same-estimand stability."
+        )
+    unknown_support_cnt = sum(
+        1 for c in comparisons if c.spatial_support_relationship == "UNKNOWN_SUPPORT"
+    )
+    if unknown_support_cnt:
+        warnings.append(
+            f"{unknown_support_cnt} comparison(s) could not independently confirm identical geographic "
+            "support (missing bounding box on one side). They remain eligible because no spatial-support "
+            "change was declared, but same-support must not be asserted for them."
         )
     if inconclusive_cnt > 0:
         warnings.append(
@@ -285,6 +360,8 @@ def build_multidimensional_stability_profile(
         "Attribution reports statistical associations across tested configurations; it does not establish physical causation.",
         "Satellite NOAA OISST baseline covers surface temperature (~0.2 m) only; subsurface depth stability is NOT_ASSESSED unless genuine depth profiles are provided.",
         "Leave-one-source-out sensitivity describes source dependency without implying causal instrument validity.",
+        "UNSUPPORTED comparisons indicate the analysis cannot legitimately be performed; they are not evidence of stability, instability, or inconclusiveness.",
+        "Nested-subdomain comparisons change the geographic estimand and cannot be interpreted as identical-support replicate stability.",
     ]
 
     summary_lines = [
@@ -298,6 +375,23 @@ def build_multidimensional_stability_profile(
         f"Interaction Effects Detected: {'YES' if attribution.interaction_attributions else 'NO'}",
         f"Overall Finding Status: {overall_status}",
     ]
+    if unsupported_cnt > 0:
+        summary_lines.insert(-1, f"Unsupported Comparisons: {unsupported_cnt}")
+    if nested_comps:
+        summary_lines.insert(-1, f"Nested-Subdomain Comparisons: {len(nested_comps)}")
+
+    spatial_quals = [
+        {
+            "rep_id": c.rep_id,
+            "relationship": c.spatial_support_relationship,
+            "baseline_bounding_box": c.baseline_bounding_box,
+            "alternative_bounding_box": c.alternative_bounding_box,
+            "alternative_area_fraction_of_baseline": c.alternative_area_fraction_of_baseline,
+            "estimand_qualification": c.estimand_qualification,
+        }
+        for c in comparisons
+        if c.estimand_qualification or c.spatial_support_relationship == "INCOMPATIBLE_SUPPORT"
+    ]
 
     return MultidimensionalStabilityProfile(
         investigation_id=investigation_id,
@@ -310,12 +404,14 @@ def build_multidimensional_stability_profile(
         valid_comparisons_count=len(valid_comps),
         failed_or_ineligible_count=failed_cnt,
         inconclusive_count=inconclusive_cnt,
+        unsupported_count=unsupported_cnt,
         reversals_count=reversals_cnt,
         supporting_comparisons=list(comparisons),
         effect_differences=effect_diffs,
         attribution=attribution,
         rsi_result=rsi_res,
         warnings=warnings,
+        spatial_support_qualifications=spatial_quals,
         scope_limitations=limitations,
         rendered_summary="\n".join(summary_lines),
     )

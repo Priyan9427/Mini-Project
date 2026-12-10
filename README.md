@@ -197,9 +197,9 @@ cd ..
 
 ### Environment
 
-`.env.example` is a template; the application reads variables from the process
-environment. Copy it to `.env` only as a local convenience, then load it
-explicitly or export the variables in your shell:
+`.env.example` is a local-development template; the application reads variables
+from the process environment. Copy it to `.env` only for local development, then
+load it explicitly or export the variables in your shell:
 
 ```powershell
 Copy-Item .env.example .env
@@ -211,16 +211,20 @@ The essential variables are:
 
 | Variable | Purpose |
 |---|---|
+| `OCEANX_ENV` | `production` or `development`; production fails closed on missing credentials |
 | `OCEANX_DATA_DIR` | Root for cache, artifacts, sources, and the SQLite database |
 | `OCEANX_CACHE_DIR` | NOAA OISST daily cache |
 | `OCEANX_DB_PATH` | SQLite WAL database path |
 | `OCEANX_ARTIFACT_DIR` | Tenant-isolated artifact root |
-| `OCEANX_API_KEYS` | API-key registry (required outside development) |
-| `OCEANX_ADMIN_TOKEN` | Privileged migration/admin token (required outside development) |
+| `OCEANX_API_KEYS` | API-key registry (required in production) |
+| `OCEANX_ADMIN_TOKEN` | Privileged migration/admin token (required in production) |
 | `OCEANX_DEV_MODE` | `1` enables documented local development credentials only |
-| `OCEANX_DB_MIGRATION_POLICY` | `auto` or `manual` schema migration policy |
+| `OCEANX_DB_MIGRATION_POLICY` | `auto` (development/test only) or `manual` (production) |
 
 Never enable `OCEANX_DEV_MODE=1` in production, and never commit `.env`.
+Development mode is always an explicit opt-in: the Docker base compose file
+hardcodes production mode, while `docker-compose.dev.yml` is the only supported
+way to run the container in development mode.
 
 ### Database initialization and migrations
 
@@ -268,11 +272,24 @@ The Vite dev server proxies `/api` to `http://localhost:8000` by default; set
 
 ### Docker
 
+Production-safe default (fails closed without real credentials):
+
 ```bash
 export OCEANX_API_KEYS="replace-with-key:tenant_alpha:researcher"
 export OCEANX_ADMIN_TOKEN="replace-with-admin-token"
 docker compose up -d --build
 curl http://localhost:8000/api/v1/health
+```
+
+The base compose file hardcodes `OCEANX_ENV=production`, `OCEANX_DEV_MODE=0`,
+and `OCEANX_DB_MIGRATION_POLICY=manual`, so a copied `.env` cannot silently turn
+the container into development mode. If the required credentials are missing,
+startup fails with an explicit error instead of running with defaults.
+
+Explicit local-development container (development keys, auto migrations, docs):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
 The container runs as a non-root user with a read-only root filesystem, dropped

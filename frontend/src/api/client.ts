@@ -902,15 +902,17 @@ export type GenerationProtocolSummary = z.infer<typeof GenerationProtocolSummary
 export const DimensionProfileEntrySchema = z.object({
   dimension: z.string(),
   display_label: z.string(),
-  rating: z.enum(['HIGH', 'MEDIUM', 'LOW', 'INCONCLUSIVE', 'NOT_ASSESSED']),
+  rating: z.enum(['HIGH', 'MEDIUM', 'LOW', 'INCONCLUSIVE', 'UNSUPPORTED', 'NOT_ASSESSED']),
   tested_count: z.number(),
   valid_count: z.number(),
   stable_count: z.number(),
   unstable_count: z.number(),
   reversal_count: z.number(),
   inconclusive_count: z.number(),
+  unsupported_count: z.number().default(0),
   failed_or_ineligible_count: z.number(),
   mean_abs_delta_effect: z.number().nullable().optional(),
+  spatial_support_qualifications: z.array(z.string()).default([]),
   notes: z.string().default(''),
 });
 
@@ -925,6 +927,7 @@ export const MultidimensionalStabilityProfileSchema = z.object({
   valid_comparisons_count: z.number(),
   failed_or_ineligible_count: z.number(),
   inconclusive_count: z.number(),
+  unsupported_count: z.number().default(0),
   reversals_count: z.number(),
   supporting_comparisons: z.array(z.record(z.string(), z.unknown())).default([]),
   effect_differences: z.array(z.record(z.string(), z.unknown())).default([]),

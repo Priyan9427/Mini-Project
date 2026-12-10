@@ -29,7 +29,192 @@ EligibilityStatus = Literal[
     "INELIGIBLE_METHOD",
     "INELIGIBLE_DOMAIN",
     "MISSING_DATA",
+    "UNSUPPORTED",
 ]
+
+_EARTH_RADIUS_KM = 6371.0088
+_SPATIAL_BBOX_KEYS = ("lat_min", "lat_max", "lon_min", "lon_max")
+
+
+class SpatialSupportAssessment(BaseModel):
+    """Explicit audit of geographic support and the estimand it implies.
+
+    A nested subdomain is a legitimate controlled comparison, but it estimates
+    an area-weighted regional mean over restricted support. It must never be
+    reported as if it were a same-support replicate.
+    """
+
+    relationship: Literal[
+        "SAME_SUPPORT",
+        "NESTED_SUBDOMAIN",
+        "INCOMPATIBLE_SUPPORT",
+        "UNKNOWN_SUPPORT",
+    ]
+    baseline_bounding_box: Optional[Dict[str, float]] = None
+    alternative_bounding_box: Optional[Dict[str, float]] = None
+    baseline_area_km2: Optional[float] = None
+    alternative_area_km2: Optional[float] = None
+    alternative_area_fraction_of_baseline: Optional[float] = None
+    nested: bool = False
+    changed_support: bool = False
+    estimand_qualification: Optional[str] = None
+    reason: Optional[str] = None
+
+
+def _coerce_bbox(raw: Any) -> Optional[Dict[str, float]]:
+    if not isinstance(raw, dict):
+        return None
+    try:
+        bbox = {k: float(raw[k]) for k in _SPATIAL_BBOX_KEYS}
+    except (KeyError, TypeError, ValueError):
+        return None
+    if any(not math.isfinite(v) for v in bbox.values()):
+        return None
+    if bbox["lat_max"] <= bbox["lat_min"] or bbox["lon_max"] <= bbox["lon_min"]:
+        return None
+    return bbox
+
+
+def _bbox_area_km2(bbox: Dict[str, float]) -> float:
+    lat_lo, lat_hi = sorted((bbox["lat_min"], bbox["lat_max"]))
+    lon_lo, lon_hi = sorted((bbox["lon_min"], bbox["lon_max"]))
+    dlon_deg = min(360.0, abs(lon_hi - lon_lo))
+    return float(
+        _EARTH_RADIUS_KM
+        * _EARTH_RADIUS_KM
+        * math.radians(dlon_deg)
+        * abs(math.sin(math.radians(lat_hi)) - math.sin(math.radians(lat_lo)))
+    )
+
+
+def _bbox_within(
+    candidate: Dict[str, float],
+    baseline: Dict[str, float],
+    *,
+    tolerance: float = 1e-6,
+) -> bool:
+    return (
+        candidate["lat_min"] >= baseline["lat_min"] - tolerance
+        and candidate["lat_max"] <= baseline["lat_max"] + tolerance
+        and candidate["lon_min"] >= baseline["lon_min"] - tolerance
+        and candidate["lon_max"] <= baseline["lon_max"] + tolerance
+    )
+
+
+def assess_spatial_support(
+    baseline: NormalizedFinding,
+    candidate: NormalizedFinding,
+) -> SpatialSupportAssessment:
+    """Classify baseline vs candidate geographic support without guessing.
+
+    ``SAME_SUPPORT`` is returned when both bounding boxes are present and equal,
+    or when neither finding declares one. ``UNKNOWN_SUPPORT`` records the case
+    where exactly one bounding box is available and no spatial-support change is
+    declared: the comparison stays eligible, but identical support is
+    unconfirmed and explicitly qualified. A strictly nested candidate is
+    ``NESTED_SUBDOMAIN`` (with an explicit different-estimand qualification).
+    A declared subdomain change without verifiable bounding boxes, or any other
+    changed, partially overlapping, or disjoint support, is
+    ``INCOMPATIBLE_SUPPORT``.
+    """
+    b_raw = baseline.evidence_configuration.get("bounding_box")
+    c_raw = candidate.evidence_configuration.get("bounding_box")
+    b_bbox = _coerce_bbox(b_raw)
+    c_bbox = _coerce_bbox(c_raw)
+    declares_subdomain = (
+        candidate.dimension_role == "spatial_subdomain"
+        or "spatial_subdomain" in candidate.changed_dimensions
+    )
+
+    if b_bbox is None and c_bbox is None:
+        if declares_subdomain:
+            return SpatialSupportAssessment(
+                relationship="INCOMPATIBLE_SUPPORT",
+                changed_support=True,
+                reason=(
+                    "The alternative declares a spatial subdomain change but neither "
+                    "configuration provides a valid bounding box; nesting and estimand "
+                    "shift cannot be verified."
+                ),
+            )
+        return SpatialSupportAssessment(
+            relationship="SAME_SUPPORT",
+            reason="Neither finding carries a bounding box; no spatial-support change is declared.",
+        )
+    if b_bbox is None or c_bbox is None:
+        if declares_subdomain:
+            return SpatialSupportAssessment(
+                relationship="INCOMPATIBLE_SUPPORT",
+                baseline_bounding_box=b_bbox,
+                alternative_bounding_box=c_bbox,
+                changed_support=True,
+                reason=(
+                    "The alternative declares a spatial subdomain change but at least one bounding "
+                    "box is missing or invalid; nesting and estimand shift cannot be verified."
+                ),
+            )
+        return SpatialSupportAssessment(
+            relationship="UNKNOWN_SUPPORT",
+            baseline_bounding_box=b_bbox,
+            alternative_bounding_box=c_bbox,
+            nested=False,
+            changed_support=False,
+            estimand_qualification=(
+                "Spatial support could not be independently verified because one configuration "
+                "lacks a valid bounding box. No spatial-support change is declared, so the "
+                "comparison remains eligible, but identical geographic support is unconfirmed."
+            ),
+        )
+
+    b_area = _bbox_area_km2(b_bbox)
+    c_area = _bbox_area_km2(c_bbox)
+    fraction = (c_area / b_area) if b_area > 0.0 else None
+    same = all(abs(b_bbox[k] - c_bbox[k]) <= 1e-6 for k in _SPATIAL_BBOX_KEYS)
+    if same:
+        return SpatialSupportAssessment(
+            relationship="SAME_SUPPORT",
+            baseline_bounding_box=b_bbox,
+            alternative_bounding_box=c_bbox,
+            baseline_area_km2=b_area,
+            alternative_area_km2=c_area,
+            alternative_area_fraction_of_baseline=fraction,
+            nested=False,
+            changed_support=False,
+        )
+
+    if _bbox_within(c_bbox, b_bbox) and c_area < b_area:
+        return SpatialSupportAssessment(
+            relationship="NESTED_SUBDOMAIN",
+            baseline_bounding_box=b_bbox,
+            alternative_bounding_box=c_bbox,
+            baseline_area_km2=b_area,
+            alternative_area_km2=c_area,
+            alternative_area_fraction_of_baseline=fraction,
+            nested=True,
+            changed_support=True,
+            estimand_qualification=(
+                "Nested spatial subdomain: the alternative covers "
+                f"{c_area:,.0f} km² ({100.0 * fraction:.2f}% of the baseline {b_area:,.0f} km²). "
+                "Its estimand is the area-weighted regional mean over restricted geographic "
+                "support, not the full-domain mean. Differences therefore include a geographic "
+                "estimand shift and are not same-estimand replicate variability."
+            ),
+        )
+
+    return SpatialSupportAssessment(
+        relationship="INCOMPATIBLE_SUPPORT",
+        baseline_bounding_box=b_bbox,
+        alternative_bounding_box=c_bbox,
+        baseline_area_km2=b_area,
+        alternative_area_km2=c_area,
+        alternative_area_fraction_of_baseline=fraction,
+        nested=False,
+        changed_support=True,
+        reason=(
+            f"Alternative support {c_bbox} is not a strictly nested subdomain of baseline "
+            f"{b_bbox}; the geographic estimands are incompatible."
+        ),
+    )
 
 
 def _finite(val: Any) -> Optional[float]:
@@ -105,6 +290,7 @@ class NormalizedFinding(BaseModel):
     evidence_configuration: Dict[str, Any] = Field(default_factory=dict)
     coverage_information: Dict[str, Any] = Field(default_factory=dict)
     changed_dimensions: List[str] = Field(default_factory=list)
+    dimension_role: Optional[str] = None
     is_valid: bool = True
     outcome_status: Optional[str] = None
     missing_fields: List[str] = Field(default_factory=list)
@@ -149,11 +335,21 @@ def evaluate_comparison_eligibility(
 
     b_bbox = baseline.evidence_configuration.get("bounding_box")
     c_bbox = candidate.evidence_configuration.get("bounding_box")
-    if isinstance(b_bbox, dict) and isinstance(c_bbox, dict) and b_bbox != c_bbox:
+    support = assess_spatial_support(baseline, candidate)
+    if support.relationship == "INCOMPATIBLE_SUPPORT":
         return (
             "INELIGIBLE_DOMAIN",
-            f"Geographic bounding box changed ({b_bbox} -> {c_bbox}); regional averages have mismatched spatial support.",
+            support.reason
+            or f"Geographic support changed incompatibly ({b_bbox} -> {c_bbox}).",
         )
+    if support.relationship == "NESTED_SUBDOMAIN":
+        if candidate.dimension_role != "spatial_subdomain":
+            return (
+                "INELIGIBLE_DOMAIN",
+                f"Alternative bounding box {c_bbox} is nested within baseline {b_bbox}, but the "
+                "candidate does not declare dimension_role='spatial_subdomain'. A geographic "
+                "estimand change must be registered explicitly, not inferred.",
+            )
 
     if not baseline.is_valid or not candidate.is_valid or baseline.effect_estimate is None or candidate.effect_estimate is None:
         reasons = []
@@ -225,6 +421,7 @@ def normalize_baseline_finding(
         evidence_configuration=ev_cfg,
         coverage_information=dict(baseline.temporal_and_spatial_coverage),
         changed_dimensions=[],
+        dimension_role="baseline",
         is_valid=eff is not None and se is not None,
         outcome_status="SUCCESS",
         missing_fields=missing,
@@ -297,6 +494,11 @@ def normalize_alternative_run(
         else baseline_norm.model_specification
     )
     analysis_method = analysis_method_override or baseline_norm.analysis_method
+    alt_role = (
+        alt_config.dimension_role
+        if alt_config is not None
+        else ("spatial_subdomain" if "spatial_subdomain" in run.changed_dimensions else None)
+    )
 
     direction_raw = run.finding_direction or ("neutral" if eff is not None and abs(eff) <= 1e-6 else ("warming" if (eff or 0) > 0 else "cooling"))
     direction = direction_raw if eff is not None else "unavailable"
@@ -323,10 +525,18 @@ def normalize_alternative_run(
             "baseline_sample_size": baseline_norm.sample_size,
         },
         changed_dimensions=list(run.changed_dimensions),
+        dimension_role=alt_role,
         is_valid=is_valid,
         outcome_status=out_val,
         missing_fields=missing,
     )
+    if out_val == InvestigationRunOutcome.UNSUPPORTED_ANALYSIS.value:
+        cand.comparison_eligibility = "UNSUPPORTED"
+        cand.ineligibility_reason = run.error_message or (
+            "Run outcome is UNSUPPORTED_ANALYSIS: this comparison cannot legitimately be "
+            "performed and must not be counted as stability or instability evidence."
+        )
+        return cand
     elig, reason = evaluate_comparison_eligibility(baseline_norm, cand)
     if not is_valid and elig == "ELIGIBLE":
         elig = "MISSING_DATA"

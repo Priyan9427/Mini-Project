@@ -129,6 +129,7 @@ class MultisourcePlanRequest(BaseModel):
 
 @router.get("/catalog", summary="List supported official observing system adapters and status")
 def get_source_catalog(
+    tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
     entries = service.get_source_catalog()

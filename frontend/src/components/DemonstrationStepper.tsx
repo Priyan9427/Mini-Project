@@ -93,7 +93,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
           </div>
 
           {/* Middle: Key Metric Pill + Active Context Guard */}
-          <div className="hidden lg:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-xs font-mono">
+          <div className="hidden xl:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-xs font-mono">
             <span className="text-slate-400">
               {isRefPilotActive ? 'Key Evidence:' : '5Y Reference Guide:'}
             </span>
@@ -109,7 +109,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
           </div>
 
           {/* Right: Controls (Prev / Next / Jump / Toggle) */}
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap xl:shrink-0">
             {onLaunchDemoStudy && (
               <button
                 type="button"
@@ -123,7 +123,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
             <select
               value={activeStage.step}
               onChange={(e) => handleJump(Number(e.target.value))}
-              className="px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"
+              className="min-w-0 max-w-full px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"
               title="Jump to scientific workflow stage"
             >
               {DEMONSTRATION_STAGES.map((s) => (

@@ -187,6 +187,13 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
   });
 
   const isReplayActive = Boolean(activeReplayJob && !activeReplayJob.is_terminal) || startReplayMutation.isPending;
+  const currentExperiment = experimentId
+    ? recentExperiments.find((e) => e.experiment_id === experimentId)
+    : undefined;
+  const isExperimentActive = Boolean(
+    currentExperiment &&
+      ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(currentExperiment.status)
+  );
 
   const handleCopyJson = () => {
     if (!provenance || typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
@@ -327,12 +334,23 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           <button
             type="button"
             onClick={() => startReplayMutation.mutate()}
-            disabled={isReplayActive}
+            disabled={isReplayActive || isExperimentActive}
             data-testid="trigger-replay-button"
+            title={
+              isExperimentActive
+                ? 'Replay verification requires a terminal experiment so persisted artifacts are complete.'
+                : 'Re-execute the experiment in an isolated worker and verify numerical parity.'
+            }
             className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white font-semibold transition shadow-sm disabled:opacity-50"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
-            <span>{isReplayActive ? 'Replay Active...' : 'Verify Replay'}</span>
+            <span>
+              {isExperimentActive
+                ? 'Awaiting Run Completion'
+                : isReplayActive
+                  ? 'Replay Active...'
+                  : 'Verify Replay'}
+            </span>
           </button>
         </div>
       </div>

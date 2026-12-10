@@ -2453,6 +2453,12 @@ class OrchestrationService:
         exp_row = self.db.get_experiment_summary(safe_exp_id, tenant_id=valid_tenant)
         if not exp_row:
             raise KeyError(f"Experiment '{safe_exp_id}' not found.")
+        _exp_status = str(exp_row.get("status") or "").upper()
+        if _exp_status and _exp_status not in _TERMINAL_STATE_NAMES:
+            raise ValueError(
+                f"Experiment '{safe_exp_id}' is still {_exp_status}; replay verification "
+                "requires a terminal experiment so persisted artifacts are complete."
+            )
 
         replay_id = f"rep_{uuid.uuid4().hex[:12]}"
         executed_at = datetime.now(timezone.utc).isoformat()
@@ -2588,6 +2594,12 @@ class OrchestrationService:
         exp_row = self.db.get_experiment_summary(safe_exp_id, tenant_id=valid_tenant)
         if not exp_row:
             raise KeyError(f"Experiment '{safe_exp_id}' not found.")
+        _exp_status = str(exp_row.get("status") or "").upper()
+        if _exp_status and _exp_status not in _TERMINAL_STATE_NAMES:
+            raise ValueError(
+                f"Experiment '{safe_exp_id}' is still {_exp_status}; replay verification "
+                "requires a terminal experiment so persisted artifacts are complete."
+            )
 
         replay_id = f"rep_{uuid.uuid4().hex[:12]}"
         started_at = datetime.now(timezone.utc).isoformat()

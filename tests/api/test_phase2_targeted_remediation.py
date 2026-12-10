@@ -425,3 +425,23 @@ def test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status(tmp
         with svc._replay_state_lock:
             svc._active_replay_jobs.pop(job.replay_id, None)
         svc.shutdown(wait=True)
+
+
+def test_replay_rejects_non_terminal_experiment(tmp_path: Path):
+    """Replay must refuse a still-running experiment so persisted artifacts cannot change mid-verification."""
+    db_path = tmp_path / "replay_guard.db"
+    art_dir = tmp_path / "replay_guard_art"
+    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2)
+
+    try:
+        exp_id = _seed_completed_experiment(svc)
+        conn = svc.db.get_connection()
+        conn.execute("UPDATE experiments SET status = 'RUNNING' WHERE experiment_id = ?;", (exp_id,))
+        conn.commit()
+
+        with pytest.raises(ValueError, match="requires a terminal experiment"):
+            svc.replay_experiment(exp_id, tenant_id="tenant_alpha")
+        with pytest.raises(ValueError, match="requires a terminal experiment"):
+            svc.start_replay_job(exp_id, tenant_id="tenant_alpha")
+    finally:
+        svc.shutdown(wait=True)

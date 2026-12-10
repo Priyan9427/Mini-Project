@@ -24,7 +24,16 @@ export const PlotlyChart: React.FC<PlotlyChartProps> = (props) => (
     style={{ minHeight: '280px' }}
     data-testid="plotly-chart-suspense"
   >
-    <Suspense fallback={<div style={{ width: '100%', height: '280px' }} aria-hidden="true" />}>
+    <Suspense
+      fallback={
+        <div
+          className="flex items-center justify-center text-xs font-mono text-slate-500"
+          style={{ width: '100%', height: '280px' }}
+        >
+          Loading chart runtime...
+        </div>
+      }
+    >
       <LazyPlotlyChart {...props} />
     </Suspense>
   </div>

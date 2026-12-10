@@ -163,6 +163,13 @@ The `manual` migration policy proves the application starts cleanly on a v7
 copy without rewriting it. `create_app()` was exercised through the full
 lifespan (startup integrity verification + clean shutdown).
 
+> **Live demonstration note (2026-12-11).** The API smoke above used the
+> scratch cache manifest only. The full 15-step UI demonstration must point
+> `OCEANX_CACHE_DIR` at the original 1,826-file archive
+> (`C:\Users\admin\Desktop\Mini-Project\data\cache`) and
+> `OCEANX_SOURCES_DIR` at `scratch/acceptance_e1/sources_live` (copy of the
+> original catalogue). See `MVP_DEMONSTRATION_RUNBOOK.md` §1.
+
 | Endpoint | Status |
 |---|---|
 | `GET /api/v1/health` | `200` |

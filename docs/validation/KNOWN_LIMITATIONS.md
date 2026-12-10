@@ -97,8 +97,9 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 5. **Acceptance used the original artifact tree read-only.** No artifact repair
    (`--apply`) was run. If an operator repairs artifacts later, that is a
    separate, approved operation.
-6. **No push, merge, or PR.** This work is a local commit on
-   `reconcile/local-improvements`; it has not been published.
+6. **Branch published without merge.** `reconcile/local-improvements` was pushed
+   to `origin` without force under explicit user authorization. No merge, PR, or
+   history rewrite was performed.
 
 ## 5. Evidence-scope limits
 

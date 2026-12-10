@@ -1,7 +1,7 @@
 # Final Evidence Index
 
 - **Document ID:** `DOC-FINAL-EVIDENCE-INDEX`
-- **Date:** 2026-12-10
+- **Date:** 2026-12-11
 - **Branch:** `reconcile/local-improvements`
 - **Purpose:** One map of every artifact, document, test, and command that
   supports the OceanX MVP validation. Start here, then follow the links.
@@ -40,6 +40,15 @@
 | API smoke | `scratch/acceptance_e1_api_smoke.py` → `API_ACCEPTANCE: PASS` |
 | Protocol document | `docs/validation/LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md` |
 | Production fail-closed check | `scratch/production_fail_closed_check.py` → `PRODUCTION_FAIL_CLOSED: PASS` |
+| Final acceptance DB | `scratch/acceptance_e1/oceanx_experiments.db` → SHA-256 `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A`, `21,843,968` B |
+| Final sources copy | `scratch/acceptance_e1/sources_live` (copy of original catalogue, SHA-256 `C7E91FFBFEF76B4691D07677197CC2B1ED6F5E0D1509154156272BE055A6EF43`) |
+| Cache manifest | `C:\Users\admin\Desktop\Mini-Project\data\cache\cache_manifest.json` → SHA-256 `C29E54668DE799363CA2650A0D22D1E3E86AE0B867EF0BFE53CB6C76F62BE1A5` |
+| 15-step browser demo | `scratch/final_audit/demo/demo_15_ui.json` → **16/16 checks**, 0 console/page/HTTP errors |
+| Demo screenshots and downloads | `scratch/final_audit/demo/*.png`, `scratch/final_audit/demo/downloads/` |
+| Acceptance security probe | `scratch/final_audit/security_acceptance/security_probe.json` → **48/48** |
+| Responsive sweep | `scratch/final_audit/prod/responsive_sweep.json` → 56 views, 0 overflows |
+| Final backend evidence | `scratch/final_audit/backend_api_security_final2.txt`, `backend_regression_final3.txt` |
+| Final frontend evidence | `scratch/final_audit/unit_run_final.txt`, `build_final.txt`, `responsive_spec_run2.txt` |
 
 The `scratch/` tree is git-ignored. These transcripts are reproducible from the
 commands in the protocol document; they are not committed as data.
@@ -74,6 +83,8 @@ commands in the protocol document; they are not committed as data.
 | Replay terminal-state guard | `oceanx/api/services/orchestration_service.py`, `frontend/src/views/ProvenanceView.tsx` |
 | Mobile stepper overflow | `frontend/src/components/DemonstrationStepper.tsx` |
 | Lazy chart loading fallback | `frontend/src/components/PlotlyChart.tsx` |
+| Responsive narrow-viewport repairs | `frontend/src/views/ExecutionMonitorView.tsx`, `ReportsView.tsx`, `InterpretationView.tsx`, `ProvenanceView.tsx`, `MultisourceView.tsx`, `EvaluationPlatformView.tsx` |
+| Standalone regression import fix | lazy `HarmonicRegression` imports in `oceanx/oceanx_engine/analysis/hac.py`, `bootstrap.py`, `paired.py` |
 
 ## 5. Regression tests added or updated
 
@@ -89,6 +100,9 @@ commands in the protocol document; they are not committed as data.
 | `tests/api/test_phase4b_multisource.py` | O12: catalogue authentication |
 | `frontend/src/test/def036_multisource_history.test.tsx` | O12: banner/auth behaviour |
 | `tests/api/test_phase2_targeted_remediation.py` | Replay rejects non-terminal experiments (new deterministic guard test) |
+| `frontend/src/test/frontend.test.tsx` | 83 unit/component tests, including responsive selector regressions |
+| `frontend/e2e/responsive_layout.spec.ts` | Durable narrow-viewport E2E guard (320/390 px) |
+| `tests/regression/test_harmonic.py` | Includes `test_regression_package_imports_standalone_without_cycle` |
 
 ## 6. Verification command ledger
 
@@ -129,6 +143,14 @@ npm run test:e2e
 Set-Location ..
 & "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" scripts/run_reproducibility_harness.py --tier tier_1 --out scratch/reproducibility_acceptance/tier_1
 & "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" scripts/run_reproducibility_harness.py --tier tier_2 --out scratch/reproducibility_acceptance/tier_2
+
+# final-tree API + security and regression reruns
+& "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m pytest tests/api tests/security -q
+& "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m pytest tests/regression -q
+
+# responsive E2E guard (from frontend/)
+$env:OCEANX_PYTHON="C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe"
+npx playwright test e2e/responsive_layout.spec.ts
 ```
 
 ## 7. Claims that are explicitly not supported
@@ -145,8 +167,12 @@ beyond the Bay of Bengal / 2021–2025 / OISST, and no Docker runtime claim.
 | Branch | `reconcile/local-improvements` |
 | Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
 | Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
-| Documentation commit | follows the release commit on the same branch (recorded in `git log`) |
-| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 new experiment directories (30 files; no existing artifact changed) |
-| Push / merge / PR | **none** |
+| Documentation commit | `ce13e2c7aa8e09e63b5ed733ee92530adcc13a0d` |
+| Correction commit | `d59f778069bdc16da75f89b3285df4743146fc9e` |
+| Final hardening commits | `be9c0310ec1ba5e77b3c17529969f1444618f09f` (frontend); `831d2d8909db10709a653bcee6511c923aec888a` (backend import fix) |
+| Documentation commit | this commit (final evidence and release state) |
+| Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 synthetic experiment directories (30 files; no existing artifact changed) |
+| Push | branch pushed to `origin` without force after the final commit; no merge, PR, reset, or history rewrite |
 | Secrets | none committed; `.env` git-ignored |
 | Real DB / artifacts | DB unchanged: SHA-256 `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` (21,262,336 B); existing artifacts unchanged |
+| Acceptance DB | unchanged: SHA-256 `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A` (21,843,968 B) |

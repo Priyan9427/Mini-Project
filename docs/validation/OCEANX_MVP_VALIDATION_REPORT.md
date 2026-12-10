@@ -1,11 +1,12 @@
 # OceanX MVP Validation Report
 
 - **Document ID:** `DOC-MVP-VALIDATION-REPORT`
-- **Date:** 2026-12-10
+- **Date:** 2026-12-11
 - **Branch:** `reconcile/local-improvements`
 - **Base HEAD before this remediation:** `19865019f9d2ce061560b6c26bb3b40a209aaa68`
 - **Release commit:** `276524479bac1486333535dc2cc3623aefd2cf87` (full identity in §11)
-- **Final classification:** **DEMONSTRABLE WITH LIMITATIONS**
+- **Final hardening commits:** `be9c0310ec1ba5e77b3c17529969f1444618f09f` (frontend), `831d2d8909db10709a653bcee6511c923aec888a` (backend import fix)
+- **Final classification:** **DEMONSTRABLE WITH LIMITATIONS — READY WITH DOCUMENTED LIMITATIONS**
 
 This report is the top-level acceptance record for the OceanX academic MVP. It
 states what was implemented, what was executed, what passed, what could not be
@@ -45,7 +46,7 @@ causal claim is made.
 | Real artifact tree integrity | No existing artifact modified or repaired (`--apply` never run). Final live-UI acceptance added two new experiment directories (30 files) under `tenant_alpha`; see §5.4 and §9 item 13 |
 | No skipped test counted as passed | Skips are listed with reasons in §5 |
 | No synthetic result presented as empirical evidence | Live vs fixture outcomes separated in §6 and §7 |
-| No push / merge / PR | Local commit only |
+| No merge / PR / force-push / history rewrite | The user authorized pushing this branch at the final step; the push is a fast-forward publication of the existing commits |
 | Governance unchanged | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional |
 
 ---
@@ -142,6 +143,27 @@ installed.
 | Focused regression batch (final tree) | `pytest` over the O1/O3/O5/O6/O10/O11 regression files, RSI, migration, and multisource auth tests | **118 passed, exit 0** (34.19 s) |
 | Load-sensitive retry | `test_os_process_identity_helper_real_process_and_pid_reuse`, `test_committed_terminal_result_cannot_be_downgraded_by_stale_live_status`, `test_api_phase3_capabilities_and_validation` | **3 passed in isolation, exit 0** (the first two had failed once under concurrent demo load) |
 
+**Final-tree re-verification (2026-12-11).** After the frontend responsive work
+and the import-cycle fix, the API + security suites passed **231 tests with 2
+symlink skips** (`233 selected, 1 real_noaa deselected`), and the regression
+suite passed **96/96**. A fresh full-suite run was started but exceeded the
+40-minute shell command limit at 48% with zero failures; it is therefore not
+counted as a completed pass. The authoritative complete full-suite result
+remains the **1,334 passed, 4 skipped** run above; the changed backend lines are
+covered by the API/security and regression reruns.
+
+A latent **circular-import defect** was found during this re-verification:
+running `pytest tests/regression` alone failed collection with
+`ImportError: cannot import name 'HarmonicRegression' from partially initialized
+module 'oceanx.oceanx_engine.regression.harmonic'`. The cycle was
+`regression.harmonic → analysis.contracts → analysis.__init__ → analysis.hac /
+bootstrap / paired → regression.harmonic`. It did not affect normal application
+startup because another import order initialized the packages first, but it made
+the regression package non-standalone. The three analysis modules now import
+`HarmonicRegression` lazily inside the functions that use it, and
+`test_regression_package_imports_standalone_without_cycle` guards the behavior.
+No numerical code or scientific value changed.
+
 Skipped tests (not counted as passes):
 
 | Test | Reason |
@@ -176,8 +198,10 @@ the end-to-end platform poll (60 s → 240 s) and the orchestration test's fixed
 
 | Gate | Command | Result |
 |---|---|---|
-| Frontend unit/component | `npm run test` | **9 files, 80/80 tests passed, exit 0** (51.63 s final-tree rerun; an earlier run also passed 80/80) |
+| Frontend unit/component | `npm run test` | **9 files, 83/83 tests passed, exit 0** (final-tree rerun, 213.65 s; includes the new responsive-selector regressions) |
 | Frontend production build | `npm run build` | **exit 0** (tsc + Vite; only the pre-existing Plotly chunk-size warning) |
+| Responsive E2E guard | `npx playwright test e2e/responsive_layout.spec.ts` | **passed, exit 0**; durable narrow-viewport regression in `frontend/e2e/responsive_layout.spec.ts` |
+| Responsive production sweep | headless sweep of every view at 320/390/768/1024 px | **56/56 views checked, 0 overflows, 0 console errors, 0 page errors** (`scratch/final_audit/prod/responsive_sweep.json`) |
 | E2E (synthetic) | `$env:OCEANX_PYTHON="C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe"; npm run test:e2e` | **2/2 passed, exit 0** (2.5 m final-tree rerun; `oceanx.spec.ts`, `multisource.spec.ts`). The override is required on this host because the repository-relative `.venv` does not exist here. |
 | Replay guard regression (new) | `pytest tests/api/test_phase2_targeted_remediation.py::test_replay_rejects_non_terminal_experiment -q` | **1 passed, exit 0** |
 | Replay regression file | `pytest tests/api/test_phase2_progress_and_replay.py -q` | **4 passed, exit 0** |
@@ -201,7 +225,9 @@ The running application was exercised end to end against the E1 database copy
 and the original artifact tree (development key `key-tenant-alpha`), not the
 real database. Existing artifacts were only read; the two newly launched
 experiments each added a new directory. Evidence is retained under
-`scratch/ui_audit/` (untracked; not part of the release).
+`scratch/final_audit/prod/`, `scratch/final_audit/e2e/`,
+`scratch/final_audit/recovery/`, and `scratch/final_audit/artifacts/` (untracked;
+not part of the release).
 
 | Gate | Method | Result |
 |---|---|---|
@@ -235,14 +261,44 @@ Three defects were fixed during this gate:
 The previously suspected Dataset Explorer "hang" was a sweep-timing artifact:
 the view needs 4.7 s cold, longer than the 2.2 s audit window.
 
+### 5.5 Final acceptance-instance demonstration (`127.0.0.1:8021`)
+
+The last run used the production frontend build served by the API, the
+acceptance DB copy, the **original** 1,826-file NetCDF cache and artifact tree
+read-only, and `scratch/acceptance_e1/sources_live` (a copy of the original
+sources catalogue) so the ARGO/RAMA inventories were non-empty without opening
+the original catalogue for writes.
+
+| Check | Result |
+|---|---|
+| Browser execution of the 15-step script | **16/16 checks passed** (session plus 15 steps); 0 console errors, 0 page errors, 0 failed responses |
+| Dataset definition | 5°–15°N / 80°–90°E; 1,600 cells / 1,517 ocean / 83 land; 2021-01-01 to 2025-12-31; 1,826 files, 100% coverage |
+| Pilot retrieval | `exp_noaa_oisst_20210101_20251231` found via `#history-search`; COMPLETED; 5 representations; trend span `0.07944–0.08182 °C/yr` |
+| Stability | 2 `STABLE`, 2 `INCONCLUSIVE`, 0 reversals, PROT ±0.010 |
+| RSI | `0.600` displayed on Stability; 4/4 coverage; temporal 0.200 / spatial 0.999; provisional |
+| Attribution | 98.2% temporal vs 1.8% spatial; DOMINANT `TEMPORAL_AGGREGATION`; explicit no-causality note |
+| Multisource | ARGO 18 floats / 57 profiles / 8,152 QC levels; RAMA 1,141 profiles; colocation `UNSUPPORTED` |
+| Interpretation | All 8 sections rendered; replay status `NOT_RUN` shown |
+| Downloads | Markdown `17,392 B`; JSON `285,845 B`; CSV `895 B` |
+| Security probes | **48/48 passed**, including cross-tenant ARGO/RAMA source reads returning 404 |
+| Acceptance DB | SHA-256 `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A`, `21,843,968 B` — unchanged |
+| Real DB / cache manifest / original catalogue | `687C280D...4089D` / `C29E5466...BE1A5` / `C7E91FFB...EF43` — all unchanged |
+
+Evidence: `scratch/final_audit/demo/` (JSON, 13 screenshots, three downloaded
+reports) and `scratch/final_audit/security_acceptance/security_probe.json`.
+
 ---
 
 ## 6. Fifteen-step demonstration
 
 The demonstration was executed against the E1 copy with the real artifact tree
-read-only, and repeated on the final tree. Result: **PASS — 15/15 checks,
-0 failures** in both runs. The real database hash was re-checked at the end of
-the final run and was unchanged.
+read-only, and repeated on the final tree. The API-level script passed **15/15
+checks**, and the final browser execution against the acceptance instance passed
+**16/16 checks** (session + 15 steps) with zero console errors, page errors, or
+failed HTTP responses. The real database hash was re-checked at the end of each
+run and was unchanged. Final browser evidence is under
+`scratch/final_audit/demo/`; the runbook notes the deep-link/search path because
+the pilot is older than the recent-50 selector.
 
 | Step | Check | Result |
 |---|---|---|
@@ -261,6 +317,11 @@ the final run and was unchanged.
 | 13 | Provenance and artifacts | 200 / 200; 15 artifacts |
 | 14 | Markdown export | 200; 15,278 bytes |
 | 15 | Classification matrix | Stable, Weakened, Disappeared, Reversed, Different explanation, Inconclusive, Unsupported all distinguishable |
+
+The table above is the API-level script. The browser run follows the runbook's
+15 screens and additionally verifies the RSI panel on Stability (`0.600`,
+provisional), all eight interpretation sections, the `NOT_RUN` replay state, and
+the three real report downloads.
 
 Classification distinction:
 - **Live empirical (pilot):** `STABLE` (2 spatial comparisons), `INCONCLUSIVE`
@@ -358,24 +419,31 @@ by this work.
    again with no assertion change. The authoritative rerun result is recorded
    in §5.2. These were wall-clock timeouts under suite load, not changed
    scientific assertions.
-10. **No push / merge / PR.** Delivery is a local commit on
-    `reconcile/local-improvements` only.
-11. **Live-UI evidence is scratch-only.** Screenshots and DOM/network captures
-    under `scratch/ui_audit/` are untracked and excluded from the release. The
-    in-app browser screenshot tool was unavailable (tab visibility), so
-    headless Playwright was used for captures; console, page-error and network
-    assertions came from the authenticated browser session.
+10. **Delivery is a branch push, not a merge.** The user authorized publishing
+    `reconcile/local-improvements`; no merge, PR, force-push, or history rewrite
+    was performed.
+11. **Live-UI evidence is scratch-only.** Screenshots, JSON captures, and
+    downloaded reports under `scratch/final_audit/` are untracked and excluded
+    from the release. The in-app browser screenshot tool was unavailable (tab
+    visibility), so headless Playwright was used for captures; console,
+    page-error and network assertions came from the authenticated browser
+    session.
 12. **Cold-start latency is disclosed.** On the dev server the first Dataset
     Explorer load takes ~4.7 s (grid sample 4.1 s) and the first Plotly mount
     ~15 s while the 4.66 MB chart chunk loads. A visible "Loading chart
     runtime..." fallback now covers that interval. This is a performance
     limitation, not a correctness defect.
 13. **The original artifact tree was additively extended.** The two live
-    UI-launched experiments (`5f7de959-3206-4268-9cbf-583059ea0d42` and
-    `26d3a9fc-f7b6-4195-9a8d-cf50059472b0`) created new directories with 15
-    files each under `data/artifacts/tenant_alpha`. No existing artifact file
-    was modified, and the real database hash is unchanged. The original source
-    checkout was not edited.
+    UI-launched synthetic experiments (`5f7de959-3206-4268-9cbf-583059ea0d42`
+    and `26d3a9fc-f7b6-4195-9a8d-cf50059472b0`) created new directories with 15
+    files each under `data/artifacts/tenant_alpha`. The final acceptance demo
+    only read the tree. No existing artifact file was modified, and the real
+    database hash is unchanged. The original source checkout was not edited.
+14. **The final full-suite rerun was not completed.** It reached 48% with zero
+    failures before the 40-minute shell limit stopped it. The complete
+    full-suite pass from the prior tree plus the final API/security and
+    regression reruns provide the verification basis; the incomplete run is
+    reported as incomplete, not as a pass.
 
 ---
 
@@ -399,16 +467,19 @@ by this work.
 | Branch | `reconcile/local-improvements` |
 | Base HEAD before this remediation | `19865019f9d2ce061560b6c26bb3b40a209aaa68` |
 | Release commit | `276524479bac1486333535dc2cc3623aefd2cf87` |
-| Documentation commit | follows the release commit on the same branch; recorded in `git log` |
+| Documentation commit | `ce13e2c7aa8e09e63b5ed733ee92530adcc13a0d` |
+| Correction commit | `d59f778069bdc16da75f89b3285df4743146fc9e` |
+| Final hardening commits | `be9c0310ec1ba5e77b3c17529969f1444618f09f` (six responsive views, E2E guard, frontend tests); `831d2d8909db10709a653bcee6511c923aec888a` (import-cycle fix, regression test) |
+| Documentation commit | this commit (final evidence and release state) |
 | Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 new experiment directories (no existing file changed) |
 | Real database | unchanged (`687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`, 21,262,336 bytes) |
-| Push / merge / PR | none |
+| Push / merge / PR | branch pushed to `origin` without force after the final commit; no merge, PR, or history rewrite |
 
 ---
 
 ## 12. Final classification
 
-**DEMONSTRABLE WITH LIMITATIONS.**
+**DEMONSTRABLE WITH LIMITATIONS — READY WITH DOCUMENTED LIMITATIONS.**
 
 The software is demonstrable end to end within its declared scope, with
 traceable evidence and honest separation of empirical from synthetic results.

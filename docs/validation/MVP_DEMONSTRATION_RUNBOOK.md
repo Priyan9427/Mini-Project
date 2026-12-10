@@ -1,16 +1,30 @@
 # MVP Demonstration Runbook (15 Steps)
 
 - **Document ID:** `DOC-MVP-DEMONSTRATION-RUNBOOK`
-- **Date:** 2026-12-10
+- **Date:** 2026-12-11
 - **Branch:** `reconcile/local-improvements`
 - **Purpose:** Reproduce a 15-step mentor demonstration from the acceptance copy,
   and distinguish every required outcome: **Stable, Weakened, Disappeared,
   Reversed, Different explanation, Inconclusive, Unsupported**.
 
 > **Data safety.** Every command below points at
-> `scratch/acceptance_e1/oceanx_experiments.db` (v7 copy) and the original
-> artifact tree **read-only**. Never point the demo at
-> `data/oceanx_experiments.db` (v3) and never run artifact repair `--apply`.
+> `scratch/acceptance_e1/oceanx_experiments.db` (v7 copy). The original artifact
+> tree and NetCDF cache under `C:\Users\admin\Desktop\Mini-Project\data` are
+> **read-only**. ARGO/RAMA metadata is read from
+> `scratch/acceptance_e1/sources_live`, a writable copy of the original sources
+> catalogue; the original catalogue is never opened for writes. Never point the
+> demo at `data/oceanx_experiments.db` (v3) and never run artifact repair
+> `--apply`.
+
+## Verified run (2026-12-11)
+
+| Item | Result |
+|---|---|
+| Instance | `127.0.0.1:8021`, acceptance DB copy, original artifacts/cache read-only, `sources_live` copy |
+| UI checks | **16/16 passed** (session + 15 demonstration steps) |
+| Runtime errors | 0 console errors, 0 page errors, 0 failed HTTP responses |
+| Evidence | `scratch/final_audit/demo/demo_15_ui.json`, `*.png`, `downloads/` |
+| Security probes | **48/48 passed** against the same instance (`scratch/final_audit/security_acceptance/`) |
 
 ---
 
@@ -21,8 +35,11 @@
 | Python | `C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe` |
 | Worktree | `C:\Users\admin\Desktop\Mini-Project-reconciliation` |
 | Acceptance DB | `scratch/acceptance_e1/oceanx_experiments.db`, schema v7 |
-| Artifacts | `C:\Users\admin\Desktop\Mini-Project\data\artifacts` (read-only) |
+| Artifacts | `C:\Users\admin\Desktop\Mini-Project\data\artifacts` (read-only, 3,906 files / 16,770,623,219 bytes) |
+| Cache | `C:\Users\admin\Desktop\Mini-Project\data\cache` (1,826 NetCDF files + manifest, 109,526,766 bytes) |
+| Sources | `scratch/acceptance_e1/sources_live` (copy of the original catalogue/records) |
 | Frontend deps | `frontend/node_modules` installed (`npm ci` if absent) |
+| Production build | `frontend/dist` built (`npm run build` if absent) |
 | Docker | **not required**; not installed on this host |
 
 If the acceptance copy is missing, rebuild it with
@@ -39,23 +56,35 @@ $env:OCEANX_DB_MIGRATION_POLICY = "manual"
 $env:OCEANX_DATA_DIR = "C:\Users\admin\Desktop\Mini-Project-reconciliation\scratch\acceptance_e1"
 $env:OCEANX_DB_PATH = "C:\Users\admin\Desktop\Mini-Project-reconciliation\scratch\acceptance_e1\oceanx_experiments.db"
 $env:OCEANX_ARTIFACT_DIR = "C:\Users\admin\Desktop\Mini-Project\data\artifacts"
-$env:OCEANX_CACHE_DIR = "C:\Users\admin\Desktop\Mini-Project-reconciliation\scratch\acceptance_e1\cache"
-$env:OCEANX_SOURCES_DIR = "C:\Users\admin\Desktop\Mini-Project-reconciliation\scratch\acceptance_e1\sources"
-& "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m uvicorn oceanx.api.main:app --host 127.0.0.1 --port 8000
+$env:OCEANX_CACHE_DIR = "C:\Users\admin\Desktop\Mini-Project\data\cache"
+$env:OCEANX_SOURCES_DIR = "C:\Users\admin\Desktop\Mini-Project-reconciliation\scratch\acceptance_e1\sources_live"
+$env:OCEANX_ENFORCE_TEST_ISOLATION = "0"
+& "C:\Users\admin\Desktop\Mini-Project\.venv\Scripts\python.exe" -m uvicorn oceanx.api.main:app --host 127.0.0.1 --port 8021
 ```
 
-Expected log lines: `Database integrity verified: ok (foreign_key_violations=0)`,
-`Uvicorn running on http://127.0.0.1:8000`.
+Expected log lines: `Mounted static frontend from ...\frontend\dist`,
+`Database integrity verified: ok (foreign_key_violations=0)`,
+`Uvicorn running on http://127.0.0.1:8021`.
 
-## 2. Start the frontend (terminal 2)
+Port `8021` was used for the verified run to avoid the synthetic instances on
+`8000`/`8020`; the production build in `frontend/dist` is mounted by the API, so
+no separate dev server is required. The NetCDF cache must point at the **original
+1,826-file archive**; the scratch cache copy contains only the manifest and
+would make the coverage panel report zero files.
+
+## 2. Optional frontend dev server (terminal 2)
+
+Only needed when demonstrating unbuilt frontend source changes:
 
 ```powershell
 Set-Location C:\Users\admin\Desktop\Mini-Project-reconciliation\frontend
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173/`. The Vite dev server proxies `/api` to
-`http://localhost:8000`.
+The Vite dev server proxies `/api` to `http://localhost:8000`; set
+`VITE_API_PROXY_TARGET=http://127.0.0.1:8021` if the backend runs on `8021`.
+The verified demonstration used the built `frontend/dist` at
+`http://127.0.0.1:8021/`.
 
 ## 3. Authenticate
 
@@ -83,16 +112,24 @@ Open `http://127.0.0.1:5173/`. The Vite dev server proxies `/api` to
 
 ### Step 3 — Physical NetCDF archive
 - **Tab:** Dataset Explorer.
-- **Show:** 1,826 daily cache files and verified manifest/geographic bounds.
+- **Show:** 1,826 daily cache files and verified manifest/geographic bounds; the
+  panel reports `COMPLETE ARCHIVE COVERAGE` for all 1,826 calendar days.
 - **Say:** the acceptance run did not re-download or synthesize a substitute
   archive.
-- **Evidence:** `data/cache/` (1,826 files, 109,526,766 bytes);
-  `data/cache/cache_manifest.json`; real-NOAA test suite.
+- **Evidence:** `C:\Users\admin\Desktop\Mini-Project\data\cache` (1,826 files,
+  109,526,766 bytes); `cache_manifest.json`; real-NOAA test suite. The worktree's
+  own `data/cache` is not used by the demo.
 
 ### Step 4 — Baseline observational finding
-- **Tab:** Experiments → select the persisted pilot experiment.
+- **Tab:** Experiments, or the deep link
+  `http://127.0.0.1:8021/?tab=dashboard&exp=exp_noaa_oisst_20210101_20251231`.
+- **Find the row:** enter `exp_noaa_oisst_20210101_20251231` in `#history-search`
+  on the Experiments tab. The pilot is older than the 50 most recent
+  experiments, so it is **not** in the default recent selector.
 - **Show:** REP_0 (0.25° daily) trend `+0.08074 °C/yr`, HAC SE `0.02540`,
   p `0.0015`.
+- **Note:** this acceptance copy has no persisted replay record
+  (`Replay Status: NOT_RUN`). Do not launch replay during the demonstration.
 - **Evidence:** persisted `tenant_alpha` pilot experiment
   (`exp_noaa_oisst_20210101_20251231`) and artifacts; independent
   recomputation in `docs/PROJECT_TAKEOVER_STATUS.md` §9.
@@ -117,17 +154,21 @@ Open `http://127.0.0.1:5173/`. The Vite dev server proxies `/api` to
   cross-cadence SE is wide — not because the trend reversed or disappeared.
 
 ### Step 8 — Representation Sensitivity Index
-- **Tab:** Attribution (RSI panel).
-- **Show:** RSI Option A `0.5996` in the 5-year pilot (coverage 1.00, 0
-  reversals), provisional band.
+- **Tab:** Stability Analysis (RSI panel below the TOST table), not Attribution.
+- **Show:** `RSI = 0.600 (Representation-Sensitive)`; evaluated across 4/4
+  representations (100% coverage); temporal sub-index `0.200`, spatial
+  sub-index `0.999`; "Provisional guidance" shown with the band.
+- **Detailed value:** Interpretation Section D prints the canonical `0.5996`;
+  the Stability panel rounds it to `0.600`.
 - **Say:** the canonical governance value is `0.5959143907173985` and is
   **not reproducible** from the four committed scores; the discrepancy is
   disclosed, not edited away.
 
 ### Step 9 — Multidimensional attribution
 - **Tab:** Attribution.
-- **Show:** 98.17% temporal (`I_temp=0.001188`) vs 1.83% spatial
-  (`I_spat=0.000022`); associational, not causal.
+- **Show:** `TEMPORAL IMPACT` 98.2% (`I_temp=0.001188`) vs `SPATIAL IMPACT`
+  1.8% (`I_spat=0.000022`); dominant dimension `TEMPORAL_AGGREGATION`;
+  associational, not causal.
 - **Say:** this identifies which representation axis moves the finding, not why
   the ocean is warming.
 
@@ -154,12 +195,17 @@ Open `http://127.0.0.1:5173/`. The Vite dev server proxies `/api` to
 
 ### Step 13 — Provenance and replay
 - **Tab:** Provenance.
-- **Show:** provenance ledger status and replay verification target `< 1e-12`.
+- **Show:** provenance ledger status and replay verification target `< 1e-12`;
+  the panel reports `Replay Status: NOT_RUN` for this pilot copy.
 - **Say:** replay recomputes from recorded inputs; it does not invent evidence.
+  A replay demonstration requires an experiment that already has a persisted
+  replay; do not start one during this run.
 
 ### Step 14 — Reports
 - **Tab:** Reports.
-- **Show:** generate/download JSON and Markdown.
+- **Show:** generate/download Markdown, JSON, and CSV.
+- **Verified downloads (2026-12-11):** Markdown `17,392 B`, JSON `285,845 B`,
+  CSV `895 B`, all with substantive content and correct filenames.
 - **Verify in the report:** overall `INCONCLUSIVE`; `UNSUPPORTED` is a separate
   count from `INCONCLUSIVE`; nested-subdomain warnings (if present) state the
   different geographic estimand.
@@ -215,22 +261,33 @@ For each claim shown, the presenter can open:
 
 ## 7. Teardown
 
-1. Stop the Vite server (`Ctrl+C`).
-2. Stop uvicorn (`Ctrl+C`).
-3. Confirm the real database hash is unchanged:
+1. Stop the backend (`Ctrl+C` or `Stop-Process` on the `:8021` process).
+2. Stop the Vite server if one was started (`Ctrl+C`).
+3. Confirm the real database, cache manifest, and original sources catalogue are
+   unchanged:
 
 ```powershell
-(Get-FileHash data\oceanx_experiments.db -Algorithm SHA256).Hash
+(Get-FileHash C:\Users\admin\Desktop\Mini-Project\data\oceanx_experiments.db -Algorithm SHA256).Hash
 # expected: 687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D
+
+(Get-FileHash C:\Users\admin\Desktop\Mini-Project\data\cache\cache_manifest.json -Algorithm SHA256).Hash
+# expected: C29E54668DE799363CA2650A0D22D1E3E86AE0B867EF0BFE53CB6C76F62BE1A5
+
+(Get-FileHash C:\Users\admin\Desktop\Mini-Project\data\sources\multisource_catalog.db -Algorithm SHA256).Hash
+# expected: C7E91FFBFEF76B4691D07677197CC2B1ED6F5E0D1509154156272BE055A6EF43
 ```
 
-4. No artifact file was modified; the artifact tree was read-only.
+4. No artifact file was modified; the artifact tree was read-only. The
+   acceptance copy is unchanged at
+   `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A`.
 
 ## 8. Fallback if a live screen is unavailable
 
 | Failure | Fallback |
 |---|---|
-| Port 8000/5173 occupied | Stop the other process, or use `--port 8001` and `VITE_API_PROXY_TARGET` |
+| Port 8021 occupied | Stop the other process, or use `--port 8022` and open that URL |
 | Acceptance copy missing | Rebuild per `LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md` |
-| Frontend build error | Run `npm ci && npm run build`; use the backend-mounted `frontend/dist` at `http://127.0.0.1:8000/` |
+| Frontend build error | Run `npm ci && npm run build`; the API serves `frontend/dist` at `http://127.0.0.1:8021/` |
 | Docker expected by mentor | State that Docker is not installed; show static YAML tests and the fail-closed startup evidence |
+| Pilot missing from recent list | Use `#history-search` or the deep link in Step 4 |
+| RSI looks rounded | Show Interpretation Section D for `0.5996`; Stability displays `0.600` |

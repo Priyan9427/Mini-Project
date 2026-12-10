@@ -13,6 +13,11 @@
 > the O5 fixture reconciliation. The statements in §1, §10, and §11 describe
 > the pre-remediation state and are preserved for the audit trail.
 
+> **Prompt 5 update (2026-12-11):** the final responsive hardening, the
+> standalone regression-import fix, the acceptance-instance demonstration, the
+> generated-file cleanup, and the authorized branch push are recorded in **§14**.
+> §13.3 describes the earlier release state and is preserved for the audit trail.
+
 ---
 
 ## 1. Executive summary
@@ -651,7 +656,9 @@ statement was changed.
 ### 13.2 Verification evidence
 
 All live checks were run with `key-tenant-alpha` against the E1 copy; scratch
-captures are in `scratch/ui_audit/` and are intentionally untracked.
+captures were kept under `scratch/ui_audit/` at the time and were superseded by
+the final `scratch/final_audit/` evidence before cleanup. They are intentionally
+untracked.
 
 | Check | Result |
 |---|---|
@@ -674,4 +681,64 @@ captures are in `scratch/ui_audit/` and are intentionally untracked.
 - Original artifact tree: existing files unchanged; 2 new experiment directories
   (`5f7de959-3206-4268-9cbf-583059ea0d42`, `26d3a9fc-f7b6-4195-9a8d-cf50059472b0`)
   with 15 files each were added by the live acceptance runs.
-- Branch `reconcile/local-improvements`; no push, merge, PR, reset, or history rewrite.
+- Branch `reconcile/local-improvements`; no push, merge, PR, reset, or history
+  rewrite at the time of this section. The branch was later pushed without force
+  under explicit user authorization; see §14.3.
+
+---
+
+## 14. Prompt 5 final demonstration hardening (2026-12-11)
+
+### 14.1 Findings and fixes
+
+| ID | Finding | Severity | Disposition |
+|---|---|---|---|
+| UI-6 | Six views overflowed narrow viewports at 320/390 px: Execution Monitor, Reports, Interpretation, Provenance, Multisource, Evaluation Platform. Wide tables, fixed-width controls, and non-wrapping flex rows pushed the document wider than the screen. | P2 | **FIXED** — responsive table wrappers, `min-w-0`/`flex-wrap`, and width-constrained controls; 56-view sweep at 320/390/768/1024 px reports 0 overflows |
+| T-1 | `pytest tests/regression` failed collection when run standalone: `ImportError: cannot import name 'HarmonicRegression' from partially initialized module 'oceanx.oceanx_engine.regression.harmonic'`. Cycle: `regression.harmonic → analysis.contracts → analysis.__init__ → analysis.hac/bootstrap/paired → regression.harmonic`. Normal app startup masked it through a different import order. | P1 (test integrity; latent runtime fragility) | **FIXED** — lazy `HarmonicRegression` imports in `analysis/hac.py`, `analysis/bootstrap.py`, `analysis/paired.py`; `test_regression_package_imports_standalone_without_cycle` added; regression suite 96/96 |
+
+No P0 defect was found. No threshold, calibration parameter, scientific value,
+stored result, or governance classification was changed.
+
+### 14.2 Verification evidence
+
+| Check | Result |
+|---|---|
+| Frontend unit/component | **9 files, 83/83 passed, exit 0** (includes new selector regressions) |
+| Frontend production build | **exit 0** (pre-existing Plotly chunk-size warning only) |
+| Responsive E2E guard | **passed** — `frontend/e2e/responsive_layout.spec.ts` |
+| Responsive sweep | **56/56 views, 0 overflows, 0 console/page errors** at 320/390/768/1024 px (`scratch/final_audit/prod/responsive_sweep.json`) |
+| Backend regression suite | **96/96 passed** after the import fix (`scratch/final_audit/backend_regression_final3.txt`) |
+| Backend API + security | **231 passed, 2 skipped** (symlink creation not permitted), 1 real_noaa deselected (`scratch/final_audit/backend_api_security_final2.txt`) |
+| Full backend suite | Prior complete run **1,334 passed, 4 skipped**; the fresh rerun was stopped by the 40-minute shell limit at 48% with zero failures and is not counted as a pass |
+| 15-step browser demonstration | **16/16 checks passed** on `127.0.0.1:8021`; 0 console errors, 0 page errors, 0 failed responses (`scratch/final_audit/demo/demo_15_ui.json`) |
+| Acceptance security probe | **48/48 passed**, including cross-tenant ARGO/RAMA source reads returning 404 (`scratch/final_audit/security_acceptance/security_probe.json`) |
+| Real report downloads | Markdown `17,392 B`; JSON `285,845 B`; CSV `895 B` |
+| Acceptance DB | `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A`, `21,843,968 B` — unchanged |
+| Real DB | `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` — unchanged |
+| Cache manifest | `C29E54668DE799363CA2650A0D22D1E3E86AE0B867EF0BFE53CB6C76F62BE1A5` — unchanged |
+| Original sources catalogue | `C7E91FFBFEF76B4691D07677197CC2B1ED6F5E0D1509154156272BE055A6EF43` — unchanged |
+
+The demonstration used the original artifact tree and the original 1,826-file
+cache read-only. ARGO/RAMA metadata came from
+`scratch/acceptance_e1/sources_live`, a byte-identical copy of the original
+catalogue (`C7E91FFB...EF43`), so the inventories could be displayed without
+writing to the production sources directory.
+
+### 14.3 Release state and cleanup
+
+- Final hardening commits: `be9c0310ec1ba5e77b3c17529969f1444618f09f` (six
+  responsive views, responsive E2E guard, frontend selector tests) and
+  `831d2d8909db10709a653bcee6511c923aec888a` (lazy-import fix, standalone-import
+  regression test). This documentation commit records the final evidence.
+- Branch pushed to `origin` without force after the final commit; no merge, PR,
+  reset, or history rewrite.
+- Generated-file cleanup removed only git-ignored scratch/output trees:
+  superseded `scratch/ui_audit`, the duplicated nested audit output, old UI probe
+  scripts and error logs, `.pytest_temp` (≈852 MB), `.pytest_cache`, all
+  `__pycache__`, `frontend/test-results`, and `frontend/playwright-report`.
+- Preserved: `scratch/acceptance_e1` (acceptance DB, backup, sources copy),
+  `scratch/final_audit` final evidence, `data/` (real DB, cache, sources,
+  artifacts reference), `frontend/dist`, `frontend/node_modules`, and every
+  tracked file.
+- Real database, acceptance database, cache manifest, and original sources
+  catalogue remained byte-identical throughout.

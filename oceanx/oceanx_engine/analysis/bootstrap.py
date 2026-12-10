@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from oceanx.oceanx_engine.analysis.contracts import BootstrapResult
-from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
+
 
 logger = logging.getLogger(__name__)
 
@@ -485,6 +485,10 @@ def run_moving_block_bootstrap(
         raise ValueError(
             f"Insufficient valid observations ({n_valid} < {min_observations}) for harmonic regression bootstrap."
         )
+
+    # Imported lazily to avoid a package-init cycle:
+    # regression.harmonic -> analysis.contracts -> analysis.__init__ -> analysis.bootstrap.
+    from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
     fitter = HarmonicRegression(
         min_observations=min_observations,

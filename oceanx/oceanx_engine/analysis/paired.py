@@ -28,7 +28,7 @@ from oceanx.oceanx_engine.analysis.bootstrap import (
     select_politis_white_block_length,
 )
 from oceanx.oceanx_engine.analysis.contracts import PairedInferenceResult
-from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
+
 
 logger = logging.getLogger(__name__)
 
@@ -145,6 +145,10 @@ def compute_paired_trend_inference(
         len(timestamps_baseline) == len(timestamps_alternative)
         and timestamps_baseline.equals(timestamps_alternative)
     )
+
+    # Imported lazily to avoid a package-init cycle:
+    # regression.harmonic -> analysis.contracts -> analysis.__init__ -> analysis.paired.
+    from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
     fitter_A = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)
     fitter_B = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)

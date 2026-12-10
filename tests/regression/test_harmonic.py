@@ -18,6 +18,10 @@ Verifies:
 - Residual algebraic identity (y = y_hat + e on valid cells, NaN on missing/rejected cells).
 """
 
+import subprocess
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -30,6 +34,18 @@ from oceanx.oceanx_engine.regression.harmonic import (
 )
 from oceanx.oceanx_engine.ingestion.validation import CoordinateError
 from tests.fixtures.synthetic_datasets import create_synthetic_harmonic_dataset
+
+
+def test_regression_package_imports_standalone_without_cycle():
+    """Importing the regression package first must not trigger an analysis cycle."""
+    result = subprocess.run(
+        [sys.executable, "-c", "import oceanx.oceanx_engine.regression.harmonic"],
+        cwd=Path(__file__).resolve().parents[2],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_noise_free_ground_truth_recovery():

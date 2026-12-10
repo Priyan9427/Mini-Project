@@ -26,7 +26,6 @@ from scipy import stats
 import xarray as xr
 
 from oceanx.oceanx_engine.analysis.contracts import HACInferenceResult
-from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
 logger = logging.getLogger(__name__)
 
@@ -408,6 +407,10 @@ def fit_harmonic_regression_with_hac(
         raise ValueError(
             f"Insufficient valid observations ({n_valid}) to compute HAC inference (min required: {min_observations})."
         )
+
+    # Imported lazily to avoid a package-init cycle:
+    # regression.harmonic -> analysis.contracts -> analysis.__init__ -> analysis.hac.
+    from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
     fitter = HarmonicRegression(
         min_observations=min_observations,

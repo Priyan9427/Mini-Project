@@ -97,13 +97,17 @@ const TAB_TO_STAGE: Record<ActiveTab, number> = {
   interpretation: 12,
   provenance: 13,
   reports: 12,
-  workbench: 1,
+  workbench: 13,
   evaluation: 13,
 };
 
-function parseUrlState(): { tab: ActiveTab; experimentId: string | null } {
+function parseUrlState(): {
+  tab: ActiveTab;
+  experimentId: string | null;
+  investigationId: string | null;
+} {
   if (typeof window === 'undefined') {
-    return { tab: 'dashboard', experimentId: null };
+    return { tab: 'dashboard', experimentId: null, investigationId: null };
   }
   const params = new URLSearchParams(window.location.search);
   const rawTab = params.get('tab');
@@ -111,10 +115,17 @@ function parseUrlState(): { tab: ActiveTab; experimentId: string | null } {
     rawTab && (VALID_TABS as readonly string[]).includes(rawTab) ? (rawTab as ActiveTab) : 'dashboard';
   const rawExp = params.get('exp');
   const experimentId = rawExp && rawExp.trim().length > 0 ? rawExp.trim() : null;
-  return { tab, experimentId };
+  const rawInv = params.get('inv');
+  const investigationId = rawInv && rawInv.trim().length > 0 ? rawInv.trim() : null;
+  return { tab, experimentId, investigationId };
 }
 
-function writeUrlState(tab: ActiveTab, experimentId: string | null, replace: boolean = false): void {
+function writeUrlState(
+  tab: ActiveTab,
+  experimentId: string | null,
+  investigationId: string | null = null,
+  replace: boolean = false
+): void {
   if (typeof window === 'undefined') return;
   const params = new URLSearchParams(window.location.search);
   params.set('tab', tab);
@@ -123,14 +134,19 @@ function writeUrlState(tab: ActiveTab, experimentId: string | null, replace: boo
   } else {
     params.delete('exp');
   }
+  if (investigationId) {
+    params.set('inv', investigationId);
+  } else {
+    params.delete('inv');
+  }
   const nextSearch = `?${params.toString()}`;
   const currentSearch = window.location.search;
   if (nextSearch === currentSearch) return;
   const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
   if (replace) {
-    window.history.replaceState({ tab, experimentId }, '', nextUrl);
+    window.history.replaceState({ tab, experimentId, investigationId }, '', nextUrl);
   } else {
-    window.history.pushState({ tab, experimentId }, '', nextUrl);
+    window.history.pushState({ tab, experimentId, investigationId }, '', nextUrl);
   }
 }
 
@@ -147,6 +163,9 @@ export const OceanXApp: React.FC = () => {
   const initial = parseUrlState();
   const [activeTab, setActiveTabState] = useState<ActiveTab>(initial.tab);
   const [activeExperimentId, setActiveExperimentIdState] = useState<string | null>(initial.experimentId);
+  const [activeInvestigationId, setActiveInvestigationIdState] = useState<string | null>(
+    initial.investigationId
+  );
   const [configDraft, setConfigDraft] = useState<ExperimentConfigDraft>(DEFAULT_CONFIG_DRAFT);
   const [authCredentials, setAuthCredentialsState] = useState<AuthCredentials | null>(() => getAuthCredentials());
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
@@ -181,6 +200,7 @@ export const OceanXApp: React.FC = () => {
       const parsed = parseUrlState();
       setActiveTabState(parsed.tab);
       setActiveExperimentIdState(parsed.experimentId);
+      setActiveInvestigationIdState(parsed.investigationId);
       setCurrentStage(TAB_TO_STAGE[parsed.tab] ?? 1);
     };
     window.addEventListener('popstate', onPopState);
@@ -188,13 +208,21 @@ export const OceanXApp: React.FC = () => {
   }, []);
 
   const navigateState = useCallback(
-    (nextTab: ActiveTab, nextExpId: string | null, replace: boolean = false) => {
+    (
+      nextTab: ActiveTab,
+      nextExpId: string | null,
+      nextInvestigationId: string | null | undefined = undefined,
+      replace: boolean = false
+    ) => {
+      const resolvedInvestigationId =
+        nextInvestigationId === undefined ? activeInvestigationId : nextInvestigationId;
       setActiveTabState(nextTab);
       setActiveExperimentIdState(nextExpId);
+      setActiveInvestigationIdState(resolvedInvestigationId);
       setCurrentStage(TAB_TO_STAGE[nextTab] ?? 1);
-      writeUrlState(nextTab, nextExpId, replace);
+      writeUrlState(nextTab, nextExpId, resolvedInvestigationId, replace);
     },
-    []
+    [activeInvestigationId]
   );
 
   const handleTabChange = useCallback(
@@ -258,9 +286,9 @@ export const OceanXApp: React.FC = () => {
 
   useEffect(() => {
     if (!activeExperimentId && recentExperiments.length > 0) {
-      writeUrlState(activeTab, recentExperiments[0].experiment_id, true);
+      writeUrlState(activeTab, recentExperiments[0].experiment_id, activeInvestigationId, true);
     }
-  }, [recentExperiments, activeExperimentId, activeTab]);
+  }, [recentExperiments, activeExperimentId, activeTab, activeInvestigationId]);
 
   const isRunning = recentExperiments.some((e) =>
     ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(e.status)
@@ -308,6 +336,13 @@ export const OceanXApp: React.FC = () => {
   const handleSelectExperiment = (id: string, tab?: ActiveTab) => {
     navigateState(tab || activeTab, id);
   };
+
+  const handleSelectInvestigation = useCallback(
+    (id: string | null, options?: { replace?: boolean }) => {
+      navigateState('workbench', activeExperimentId, id, options?.replace ?? false);
+    },
+    [activeExperimentId, navigateState]
+  );
 
   const handleExperimentCreated = (id: string) => {
     client.invalidateQueries({ queryKey: ['experimentsList'] });
@@ -516,6 +551,8 @@ export const OceanXApp: React.FC = () => {
           <ResearchWorkbenchView
             isAuthenticated={Boolean(authCredentials)}
             onRequestAuth={() => setAuthModalOpen(true)}
+            investigationId={activeInvestigationId}
+            onSelectInvestigation={handleSelectInvestigation}
           />
         )}
 

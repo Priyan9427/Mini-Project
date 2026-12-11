@@ -33,7 +33,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const queryScope = useQueryScope();
 
-  const { data: report, isLoading, error } = useQuery<ReportPreview>({
+  const { data: report, isLoading, error, refetch } = useQuery<ReportPreview>({
     queryKey: ['experimentReport', experimentId, queryScope],
     queryFn: () => api.getExperimentReportPreview(experimentId!),
     enabled: Boolean(experimentId),
@@ -68,6 +68,14 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
         <AlertTriangle className="w-8 h-8 text-rose-400 mx-auto" />
         <h2 className="text-base font-semibold text-rose-200">Failed Loading Interpretation</h2>
         <p className="text-xs text-slate-400 font-mono">{extractFastApiErrorMessage(error)}</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono text-rose-100"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Retry Interpretation</span>
+        </button>
       </div>
     );
   }
@@ -225,6 +233,9 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
               aria-label="Select interpretation experiment"
               className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
             >
+              {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+                <option value={experimentId}>{experimentId} (current)</option>
+              )}
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>
                   {exp.name}

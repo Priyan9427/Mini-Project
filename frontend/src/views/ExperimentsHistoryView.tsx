@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
+  RefreshCw,
 } from 'lucide-react';
 import {
   api,
@@ -67,7 +68,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const queryScope = useQueryScope();
 
-  const { data, isLoading, error } = useQuery<PaginatedExperimentHistory>({
+  const { data, isLoading, error, refetch } = useQuery<PaginatedExperimentHistory>({
     queryKey: [
       'experimentHistory',
       {
@@ -422,8 +423,16 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
       {isLoading ? (
         <div className="p-8 text-center text-xs font-mono text-slate-400">Loading historical experiment catalog...</div>
       ) : error ? (
-        <div role="alert" className="p-4 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
-          Failed loading history: {extractFastApiErrorMessage(error)}
+        <div role="alert" className="p-4 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono flex flex-wrap items-center justify-between gap-3">
+          <span>Failed loading history: {extractFastApiErrorMessage(error)}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry History Loading</span>
+          </button>
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-10 text-center space-y-2 text-xs text-slate-400">

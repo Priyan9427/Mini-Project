@@ -33,7 +33,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
   onSelectExperiment,
 }) => {
   const queryScope = useQueryScope();
-  const { data: results, isLoading, error } = useQuery<ExperimentResults>({
+  const { data: results, isLoading, error, refetch } = useQuery<ExperimentResults>({
     queryKey: ['experimentResults', experimentId, queryScope],
     queryFn: () => api.getExperimentResults(experimentId!),
     enabled: Boolean(experimentId),
@@ -45,6 +45,20 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
         <Sliders className="w-12 h-12 text-slate-600 mx-auto" />
         <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
         <p className="text-xs text-slate-400">Select an experiment to inspect multidimensional point-estimate attribution.</p>
+        {recentExperiments.length > 0 && (
+          <div className="pt-4 flex flex-wrap justify-center gap-2">
+            {recentExperiments.slice(0, 6).map((exp) => (
+              <button
+                key={exp.experiment_id}
+                type="button"
+                onClick={() => onSelectExperiment(exp.experiment_id)}
+                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200"
+              >
+                {exp.name} ({exp.status})
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     );
   }
@@ -61,8 +75,16 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
   if (error || !results) {
     return (
       <div className="max-w-5xl mx-auto py-6 px-4">
-        <div role="alert" className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
-          Failed loading attribution: {extractFastApiErrorMessage(error)}
+        <div role="alert" className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono space-y-3">
+          <p>Failed loading attribution: {extractFastApiErrorMessage(error)}</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Attribution Loading</span>
+          </button>
         </div>
       </div>
     );
@@ -90,8 +112,12 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
           <select
             value={experimentId}
             onChange={(e) => onSelectExperiment(e.target.value)}
+            aria-label="Select attribution experiment"
             className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
           >
+            {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+              <option value={experimentId}>{experimentId} (current)</option>
+            )}
             {recentExperiments.map((exp) => (
               <option key={exp.experiment_id} value={exp.experiment_id}>{exp.name}</option>
             ))}

@@ -8,6 +8,7 @@ import {
   KeyRound,
   Layers,
   MapPin,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Waves,
@@ -285,8 +286,21 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
       )}
 
       {(catalogQ.error || gridQ.error || datasetsQ.error || obsQ.error) && (
-        <div role="alert" className="rounded-lg border border-rose-700 bg-rose-950/40 px-4 py-3 text-xs font-mono text-rose-200">
-          {extractFastApiErrorMessage(catalogQ.error || gridQ.error || datasetsQ.error || obsQ.error)}
+        <div role="alert" className="rounded-lg border border-rose-700 bg-rose-950/40 px-4 py-3 text-xs font-mono text-rose-200 flex flex-wrap items-center justify-between gap-3">
+          <span>{extractFastApiErrorMessage(catalogQ.error || gridQ.error || datasetsQ.error || obsQ.error)}</span>
+          <button
+            type="button"
+            onClick={() => {
+              void catalogQ.refetch();
+              void gridQ.refetch();
+              void datasetsQ.refetch();
+              void obsQ.refetch();
+            }}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 shrink-0"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Multisource Loading</span>
+          </button>
         </div>
       )}
 

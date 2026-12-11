@@ -261,6 +261,10 @@ def test_multidimensional_source_interaction_unattributed_and_profile_consistenc
     )
     assert prof_with_miss.failed_or_ineligible_count == 1
     assert prof_with_miss.overall_finding_status == "UNAVAILABLE"
+    assert prof_with_miss.dimension_profiles["sampling_density"].rating == "UNAVAILABLE"
+    assert "not evidence of stability" in prof_with_miss.dimension_profiles["sampling_density"].notes
+    assert "failed or were ineligible" in prof_with_miss.overall_status_explanation
+    assert "not a scientific conclusion" in prof_with_miss.overall_status_explanation
 
     # Unattributed instability when alternative configuration difference is unrecorded
     a_unattr = _nf("REP_UNK", "alternative", 0.010, 0.004, cfg=base_cfg)

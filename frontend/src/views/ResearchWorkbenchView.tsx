@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -23,8 +23,23 @@ import {
   type InvestigationReplayVerification,
   type MultidimensionalStabilityProfile,
   type RegisteredEvidenceConfig,
+  type RepresentationCapabilities,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
+import {
+  AlternativeComparisonPanel,
+  BaselineSummary,
+  GenerationSummaryPanel,
+  InvestigationSummary,
+} from '../components/InvestigationOverview';
+import { RepresentationCapabilityGuide } from '../components/RepresentationCapabilityGuide';
+import { StatusBadge } from '../components/StatusBadge';
+import {
+  EvidenceInspector,
+  InvestigationLineagePanel,
+  ReplayVerificationDetails,
+} from '../components/InvestigationProvenance';
+import { findRegisteredConfig } from '../utils/investigationPresentation';
 import { useQueryScope } from '../api/queryScope';
 
 const ACTIVE_INV = new Set(['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING']);
@@ -35,17 +50,23 @@ const LEVEL_STYLES: Record<string, string> = {
   LOW: 'border-rose-600/60 bg-rose-950/30 text-rose-300',
   INCONCLUSIVE: 'border-purple-600/60 bg-purple-950/30 text-purple-300',
   UNSUPPORTED: 'border-orange-600/60 bg-orange-950/30 text-orange-300',
+  UNAVAILABLE: 'border-rose-600/60 bg-rose-950/30 text-rose-300',
   NOT_ASSESSED: 'border-slate-700 bg-slate-900/60 text-slate-400',
 };
 
 interface ResearchWorkbenchViewProps {
   isAuthenticated?: boolean;
   onRequestAuth?: () => void;
+  /** URL-backed selected investigation; keeps refresh and direct routes stable. */
+  investigationId?: string | null;
+  onSelectInvestigation?: (id: string | null, options?: { replace?: boolean }) => void;
 }
 
 export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   isAuthenticated = false,
   onRequestAuth,
+  investigationId,
+  onSelectInvestigation,
 }) => {
   const qc = useQueryClient();
   const queryScope = useQueryScope();
@@ -77,10 +98,27 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   const [activeBaselineId, setActiveBaselineId] = useState<string | null>(null);
   const [selectedAltIds, setSelectedAltIds] = useState<string[]>([]);
   const [genSummary, setGenSummary] = useState<GenerationProtocolSummary | null>(null);
-  const [activeInvId, setActiveInvId] = useState<string | null>(null);
+  const [internalInvId, setInternalInvId] = useState<string | null>(null);
   const [inspectedRun, setInspectedRun] = useState<ControlledInvestigationRun | null>(null);
   const [replayRes, setReplayRes] = useState<InvestigationReplayVerification | null>(null);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [exportBusy, setExportBusy] = useState<'json' | 'csv' | 'markdown' | null>(null);
+
+  const selectedInvId = investigationId !== undefined ? investigationId : internalInvId;
+
+  const selectInvestigation = useCallback(
+    (id: string | null, options?: { replace?: boolean }) => {
+      setInternalInvId(id);
+      setReplayRes(null);
+      setInspectedRun(null);
+      setGenSummary(null);
+      setSelectedAltIds([]);
+      setExportNotice(null);
+      setExportBusy(null);
+      onSelectInvestigation?.(id, options);
+    },
+    [onSelectInvestigation]
+  );
 
   const { data: datasetInfo } = useQuery<DatasetInfo>({
     queryKey: ['datasetInfo', latMin, latMax, lonMin, lonMax],
@@ -94,7 +132,23 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
     enabled: isAuthenticated,
   });
 
-  const { data: investigations = [] } = useQuery<ControlledInvestigation[]>({
+  const {
+    data: representationCapabilities,
+    isLoading: capabilitiesLoading,
+    error: capabilitiesError,
+  } = useQuery<RepresentationCapabilities>({
+    queryKey: ['representationCapabilities', queryScope],
+    queryFn: () => api.getRepresentationCapabilities(),
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const {
+    data: investigations = [],
+    isLoading: investigationsLoading,
+    error: investigationsError,
+    refetch: refetchInvestigations,
+  } = useQuery<ControlledInvestigation[]>({
     queryKey: ['controlledInvestigations', queryScope],
     queryFn: () => api.listControlledInvestigations(25),
     enabled: isAuthenticated,
@@ -104,9 +158,14 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
     },
   });
 
-  const effectiveInvId = activeInvId || investigations[0]?.investigation_id || null;
+  const effectiveInvId = selectedInvId || investigations[0]?.investigation_id || null;
 
-  const { data: activeInv } = useQuery<ControlledInvestigation>({
+  const {
+    data: activeInv,
+    isLoading: activeInvLoading,
+    error: activeInvError,
+    refetch: refetchActiveInv,
+  } = useQuery<ControlledInvestigation>({
     queryKey: ['controlledInvestigationDetail', effectiveInvId, queryScope],
     queryFn: () => api.getControlledInvestigation(effectiveInvId!),
     enabled: isAuthenticated && Boolean(effectiveInvId),
@@ -117,20 +176,26 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   });
 
   const isInvTerminal = Boolean(activeInv && !ACTIVE_INV.has(activeInv.status));
+  const activeInvErrorStatus = (activeInvError as { response?: { status?: number } } | null)?.response
+    ?.status;
 
-  const { data: stabilityProfile, error: stabilityProfileError } = useQuery<MultidimensionalStabilityProfile>({
+  const { data: stabilityProfile, error: stabilityProfileError, refetch: refetchStabilityProfile } = useQuery<MultidimensionalStabilityProfile>({
     queryKey: ['stabilityProfile', effectiveInvId, activeInv?.status, queryScope],
     queryFn: () => api.getControlledInvestigationStabilityProfile(effectiveInvId!),
     enabled: isAuthenticated && Boolean(effectiveInvId && isInvTerminal && activeInv?.baseline_finding),
   });
 
-  const { data: reportPreview, error: reportPreviewError } = useQuery({
+  const { data: reportPreview, error: reportPreviewError, refetch: refetchReportPreview } = useQuery({
     queryKey: ['controlledInvestigationReport', effectiveInvId, activeInv?.status, queryScope],
     queryFn: () => api.getControlledInvestigationReport(effectiveInvId!),
     enabled: isAuthenticated && Boolean(effectiveInvId && isInvTerminal && activeInv?.baseline_finding),
   });
 
-  const { data: replayHistory = [] } = useQuery<InvestigationReplayVerification[]>({
+  const {
+    data: replayHistory = [],
+    error: replayHistoryError,
+    refetch: refetchReplayHistory,
+  } = useQuery<InvestigationReplayVerification[]>({
     queryKey: ['controlledInvestigationReplays', effectiveInvId, queryScope],
     queryFn: () =>
       typeof api.listControlledInvestigationReplays === 'function'
@@ -138,6 +203,27 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         : Promise.resolve([]),
     enabled: isAuthenticated && Boolean(effectiveInvId && isInvTerminal),
   });
+
+  // A stale bookmarked `inv=` value must not leave the Workbench on an error
+  // screen after the investigation list has loaded. Only replace the selection
+  // when the backend confirms the requested investigation no longer exists.
+  useEffect(() => {
+    if (!isAuthenticated || investigationsLoading) return;
+    if (!selectedInvId || investigations.length === 0) return;
+    if (activeInvErrorStatus !== 404) return;
+    if (investigations.some((i) => i.investigation_id === selectedInvId)) return;
+    // Recovering from a stale bookmark intentionally rewrites the external URL
+    // selection, so a synchronous state update in this effect is required.
+    // oxlint-disable-next-line react/set-state-in-effect
+    selectInvestigation(investigations[0].investigation_id, { replace: true });
+  }, [
+    activeInvErrorStatus,
+    investigations,
+    investigationsLoading,
+    isAuthenticated,
+    selectInvestigation,
+    selectedInvId,
+  ]);
 
   const baselineMutation = useMutation({
     mutationFn: () =>
@@ -199,9 +285,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         use_fast_synthetic: isSynthetic,
       }),
     onSuccess: (created) => {
-      setActiveInvId(created.investigation_id);
-      setReplayRes(null);
-      setInspectedRun(null);
+      selectInvestigation(created.investigation_id);
       qc.invalidateQueries({ queryKey: ['controlledInvestigations'] });
       qc.invalidateQueries({ queryKey: ['controlledInvestigationDetail', created.investigation_id] });
     },
@@ -250,13 +334,16 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   }, [activeInv]);
 
   const handleExport = async (fmt: 'json' | 'csv' | 'markdown') => {
-    if (!effectiveInvId) return;
+    if (!effectiveInvId || exportBusy) return;
     setExportNotice(null);
+    setExportBusy(fmt);
     try {
       const fn = await api.exportControlledInvestigation(effectiveInvId, fmt);
-      setExportNotice(`Exported ${fn}`);
+      setExportNotice(`Downloaded ${fn}`);
     } catch (err) {
       setExportNotice(`Export failed: ${extractFastApiErrorMessage(err)}`);
+    } finally {
+      setExportBusy(null);
     }
   };
 
@@ -273,19 +360,16 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             Evidence Configuration, Repeated Analysis, Attribution &amp; Replay
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Inspectable scientific workflow preserving Model A, Method A PMBB, Schuirmann TOST, and RSI Option A.
+            A fixed baseline representation is compared against alternative representations under one
+            locked analysis procedure, with explicit execution and scientific-status accounting.
           </p>
         </div>
         {investigations.length > 0 && (
           <select
             aria-label="Select investigation in workbench"
             value={effectiveInvId || ''}
-            onChange={(e) => {
-              setActiveInvId(e.target.value || null);
-              setReplayRes(null);
-              setInspectedRun(null);
-            }}
-            className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
+            onChange={(e) => selectInvestigation(e.target.value || null)}
+            className="min-w-0 max-w-full px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
           >
             {investigations.map((i) => (
               <option key={i.investigation_id} value={i.investigation_id}>
@@ -295,6 +379,28 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           </select>
         )}
       </div>
+
+      {effectiveInvId && (
+        <div
+          data-testid="workbench-active-investigation"
+          className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-[11px] font-mono text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-1"
+        >
+          <span className="text-slate-500 uppercase text-[10px]">Selected investigation</span>
+          <strong className="text-slate-200 break-all">{effectiveInvId}</strong>
+          {activeInv && (
+            <>
+              <span>{activeInv.name}</span>
+              <StatusBadge status={activeInv.status} />
+              <span className="text-slate-500">
+                {activeInv.runs.length} persisted run{activeInv.runs.length === 1 ? '' : 's'}
+              </span>
+              <span className="text-slate-500">
+                {activeInv.is_synthetic ? 'SYNTHETIC EVIDENCE' : 'EMPIRICAL EVIDENCE'}
+              </span>
+            </>
+          )}
+        </div>
+      )}
 
       <div
         data-testid="calibration-status-banner"
@@ -428,7 +534,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-white flex items-center space-x-2">
             <Layers className="w-4 h-4 text-cyan-400" />
-            <span>2. Multidimensional Representation Generator &amp; Validation Gate</span>
+            <span>2. Multidimensional Representation Generator, Capability Guide &amp; Validation Gate</span>
           </h2>
           <span className="text-xs font-mono text-slate-400">
             Baseline: <strong className="text-cyan-300">{effectiveBaselineId || 'Register baseline first'}</strong>
@@ -515,35 +621,20 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           </div>
         </div>
 
+        <RepresentationCapabilityGuide
+          capabilities={representationCapabilities}
+          isLoading={capabilitiesLoading}
+          error={capabilitiesError}
+        />
+
         {genSummary && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
-            <div className="p-3 rounded border border-emerald-800/60 bg-emerald-950/20 space-y-1">
-              <div className="text-emerald-300 font-semibold">
-                Accepted Configurations ({genSummary.accepted_count})
-              </div>
-              {genSummary.accepted.map((a, idx) => {
-                const cfg = a.config as { config_id?: string; name?: string } | undefined;
-                return (
-                  <div key={idx} className="text-slate-300">
-                    • {cfg?.name || cfg?.config_id} ({String((a.changed_dimensions as string[] | undefined)?.join('+') || '')})
-                  </div>
-                );
-              })}
-            </div>
-            <div className="p-3 rounded border border-rose-800/60 bg-rose-950/20 space-y-1">
-              <div className="text-rose-300 font-semibold">
-                Rejected / Unsupported Configurations ({genSummary.rejected_count})
-              </div>
-              {genSummary.rejected.map((r, idx) => {
-                const val = r.validation as { overall_outcome?: string; primary_reason?: string } | undefined;
-                return (
-                  <div key={idx} className="text-rose-200/90">
-                    • [{val?.overall_outcome}] {val?.primary_reason}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+          <GenerationSummaryPanel
+            summary={genSummary}
+            baselineConfig={findRegisteredConfig(
+              registeredConfigs,
+              genSummary.baseline_config_id,
+            )}
+          />
         )}
 
         {/* Step 4 Launch Bar */}
@@ -588,51 +679,127 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         )}
       </section>
 
-      {/* Step 4, 5, 6, 7, 8: Active Investigation Results, Stability Matrix, Evidence Inspector, Replay & Export */}
+      {/* Active investigation: summary -> baseline -> alternatives -> stability -> telemetry -> replay */}
+      {isAuthenticated && (investigationsLoading || activeInvLoading) && !activeInv && (
+        <div
+          data-testid="workbench-investigation-loading"
+          role="status"
+          className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs font-mono text-slate-400 flex items-center gap-2"
+        >
+          <RefreshCw className="w-4 h-4 text-cyan-400 animate-spin shrink-0" />
+          <span>Loading persisted investigation evidence, baseline reference, and replay history…</span>
+        </div>
+      )}
+
+      {isAuthenticated && (investigationsError || activeInvError) && (
+        <div
+          data-testid="workbench-investigation-error"
+          role="alert"
+          className="rounded-xl border border-rose-800 bg-rose-950/30 p-4 text-xs font-mono text-rose-200 space-y-3"
+        >
+          <div>
+            {activeInvErrorStatus === 404 && selectedInvId ? (
+              <>
+                Investigation <strong className="break-all">{selectedInvId}</strong> was not found in
+                the persisted store. The saved link or previous selection is stale.
+              </>
+            ) : (
+              <>Could not load investigation data: {extractFastApiErrorMessage(activeInvError || investigationsError)}</>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                void refetchInvestigations();
+                void refetchActiveInv();
+                void refetchStabilityProfile();
+                void refetchReportPreview();
+                void refetchReplayHistory();
+              }}
+              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Loading Investigation</span>
+            </button>
+            {activeInvErrorStatus === 404 && investigations.length > 0 && (
+              <button
+                type="button"
+                onClick={() => selectInvestigation(investigations[0].investigation_id, { replace: true })}
+                className="px-3 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200"
+              >
+                Open latest investigation
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {isAuthenticated &&
+        !investigationsLoading &&
+        !activeInvLoading &&
+        !investigationsError &&
+        !activeInvError &&
+        investigations.length === 0 && (
+          <div
+            data-testid="workbench-investigations-empty"
+            className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-400"
+          >
+            No controlled investigations are recorded yet. Register a baseline, generate and
+            select alternatives above, then execute a controlled investigation to populate the
+            scientific summary, baseline reference, and comparison evidence.
+          </div>
+        )}
+
+      {activeInv && ACTIVE_INV.has(activeInv.status) && (
+        <div
+          data-testid="workbench-execution-in-progress"
+          role="status"
+          className="rounded-xl border border-blue-800/60 bg-blue-950/20 p-3 text-xs font-mono text-blue-100 flex flex-wrap items-center gap-x-3 gap-y-1"
+        >
+          <RefreshCw className="w-4 h-4 text-blue-300 animate-spin shrink-0" />
+          <span>
+            Investigation executing: <strong>{activeInv.status}</strong> ·{' '}
+            {activeInv.progress.completed_runs}/{activeInv.progress.total_runs} runs completed
+          </span>
+          <span className="text-blue-300/80">
+            Evidence updates automatically. Stability profile and report export become available
+            when execution reaches a terminal state.
+          </span>
+        </div>
+      )}
+
       {activeInv && (
         <div className="space-y-6">
-          {/* Execution Progress KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 text-xs font-mono">
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">STATUS</div>
-              <div className="text-white font-bold mt-1">{activeInv.status}</div>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">COMPLETED / TOTAL</div>
-              <div className="text-cyan-300 font-bold mt-1">
-                {activeInv.progress.completed_runs} / {activeInv.progress.total_runs}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">DECISIVE / INCONC</div>
-              <div className="text-emerald-300 font-bold mt-1">
-                {activeInv.progress.succeeded_runs} / {activeInv.progress.inconclusive_runs}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">FAILED / UNSUPP</div>
-              <div className="text-rose-300 font-bold mt-1">
-                {activeInv.progress.failed_runs + activeInv.progress.invalid_config_runs} / {activeInv.progress.unsupported_runs}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">OVERALL STABILITY</div>
-              <div className="text-white font-bold mt-1">
-                {stabilityProfile?.overall_finding_status || activeInv.overall_stability || 'UNAVAILABLE'}
-              </div>
-            </div>
-            <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
-              <div className="text-slate-400">RUNTIME</div>
-              <div className="text-slate-200 font-bold mt-1">
-                {activeInv.duration_seconds != null ? `${activeInv.duration_seconds.toFixed(2)}s` : `${activeInv.progress.total_duration_ms.toFixed(0)}ms`}
-              </div>
-            </div>
-          </div>
+          <InvestigationSummary
+            investigation={activeInv}
+            registeredConfigs={registeredConfigs}
+            stabilityProfile={stabilityProfile}
+            generationSummary={genSummary}
+          />
+
+          <InvestigationLineagePanel
+            investigation={activeInv}
+            stabilityProfile={stabilityProfile}
+            replayHistory={replayHistory}
+          />
+
+          <BaselineSummary
+            investigation={activeInv}
+            registeredConfigs={registeredConfigs}
+            stabilityProfile={stabilityProfile}
+          />
+
+          <AlternativeComparisonPanel
+            investigation={activeInv}
+            registeredConfigs={registeredConfigs}
+            stabilityProfile={stabilityProfile}
+          />
 
           {/* Multidimensional Stability Matrix + Attribution */}
           {stabilityProfile && (
             <section data-testid="workbench-stability-profile" className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4">
-              <h2 className="text-sm font-semibold text-white">3. Multidimensional Stability Profile &amp; Non-Causal Attribution</h2>
+              <h2 className="text-sm font-semibold text-white">6. Multidimensional Stability Profile &amp; Non-Causal Attribution</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs font-mono">
                 {Object.values(stabilityProfile.dimension_profiles).map((dp) => (
                   <div key={dp.dimension} className={`p-3 rounded-lg border ${LEVEL_STYLES[dp.rating] || LEVEL_STYLES.NOT_ASSESSED}`}>
@@ -641,6 +808,47 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                     <div className="text-[10px] opacity-75 mt-1">n={dp.valid_count}/{dp.tested_count}</div>
                   </div>
                 ))}
+              </div>
+              <div
+                data-testid="workbench-status-interpretation"
+                className="p-3 rounded border border-slate-800 bg-slate-950/70 text-xs space-y-2"
+              >
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-[11px] text-slate-400">
+                  <span>Tested: <strong className="text-slate-200">{stabilityProfile.tested_configurations_count}</strong></span>
+                  <span>Valid: <strong className="text-slate-200">{stabilityProfile.valid_comparisons_count}</strong></span>
+                  <span>INCONCLUSIVE: <strong className="text-purple-300">{stabilityProfile.inconclusive_count}</strong></span>
+                  <span>UNSUPPORTED: <strong className="text-orange-300">{stabilityProfile.unsupported_count}</strong></span>
+                  <span>FAILED/INELIGIBLE: <strong className="text-rose-300">{stabilityProfile.failed_or_ineligible_count}</strong></span>
+                </div>
+                {stabilityProfile.overall_status_explanation && (
+                  <p className="text-slate-200">{stabilityProfile.overall_status_explanation}</p>
+                )}
+                <p className="text-[11px] text-slate-400">
+                  Run outcome is execution status, not a stability verdict. The baseline{' '}
+                  <code className="text-slate-300">BASELINE_REFERENCE</code> is the reference finding and is not a comparison.
+                </p>
+                {stabilityProfile.warnings.length > 0 && (
+                  <div className="text-[11px] text-amber-200/90">
+                    <div className="font-semibold uppercase text-[10px] text-amber-300">Warnings</div>
+                    <ul className="list-disc list-inside space-y-0.5 max-h-32 overflow-y-auto">
+                      {stabilityProfile.warnings.map((w, idx) => (
+                        <li key={`warn-${idx}`}>{w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {stabilityProfile.scope_limitations.length > 0 && (
+                  <details className="text-[11px] text-slate-400">
+                    <summary className="cursor-pointer text-slate-300">
+                      Scope limitations ({stabilityProfile.scope_limitations.length})
+                    </summary>
+                    <ul className="list-disc list-inside space-y-0.5 mt-1 max-h-32 overflow-y-auto">
+                      {stabilityProfile.scope_limitations.map((lim, idx) => (
+                        <li key={`lim-${idx}`}>{lim}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
               <div className="p-3 rounded border border-slate-800 bg-slate-950/70 text-xs space-y-1">
                 <div className="font-mono text-cyan-300">
@@ -653,8 +861,67 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             </section>
           )}
 
-          {/* Effect-Size Plotly Chart + Inspectable Run Comparison Table */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Section 7: Execution Telemetry & Inspectable Runs */}
+          <section
+            data-testid="workbench-execution-telemetry"
+            aria-labelledby="execution-telemetry-heading"
+            className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4"
+          >
+            <div>
+              <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400">
+                Execution record
+              </div>
+              <h2 id="execution-telemetry-heading" className="text-sm font-semibold text-white mt-0.5">
+                7. Execution Telemetry &amp; Inspectable Runs
+              </h2>
+              <p className="text-[11px] text-slate-400 mt-1">
+                Run outcomes record whether execution completed. They are not the scientific
+                finding status shown in the summaries above.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">EXECUTION STATUS</div>
+                <div className="text-white font-bold mt-1">{activeInv.status}</div>
+              </div>
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">COMPLETED / TOTAL RUNS</div>
+                <div className="text-cyan-300 font-bold mt-1">
+                  {activeInv.progress.completed_runs} / {activeInv.progress.total_runs}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">SUCCESS / INCONCLUSIVE</div>
+                <div className="text-emerald-300 font-bold mt-1">
+                  {activeInv.progress.succeeded_runs} / {activeInv.progress.inconclusive_runs}
+                </div>
+                <div className="text-[10px] text-slate-500 mt-0.5">execution outcomes</div>
+              </div>
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">FAILED / UNSUPPORTED</div>
+                <div className="text-rose-300 font-bold mt-1">
+                  {activeInv.progress.failed_runs + activeInv.progress.invalid_config_runs} / {activeInv.progress.unsupported_runs}
+                </div>
+                <div className="text-[10px] text-slate-500 mt-0.5">execution outcomes</div>
+              </div>
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">OVERALL FINDING STATUS</div>
+                <div className="text-white font-bold mt-1">
+                  {stabilityProfile?.overall_finding_status || activeInv.overall_stability || 'UNAVAILABLE'}
+                </div>
+                <div className="text-[10px] text-slate-500 mt-0.5">scientific status</div>
+              </div>
+              <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="text-slate-400">RUNTIME</div>
+                <div className="text-slate-200 font-bold mt-1">
+                  {activeInv.duration_seconds != null ? `${activeInv.duration_seconds.toFixed(2)}s` : `${activeInv.progress.total_duration_ms.toFixed(0)}ms`}
+                </div>
+              </div>
+            </div>
+
+            {/* Effect-Size Plotly Chart + Inspectable Run Comparison Table */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
             {effectChartData && (
               <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
                 <h3 className="text-xs font-mono text-slate-400 uppercase mb-2">Effect Size Across Configurations</h3>
@@ -691,7 +958,15 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                       <tr key={r.run_id} className="hover:bg-slate-800/20">
                         <td className="py-2 px-2">{r.rep_id}</td>
                         <td className="py-2 px-2">{r.outcome_status}</td>
-                        <td className="py-2 px-2">{r.stability_status || '—'}</td>
+                        <td className="py-2 px-2">
+                          {r.stability_status === 'BASELINE_REFERENCE' ? (
+                            <span title="Reference run; not a stability verdict">
+                              BASELINE_REFERENCE <span className="text-slate-500">(reference)</span>
+                            </span>
+                          ) : (
+                            r.stability_status || '—'
+                          )}
+                        </td>
                         <td className="py-2 px-2">{r.effect_estimate != null ? r.effect_estimate.toFixed(4) : '—'}</td>
                         <td className="py-2 px-2">{r.delta_trend != null ? r.delta_trend.toFixed(4) : '—'}</td>
                         <td className="py-2 px-2">
@@ -710,43 +985,19 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                 </table>
               </div>
             </div>
-          </div>
+            </div>
+          </section>
 
           {/* Phase 6: Deep Evidence Inspection Drawer */}
           {inspectedRun && (
-            <section data-testid="evidence-inspector-panel" className="rounded-xl border border-cyan-800/60 bg-slate-900/70 p-4 space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between">
-                <span className="text-cyan-300 font-semibold">
-                  Evidence Inspector — {inspectedRun.rep_id} ({inspectedRun.config_id} v{inspectedRun.config_version})
-                </span>
-                <button type="button" onClick={() => setInspectedRun(null)} className="text-slate-400 hover:text-white">
-                  Close
-                </button>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-slate-300">
-                <div className="p-2.5 rounded bg-slate-950/70 border border-slate-800">
-                  <div>Outcome: {inspectedRun.outcome_status}</div>
-                  <div>Stability: {inspectedRun.stability_status || 'N/A'}</div>
-                  <div>Worker: {inspectedRun.worker_id} (Attempts: {inspectedRun.attempt_count})</div>
-                </div>
-                <div className="p-2.5 rounded bg-slate-950/70 border border-slate-800">
-                  <div>Config Hash: {inspectedRun.config_hash.slice(0, 16)}...</div>
-                  <div>Transformation: {inspectedRun.transformation_id || 'baseline_native'}</div>
-                  <div>Sample Size: {inspectedRun.sample_size ?? 'N/A'}</div>
-                </div>
-                <div className="p-2.5 rounded bg-slate-950/70 border border-slate-800">
-                  <div>Analysis Lock: {activeInv.analysis_lock.analysis_method}</div>
-                  <div>Uncertainty SE: {inspectedRun.uncertainty_se?.toFixed(5) ?? 'N/A'}</div>
-                  <div>Paired SE / TOST p: {inspectedRun.paired_se?.toFixed(5) ?? 'N/A'} / {inspectedRun.tost_p_value?.toFixed(4) ?? 'N/A'}</div>
-                </div>
-              </div>
-              {inspectedRun.error_message && (
-                <div className="text-rose-300 flex items-center space-x-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>{inspectedRun.error_message}</span>
-                </div>
-              )}
-            </section>
+            <EvidenceInspector
+              investigation={activeInv}
+              run={inspectedRun}
+              registeredConfigs={registeredConfigs}
+              stabilityProfile={stabilityProfile}
+              replayHistory={replayHistory}
+              onClose={() => setInspectedRun(null)}
+            />
           )}
 
           {/* Phase 7 & 8: Replay Verification & Multi-Format Research Report Export */}
@@ -754,7 +1005,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-white flex items-center space-x-2">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>4. Investigation Replay &amp; Research Report Export</span>
+                <span>8. Investigation Replay &amp; Research Report Export</span>
               </h2>
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <button
@@ -768,52 +1019,81 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal}
+                  disabled={!isInvTerminal || exportBusy !== null}
                   onClick={() => void handleExport('json')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Export JSON</span>
+                  <span>{exportBusy === 'json' ? 'Exporting…' : 'Export JSON'}</span>
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal}
+                  disabled={!isInvTerminal || exportBusy !== null}
                   onClick={() => void handleExport('csv')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Export CSV</span>
+                  <span>{exportBusy === 'csv' ? 'Exporting…' : 'Export CSV'}</span>
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal}
+                  disabled={!isInvTerminal || exportBusy !== null}
                   onClick={() => void handleExport('markdown')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Export Markdown</span>
+                  <span>{exportBusy === 'markdown' ? 'Exporting…' : 'Export Markdown'}</span>
                 </button>
               </div>
+            </div>
+
+            <div className="text-[11px] font-mono text-slate-400 space-y-1">
+              <p data-testid="replay-original-investigation">
+                Original investigation: <strong className="text-slate-200">{activeInv.investigation_id}</strong>{' '}
+                · {activeInv.runs.length} persisted run{activeInv.runs.length === 1 ? '' : 's'} ·{' '}
+                {activeInv.alternative_config_ids.length} alternative configuration
+                {activeInv.alternative_config_ids.length === 1 ? '' : 's'}
+              </p>
+              <p data-testid="replay-scope-note">
+                A replay re-executes the persisted investigation to verify numerical and lineage
+                parity. It does not create a new investigation, finding, or classification. A
+                returned endpoint status alone is not a reproducibility claim.
+              </p>
             </div>
 
             {replayRes && (
               <div
                 data-testid="replay-tier-banner"
-                className={`p-3 rounded border text-xs font-mono flex items-center space-x-2 ${
-                  replayRes.replay_tier === 'EXACT_REPLAY'
+                className={`p-3 rounded border text-xs font-mono space-y-2 ${
+                  replayRes.replay_tier === 'EXACT_REPLAY' && replayRes.replay_verified
                     ? 'border-emerald-700/60 bg-emerald-950/25 text-emerald-200'
                     : replayRes.replay_tier === 'COMPATIBLE_REPLAY'
                       ? 'border-amber-700/60 bg-amber-950/25 text-amber-200'
                       : 'border-rose-700/60 bg-rose-950/25 text-rose-200'
                 }`}
               >
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>
-                  Replay Tier: <strong>{replayRes.replay_tier}</strong> | max_abs_diff={replayRes.max_abs_diff} |
-                  baseline={String(replayRes.baseline_parity_verified)} | runs={String(replayRes.run_parity_verified)} |
-                  lineage={String(replayRes.lineage_hash_verified)}
-                  {replayRes.unavailability_reason ? ` | Reason: ${replayRes.unavailability_reason}` : ''}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>
+                    Replay Tier: <strong>{replayRes.replay_tier}</strong> | replay_id=
+                    {replayRes.replay_id ?? 'not recorded'} | max_abs_diff={replayRes.max_abs_diff} |
+                    baseline={String(replayRes.baseline_parity_verified)} | runs=
+                    {String(replayRes.run_parity_verified)} | classification=
+                    {String(replayRes.classification_parity_verified)} | lineage=
+                    {String(replayRes.lineage_hash_verified)}
+                    {replayRes.unavailability_reason
+                      ? ` | Reason: ${replayRes.unavailability_reason}`
+                      : ''}
+                  </span>
+                </div>
+                <details open>
+                  <summary className="cursor-pointer text-[10px] uppercase tracking-wide">
+                    Replay verification details
+                  </summary>
+                  <div className="mt-2">
+                    <ReplayVerificationDetails replay={replayRes} />
+                  </div>
+                </details>
               </div>
             )}
 
@@ -833,35 +1113,108 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                 </div>
                 <div className="space-y-1">
                   {replayHistory.map((item, idx) => (
-                    <div
-                      key={`${item.verified_at_utc}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-2 text-slate-300 border-t border-slate-800/60 pt-1 first:border-t-0 first:pt-0"
+                    <details
+                      key={`${item.replay_id ?? item.verified_at_utc}-${idx}`}
+                      className="border-t border-slate-800/60 pt-1 first:border-t-0 first:pt-0"
                     >
-                      <span>
-                        <strong className={item.replay_verified ? 'text-emerald-300' : 'text-amber-300'}>
-                          {item.replay_tier}
-                        </strong>{' '}
-                        | verified={String(item.replay_verified)} | max_abs_diff={item.max_abs_diff}
-                      </span>
-                      <span className="text-slate-500 text-[10px]">{item.verified_at_utc}</span>
-                    </div>
+                      <summary className="cursor-pointer flex flex-wrap items-center justify-between gap-2 text-slate-300">
+                        <span className="min-w-0 break-words">
+                          <strong className={item.replay_verified ? 'text-emerald-300' : 'text-amber-300'}>
+                            {item.replay_tier}
+                          </strong>{' '}
+                          | replay_id={item.replay_id ?? 'not recorded'} | verified=
+                          {String(item.replay_verified)} | max_abs_diff={item.max_abs_diff}
+                        </span>
+                        <span className="text-slate-500 text-[10px]">{item.verified_at_utc}</span>
+                      </summary>
+                      <div className="mt-2 pb-1">
+                        <ReplayVerificationDetails replay={item} />
+                      </div>
+                    </details>
                   ))}
                 </div>
               </div>
             )}
 
-            {(stabilityProfileError || reportPreviewError) && (
-              <div role="alert" className="p-2.5 rounded border border-amber-800 bg-amber-950/30 text-amber-200 text-xs font-mono">
-                {extractFastApiErrorMessage(stabilityProfileError || reportPreviewError)}
+            {isInvTerminal && replayHistory.length === 0 && (
+              <div
+                data-testid="replay-not-verified"
+                className="p-2.5 rounded border border-amber-800/60 bg-amber-950/20 text-amber-200 text-xs font-mono"
+              >
+                No replay verification has been recorded for this investigation. Exact
+                reproducibility has not been established. Run the replay verification before
+                describing the investigation as reproducible.
+              </div>
+            )}
+
+            {(stabilityProfileError || reportPreviewError || replayHistoryError) && (
+              <div role="alert" className="p-2.5 rounded border border-amber-800 bg-amber-950/30 text-amber-200 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  {extractFastApiErrorMessage(
+                    stabilityProfileError || reportPreviewError || replayHistoryError
+                  )}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void refetchStabilityProfile();
+                    void refetchReportPreview();
+                    void refetchReplayHistory();
+                  }}
+                  className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-900/40 hover:bg-amber-900/60 border border-amber-700 text-amber-100"
+                >
+                  <RefreshCw className="w-3 h-3" />
+                  <span>Retry</span>
+                </button>
               </div>
             )}
 
             {exportNotice && (
-              <div className="text-xs font-mono text-cyan-300">{exportNotice}</div>
+              <div
+                role="status"
+                data-testid="workbench-export-notice"
+                className="text-xs font-mono text-cyan-300"
+              >
+                {exportNotice}
+              </div>
+            )}
+
+            {isInvTerminal && (
+              <div
+                data-testid="report-traceability-summary"
+                className="p-3 rounded border border-slate-800 bg-slate-950/60 text-[11px] font-mono text-slate-300 space-y-1"
+              >
+                <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                  Report package traceability
+                </div>
+                <p>
+                  Investigation: <strong className="text-slate-200">{activeInv.investigation_id}</strong>{' '}
+                  · Evidence origin:{' '}
+                  <strong className="text-slate-200">
+                    {reportPreview?.evidence_origin ??
+                      (activeInv.is_synthetic ? 'SYNTHETIC_BENCHMARK' : 'REAL_NOAA_OISST_EMPIRICAL')}
+                  </strong>
+                </p>
+                <p>
+                  JSON export contains the 11-section report with run records, baseline findings,
+                  lineage hashes and replay provenance. CSV export contains per-run identifiers,
+                  configuration and transformation references, dataset/lineage hashes and replay
+                  outcome. Markdown export contains the human-readable report with the provenance
+                  and replay section.
+                </p>
+                <p className="text-slate-400">
+                  Exports preserve execution outcomes separately from scientific classifications
+                  and label synthetic evidence. Missing values are exported as absent rather than
+                  inferred.
+                </p>
+              </div>
             )}
 
             {reportPreview && (
-              <pre className="p-3 rounded bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-64 whitespace-pre-wrap">
+              <pre
+                data-testid="report-preview"
+                className="p-3 rounded bg-slate-950/80 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-64 whitespace-pre-wrap"
+              >
                 {reportPreview.markdown}
               </pre>
             )}

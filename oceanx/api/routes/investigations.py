@@ -150,6 +150,9 @@ def export_controlled_investigation(
     buf = StringIO()
     writer = csv.writer(buf)
     report = pkg["report"]
+    replay = (report.get("11_provenance_and_replay") or {}).get("replay_verification") or {}
+    dataset_info = report.get("3_dataset_and_source_info") or {}
+    baseline_config = report.get("4_baseline_configuration") or {}
     writer.writerow(
         [
             "investigation_id",
@@ -166,6 +169,24 @@ def export_controlled_investigation(
             "uncertainty_se",
             "sample_size",
             "duration_ms",
+            # Additive traceability columns. Existing positional consumers keep
+            # the original 14 columns unchanged.
+            "run_id",
+            "baseline_config_id",
+            "baseline_config_hash",
+            "config_version",
+            "config_hash",
+            "transformation_id",
+            "transformation_hash",
+            "dataset_sha256",
+            "lineage_sha256",
+            "analysis_version",
+            "global_seed",
+            "replay_id",
+            "replay_tier",
+            "replay_verified",
+            "comparison_eligibility",
+            "comparison_ineligibility_reason",
         ]
     )
     comp_map = {
@@ -174,6 +195,7 @@ def export_controlled_investigation(
     }
     for run in report["6_repeated_analysis_results"]:
         comp = comp_map.get(run["rep_id"], {})
+        lineage = run.get("lineage") or {}
         writer.writerow(
             [
                 _sanitize_csv_cell(investigation_id),
@@ -190,6 +212,24 @@ def export_controlled_investigation(
                 _sanitize_csv_cell(run.get("uncertainty_se")),
                 _sanitize_csv_cell(run.get("sample_size")),
                 _sanitize_csv_cell(run.get("duration_ms")),
+                _sanitize_csv_cell(run.get("run_id")),
+                _sanitize_csv_cell(baseline_config.get("config_id", "")),
+                _sanitize_csv_cell(baseline_config.get("config_hash", "")),
+                _sanitize_csv_cell(run.get("config_version")),
+                _sanitize_csv_cell(run.get("config_hash")),
+                _sanitize_csv_cell(run.get("transformation_id")),
+                _sanitize_csv_cell(run.get("transformation_hash")),
+                _sanitize_csv_cell(
+                    lineage.get("dataset_sha256") or dataset_info.get("dataset_sha256")
+                ),
+                _sanitize_csv_cell(lineage.get("lineage_sha256")),
+                _sanitize_csv_cell(lineage.get("analysis_version")),
+                _sanitize_csv_cell(lineage.get("global_seed")),
+                _sanitize_csv_cell(replay.get("replay_id")),
+                _sanitize_csv_cell(replay.get("replay_tier")),
+                _sanitize_csv_cell(replay.get("replay_verified")),
+                _sanitize_csv_cell(comp.get("eligibility", "")),
+                _sanitize_csv_cell(comp.get("ineligibility_reason", "")),
             ]
         )
     return Response(

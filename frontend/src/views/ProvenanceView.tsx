@@ -55,6 +55,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
   const [activeReplayId, setActiveReplayId] = useState<string | null>(() => {
     if (!replayStorageKey || typeof window === 'undefined') return null;
@@ -76,6 +77,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
     data: provenance,
     isLoading,
     error,
+    refetch: refetchProvenance,
   } = useQuery<Provenance>({
     queryKey: ['provenance', experimentId, queryScope],
     queryFn: () => api.getProvenance(experimentId!),
@@ -86,13 +88,18 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
     data: artifacts = [],
     isLoading: artifactsLoading,
     error: artifactsError,
+    refetch: refetchArtifacts,
   } = useQuery<ArtifactMetadata[]>({
     queryKey: ['artifacts', experimentId, queryScope],
     queryFn: () => api.listArtifacts(experimentId!),
     enabled: Boolean(experimentId),
   });
 
-  const { data: replayHistory = [] } = useQuery<ReplayJobStatus[]>({
+  const {
+    data: replayHistory = [],
+    error: replayHistoryError,
+    refetch: refetchReplayHistory,
+  } = useQuery<ReplayJobStatus[]>({
     queryKey: ['replayJobs', experimentId, queryScope],
     queryFn: () => api.listReplayJobs(experimentId!),
     enabled: Boolean(experimentId),
@@ -212,11 +219,13 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
   };
 
   const handleExportDownload = async (format: 'json' | 'csv' | 'markdown') => {
-    if (!experimentId) return;
+    if (!experimentId || downloadBusy) return;
     setDownloadError(null);
+    setDownloadNotice(null);
     setDownloadBusy(`export-${format}`);
     try {
-      await api.downloadExport(experimentId, format);
+      const fn = await api.downloadExport(experimentId, format);
+      setDownloadNotice(`Downloaded ${fn}`);
     } catch (err) {
       setDownloadError(extractFastApiErrorMessage(err));
     } finally {
@@ -225,11 +234,13 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
   };
 
   const handleArtifactDownload = async (artifact: ArtifactMetadata) => {
-    if (!experimentId) return;
+    if (!experimentId || downloadBusy) return;
     setDownloadError(null);
+    setDownloadNotice(null);
     setDownloadBusy(artifact.artifact_id);
     try {
-      await api.downloadArtifact(experimentId, artifact.artifact_id, artifact.filename);
+      const fn = await api.downloadArtifact(experimentId, artifact.artifact_id, artifact.filename);
+      setDownloadNotice(`Downloaded ${fn}`);
     } catch (err) {
       setDownloadError(extractFastApiErrorMessage(err));
     } finally {
@@ -294,6 +305,9 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
               aria-label="Select provenance experiment"
               className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"
             >
+              {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+                <option value={experimentId}>{experimentId} (current)</option>
+              )}
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>
                   {exp.name}
@@ -305,7 +319,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           <button
             type="button"
             onClick={() => handleExportDownload('json')}
-            disabled={downloadBusy === 'export-json'}
+            disabled={downloadBusy !== null}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
@@ -315,7 +329,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           <button
             type="button"
             onClick={() => handleExportDownload('csv')}
-            disabled={downloadBusy === 'export-csv'}
+            disabled={downloadBusy !== null}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
@@ -325,7 +339,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           <button
             type="button"
             onClick={() => handleExportDownload('markdown')}
-            disabled={downloadBusy === 'export-markdown'}
+            disabled={downloadBusy !== null}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <FileText className="w-3.5 h-3.5" />
@@ -359,6 +373,30 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
       {downloadError && (
         <div role="alert" className="p-3 rounded-lg border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
           Download failed: {downloadError}
+        </div>
+      )}
+
+      {downloadNotice && (
+        <div
+          role="status"
+          data-testid="provenance-download-notice"
+          className="p-3 rounded-lg border border-emerald-800/60 bg-emerald-950/20 text-emerald-200 text-xs font-mono"
+        >
+          {downloadNotice}
+        </div>
+      )}
+
+      {replayHistoryError && (
+        <div role="alert" className="p-3 rounded-lg border border-amber-800 bg-amber-950/30 text-amber-200 text-xs font-mono flex flex-wrap items-center justify-between gap-2">
+          <span>Replay history unavailable: {extractFastApiErrorMessage(replayHistoryError)}</span>
+          <button
+            type="button"
+            onClick={() => void refetchReplayHistory()}
+            className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-amber-900/40 hover:bg-amber-900/60 border border-amber-700"
+          >
+            <RefreshCw className="w-3 h-3" />
+            <span>Retry Replay History</span>
+          </button>
         </div>
       )}
 
@@ -533,8 +571,16 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           <p className="text-sm font-mono text-slate-400">Verifying cryptographic integrity &amp; compiling provenance...</p>
         </div>
       ) : error || !provenance ? (
-        <div role="alert" className="p-5 rounded-xl border border-amber-800 bg-amber-950/20 text-amber-200 text-xs font-mono">
-          Provenance record unavailable: {extractFastApiErrorMessage(error)}
+        <div role="alert" className="p-5 rounded-xl border border-amber-800 bg-amber-950/20 text-amber-200 text-xs font-mono space-y-3">
+          <p>Provenance record unavailable: {extractFastApiErrorMessage(error)}</p>
+          <button
+            type="button"
+            onClick={() => void refetchProvenance()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-amber-900/40 hover:bg-amber-900/60 border border-amber-700"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Provenance Loading</span>
+          </button>
         </div>
       ) : (
         <>
@@ -651,8 +697,16 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
         {artifactsLoading ? (
           <div className="p-6 text-xs font-mono text-slate-400">Loading artifact registry...</div>
         ) : artifactsError ? (
-          <div className="p-4 text-xs font-mono text-rose-300">
-            Failed loading artifacts: {extractFastApiErrorMessage(artifactsError)}
+          <div className="p-4 text-xs font-mono text-rose-300 flex flex-wrap items-center justify-between gap-2">
+            <span>Failed loading artifacts: {extractFastApiErrorMessage(artifactsError)}</span>
+            <button
+              type="button"
+              onClick={() => void refetchArtifacts()}
+              className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+            >
+              <RefreshCw className="w-3 h-3" />
+              <span>Retry</span>
+            </button>
           </div>
         ) : artifacts.length === 0 ? (
           <div className="p-6 text-xs font-mono text-slate-500">No artifacts registered for this experiment yet.</div>
@@ -681,7 +735,7 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleArtifactDownload(art)}
-                        disabled={downloadBusy === art.artifact_id}
+                        disabled={downloadBusy !== null}
                         className="inline-flex items-center space-x-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] disabled:opacity-50"
                       >
                         <Download className="w-3 h-3" />

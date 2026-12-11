@@ -48,7 +48,9 @@ from oceanx.oceanx_engine.stability.normalizer import (
 )
 
 
-DimensionStabilityLevel = Literal["HIGH", "MEDIUM", "LOW", "INCONCLUSIVE", "UNSUPPORTED", "NOT_ASSESSED"]
+DimensionStabilityLevel = Literal[
+    "HIGH", "MEDIUM", "LOW", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE", "NOT_ASSESSED"
+]
 
 
 class DimensionProfileEntry(BaseModel):
@@ -76,6 +78,7 @@ class MultidimensionalStabilityProfile(BaseModel):
     investigation_id: Optional[str] = None
     research_question: str
     overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE"]
+    overall_status_explanation: str = ""
     dimension_ratings: Dict[str, DimensionStabilityLevel] = Field(default_factory=dict)
     dimension_profiles: Dict[str, DimensionProfileEntry] = Field(default_factory=dict)
     interaction_detected: bool = False
@@ -141,9 +144,10 @@ def _rate_dimension(recs: Sequence[FindingComparisonRecord], dim: str) -> Dimens
                 "stability or instability evidence was produced."
             )
         elif invalid:
-            rating = "INCONCLUSIVE"
+            rating = "UNAVAILABLE"
             notes = (
-                f"All {len(recs)} comparison(s) failed or were ineligible for valid evaluation"
+                f"None of {len(recs)} comparison(s) produced a valid evaluation; failed or ineligible "
+                "runs are not evidence of stability, instability, or inconclusiveness"
                 + (f" ({len(unsupported)} additionally UNSUPPORTED)." if unsupported else ".")
             )
         else:
@@ -266,6 +270,50 @@ def build_multidimensional_stability_profile(
     else:
         overall_status = "STABLE"
 
+    # Deterministic, researcher-readable reason for the overall status. All values
+    # come from the aggregated comparison counts above; nothing is inferred or invented.
+    if overall_status == "UNAVAILABLE":
+        if tested_cnt == 0:
+            overall_explanation = (
+                "No comparisons were tested, so no scientific stability conclusion can be drawn."
+            )
+        elif len(valid_comps) == 0:
+            overall_explanation = (
+                f"None of the {tested_cnt} tested comparison(s) produced a valid evaluation. "
+                "Failed or ineligible runs are not evidence of stability, instability, or inconclusiveness."
+            )
+        else:
+            overall_explanation = (
+                f"{failed_cnt} of {tested_cnt} comparison(s) failed or were ineligible, so the overall "
+                "finding status cannot be resolved. Failed execution is not a scientific conclusion."
+            )
+    elif overall_status == "UNSUPPORTED":
+        overall_explanation = (
+            f"All {tested_cnt} tested comparison(s) were UNSUPPORTED: the analysis cannot legitimately "
+            "be performed on this evidence, so no stability conclusion is possible."
+        )
+    elif overall_status == "DIRECTIONAL_REVERSAL":
+        overall_explanation = (
+            f"{reversals_cnt} of {len(valid_comps)} valid comparison(s) established a directional reversal "
+            "beyond the practical equivalence threshold."
+        )
+    elif overall_status == "UNSTABLE":
+        overall_explanation = (
+            f"{unstable_cnt} of {len(valid_comps)} valid comparison(s) exceeded the practical equivalence "
+            "threshold, so the finding is not stable across tested representations."
+        )
+    elif overall_status == "INCONCLUSIVE":
+        overall_explanation = (
+            f"{inconclusive_cnt} of {len(valid_comps)} valid comparison(s) were statistically inconclusive: "
+            "precision was insufficient to confirm equivalence or establish a difference. "
+            "INCONCLUSIVE is not evidence of stability."
+        )
+    else:
+        overall_explanation = (
+            f"All {len(valid_comps)} valid comparison(s) passed TOST practical equivalence within the "
+            "configured protection threshold."
+        )
+
     # Preserve Option A RSI computation when StabilityClassificationResult inputs are available
     rsi_res: Optional[RSIResult] = None
     if rsi_stability_inputs:
@@ -377,6 +425,8 @@ def build_multidimensional_stability_profile(
     ]
     if unsupported_cnt > 0:
         summary_lines.insert(-1, f"Unsupported Comparisons: {unsupported_cnt}")
+    if failed_cnt > 0:
+        summary_lines.insert(-1, f"Failed/Ineligible Comparisons: {failed_cnt}")
     if nested_comps:
         summary_lines.insert(-1, f"Nested-Subdomain Comparisons: {len(nested_comps)}")
 
@@ -397,6 +447,7 @@ def build_multidimensional_stability_profile(
         investigation_id=investigation_id,
         research_question=baseline.research_question,
         overall_finding_status=overall_status,
+        overall_status_explanation=overall_explanation,
         dimension_ratings=dim_ratings,
         dimension_profiles=dim_profiles,
         interaction_detected=bool(attribution.interaction_attributions),

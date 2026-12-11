@@ -20,6 +20,7 @@
 | How was the real database protected? | `LOCAL_ACCEPTANCE_DATABASE_PROTOCOL.md` |
 | How do I reproduce the results? | `REPRODUCIBILITY_PROTOCOL.md` |
 | How do I run the 15-step demo? | `MVP_DEMONSTRATION_RUNBOOK.md` |
+| How do I run the 14-step empirical mentor demo? | `MENTOR_DEMONSTRATION_RUNBOOK.md` |
 | What will a mentor ask? | `MENTOR_QA_EVIDENCE_MATRIX.md` |
 | What was previously audited and fixed? | `FINAL_REMAINING_ISSUES_AUDIT.md` |
 
@@ -52,6 +53,59 @@
 
 The `scratch/` tree is git-ignored. These transcripts are reproducible from the
 commands in the protocol document; they are not committed as data.
+
+### 2.1 Mentor demonstration evidence (2026-12-12)
+
+The 14-step empirical mentor runbook (`MENTOR_DEMONSTRATION_RUNBOOK.md`) was
+verified against a separate **scratch** database, never the real database or the
+acceptance copy.
+
+| Evidence | Path / value |
+|---|---|
+| Runtime database | `scratch/final_audit/ui_runtime/ui_inspect.db` (schema v7, 24 persisted investigations) |
+| Runtime DB SHA-256 (after demo replay) | `5DFF6F16CF28AAA8C44EF2866FC19B91782DCBCA3D5FC2BB63073DE64CDC4AA5` |
+| Primary investigation | `inv_21594d304d98` — empirical NOAA OISST 2021–2023, 7 runs, 6 alternatives, overall `INCONCLUSIVE`, RSI `0.5947101946403873` |
+| Backup investigation | `inv_37d68b4bb6f3` — empirical NOAA OISST 2021–2022, 7 runs, 6 alternatives, overall `INCONCLUSIVE`, RSI `0.5918686947695138` |
+| Runtime verification | `scratch/final_audit/prompt5/evidence/runtime_verification.txt` / `.json` → **43/43 assertions PASS** across primary and backup |
+| Verify script | `scratch/final_audit/prompt5/verify_runtime.py` (read-only GETs; key from `OCEANX_DEMO_API_KEY`, never written) |
+| Browser evidence | `scratch/final_audit/prompt5/evidence/01_primary_summary.png` … `09_primary_inspector_alt2.png` (summary, stability profile, lineage, telemetry, replay/report, backup, inspector) |
+| New demo replay | `creplay_inv_21594d304d98_0c8c7a46` — `EXACT_REPLAY`, `max_abs_diff=0`, all parity true |
+| Exports | `scratch/final_audit/prompt5/exports/oceanx_investigation_inv_21594d304d98.{json,csv,md}` — JSON 73,466 B / 11 sections; CSV 5,526 B / 7 rows / 30 columns; Markdown 6,254 B |
+| Export validation | `scratch/final_audit/prompt5/verify_exports.py`; headers in `exports/headers_*.txt` |
+| Preserved outcomes | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, canonical RSI `0.5959143907173985`, four-score mean `0.5995581764290283`; investigation RSIs are Option A values, not canonical |
+| Console/runtime errors | 0 after reload and section scroll |
+
+Caveat: the runtime DB is a git-ignored scratch copy, not committed evidence.
+The hash above reflects the demonstration replay (`(2)` history rows); a
+pristine copy has one replay (`(1)`). Never substitute the real database
+(`data/oceanx_experiments.db`, schema v3, no investigation tables).
+
+### 2.2 Final integration audit (2026-12-12)
+
+The Prompt 6 integration audit ran against an **isolated copy** of the demo
+database (`scratch/final_audit/prompt6/ui_inspect_p6.db`). The documented demo
+database `scratch/final_audit/ui_runtime/ui_inspect.db` (SHA-256
+`5DFF6F16CF28AAA8C44EF2866FC19B91782DCBCA3D5FC2BB63073DE64CDC4AA5`) was not
+modified; replay rows added during repeated audits live only in the copy.
+
+| Evidence | Path / value |
+|---|---|
+| Browser audit harness | `scratch/final_audit/prompt6/ui_prompt6_audit.cjs` |
+| Machine-readable evidence | `scratch/final_audit/prompt6/browser_audit.json` |
+| Result | **86/86 checks passed**, 14/14 tabs, 19 screenshots, 5 downloads, 0 page errors |
+| Negative tests | 6 expected HTTP/console errors and 3 aborted requests, each classified by phase; no unexpected error |
+| Route-injected state | `UNSUPPORTED` profile rendering exercised by a response override recorded in `browser_audit.json`; not persisted and not a scientific result |
+| Demo states covered | 12-step Workbench flow, all 14 tabs, direct routes and refresh, switching, repeated downloads, loading/empty/failed/stale/unsupported states, failed-baseline and invalid-configuration investigations |
+| Responsive | 390 px and 320 px viewports; 320 px horizontal overflow **0 px** after wrapping fixes |
+| Focused backend | `17 passed` — spatial support/`UNSUPPORTED` separation, stability attribution, export traceability |
+| Frontend gates | `npm run test` **99/99** (11 files); `tsc -b` 0; `oxlint` 0; `vite build` 0 |
+| Readiness classification | **`DEMONSTRABLE WITH LIMITATIONS`** — software readiness only; scientific validity is not established (`INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`) |
+
+The capability guide is authoritative at **7 canonical dimensions, 4 executable**
+(spatial resolution, temporal resolution, sampling density, spatial subdomain),
+with temporal window partially supported, depth regime `UNSUPPORTED`, and source
+composition `SCHEMA ONLY`.
+
 
 ## 3. Committed scientific evidence
 
@@ -170,9 +224,11 @@ beyond the Bay of Bengal / 2021–2025 / OISST, and no Docker runtime claim.
 | Documentation commit | `ce13e2c7aa8e09e63b5ed733ee92530adcc13a0d` |
 | Correction commit | `d59f778069bdc16da75f89b3285df4743146fc9e` |
 | Final hardening commits | `be9c0310ec1ba5e77b3c17529969f1444618f09f` (frontend); `831d2d8909db10709a653bcee6511c923aec888a` (backend import fix) |
-| Documentation commit | this commit (final evidence and release state) |
+| Documentation commit (2026-12-11 release) | `2e92e0d3e3f0245b9b7abda62c1c20a5a940057a` |
 | Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 synthetic experiment directories (30 files; no existing artifact changed) |
-| Push | branch pushed to `origin` without force after the final commit; no merge, PR, reset, or history rewrite |
+| Push (2026-12-11 release) | pushed to `origin/reconcile/local-improvements` up to `2e92e0d3e3f0245b9b7abda62c1c20a5a940057a`; no force, merge, PR, reset, or history rewrite |
+| Prompt 6 audit base | `03b39cb485a5e5bbf3ed295f664dde36005edb83` |
+| Final local release commit | this commit — final integration audit and mentor evidence; local only, not pushed |
 | Secrets | none committed; `.env` git-ignored |
 | Real DB / artifacts | DB unchanged: SHA-256 `687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D` (21,262,336 B); existing artifacts unchanged |
 | Acceptance DB | unchanged: SHA-256 `61642199C19CBF3A3B84533808A25C6C9667914A25A7E941BCE576892662F30A` (21,843,968 B) |

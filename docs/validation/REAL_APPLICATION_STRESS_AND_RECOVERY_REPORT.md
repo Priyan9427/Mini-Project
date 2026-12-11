@@ -214,8 +214,9 @@ completed phase and was not re-run.
 | Monthly alternatives | 3 (temporal; spatial+temporal; temporal+sampling) |
 | Monthly sample size | 24 observations each, above the approved minimum of 20 |
 | Runs | 7 total: 1 baseline + 6 alternatives |
-| Outcomes | 3 `SUCCESS` / `STABLE` (daily alternatives), 3 `STATISTICAL_INCONCLUSIVE` / `INCONCLUSIVE` (monthly alternatives), 0 failed, 0 unsupported, 0 insufficient-observation, 0 invalid-config |
+| Outcomes | 1 baseline `SUCCESS` / `BASELINE_REFERENCE` (reference finding, not a comparison), 3 `SUCCESS` / `STABLE` (daily alternatives), 3 `STATISTICAL_INCONCLUSIVE` / `INCONCLUSIVE` (monthly alternatives), 0 failed, 0 unsupported, 0 insufficient-observation, 0 invalid-config |
 | Overall stability | `INCONCLUSIVE` |
+| Investigation RSI | `0.5918686947695138` (persisted for this two-year investigation; distinct from the canonical pilot RSI `0.5959143907173985`) |
 | Replay | `EXACT_REPLAY`, `max_abs_diff=0`, baseline/runs/lineage verified |
 | Tenant | `tenant_alpha` |
 | Checks | **47/47 passed** |
@@ -224,7 +225,10 @@ The three rejected configurations were the expected spatial-upsampling guard
 rejections (`0.1°` requested from a `0.25°` native source). None was rejected for
 observation count. The monthly `INCONCLUSIVE` classification is a statistical
 outcome at 24 monthly points, not an `INSUFFICIENT_OBSERVATIONS` failure and not an
-`UNSUPPORTED` result.
+`UNSUPPORTED` result. The baseline `REP_0` run is a reference finding: its
+`BASELINE_REFERENCE` label records that role and is not a stability verdict, so it
+is excluded from the six scientific comparisons while remaining part of the
+verified 7-run accounting.
 
 Workflow checks covered baseline registration, alternative generation, launch,
 run-table rendering, evidence inspection, stability profile, interpretation,
@@ -618,8 +622,12 @@ surfaces:
   launcher, and the application passed **10/10** recovery checks after a manual
   restart with the canonical script.
 - The new **47/47** two-year workbench run passed with `2021-01-01`–`2022-12-31`,
-  24-observation monthly alternatives at `min_observations=20`, 7/7 runs terminal,
-  no insufficient-observation or invalid-config runs, and `EXACT_REPLAY`.
+  24-observation monthly alternatives at `min_observations=20`, 7/7 runs terminal
+  (1 baseline `SUCCESS` / `BASELINE_REFERENCE`, 3 `SUCCESS` / `STABLE`, and
+  3 `STATISTICAL_INCONCLUSIVE` / `INCONCLUSIVE`), no failed execution, no
+  insufficient-observation or invalid-config runs, and `EXACT_REPLAY`. The
+  investigation's persisted RSI is `0.5918686947695138`; it is distinct from the
+  canonical pilot RSI below and neither value replaces the other.
 - **16/16** live crash-resume checks passed; **14/14** tenant-upsert probe checks and
   **4/4** required tenant regression tests passed.
 - **11/11** scientific-consistency checks passed. `INCONCLUSIVE`,

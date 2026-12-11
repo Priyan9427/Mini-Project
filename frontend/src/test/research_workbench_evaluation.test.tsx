@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ResearchWorkbenchView } from '../views/ResearchWorkbenchView';
 import { EvaluationPlatformView } from '../views/EvaluationPlatformView';
@@ -41,8 +41,81 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
         config_hash: 'h1',
         latest_validation_outcome: 'VALID',
         is_executable: true,
+        config: {
+          name: 'BoB Baseline',
+          representation: {
+            spatial: {
+              grid_resolution_deg: 0.25,
+              bounding_box: { lat_min: 5, lat_max: 15, lon_min: 80, lon_max: 90 },
+            },
+            temporal: { aggregation: 'daily' },
+            depth: { depth_scope: 'satellite_surface', vertical_layers: ['SURFACE_0_2M'] },
+            sampling: { sampling_density: 1.0 },
+          },
+        },
+      },
+      {
+        config_id: 'cfg_wb_alt',
+        version: 1,
+        name: 'BoB Coarsened 0.50',
+        role: 'alternative',
+        parent_baseline_id: 'cfg_wb_base',
+        config_hash: 'h2',
+        latest_validation_outcome: 'VALID',
+        is_executable: true,
+        config: {
+          name: 'BoB Coarsened 0.50',
+          representation: {
+            spatial: {
+              grid_resolution_deg: 0.5,
+              bounding_box: { lat_min: 5, lat_max: 15, lon_min: 80, lon_max: 90 },
+            },
+            temporal: { aggregation: 'daily' },
+            depth: { depth_scope: 'satellite_surface', vertical_layers: ['SURFACE_0_2M'] },
+            sampling: { sampling_density: 1.0 },
+          },
+        },
       },
     ]);
+
+    vi.spyOn(api, 'getRepresentationCapabilities').mockResolvedValue({
+      baseline: { temporal_resolution: 'daily', spatial_resolution: 0.25 },
+      canonical_dimensions: {
+        spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
+        temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
+        sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
+        temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
+        spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
+        depth_regime: 'UNSUPPORTED',
+        source_composition: 'SCHEMA_ONLY',
+      },
+      dimensions: {
+        spatial_resolution: {
+          status: 'SUPPORTED',
+          execution_capability: 'IMPLEMENTED_AND_EXECUTABLE',
+          baseline: 0.25,
+          alternatives: [0.5, 1.0],
+          notes: 'Exact spherical area-weighted coarsening.',
+        },
+        temporal_resolution: {
+          status: 'SUPPORTED',
+          execution_capability: 'IMPLEMENTED_AND_EXECUTABLE',
+          baseline: 'daily',
+          alternatives: ['weekly', 'monthly'],
+          notes: 'Selectable weekly and monthly aggregations.',
+        },
+        depth_regime: {
+          status: 'UNSUPPORTED',
+          execution_capability: 'UNSUPPORTED',
+          notes: 'Cross-depth statistical TOST inference unsupported.',
+          limitations: 'Surface-only OISST cannot validate subsurface regimes.',
+        },
+      },
+      multisource_capabilities: {
+        argo_ingestion: 'SUPPORTED',
+        cross_sensor_tost_inference: 'UNSUPPORTED',
+      },
+    });
 
     const invRecord = {
       investigation_id: 'inv_wb_001',
@@ -144,6 +217,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
       investigation_id: 'inv_wb_001',
       research_question: 'Does warming persist?',
       overall_finding_status: 'STABLE',
+      overall_status_explanation: 'All 1 valid comparison(s) passed TOST practical equivalence.',
       dimension_ratings: { 'Spatial Scale': 'HIGH', 'Depth Representation': 'NOT_ASSESSED' },
       dimension_profiles: {
         spatial_scale: {
@@ -196,12 +270,13 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
         causal_caveat: 'Associated non-causal sensitivity only.',
       },
       rsi_result: { rsi_final: 0.9 },
-      warnings: [],
+      warnings: ['1 comparison(s) could not independently confirm identical geographic support.'],
       scope_limitations: ['OISST surface only'],
       rendered_summary: 'Spatial Stability: HIGH\nDepth Stability: NOT_ASSESSED',
     });
     const replayListSpy = vi.spyOn(api, 'listControlledInvestigationReplays').mockResolvedValue([
       {
+        replay_id: 'creplay_wb_1',
         investigation_id: 'inv_wb_001',
         replay_verified: true,
         replay_tier: 'EXACT_REPLAY',
@@ -210,7 +285,17 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
         classification_parity_verified: true,
         lineage_hash_verified: true,
         max_abs_diff: 0.0,
-        details: {},
+        details: {
+          runs: {
+            cfg_wb_alt: {
+              effect_diff: 0.0,
+              delta_trend_diff: 0.0,
+              outcome_match: true,
+              stability_match: true,
+              lineage_hash_match: true,
+            },
+          },
+        },
         verified_at_utc: '2026-11-30T00:05:00Z',
       },
     ]);
@@ -226,12 +311,15 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
       generated_count: 2,
       accepted_count: 1,
       rejected_count: 1,
+      truncated_by_budget: false,
+      max_generated_budget: 12,
       total_estimated_workload: {},
       accepted: [{ config: { config_id: 'cfg_wb_alt', name: '0.50d Daily' }, changed_dimensions: ['spatial'] }],
       rejected: [{ validation: { overall_outcome: 'INVALID', primary_reason: 'Upsampling rejected' } }],
       relationships: {},
     });
     vi.spyOn(api, 'replayControlledInvestigation').mockResolvedValue({
+      replay_id: 'creplay_wb_1',
       investigation_id: 'inv_wb_001',
       replay_verified: true,
       replay_tier: 'EXACT_REPLAY',
@@ -240,7 +328,17 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
       classification_parity_verified: true,
       lineage_hash_verified: true,
       max_abs_diff: 0.0,
-      details: {},
+      details: {
+        runs: {
+          cfg_wb_alt: {
+            effect_diff: 0.0,
+            delta_trend_diff: 0.0,
+            outcome_match: true,
+            stability_match: true,
+            lineage_hash_match: true,
+          },
+        },
+      },
       verified_at_utc: '2026-11-30T00:05:00Z',
     });
 
@@ -254,7 +352,45 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     expect(await screen.findByText(/REAL NOAA OISST v2\.1 EMPIRICAL/i)).toBeInTheDocument();
     expect(await screen.findByTestId('workbench-stability-profile')).toBeInTheDocument();
     expect(screen.getByText('NOT_ASSESSED')).toBeInTheDocument();
+    expect(screen.getByTestId('workbench-status-interpretation')).toHaveTextContent(
+      'All 1 valid comparison(s) passed TOST practical equivalence.'
+    );
+    expect(screen.getByTestId('workbench-status-interpretation')).toHaveTextContent(
+      'not a stability verdict'
+    );
+    expect(screen.queryByText('DECISIVE / INCONC')).not.toBeInTheDocument();
+    expect(screen.getByTitle('Reference run; not a stability verdict')).toBeInTheDocument();
     expect(screen.getByTestId('calibration-status-banner')).toHaveTextContent('CALIBRATION_NOT_ACCEPTED');
+
+    // Prompt 2: baseline, alternative representation changes, and comparison accounting are visible.
+    const investigationSummary = await screen.findByTestId('workbench-investigation-summary');
+    expect(within(investigationSummary).getByTestId('summary-alternatives-tested')).toHaveTextContent(
+      'Alternatives tested'
+    );
+    expect(investigationSummary).toHaveTextContent('Baseline reference excluded');
+    expect(investigationSummary).toHaveTextContent('INCONCLUSIVE does not mean STABLE');
+
+    const baselineSection = screen.getByTestId('workbench-baseline-summary');
+    expect(baselineSection).toHaveTextContent('BoB Baseline');
+    expect(baselineSection).toHaveTextContent('0.25°');
+    expect(baselineSection).toHaveTextContent('BASELINE REFERENCE');
+    expect(baselineSection).toHaveTextContent('excluded from alternative counts');
+
+    const alternativeSection = screen.getByTestId('workbench-alternative-comparisons');
+    expect(alternativeSection).toHaveTextContent('Alternative Representations (1)');
+    const alternativeCard = screen.getByTestId('workbench-alternative-REP_ALT_1');
+    expect(alternativeCard).toHaveTextContent('BoB Coarsened 0.50');
+    expect(alternativeCard).toHaveTextContent('Spatial representation');
+    expect(alternativeCard).toHaveTextContent('0.25° · 5–15° lat, 80–90° lon');
+    expect(alternativeCard).toHaveTextContent('0.5° · 5–15° lat, 80–90° lon');
+    expect(alternativeCard).toHaveTextContent('STABLE');
+
+    const depthCapability = screen.getByTestId('representation-capability-depth_regime');
+    expect(depthCapability).toHaveTextContent('UNSUPPORTED');
+    expect(depthCapability).toHaveTextContent(/Surface-only OISST cannot validate subsurface regimes/i);
+    expect(screen.getByTestId('representation-capability-source_composition')).toHaveTextContent(
+      'SCHEMA ONLY'
+    );
 
     // Each ticked season is one alternative. The backend contract
     // (GenerationProtocolRequest.seasonal_selections: List[List[int|str]])
@@ -272,7 +408,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     const inspectBtns = screen.getAllByRole('button', { name: /Inspect/i });
     fireEvent.click(inspectBtns[1]);
     expect(await screen.findByTestId('evidence-inspector-panel')).toBeInTheDocument();
-    expect(screen.getByText(/Transformation: tx_123/i)).toBeInTheDocument();
+    expect(screen.getByTestId('evidence-inspector-panel')).toHaveTextContent('tx_123');
 
     // Replay displays EXACT_REPLAY tier, persists replay history, and refreshes Section 11 report
     fireEvent.click(screen.getByRole('button', { name: /Verify Deterministic Replay/i }));
@@ -282,10 +418,25 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     const historyPanel = await screen.findByTestId('workbench-replay-history');
     expect(historyPanel).toHaveTextContent('Persisted Replay Verification History (1)');
     expect(historyPanel).toHaveTextContent('EXACT_REPLAY');
+    expect(historyPanel).toHaveTextContent('creplay_wb_1');
+    expect(historyPanel).toHaveTextContent('cfg_wb_alt');
+    expect(screen.getByTestId('replay-scope-note')).toHaveTextContent(
+      'not a reproducibility claim'
+    );
+    expect(screen.getByTestId('replay-tier-banner')).toHaveTextContent(
+      'not a newly executed investigation'
+    );
     expect(replayListSpy).toHaveBeenCalledWith('inv_wb_001');
     expect(reportSpy).toHaveBeenCalledWith('inv_wb_001');
 
+    expect(screen.getByTestId('report-traceability-summary')).toHaveTextContent(
+      'JSON export contains'
+    );
+    expect(screen.getByTestId('report-traceability-summary')).toHaveTextContent(
+      'CSV export contains'
+    );
     expect(await screen.findByText(/# OceanX Scientific Stability Report/i)).toBeInTheDocument();
+    expect(screen.getByTestId('report-preview')).toHaveTextContent('## 11');
   });
 
   it('EvaluationPlatformView separates synthetic benchmarks from real empirical telemetry', async () => {

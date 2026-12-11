@@ -137,7 +137,7 @@ describe('UNSUPPORTED status is distinct from INCONCLUSIVE in the UI (O6)', () =
     expect(await screen.findByText(/UNSUPPORTED_ANALYSIS/i)).toBeInTheDocument();
     expect(screen.getByText(/Subsurface depth-resolved TOST on gridded NOAA OISST is unsupported\./i)).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByText(/Stability:/i).parentElement).toHaveTextContent(/UNSUPPORTED/)
+      expect(screen.getByText(/Finding Status:/i).parentElement).toHaveTextContent(/UNSUPPORTED/)
     );
     const unsupportedBadge = screen.getByText('UNSUPPORTED_ANALYSIS');
     expect(unsupportedBadge.className).toContain('orange');

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BarChart3, CheckCircle2, Database, FlaskConical, ShieldAlert } from 'lucide-react';
+import { BarChart3, CheckCircle2, Database, FlaskConical, RefreshCw, ShieldAlert } from 'lucide-react';
 import { api, extractFastApiErrorMessage, type PlatformEvaluationSummary } from '../api/client';
 import { useQueryScope } from '../api/queryScope';
 
@@ -14,7 +14,7 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
   onRequestAuth,
 }) => {
   const queryScope = useQueryScope();
-  const { data, isLoading, error } = useQuery<PlatformEvaluationSummary>({
+  const { data, isLoading, error, refetch } = useQuery<PlatformEvaluationSummary>({
     queryKey: ['platformEvaluationSummary', queryScope],
     queryFn: () => api.getPlatformEvaluationSummary(),
     enabled: isAuthenticated,
@@ -46,8 +46,16 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
   if (error || !data) {
     return (
       <div className="max-w-5xl mx-auto py-8 px-4">
-        <div role="alert" className="p-4 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-200 text-xs font-mono">
-          Failed to load evaluation summary: {extractFastApiErrorMessage(error)}
+        <div role="alert" className="p-4 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-200 text-xs font-mono space-y-3">
+          <p>Failed to load evaluation summary: {extractFastApiErrorMessage(error)}</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Evaluation Loading</span>
+          </button>
         </div>
       </div>
     );

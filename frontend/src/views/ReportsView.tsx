@@ -35,6 +35,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [viewFormat, setViewFormat] = useState<'structured' | 'markdown' | 'json'>('structured');
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const queryScope = useQueryScope();
@@ -47,18 +48,26 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     };
   }, []);
 
-  const { data: report, isLoading, error } = useQuery<ReportPreview>({
+  const { data: report, isLoading, error, refetch } = useQuery<ReportPreview>({
     queryKey: ['experimentReport', experimentId, queryScope],
     queryFn: () => api.getExperimentReportPreview(experimentId!),
     enabled: Boolean(experimentId),
   });
 
+  const selectedExperiment = recentExperiments.find((e) => e.experiment_id === experimentId);
+  const isExecutionActive = Boolean(
+    selectedExperiment &&
+      ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(selectedExperiment.status)
+  );
+
   const handleDownload = async (format: 'json' | 'csv' | 'markdown') => {
-    if (!experimentId) return;
+    if (!experimentId || downloadBusy) return;
     setDownloadError(null);
+    setDownloadNotice(null);
     setDownloadBusy(format);
     try {
-      await api.downloadExport(experimentId, format);
+      const fn = await api.downloadExport(experimentId, format);
+      setDownloadNotice(`Downloaded ${fn}`);
     } catch (err) {
       setDownloadError(extractFastApiErrorMessage(err));
     } finally {
@@ -149,6 +158,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               aria-label="Select report experiment"
               className="min-w-0 max-w-full w-full sm:w-auto px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200"
             >
+              {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+                <option value={experimentId}>{experimentId} (current)</option>
+              )}
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>{exp.name}</option>
               ))}
@@ -158,7 +170,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={() => handleDownload('markdown')}
-            disabled={downloadBusy === 'markdown'}
+            disabled={downloadBusy !== null || isLoading || Boolean(error) || !report}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-xs font-mono text-white transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
@@ -167,7 +179,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={() => handleDownload('json')}
-            disabled={downloadBusy === 'json'}
+            disabled={downloadBusy !== null || isLoading || Boolean(error) || !report}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
@@ -176,7 +188,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           <button
             type="button"
             onClick={() => handleDownload('csv')}
-            disabled={downloadBusy === 'csv'}
+            disabled={downloadBusy !== null || isLoading || Boolean(error) || !report}
             className="inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
@@ -191,14 +203,40 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         </div>
       )}
 
+      {downloadNotice && (
+        <div
+          role="status"
+          data-testid="report-download-notice"
+          className="p-3 rounded-lg border border-emerald-800/60 bg-emerald-950/20 text-emerald-200 text-xs font-mono"
+        >
+          {downloadNotice}
+        </div>
+      )}
+
       {isLoading ? (
         <div className="flex flex-col items-center justify-center min-h-[300px] space-y-3">
           <RefreshCw className="w-7 h-7 text-blue-400 animate-spin" />
           <p className="text-xs font-mono text-slate-400">Rendering publication stability report...</p>
         </div>
       ) : error || !report ? (
-        <div role="alert" className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
-          Failed generating report: {extractFastApiErrorMessage(error)}
+        <div
+          role="alert"
+          data-testid="report-unavailable"
+          className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono space-y-3"
+        >
+          <p>
+            {isExecutionActive
+              ? `Report not yet available: experiment ${experimentId} is ${selectedExperiment?.status}. The report is generated from persisted results after execution reaches a terminal state.`
+              : `Failed generating report: ${extractFastApiErrorMessage(error)}`}
+          </p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>{isExecutionActive ? 'Check Again' : 'Retry Report Generation'}</span>
+          </button>
         </div>
       ) : (
         <>

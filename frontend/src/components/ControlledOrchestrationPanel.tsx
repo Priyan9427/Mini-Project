@@ -299,7 +299,7 @@ export const ControlledOrchestrationPanel: React.FC<ControlledOrchestrationPanel
                 {activeInv.status}
               </span>
               <span className="text-slate-400">
-                Stability: <strong className="text-slate-200">{activeInv.overall_stability || 'UNAVAILABLE'}</strong>
+                Finding Status: <strong className="text-slate-200">{activeInv.overall_stability || 'UNAVAILABLE'}</strong>
               </span>
               {activeInv.rsi_score != null && (
                 <span className="text-slate-400">
@@ -407,7 +407,7 @@ export const ControlledOrchestrationPanel: React.FC<ControlledOrchestrationPanel
                         <span className="text-slate-500">({run.role})</span>
                       </td>
                       <td className="py-2 px-3">{run.changed_dimensions.join(' + ') || 'baseline'}</td>
-                      <td className="py-2 px-3">
+                      <td className="py-2 px-3" title="Execution outcome, not a stability verdict">
                         <span
                           className={`px-1.5 py-0.5 rounded text-[10px] ${
                             run.outcome_status === 'SUCCESS'
@@ -422,7 +422,15 @@ export const ControlledOrchestrationPanel: React.FC<ControlledOrchestrationPanel
                           {run.outcome_status}
                         </span>
                       </td>
-                      <td className="py-2 px-3">{run.stability_status || '—'}</td>
+                      <td className="py-2 px-3">
+                        {run.stability_status === 'BASELINE_REFERENCE' ? (
+                          <span title="Reference run; not a stability verdict">
+                            BASELINE_REFERENCE <span className="text-slate-500">(reference)</span>
+                          </span>
+                        ) : (
+                          run.stability_status || '—'
+                        )}
+                      </td>
                       <td className="py-2 px-3">
                         {run.effect_estimate != null ? run.effect_estimate.toFixed(4) : '—'}
                       </td>

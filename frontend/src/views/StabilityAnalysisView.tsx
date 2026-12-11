@@ -39,7 +39,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
   const [dimensionFilter, setDimensionFilter] = useState<'ALL' | 'temporal_resolution' | 'spatial_resolution' | 'sampling_density'>('ALL');
   const queryScope = useQueryScope();
 
-  const { data: results, isLoading, error } = useQuery<ExperimentResults>({
+  const { data: results, isLoading, error, refetch } = useQuery<ExperimentResults>({
     queryKey: ['experimentResults', experimentId, queryScope],
     queryFn: () => api.getExperimentResults(experimentId!),
     enabled: Boolean(experimentId),
@@ -81,9 +81,17 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
   if (error || !results) {
     return (
       <div className="max-w-5xl mx-auto py-6 px-4">
-        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-2">
+        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-3">
           <h3 className="font-semibold text-sm">Failed to load stability analysis</h3>
           <p className="text-xs font-mono">{extractFastApiErrorMessage(error)}</p>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Stability Analysis</span>
+          </button>
         </div>
       </div>
     );
@@ -287,8 +295,12 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
           <select
             value={experimentId}
             onChange={(e) => onSelectExperiment(e.target.value)}
+            aria-label="Select stability experiment"
             className="px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"
           >
+            {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+              <option value={experimentId}>{experimentId} (current)</option>
+            )}
             {recentExperiments.map((exp) => (
               <option key={exp.experiment_id} value={exp.experiment_id}>
                 {exp.name}

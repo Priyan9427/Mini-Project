@@ -136,6 +136,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     data: info,
     isLoading: infoLoading,
     error: infoError,
+    refetch: refetchInfo,
   } = useQuery<DatasetInfo>({
     queryKey: ['datasetInfo', domainParams],
     queryFn: () => api.getDatasetInfo(domainParams),
@@ -146,6 +147,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     data: coverage,
     isLoading: covLoading,
     error: covError,
+    refetch: refetchCoverage,
   } = useQuery<DatasetCoverage>({
     queryKey: ['datasetCoverage', appliedQuery],
     queryFn: () => api.getDatasetCoverage(appliedQuery),
@@ -156,6 +158,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     data: gridSample,
     isLoading: gridLoading,
     error: gridError,
+    refetch: refetchGrid,
   } = useQuery<SpatialGridSample>({
     queryKey: ['spatialGridSample', domainParams],
     queryFn: () => api.getSpatialGridSample(domainParams),
@@ -194,9 +197,21 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     const errObj = infoError || covError || gridError;
     return (
       <div className="max-w-5xl mx-auto py-8 px-4">
-        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-2">
+        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-3">
           <h3 className="font-semibold text-sm">Failed to retrieve dataset specifications or coverage</h3>
           <p className="text-xs font-mono">{extractFastApiErrorMessage(errObj)}</p>
+          <button
+            type="button"
+            onClick={() => {
+              void refetchInfo();
+              void refetchCoverage();
+              void refetchGrid();
+            }}
+            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Retry Dataset Loading</span>
+          </button>
         </div>
       </div>
     );

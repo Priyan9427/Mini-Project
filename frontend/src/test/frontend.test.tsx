@@ -12,6 +12,7 @@ import {
   SeasonalDiagnosticSchema,
   ReplayVerificationSchema,
   SpatialGridSampleSchema,
+  ControlledInvestigationSchema,
   downloadAuthenticatedBlob,
   subscribeAuthFailures,
 } from '../api/client';
@@ -545,6 +546,107 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await waitFor(() => expect(screen.getByText(/EXECUTION TELEMETRY/i)).toBeInTheDocument());
+  });
+
+  it('OceanXApp preserves the Workbench investigation in the URL across direct routes and switches', async () => {
+    await import('../views/ResearchWorkbenchView');
+    const { OceanXApp } = await import('../App');
+    setAuthCredentials('workbench-url-key', 'tenant_alpha');
+    window.history.replaceState({}, '', '/?tab=workbench&inv=inv_alpha');
+
+    const investigation = (id: string, name: string) =>
+      ControlledInvestigationSchema.parse({
+        investigation_id: id,
+        name,
+        research_question: 'Does the trend persist across representations?',
+        tenant_id: 'tenant_alpha',
+        status: 'COMPLETED',
+        execution_mode: 'sequential',
+        baseline_config_id: null,
+        alternative_config_ids: [],
+        schedule_policy: {
+          execution_mode: 'sequential',
+          max_workers: 1,
+          max_retries: 0,
+          max_runs: 1,
+          max_cell_timesteps: 1,
+          continue_on_error: false,
+        },
+        progress: {
+          total_runs: 0,
+          completed_runs: 0,
+          succeeded_runs: 0,
+          inconclusive_runs: 0,
+          failed_runs: 0,
+          unsupported_runs: 0,
+          insufficient_obs_runs: 0,
+          invalid_config_runs: 0,
+          cancelled_runs: 0,
+          pending_runs: 0,
+          total_duration_ms: 0,
+        },
+        analysis_lock: {
+          analysis_method: 'harmonic_regression_hac_mbb',
+          model_specification: 'model_a',
+          uncertainty_method: 'method_a_pmbb_auto',
+          comparison_method: 'schuirmann_tost_pmbb',
+          analysis_version: 'HarmonicRegression v2.1.0',
+          lock_sha256: 'lock',
+        },
+        runs: [],
+        is_synthetic: false,
+        global_seed: 42,
+        created_at_utc: '2026-01-01T00:00:00Z',
+      });
+
+    const alpha = investigation('inv_alpha', 'Alpha Study');
+    const beta = investigation('inv_beta', 'Beta Study');
+
+    vi.spyOn(api, 'getHealth').mockResolvedValue({
+      status: 'healthy',
+      timestamp_utc: '2026-01-01T00:00:00Z',
+      version: '0.5.0',
+      scientific_engine: 'OceanX',
+    });
+    vi.spyOn(api, 'getRepresentations').mockResolvedValue({ representations: [] });
+    vi.spyOn(api, 'listExperiments').mockResolvedValue([]);
+    vi.spyOn(api, 'getWorkspaceSummary').mockResolvedValue({} as never);
+    vi.spyOn(api, 'getDatasetInfo').mockResolvedValue({
+      dataset_name: 'NOAA OISST',
+      spatial_resolution: 0.25,
+      effective_ocean_area_km2: 1,
+      admitted_ocean_cells: 1,
+      observation_level_note: 'Surface only',
+    } as never);
+    vi.spyOn(api, 'listEvidenceConfigurations').mockResolvedValue([]);
+    vi.spyOn(api, 'getRepresentationCapabilities').mockResolvedValue({
+      baseline: {},
+      canonical_dimensions: {},
+      dimensions: {},
+      multisource_capabilities: {},
+    });
+    vi.spyOn(api, 'listControlledInvestigations').mockResolvedValue([alpha, beta]);
+    vi.spyOn(api, 'getControlledInvestigation').mockImplementation(async (id: string) =>
+      id === 'inv_beta' ? beta : alpha
+    );
+    vi.spyOn(api, 'listControlledInvestigationReplays').mockResolvedValue([]);
+
+    renderWithQuery(<OceanXApp />);
+
+    const strip = await screen.findByTestId('workbench-active-investigation');
+    await waitFor(() => expect(strip).toHaveTextContent('Alpha Study'));
+    expect(window.location.search).toContain('tab=workbench');
+    expect(window.location.search).toContain('inv=inv_alpha');
+
+    const user = userEvent.setup();
+    await user.selectOptions(
+      screen.getByLabelText('Select investigation in workbench'),
+      'inv_beta'
+    );
+    await waitFor(() => expect(window.location.search).toContain('inv=inv_beta'));
+    await waitFor(() =>
+      expect(screen.getByTestId('workbench-active-investigation')).toHaveTextContent('Beta Study')
+    );
   });
 
   it('ExecutionMonitorView treats PARTIAL_FAILURE as terminal and surfaces INTERRUPTED_RECOVERY diagnostics', async () => {
@@ -2099,6 +2201,32 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     expect(screen.getByText(/\[500, 2000\] m/)).toBeInTheDocument();
     expect(screen.getByText(/1141 records across 16 depths/)).toBeInTheDocument();
     expect(screen.getByText(/28\.01 °C @ 1m/)).toBeInTheDocument();
+  });
+
+  it('Prompt 4: keeps an out-of-list canonical experiment selected and labeled in the report picker', async () => {
+    vi.spyOn(api, 'getExperimentReportPreview').mockResolvedValue({
+      experiment_id: 'exp_noaa_canonical',
+      experiment_name: 'Canonical NOAA OISST Study',
+      generated_at_utc: '2026-01-01T00:00:00Z',
+      markdown: '# Report',
+      json_report: {},
+    });
+
+    renderWithQuery(
+      <ReportsView
+        experimentId="exp_noaa_canonical"
+        recentExperiments={[
+          { experiment_id: 'exp-recent-1', name: 'Recent One', status: 'COMPLETED' } as any,
+          { experiment_id: 'exp-recent-2', name: 'Recent Two', status: 'COMPLETED' } as any,
+        ]}
+        onSelectExperiment={() => {}}
+      />
+    );
+
+    const select = screen.getByLabelText('Select report experiment') as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe('exp_noaa_canonical'));
+    expect(select.selectedOptions[0].textContent).toContain('exp_noaa_canonical');
+    expect(select.selectedOptions[0].textContent).toContain('current');
   });
 
   it('Audit Remediation: validates 0-360° longitudes, rejects impossible calendar dates, and guards Multisource / Stability / Interpretation UI edges', async () => {

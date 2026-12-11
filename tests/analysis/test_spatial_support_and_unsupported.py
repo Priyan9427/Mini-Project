@@ -401,6 +401,21 @@ def test_report_preserves_unsupported_boundary():
         finding_direction="warming",
         created_at_utc=now,
     )
+    baseline_run = AlternativeRunRecord(
+        run_id="run_rep0",
+        investigation_id="inv_o6_report",
+        rep_id="REP_0",
+        role="baseline",
+        config_id="cfg_REP_0",
+        config_version=1,
+        config_hash="hash_rep0",
+        changed_dimensions=[],
+        outcome_status=InvestigationRunOutcome.SUCCESS,
+        stability_status="BASELINE_REFERENCE",
+        effect_estimate=base.effect_estimate,
+        sample_size=365,
+        started_at_utc=now,
+    )
     inv = ControlledInvestigationResult(
         investigation_id="inv_o6_report",
         name="O6 Unsupported Report",
@@ -414,7 +429,7 @@ def test_report_preserves_unsupported_boundary():
         schedule_policy=SchedulePolicy(),
         progress=ScheduleProgressSnapshot(total_runs=2, completed_runs=2),
         baseline_finding=baseline_rec,
-        runs=[run],
+        runs=[baseline_run, run],
         overall_stability="UNSUPPORTED",
         is_synthetic=True,
         global_seed=42,
@@ -424,5 +439,16 @@ def test_report_preserves_unsupported_boundary():
     section7 = structured["7_stability_classification"]
     assert section7["overall_finding_status"] == "UNSUPPORTED"
     assert section7["unsupported_count"] == 1
+    assert section7["rsi_score"] is None
+    assert section7["rsi_source"] == "unavailable"
+    assert "RSI Option A**: `not available`" in markdown
+    assert "RSI Recomputed From Profile**: `not available`" in markdown
+    assert section7["baseline_run"]["rep_id"] == "REP_0"
+    assert section7["baseline_run"]["stability_status"] == "BASELINE_REFERENCE"
+    assert section7["run_outcome_counts"] == {"SUCCESS": 1, "UNSUPPORTED_ANALYSIS": 1}
+    assert section7["overall_status_explanation"]
+    assert any("not a stability verdict" in line for line in section7["interpretation"])
+    assert "BASELINE_REFERENCE (reference run; not a comparison)" in markdown
+    assert "**Interpretation**" in markdown
     assert "UNSUPPORTED Comparisons" in markdown
     assert "UNSUPPORTED" in profile.rendered_summary

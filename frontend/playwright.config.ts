@@ -23,6 +23,7 @@ const realFixtureSpecs = [
   /phase4c_p1\.spec\.ts/,
   /multisource_auth\.spec\.ts/,
   /workbench_evaluation\.spec\.ts/,
+  /prompt4_real_reliability\.spec\.ts/,
 ];
 
 export default defineConfig({

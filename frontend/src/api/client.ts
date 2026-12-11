@@ -778,9 +778,67 @@ export const RegisteredEvidenceConfigSchema = z.object({
   config_hash: z.string(),
   latest_validation_outcome: z.string(),
   is_executable: z.boolean(),
+  /**
+   * Full EvidenceConfigSpec. The backend list/detail endpoints already return it;
+   * keeping it optional preserves compatibility with older test doubles while
+   * allowing the Workbench to show original -> changed representation values.
+   */
+  config: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 export type RegisteredEvidenceConfig = z.infer<typeof RegisteredEvidenceConfigSchema>;
+
+export const RepresentationCapabilityEntrySchema = z
+  .object({
+    status: z.string().optional(),
+    execution_capability: z.string().optional(),
+    baseline: z.union([z.string(), z.number()]).nullable().optional(),
+    alternatives: z.array(z.union([z.string(), z.number()])).optional(),
+    presets: z.array(z.number()).optional(),
+    strategies: z.array(z.string()).optional(),
+    notes: z.string().optional(),
+    limitations: z.string().optional(),
+    path_scope: z.string().optional(),
+  })
+  .passthrough();
+
+export const RepresentationCapabilitiesSchema = z.object({
+  baseline: z.record(z.string(), z.unknown()).default({}),
+  canonical_dimensions: z.record(z.string(), z.string()).default({}),
+  dimensions: z.record(z.string(), RepresentationCapabilityEntrySchema).default({}),
+  multisource_capabilities: z.record(z.string(), z.string()).default({}),
+});
+
+export type RepresentationCapabilities = z.infer<typeof RepresentationCapabilitiesSchema>;
+
+export const ReproducibilityLineageSchema = z.object({
+  baseline_config_id: z.string(),
+  baseline_config_version: z.number(),
+  baseline_config_hash: z.string(),
+  alternative_config_id: z.string(),
+  alternative_config_version: z.number(),
+  alternative_config_hash: z.string(),
+  dataset_id: z.string(),
+  dataset_version: z.string(),
+  dataset_sha256: z.string(),
+  is_synthetic: z.boolean(),
+  transformation_id: z.string().nullable().optional(),
+  transformation_version: z.string().nullable().optional(),
+  transformation_hash: z.string().nullable().optional(),
+  input_data_sha256: z.string().nullable().optional(),
+  output_data_sha256: z.string().nullable().optional(),
+  analysis_version: z.string(),
+  model_specification: z.string(),
+  uncertainty_method: z.string(),
+  statistical_parameters: z.record(z.string(), z.unknown()).default({}),
+  global_seed: z.number(),
+  derived_rep_seed: z.number(),
+  derived_paired_seed: z.number().nullable().optional(),
+  sampling_seed: z.number().nullable().optional(),
+  lineage_sha256: z.string(),
+});
+
+export type ReproducibilityLineage = z.infer<typeof ReproducibilityLineageSchema>;
 
 export const ControlledInvestigationRunSchema = z.object({
   run_id: z.string(),
@@ -801,6 +859,11 @@ export const ControlledInvestigationRunSchema = z.object({
   delta_trend: z.number().nullable().optional(),
   uncertainty_se: z.number().nullable().optional(),
   paired_se: z.number().nullable().optional(),
+  effective_se: z.number().nullable().optional(),
+  independent_se_diff: z.number().nullable().optional(),
+  se_method: z.string().nullable().optional(),
+  paired_ci_90: z.array(z.number()).nullable().optional(),
+  paired_ci_95: z.array(z.number()).nullable().optional(),
   tost_p_value: z.number().nullable().optional(),
   sample_size: z.number().nullable().optional(),
   attempt_count: z.number(),
@@ -809,6 +872,7 @@ export const ControlledInvestigationRunSchema = z.object({
   validation_outcome: z.string().nullable().optional(),
   warnings: z.array(z.string()).default([]),
   error_message: z.string().nullable().optional(),
+  lineage: ReproducibilityLineageSchema.nullable().optional(),
   started_at_utc: z.string(),
   completed_at_utc: z.string().nullable().optional(),
 });
@@ -859,6 +923,8 @@ export const ControlledInvestigationSchema = z.object({
   rsi_score: z.number().nullable().optional(),
   execution_metadata_comparison: z.array(z.record(z.string(), z.unknown())).default([]),
   lineage_sha256: z.string().nullable().optional(),
+  latest_replay_verification: z.lazy(() => InvestigationReplayVerificationSchema).nullable().optional(),
+  replay_history: z.array(z.lazy(() => InvestigationReplayVerificationSchema)).optional(),
   error_message: z.string().nullable().optional(),
   is_synthetic: z.boolean(),
   global_seed: z.number(),
@@ -871,6 +937,8 @@ export const ControlledInvestigationSchema = z.object({
 export type ControlledInvestigation = z.infer<typeof ControlledInvestigationSchema>;
 
 export const InvestigationReplayVerificationSchema = z.object({
+  replay_id: z.string().nullable().optional(),
+  idempotency_key: z.string().nullable().optional(),
   investigation_id: z.string(),
   replay_verified: z.boolean(),
   replay_tier: z.enum(['EXACT_REPLAY', 'COMPATIBLE_REPLAY', 'FAILED_MISMATCH', 'UNAVAILABLE']).default('EXACT_REPLAY'),
@@ -888,9 +956,12 @@ export type InvestigationReplayVerification = z.infer<typeof InvestigationReplay
 
 export const GenerationProtocolSummarySchema = z.object({
   baseline_config_id: z.string(),
+  baseline_config_hash: z.string().optional(),
   generated_count: z.number(),
   accepted_count: z.number(),
   rejected_count: z.number(),
+  truncated_by_budget: z.boolean().default(false),
+  max_generated_budget: z.number().optional(),
   total_estimated_workload: z.record(z.string(), z.unknown()).default({}),
   accepted: z.array(z.record(z.string(), z.unknown())).default([]),
   rejected: z.array(z.record(z.string(), z.unknown())).default([]),
@@ -902,7 +973,7 @@ export type GenerationProtocolSummary = z.infer<typeof GenerationProtocolSummary
 export const DimensionProfileEntrySchema = z.object({
   dimension: z.string(),
   display_label: z.string(),
-  rating: z.enum(['HIGH', 'MEDIUM', 'LOW', 'INCONCLUSIVE', 'UNSUPPORTED', 'NOT_ASSESSED']),
+  rating: z.enum(['HIGH', 'MEDIUM', 'LOW', 'INCONCLUSIVE', 'UNSUPPORTED', 'UNAVAILABLE', 'NOT_ASSESSED']),
   tested_count: z.number(),
   valid_count: z.number(),
   stable_count: z.number(),
@@ -920,6 +991,7 @@ export const MultidimensionalStabilityProfileSchema = z.object({
   investigation_id: z.string().nullable().optional(),
   research_question: z.string(),
   overall_finding_status: z.string(),
+  overall_status_explanation: z.string().default(''),
   dimension_ratings: z.record(z.string(), z.string()).default({}),
   dimension_profiles: z.record(z.string(), DimensionProfileEntrySchema).default({}),
   interaction_detected: z.boolean(),
@@ -1265,6 +1337,11 @@ export const api = {
   }): Promise<RegisteredEvidenceConfig[]> => {
     const res = await apiClient.get('/evidence/configurations', { params });
     return z.array(RegisteredEvidenceConfigSchema).parse(res.data);
+  },
+
+  getRepresentationCapabilities: async (): Promise<RepresentationCapabilities> => {
+    const res = await apiClient.get('/representations/capabilities');
+    return RepresentationCapabilitiesSchema.parse(res.data);
   },
 
   startControlledInvestigation: async (payload: {

@@ -8,7 +8,9 @@ SYNTHETIC controlled benchmarks, never fabricating missing metrics or SEs.
 
 from __future__ import annotations
 
+from collections import Counter
 from datetime import datetime, timezone
+import math
 from typing import Any, Dict, List, Optional, Tuple
 
 from oceanx.oceanx_engine.orchestration.investigation_contracts import (
@@ -34,6 +36,44 @@ def build_controlled_investigation_report(
     effective_history = list(replay_history if replay_history is not None else (investigation.replay_history or []))
     if effective_replay is not None and not effective_history:
         effective_history = [effective_replay]
+
+    # Execution outcome (what the run did) is deliberately kept separate from the
+    # scientific stability classification (what the evidence supports).
+    run_outcome_counts = Counter(
+        r.outcome_status.value if hasattr(r.outcome_status, "value") else str(r.outcome_status)
+        for r in investigation.runs
+    )
+    baseline_run = next((r for r in investigation.runs if r.role == "baseline"), None)
+    persisted_rsi = investigation.rsi_score
+    recomputed_rsi = profile.rsi_result.rsi_final if profile.rsi_result else None
+    rsi_displayed = persisted_rsi if persisted_rsi is not None else recomputed_rsi
+    rsi_source = (
+        "persisted_investigation"
+        if persisted_rsi is not None
+        else "recomputed_from_profile"
+        if recomputed_rsi is not None
+        else "unavailable"
+    )
+    rsi_agreement = (
+        math.isclose(float(persisted_rsi), float(recomputed_rsi), rel_tol=0.0, abs_tol=1e-12)
+        if persisted_rsi is not None and recomputed_rsi is not None
+        else None
+    )
+    rsi_displayed_text = str(rsi_displayed) if rsi_displayed is not None else "not available"
+    recomputed_rsi_text = str(recomputed_rsi) if recomputed_rsi is not None else "not available"
+    rsi_agreement_text = str(rsi_agreement) if rsi_agreement is not None else "not available"
+    interpretation = [
+        "Run outcome describes execution, not scientific stability: SUCCESS means the analysis "
+        "completed and its result entered the comparison; it does not mean the finding is stable.",
+        "The baseline run is the reference finding. BASELINE_REFERENCE marks that role and is not a "
+        "stability verdict; it is excluded from the comparison counts.",
+        "INCONCLUSIVE means the comparison lacked precision to establish equivalence or a difference "
+        "within the configured protection threshold; it is not evidence of stability.",
+        "UNSUPPORTED means the analysis cannot legitimately be performed on the supplied evidence; it "
+        "is excluded from stability and instability evidence.",
+        "FAILED, INVALID_CONFIGURATION, and INSUFFICIENT_OBSERVATIONS are execution outcomes and are "
+        "never counted as scientific conclusions.",
+    ]
 
     structured: Dict[str, Any] = {
         "report_version": "1.0.0-impl05",
@@ -69,12 +109,33 @@ def build_controlled_investigation_report(
         # 7. Stability classification
         "7_stability_classification": {
             "overall_finding_status": profile.overall_finding_status,
-            "rsi_score": profile.rsi_result.rsi_final if profile.rsi_result else investigation.rsi_score,
+            "overall_status_explanation": profile.overall_status_explanation,
+            "rsi_score": rsi_displayed,
+            "rsi_source": rsi_source,
+            "rsi_recomputed_from_profile": recomputed_rsi,
+            "rsi_agreement_within_1e_12": rsi_agreement,
             "tested_configurations_count": profile.tested_configurations_count,
             "valid_comparisons_count": profile.valid_comparisons_count,
             "inconclusive_count": profile.inconclusive_count,
             "unsupported_count": profile.unsupported_count,
             "failed_or_ineligible_count": profile.failed_or_ineligible_count,
+            "run_outcome_counts": dict(sorted(run_outcome_counts.items())),
+            "baseline_run": (
+                {
+                    "rep_id": baseline_run.rep_id,
+                    "outcome_status": (
+                        baseline_run.outcome_status.value
+                        if hasattr(baseline_run.outcome_status, "value")
+                        else str(baseline_run.outcome_status)
+                    ),
+                    "stability_status": baseline_run.stability_status,
+                    "effect_estimate": baseline_run.effect_estimate,
+                    "sample_size": baseline_run.sample_size,
+                }
+                if baseline_run is not None
+                else None
+            ),
+            "interpretation": interpretation,
             "nested_subdomain_comparisons_count": sum(
                 1
                 for c in profile.supporting_comparisons
@@ -151,9 +212,12 @@ def build_controlled_investigation_report(
         ]
     )
     for r in investigation.runs:
+        stability_display = r.stability_status or "N/A"
+        if r.stability_status == "BASELINE_REFERENCE":
+            stability_display = "BASELINE_REFERENCE (reference run; not a comparison)"
         lines.append(
             f"| {r.rep_id} | `{r.config_id}` | {', '.join(r.changed_dimensions) or 'baseline'} | "
-            f"{r.outcome_status.value} | {r.stability_status or 'N/A'} | "
+            f"{r.outcome_status.value} | {stability_display} | "
             f"{f'{r.effect_estimate:+.5f}' if r.effect_estimate is not None else 'N/A'} | "
             f"{f'{r.delta_trend:+.5f}' if r.delta_trend is not None else 'N/A'} | "
             f"{r.sample_size if r.sample_size is not None else 'N/A'} | {r.duration_ms:.1f} |"
@@ -164,10 +228,21 @@ def build_controlled_investigation_report(
             "",
             "## 7. Stability Classification & Flips",
             f"- **Overall Finding Status**: `{profile.overall_finding_status}`",
-            f"- **RSI Option A**: `{structured['7_stability_classification']['rsi_score']}`",
+            f"- **Why**: {profile.overall_status_explanation}",
+            f"- **RSI Option A**: `{rsi_displayed_text}` "
+            f"(source: `{structured['7_stability_classification']['rsi_source']}`)",
+            f"- **RSI Recomputed From Profile**: `{recomputed_rsi_text}` "
+            f"(agreement within 1e-12: `{rsi_agreement_text}`)",
+            f"- **Tested / Valid Comparisons**: `{profile.tested_configurations_count}` / `{profile.valid_comparisons_count}`",
+            f"- **Statistically INCONCLUSIVE**: `{profile.inconclusive_count}` | "
+            f"**Failed or Ineligible**: `{profile.failed_or_ineligible_count}`",
+            f"- **Run Outcomes**: `{dict(sorted(run_outcome_counts.items()))}`",
             f"- **UNSUPPORTED Comparisons (excluded from evidence)**: `{profile.unsupported_count}`",
             f"- **Nested-Subdomain Comparisons (different geographic estimand)**: "
             f"`{structured['7_stability_classification']['nested_subdomain_comparisons_count']}`",
+            "",
+            "**Interpretation**",
+            *(f"- {line}" for line in interpretation),
             "",
             "## 8. Instability Attribution (Non-Causal Association)",
             f"- **Mode**: `{profile.attribution.attribution_mode}`",

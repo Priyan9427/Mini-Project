@@ -6,7 +6,7 @@
 - **Base HEAD before this remediation:** `19865019f9d2ce061560b6c26bb3b40a209aaa68`
 - **Release commit:** `276524479bac1486333535dc2cc3623aefd2cf87` (full identity in §11)
 - **Final hardening commits:** `be9c0310ec1ba5e77b3c17529969f1444618f09f` (frontend), `831d2d8909db10709a653bcee6511c923aec888a` (backend import fix)
-- **Final classification:** **DEMONSTRABLE WITH LIMITATIONS — READY WITH DOCUMENTED LIMITATIONS**
+- **Final classification:** **DEMONSTRABLE WITH LIMITATIONS** (software readiness; scientific validity not established)
 
 This report is the top-level acceptance record for the OceanX academic MVP. It
 states what was implemented, what was executed, what passed, what could not be
@@ -470,17 +470,20 @@ by this work.
 | Documentation commit | `ce13e2c7aa8e09e63b5ed733ee92530adcc13a0d` |
 | Correction commit | `d59f778069bdc16da75f89b3285df4743146fc9e` |
 | Final hardening commits | `be9c0310ec1ba5e77b3c17529969f1444618f09f` (six responsive views, E2E guard, frontend tests); `831d2d8909db10709a653bcee6511c923aec888a` (import-cycle fix, regression test) |
-| Documentation commit | this commit (final evidence and release state) |
+| Documentation commit (2026-12-11 release) | `2e92e0d3e3f0245b9b7abda62c1c20a5a940057a` |
 | Original checkout | `C:\Users\admin\Desktop\Mini-Project` — source tree not modified; artifact root additively extended by 2 new experiment directories (no existing file changed) |
 | Real database | unchanged (`687C280D9B8B4FB80463C5A776E230F20EB5955B0A09170CF2D4C83965E4089D`, 21,262,336 bytes) |
-| Push / merge / PR | branch pushed to `origin` without force after the final commit; no merge, PR, or history rewrite |
+| Prompt 6 audit base | `03b39cb485a5e5bbf3ed295f664dde36005edb83` |
+| Final local release commit | this commit — final integration audit; local only, not pushed |
+| Push / merge / PR | 2026-12-11 release pushed to `origin/reconcile/local-improvements` up to `2e92e0d`; no force, merge, or history rewrite. The Prompt 6 release commit is not pushed. |
 
 ---
 
 ## 12. Final classification
 
-**DEMONSTRABLE WITH LIMITATIONS — READY WITH DOCUMENTED LIMITATIONS.**
+**DEMONSTRABLE WITH LIMITATIONS.**
 
+This is a software-readiness classification, not a scientific validation claim.
 The software is demonstrable end to end within its declared scope, with
 traceable evidence and honest separation of empirical from synthetic results.
 It is not a scientifically validated product: the finding is `INCONCLUSIVE`,

@@ -244,6 +244,9 @@ export const ExecutionMonitorView: React.FC<ExecutionMonitorViewProps> = ({
               aria-label="Select monitored experiment"
               className="min-w-0 max-w-full px-3 py-1.5 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none"
             >
+              {experimentId && !recentExperiments.some((exp) => exp.experiment_id === experimentId) && (
+                <option value={experimentId}>{experimentId} (current)</option>
+              )}
               {recentExperiments.map((exp) => (
                 <option key={exp.experiment_id} value={exp.experiment_id}>
                   {exp.name} ({exp.status})

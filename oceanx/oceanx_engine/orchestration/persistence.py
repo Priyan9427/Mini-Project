@@ -3056,7 +3056,7 @@ class ExperimentDatabase:
         """Persist or update replay verification outcome and provenance reference."""
         valid_tenant = self._validate_tenant_id(tenant_id)
         with self.get_connection() as conn:
-            conn.execute(
+            cursor = conn.execute(
                 """
                 INSERT INTO replay_verifications (
                     replay_id, experiment_id, tenant_id, actor_user_id, replay_status,
@@ -3072,15 +3072,18 @@ class ExperimentDatabase:
                     replay_provenance_sha256 = excluded.replay_provenance_sha256,
                     details_json = excluded.details_json,
                     executed_at_utc = excluded.executed_at_utc
-                WHERE (
-                    replay_verifications.replay_status IN ('QUEUED', 'RUNNING', 'CANCELLING')
-                    AND NOT (
-                        replay_verifications.replay_status = 'CANCELLING'
-                        AND excluded.replay_status IN ('QUEUED', 'RUNNING', 'VERIFIED', 'NUMERICAL_MISMATCH')
+                WHERE replay_verifications.tenant_id = excluded.tenant_id
+                AND (
+                    (
+                        replay_verifications.replay_status IN ('QUEUED', 'RUNNING', 'CANCELLING')
+                        AND NOT (
+                            replay_verifications.replay_status = 'CANCELLING'
+                            AND excluded.replay_status IN ('QUEUED', 'RUNNING', 'VERIFIED', 'NUMERICAL_MISMATCH')
+                        )
+                    ) OR (
+                        replay_verifications.replay_status = excluded.replay_status
+                        AND replay_verifications.replay_status IN ('FAILED', 'CANCELLED')
                     )
-                ) OR (
-                    replay_verifications.replay_status = excluded.replay_status
-                    AND replay_verifications.replay_status IN ('FAILED', 'CANCELLED')
                 );
                 """,
                 (
@@ -3098,6 +3101,17 @@ class ExperimentDatabase:
                     executed_at_utc,
                 ),
             )
+            if cursor.rowcount == 0:
+                existing = conn.execute(
+                    "SELECT tenant_id FROM replay_verifications WHERE replay_id = ?;",
+                    (replay_id,),
+                ).fetchone()
+                if existing is not None and existing["tenant_id"] != valid_tenant:
+                    conn.rollback()
+                    raise PermissionError(
+                        f"Replay verification '{replay_id}' belongs to a different tenant; "
+                        "refusing cross-tenant overwrite."
+                    )
             conn.commit()
 
     def get_replay_verification(self, experiment_id: str, replay_id: str, tenant_id: str) -> Optional[Dict[str, Any]]:
@@ -3639,7 +3653,7 @@ class ExperimentDatabase:
         safe_exp_id = self._validate_safe_identifier(experiment_id, "experiment_id")
         safe_cfg_id = self._validate_safe_identifier(config_id, "config_id")
         with self.get_connection() as conn:
-            conn.execute(
+            cursor = conn.execute(
                 """
                 INSERT INTO experiment_evidence_links (
                     tenant_id, experiment_id, rep_id, config_id, config_version,
@@ -3651,7 +3665,8 @@ class ExperimentDatabase:
                     config_hash = excluded.config_hash,
                     role = excluded.role,
                     validation_id = excluded.validation_id,
-                    linked_at_utc = excluded.linked_at_utc;
+                    linked_at_utc = excluded.linked_at_utc
+                WHERE experiment_evidence_links.tenant_id = excluded.tenant_id;
                 """,
                 (
                     valid_tenant,
@@ -3665,6 +3680,12 @@ class ExperimentDatabase:
                     linked_at_utc,
                 ),
             )
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise PermissionError(
+                    f"Evidence link for experiment '{safe_exp_id}' rep '{rep_id}' belongs to a different tenant; "
+                    "refusing cross-tenant overwrite."
+                )
             conn.commit()
 
     def get_experiment_evidence_links(
@@ -3830,7 +3851,7 @@ class ExperimentDatabase:
                     except Exception:
                         pass
             result_json = investigation.model_dump_json()
-            conn.execute(
+            cursor = conn.execute(
                 """
                 INSERT INTO controlled_investigations (
                     investigation_id, tenant_id, name, research_question, status,
@@ -3848,7 +3869,8 @@ class ExperimentDatabase:
                     result_json = excluded.result_json,
                     started_at_utc = excluded.started_at_utc,
                     completed_at_utc = excluded.completed_at_utc,
-                    duration_seconds = excluded.duration_seconds;
+                    duration_seconds = excluded.duration_seconds
+                WHERE controlled_investigations.tenant_id = excluded.tenant_id;
                 """,
                 (
                     safe_inv_id,
@@ -3871,6 +3893,12 @@ class ExperimentDatabase:
                     investigation.duration_seconds,
                 ),
             )
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise PermissionError(
+                    f"Controlled investigation '{safe_inv_id}' belongs to a different tenant; "
+                    "refusing cross-tenant overwrite."
+                )
             conn.commit()
 
     def update_controlled_investigation_status(
@@ -4015,7 +4043,7 @@ class ExperimentDatabase:
         safe_inv_id = self._validate_safe_identifier(run_rec.investigation_id, "investigation_id")
         safe_run_id = self._validate_safe_identifier(run_rec.run_id, "run_id")
         with self.get_connection() as conn:
-            conn.execute(
+            cursor = conn.execute(
                 """
                 INSERT INTO controlled_investigation_runs (
                     run_id, investigation_id, tenant_id, rep_id, role,
@@ -4032,7 +4060,8 @@ class ExperimentDatabase:
                     worker_id = excluded.worker_id,
                     lineage_sha256 = excluded.lineage_sha256,
                     run_json = excluded.run_json,
-                    completed_at_utc = excluded.completed_at_utc;
+                    completed_at_utc = excluded.completed_at_utc
+                WHERE controlled_investigation_runs.tenant_id = excluded.tenant_id;
                 """,
                 (
                     safe_run_id,
@@ -4054,6 +4083,12 @@ class ExperimentDatabase:
                     run_rec.completed_at_utc,
                 ),
             )
+            if cursor.rowcount == 0:
+                conn.rollback()
+                raise PermissionError(
+                    f"Controlled investigation run for '{safe_inv_id}' belongs to a different tenant; "
+                    "refusing cross-tenant overwrite."
+                )
             conn.commit()
 
     def get_controlled_investigation(

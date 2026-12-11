@@ -58,6 +58,10 @@ def test_stability_report_generator_content(tmp_path: Path):
     assert "section_f_attribution_analysis" in json_report
     assert "section_g_caveats_and_boundaries" in json_report
     assert "section_h_provenance_ledger" in json_report
+    assert any(
+        "CALIBRATION_NOT_ACCEPTED" in caveat
+        for caveat in json_report["section_g_caveats_and_boundaries"]
+    )
 
     assert len(json_report["section_d_cross_representation_matrix"]) == 5
     assert json_report["section_b_study_definition"]["dataset"] == "NOAA OISST v2.1 AVHRR-only Daily"
@@ -73,6 +77,7 @@ def test_stability_report_generator_content(tmp_path: Path):
     assert "## Section F: Dimension Attribution Analysis" in md_report
     assert "## Section G: Methodological Caveats & Research Scope Boundaries" in md_report
     assert "## Section H: Provenance, Canonical Hashes & Reproducibility Ledger" in md_report
+    assert "CALIBRATION_NOT_ACCEPTED" in md_report
 
     # Check for presence of all representations in the table
     for rep in ["REP_0", "REP_1", "REP_2", "REP_3", "REP_4"]:

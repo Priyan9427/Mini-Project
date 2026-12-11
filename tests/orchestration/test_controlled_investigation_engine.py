@@ -47,6 +47,7 @@ from oceanx.oceanx_engine.orchestration import (
     LifecycleState,
     RepeatedAnalysisRunner,
     SchedulePolicy,
+    ScheduleProgressSnapshot,
     build_analysis_procedure_lock,
     verify_analysis_procedure_locked,
 )
@@ -528,6 +529,120 @@ def test_seven_way_failure_inconclusive_retry_cancellation_and_resume(tmp_path: 
     assert resumed_res.status == LifecycleState.COMPLETED.value
     assert resumed_res.progress.succeeded_runs == 2
     assert resumed_res.overall_stability in ("STABLE", "UNSTABLE", "INCONCLUSIVE", "DIRECTIONAL_REVERSAL")
+
+
+def test_resume_after_restart_interruption_without_persisted_baseline_finding(tmp_path: Path):
+    """Resume must recover an investigation interrupted after baseline success but before terminal persistence."""
+    db = ExperimentDatabase(db_path=tmp_path / "ctrl_resume_crash.db", artifact_dir=tmp_path / "art")
+    reg = EvidenceConfigurationRegistry(db)
+    engine = ControlledInvestigationEngine(db, evidence_registry=reg)
+    ctx = DatasetCapabilityContext(is_synthetic=True)
+    tenant = "t_crash_resume"
+
+    base_cfg = _make_baseline("2021-01-01", "2022-12-31", cfg_id="cfg_crash_base")
+    b_reg = reg.register_configuration(base_cfg, tenant_id=tenant, role="baseline", context=ctx)
+    sp = SpatialRepresentationGenerator()
+    tm = TemporalRepresentationGenerator()
+    alt_coarse = reg.register_configuration(
+        sp.build_config(base_cfg, grid_resolution_deg=0.50).model_copy(
+            update={"config_id": "cfg_crash_050", "name": "Coarse 0.50"}
+        ),
+        tenant_id=tenant,
+        role="alternative",
+        parent_baseline_id=b_reg.config_id,
+        context=ctx,
+    )
+    alt_weekly = reg.register_configuration(
+        tm.build_config(base_cfg, aggregation="weekly").model_copy(
+            update={"config_id": "cfg_crash_week", "name": "Weekly 0.25"}
+        ),
+        tenant_id=tenant,
+        role="alternative",
+        parent_baseline_id=b_reg.config_id,
+        context=ctx,
+    )
+    syn_ds = create_synthetic_oisst_dataset(start_date="2021-01-01", num_days=730)
+    completed = engine.execute_investigation(
+        name="Crash Resume Baseline Contract",
+        baseline_config_id=b_reg.config_id,
+        alternative_config_ids=[alt_coarse.config_id, alt_weekly.config_id],
+        baseline_ds=syn_ds,
+        analysis_spec=_quick_spec(),
+        schedule_policy=SchedulePolicy(execution_mode="sequential", max_workers=1),
+        global_seed=42,
+        tenant_id=tenant,
+        is_synthetic=True,
+        context=ctx,
+    )
+    assert completed.status == LifecycleState.COMPLETED.value, completed.error_message
+    baseline_run = next(r for r in completed.runs if r.role == "baseline")
+    first_alt = next(r for r in completed.runs if r.role == "alternative")
+    pending_alt = next(
+        r for r in completed.runs if r.role == "alternative" and r.run_id != first_alt.run_id
+    )
+
+    # Simulate a process kill after the baseline and one alternative finalized but before the
+    # terminal investigation record (which carries baseline_finding) was written.
+    with db.get_connection() as conn:
+        conn.execute(
+            "DELETE FROM controlled_investigation_runs WHERE tenant_id = ? AND investigation_id = ? AND run_id = ?;",
+            (tenant, completed.investigation_id, pending_alt.run_id),
+        )
+        conn.commit()
+    interrupted = completed.model_copy(
+        update={
+            "status": LifecycleState.RUNNING.value,
+            "baseline_finding": None,
+            "overall_stability": "UNAVAILABLE",
+            "rsi_score": None,
+            "execution_metadata_comparison": [],
+            "lineage_sha256": None,
+            "error_message": None,
+            "completed_at_utc": None,
+            "duration_seconds": None,
+            "runs": [baseline_run, first_alt],
+            "progress": ScheduleProgressSnapshot(
+                total_runs=3,
+                completed_runs=2,
+                succeeded_runs=2,
+                pending_runs=1,
+            ),
+        }
+    )
+    db.save_controlled_investigation(
+        interrupted,
+        baseline_config_id=b_reg.config_id,
+        baseline_config_hash=b_reg.config_hash,
+    )
+
+    recovery = db.recover_interrupted_experiments(reason="Simulated application restart")
+    assert completed.investigation_id in recovery["recovered_investigation_ids"]
+    recovered = engine.get_investigation(completed.investigation_id, tenant_id=tenant)
+    assert recovered.status == LifecycleState.FAILED.value
+    assert recovered.baseline_finding is None
+    assert len(recovered.runs) == 2
+
+    resumed = engine.resume_investigation(
+        completed.investigation_id,
+        baseline_ds=syn_ds,
+        tenant_id=tenant,
+        context=ctx,
+    )
+    assert resumed.status == LifecycleState.COMPLETED.value, (
+        resumed.error_message,
+        [(r.rep_id, r.outcome_status) for r in resumed.runs],
+    )
+    assert resumed.baseline_finding is not None
+    assert len(resumed.runs) == 3
+    assert {r.rep_id for r in resumed.runs} == {"REP_0", "REP_ALT_1", "REP_ALT_2"}
+    resumed_baseline = next(r for r in resumed.runs if r.role == "baseline")
+    assert resumed_baseline.run_id == baseline_run.run_id
+    resumed_first_alt = next(r for r in resumed.runs if r.config_id == first_alt.config_id)
+    assert resumed_first_alt.run_id == first_alt.run_id
+    resumed_pending_alt = next(r for r in resumed.runs if r.config_id == pending_alt.config_id)
+    assert resumed_pending_alt.outcome_status == InvestigationRunOutcome.SUCCESS
+    assert resumed.progress.succeeded_runs == 2
+    assert resumed.progress.pending_runs == 0
 
 
 @pytest.mark.real_noaa

@@ -1632,10 +1632,12 @@ class ControlledInvestigationEngine:
             raise ValueError(f"Investigation '{investigation_id}' is already COMPLETED.")
         if prior.status == LifecycleState.RUNNING.value:
             raise ValueError(f"Investigation '{investigation_id}' is currently RUNNING.")
-        if not prior.baseline_finding:
-            raise ValueError(f"Investigation '{investigation_id}' has no baseline finding metadata.")
+        base_cfg_id = prior.baseline_config_id or (
+            prior.baseline_finding.evidence_configuration["config_id"] if prior.baseline_finding else None
+        )
+        if not base_cfg_id:
+            raise ValueError(f"Investigation '{investigation_id}' has no baseline configuration metadata to resume from.")
 
-        base_cfg_id = prior.baseline_config_id or prior.baseline_finding.evidence_configuration["config_id"]
         spec = AnalysisSpecification(**prior.analysis_lock.statistical_parameters)
         completed_success_runs = [
             r

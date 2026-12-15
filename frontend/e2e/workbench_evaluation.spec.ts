@@ -84,8 +84,10 @@ test.describe('Research Workbench & Evaluation Platform E2E Coverage', () => {
     );
     await page.getByRole('button', { name: /Generate & Validate/i }).click();
     await genPromise;
-    await expect(page.getByText(/Accepted Configurations \(\d+\)/)).toBeVisible();
-    await expect(page.getByText(/Rejected \/ Unsupported Configurations \(\d+\)/)).toBeVisible();
+    const acceptedSummary = page.getByTestId('generation-summary-accepted');
+    const rejectedSummary = page.getByTestId('generation-summary-rejected');
+    await expect(acceptedSummary).toContainText(/Accepted configurations \([1-9]\d*\)/);
+    await expect(rejectedSummary).toContainText(/Rejected \/ unsupported configurations \([1-9]\d*\)/);
 
     // 5. Launch Controlled Investigation, observe progress & completion, and inspect stability profile + evidence inspector
     const startInvPromise = page.waitForResponse(
@@ -96,9 +98,10 @@ test.describe('Research Workbench & Evaluation Platform E2E Coverage', () => {
     const createdInv = (await startInvResp.json()) as { investigation_id: string };
     expect(createdInv.investigation_id).toBeTruthy();
 
-    await expect(page.getByTestId('workbench-stability-profile')).toBeVisible({ timeout: 120_000 });
+    const stabilityProfile = page.getByTestId('workbench-stability-profile');
+    await expect(stabilityProfile).toBeVisible({ timeout: 120_000 });
     await expect(page.getByText('COMPLETED', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('NOT_ASSESSED').first()).toBeVisible();
+    await expect(stabilityProfile.getByText('NOT_ASSESSED', { exact: true }).first()).toBeVisible();
 
     // Open Evidence Inspector on an executed representation run
     const inspectBtns = page.getByRole('button', { name: 'Inspect', exact: true });

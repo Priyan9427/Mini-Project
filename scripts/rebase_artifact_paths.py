@@ -47,7 +47,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db-path", type=Path, default=DEFAULT_DB)
     parser.add_argument("--artifact-dir", type=Path, default=DEFAULT_ARTIFACTS)
     parser.add_argument("--backup-dir", type=Path, default=None)
-    parser.add_argument("--apply", action="store_true", help="Perform the transactional rewrite.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="Perform the transactional rewrite.")
+    mode.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Verify and report the rewrite plan without writing (default).",
+    )
     parser.add_argument(
         "--allow-partial",
         action="store_true",

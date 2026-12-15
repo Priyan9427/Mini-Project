@@ -10,7 +10,7 @@ import logging
 import math
 import multiprocessing
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import queue
 import shutil
 import tempfile
@@ -171,8 +171,20 @@ _ARTIFACT_CONTENT_TYPES = {
 }
 
 
+def _artifact_filename(file_path: str) -> str:
+    """Return the basename of a stored artifact reference on any host platform.
+
+    Legacy rows may contain Windows absolute paths while the service runs on
+    POSIX (for example the Linux Docker deployment). ``pathlib.Path`` on POSIX
+    treats backslashes as literal characters, so separators are normalized
+    before extraction. New rows store canonical POSIX ``tenant/experiment/file``
+    references, which this function returns unchanged.
+    """
+    return PurePosixPath(str(file_path).replace("\\", "/")).name
+
+
 def _infer_content_type(file_path: str) -> str:
-    ext = Path(file_path).suffix.lower()
+    ext = PurePosixPath(_artifact_filename(file_path)).suffix.lower()
     return _ARTIFACT_CONTENT_TYPES.get(ext, "application/octet-stream")
 
 
@@ -2398,7 +2410,7 @@ class OrchestrationService:
         artifacts = self.db.get_experiment_artifacts(safe_exp_id, tenant_id=valid_tenant)
         responses: List[ArtifactMetadataResponse] = []
         for art in artifacts:
-            safe_filename = Path(art.file_path).name
+            safe_filename = _artifact_filename(art.file_path)
             responses.append(
                 ArtifactMetadataResponse(
                     artifact_id=art.artifact_id,

@@ -13,7 +13,7 @@ import hashlib
 import os
 import subprocess
 from datetime import datetime, timezone
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 
@@ -254,3 +254,42 @@ def test_inventory_reports_all_statuses(db: ExperimentDatabase, tmp_path: Path):
     assert report["verified"] == 1
     assert report["status_counts"]["missing"] == 1
     assert {failure["artifact_id"] for failure in report["failures"]} == {"art_missing"}
+
+
+def test_listing_legacy_windows_reference_returns_basename_on_posix(
+    db: ExperimentDatabase,
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """The Linux deployment must not expose a legacy Windows path as the filename.
+
+    The release database stores absolute Windows references while the Docker
+    image runs on POSIX, where ``pathlib.Path`` does not split on backslashes.
+    ``list_artifacts`` must normalize separators before extracting the display
+    filename, independently of the host platform.
+    """
+    _write_artifact(db, "REP_0_dataset.nc")
+    legacy = (
+        r"C:\Users\someone\Desktop\Mini-Project\data\artifacts"
+        f"\\{TENANT}\\{EXPERIMENT}\\REP_0_dataset.nc"
+    )
+    _insert_reference(db, legacy, artifact_id="art_legacy_listing")
+
+    from oceanx.api.services import orchestration_service as service_module
+    from oceanx.api.services.orchestration_service import OrchestrationService
+
+    service = OrchestrationService(
+        db_path=db.db_path,
+        artifact_dir=db.artifact_dir,
+        max_workers=1,
+    )
+    try:
+        # Simulate the POSIX path semantics used by the Linux container runtime
+        # for the listing call only; shutdown needs the host path implementation.
+        with monkeypatch.context() as posix_semantics:
+            posix_semantics.setattr(service_module, "Path", PurePosixPath)
+            listed = service.list_artifacts(EXPERIMENT, tenant_id=TENANT)
+    finally:
+        service.shutdown(wait=False)
+
+    assert [item.filename for item in listed] == ["REP_0_dataset.nc"]
+    assert listed[0].content_type == "application/x-netcdf"

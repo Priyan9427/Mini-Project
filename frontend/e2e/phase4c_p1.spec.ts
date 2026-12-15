@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test';
 test('Phase 4C P1: 5Y empirical study (isolated DB copy) renders InterpretationView, ReportsView, and Stepper accurately without fallback hallucinations', async ({
   page,
 }) => {
+  test.setTimeout(180_000);
   const e2eApiKey = process.env.OCEANX_E2E_API_KEY;
   if (!e2eApiKey) {
     throw new Error('OCEANX_E2E_API_KEY is required for E2E verification.');
@@ -25,8 +26,10 @@ test('Phase 4C P1: 5Y empirical study (isolated DB copy) renders InterpretationV
   await page.getByRole('button', { name: /Save Credentials/i }).click();
   await expect(page.getByTestId('auth-session-button')).toContainText('Session');
 
-  // Dashboard showcase hydrates dynamically from isolated DB and never shows stale 97.4% or 0.00760
-  await expect(showcaseCard).toContainText(/VERIFIED ARCHIVE \(1,826 \/ 1,826 DAYS\)/i, { timeout: 20_000 });
+  // Dashboard showcase hydrates dynamically from isolated DB and never shows stale 97.4% or 0.00760.
+  // Under test isolation the first workspace-summary call scans all 1,826 cached days because the
+  // per-server coverage cache starts cold; allow the measured cold scan to finish.
+  await expect(showcaseCard).toContainText(/VERIFIED ARCHIVE \(1,826 \/ 1,826 DAYS\)/i, { timeout: 90_000 });
   await expect(showcaseCard).not.toContainText(/97\.4%/);
   await expect(showcaseCard).not.toContainText(/0\.00760/);
 

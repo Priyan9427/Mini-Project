@@ -24,7 +24,7 @@ import ast
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import tempfile
@@ -697,6 +697,79 @@ def test_dataset_routes_domain_checksums_and_no_synthetic_sst_fallback(tmp_path:
             assert len(payload["ocean_mask"]) > 0
     finally:
         exp_routes.reset_orchestration_service()
+
+
+def test_artifact_listing_api_never_exposes_legacy_server_paths(tmp_path: Path, monkeypatch):
+    """Legacy Windows rows must be reduced to basenames by the HTTP listing API."""
+    db_path = tmp_path / "legacy_listing.db"
+    art_dir = tmp_path / "legacy_listing_art"
+    monkeypatch.setenv("OCEANX_DB_PATH", str(db_path))
+    monkeypatch.setenv("OCEANX_ARTIFACT_DIR", str(art_dir))
+    exp_routes.reset_orchestration_service()
+
+    tenant = "tenant_alpha"
+    experiment_id = "exp-legacy-listing-api"
+    artifact_id = "art_legacy_listing_api"
+    payload = b"legacy-listing-payload"
+
+    db = ExperimentDatabase(db_path=db_path, artifact_dir=art_dir)
+    db.save_experiment_init(
+        build_experiment_manifest(experiment_id=experiment_id),
+        tenant_id=tenant,
+    )
+    stored_file = db.get_tenant_artifact_dir(tenant, experiment_id) / "REP_0_dataset.nc"
+    stored_file.parent.mkdir(parents=True, exist_ok=True)
+    stored_file.write_bytes(payload)
+    legacy_path = (
+        r"C:\Users\someone\Desktop\Mini-Project\data\artifacts"
+        f"\\{tenant}\\{experiment_id}\\REP_0_dataset.nc"
+    )
+    with db.get_connection() as conn:
+        conn.execute(
+            """
+            INSERT INTO result_artifacts (
+                artifact_id, experiment_id, associated_id, artifact_type,
+                file_path, file_size_bytes, sha256_checksum, created_at_utc
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+            """,
+            (
+                artifact_id,
+                experiment_id,
+                "REP_0",
+                "netcdf_dataset",
+                legacy_path,
+                len(payload),
+                hashlib.sha256(payload).hexdigest(),
+                "2026-01-01T00:00:00Z",
+            ),
+        )
+        conn.commit()
+
+    headers = {"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": tenant}
+    try:
+        with TestClient(create_app()) as client:
+            from oceanx.api.services import orchestration_service as service_module
+
+            with monkeypatch.context() as posix_semantics:
+                posix_semantics.setattr(service_module, "Path", PurePosixPath)
+                response = client.get(
+                    f"/api/v1/experiments/{experiment_id}/artifacts",
+                    headers=headers,
+                )
+    finally:
+        exp_routes.reset_orchestration_service()
+
+    assert response.status_code == 200
+    artifacts = response.json()
+    assert len(artifacts) == 1
+    item = artifacts[0]
+    assert item["artifact_id"] == artifact_id
+    assert item["filename"] == "REP_0_dataset.nc"
+    assert all(separator not in item["filename"] for separator in ("/", "\\", ":"))
+    assert item["content_type"] == "application/x-netcdf"
+    assert "file_path" not in item
+    assert "C:" not in response.text
+    assert r"data\\artifacts" not in response.text
 
 
 def test_custom_tenant_artifacts_preserved_across_restart_migration(tmp_path: Path, monkeypatch):

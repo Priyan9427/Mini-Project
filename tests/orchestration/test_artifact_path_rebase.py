@@ -7,13 +7,18 @@ The repository release database is never opened. Every fixture is created under
 from __future__ import annotations
 
 import hashlib
+import json
+import os
 import sqlite3
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 from oceanx.oceanx_engine.orchestration.manifest import build_experiment_manifest
 from oceanx.oceanx_engine.orchestration.persistence import ExperimentDatabase
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
 TENANT = "tenant_alpha"
 EXPERIMENT = "exp-rebase"
 PAYLOAD = b"rebase-artifact-payload"
@@ -158,3 +163,47 @@ def test_partial_mode_rewrites_only_verified_rows(tmp_path: Path):
             "SELECT file_path FROM result_artifacts WHERE artifact_id = 'art_rebase_missing';"
         ).fetchone()[0]
     assert missing.startswith(LEGACY_PREFIX)
+
+
+def _run_cli(tmp_path: Path, *extra_args: str) -> subprocess.CompletedProcess[str]:
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(REPO_ROOT)
+    return subprocess.run(
+        [
+            sys.executable,
+            "scripts/rebase_artifact_paths.py",
+            "--db-path",
+            str(tmp_path / "rebase.db"),
+            "--artifact-dir",
+            str(tmp_path / "artifacts"),
+            *extra_args,
+        ],
+        cwd=str(REPO_ROOT),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_cli_dry_run_flag_reports_plan_without_writing(tmp_path: Path):
+    db, _path = _build(tmp_path)
+    before = _stored(db)
+    proc = _run_cli(tmp_path, "--dry-run", "--json")
+    assert proc.returncode == 0, proc.stderr + proc.stdout
+    report = json.loads(proc.stdout)
+    assert report["rows"] == 1
+    assert report["planned_updates"] == 1
+    assert report["updated"] == 0
+    assert report["backup"] is None
+    assert _stored(db) == before
+
+
+def test_cli_rejects_conflicting_apply_and_dry_run_flags(tmp_path: Path):
+    db, _path = _build(tmp_path)
+    before = _stored(db)
+    proc = _run_cli(tmp_path, "--apply", "--dry-run")
+    assert proc.returncode == 2
+    assert "not allowed with argument" in proc.stderr
+    assert _stored(db) == before
+    assert not (tmp_path / "backup").exists()

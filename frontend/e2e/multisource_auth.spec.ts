@@ -66,15 +66,14 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     const e2eApiKey = requireE2EKey();
     const authHeaders = { 'X-API-Key': e2eApiKey };
 
-    // Public source catalog remains accessible without credentials
-    const publicCat = await request.get('/api/v1/sources/catalog');
-    expect(publicCat.status()).toBe(200);
-    const catBody = await publicCat.json();
-    const systems = (catBody.sources as Array<{ source_system: string }>).map((s) => s.source_system);
-    expect(systems).toEqual(expect.arrayContaining(['noaa_oisst', 'argo', 'rama']));
+    // The source catalogue is tenant-scoped and rejects unauthenticated requests.
+    const unauthCatalog = await request.get('/api/v1/sources/catalog');
+    expect(unauthCatalog.status()).toBe(401);
+    expect(unauthCatalog.headers()['www-authenticate']).toContain('Bearer');
 
     // Every protected multisource endpoint rejects unauthenticated requests with 401
     const unauthChecks: Array<() => Promise<import('@playwright/test').APIResponse>> = [
+      () => request.get('/api/v1/sources/catalog'),
       () => request.get('/api/v1/sources/datasets'),
       () => request.get('/api/v1/sources/datasets/argo_b12b502e0dbd'),
       () => request.get('/api/v1/sources/datasets/argo_b12b502e0dbd/observations'),
@@ -112,7 +111,13 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     });
     expect(mismatchResp.status()).toBe(403);
 
-    // Authenticated dataset listing, metadata inspection, and depth-filtered observations work
+    // Authenticated source catalogue, dataset listing, metadata inspection, and depth-filtered observations work
+    const catResp = await request.get('/api/v1/sources/catalog', { headers: authHeaders });
+    expect(catResp.status()).toBe(200);
+    const catBody = await catResp.json();
+    const systems = (catBody.sources as Array<{ source_system: string }>).map((s) => s.source_system);
+    expect(systems).toEqual(expect.arrayContaining(['noaa_oisst', 'argo', 'rama']));
+
     const listResp = await request.get('/api/v1/sources/datasets', { headers: authHeaders });
     expect(listResp.status()).toBe(200);
     const listJson = await listResp.json();
@@ -213,6 +218,7 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     page.on('request', (req) => {
       const url = req.url();
       if (
+        url.includes('/api/v1/sources/catalog') ||
         url.includes('/api/v1/sources/datasets') ||
         url.includes('/api/v1/sources/ingest') ||
         url.includes('/api/v1/sources/compatibility') ||
@@ -224,29 +230,38 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
 
     await page.goto('/?tab=sources');
 
-    await expect(page.getByText(/NOAA Daily OISST v2\.1/)).toBeVisible({ timeout: 15_000 });
-    await expect(
-      page.getByText(/Sign in with your tenant API key to inspect ingested ARGO\/RAMA datasets/i)
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Authenticate your session to evaluate compatibility between NOAA OISST v2\.1 and tenant-ingested ARGO/i)
-    ).toBeVisible();
+    const authPanel = page.getByTestId('multisource-auth');
+    await expect(authPanel).toBeVisible({ timeout: 15_000 });
+    await expect(authPanel).toContainText('Multisource inspection requires a tenant-authenticated session.');
+    await expect(page.getByTestId('multisource-catalog-auth')).toContainText(
+      'The source catalogue is tenant-scoped.'
+    );
+    await expect(page.getByTestId('multisource-map-auth')).toContainText(
+      'Geographic overlay requires an authenticated session.'
+    );
+    await expect(page.getByTestId('multisource-compatibility-auth')).toContainText(
+      'Compatibility evaluation requires an authenticated session.'
+    );
 
     const bodyText = await page.locator('body').innerText();
     expect(bodyText).not.toContain('BoB Genuine ARGO Full');
     expect(bodyText).not.toContain('BoB Genuine PMEL BOBOA');
     expect(bodyText).not.toContain('OVERALL COMPATIBILITY:');
+    expect(bodyText).not.toContain('CROSS-SENSOR STATISTICAL INFERENCE:');
     expect(bodyText).not.toContain('PW DEF-041 Isolated ARGO Fixture');
 
-    // Dataset selector in Geographic Overlay has zero protected options while unauthenticated
+    // Ingestion forms are hidden while signed out, and the overlay selector has zero protected options
+    await expect(page.getByRole('button', { name: /Ingest ARGO Profiles/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Ingest Mooring Dataset/i })).toHaveCount(0);
     const datasetSelect = page.getByLabel('Select overlay dataset');
     expect(await datasetSelect.locator('option').count()).toBe(0);
     expect(protectedRequests).toEqual([]);
 
-    // Attempting protected ingest opens auth modal and displays visible error
-    await page.getByRole('button', { name: /Ingest ARGO Profiles/i }).click();
+    // Requesting authentication from the auth-required panel opens the credential dialog
+    await authPanel.getByRole('button', { name: /Authenticate API/i }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByText(/API key required for source ingestion\./i)).toBeVisible();
+    await expect(page.locator('#oceanx-api-key-input')).toBeVisible();
+    expect(protectedRequests).toEqual([]);
 
     await context.close();
   });
@@ -369,9 +384,12 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     // Signing out hides protected multisource data immediately
     await page.getByTestId('auth-session-button').click();
     await page.getByRole('button', { name: /Clear Session/i }).click();
-    await expect(
-      page.getByText(/Sign in with your tenant API key to inspect ingested ARGO\/RAMA datasets/i)
-    ).toBeVisible();
+    const authPanelAfterSignOut = page.getByTestId('multisource-auth');
+    await expect(authPanelAfterSignOut).toBeVisible();
+    await expect(authPanelAfterSignOut).toContainText(
+      'Multisource inspection requires a tenant-authenticated session.'
+    );
+    await expect(page.getByRole('button', { name: /Ingest ARGO Profiles/i })).toHaveCount(0);
     await expect(overlaySelect.locator('option')).toHaveCount(0);
     await expect(page.getByText(/OVERALL COMPATIBILITY:/)).toHaveCount(0);
 
@@ -401,9 +419,18 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     await expect(page.getByRole('alert').first()).toContainText('Simulated multisource catalog failure (DEF-041)', {
       timeout: 15_000,
     });
-    await expect(
-      page.getByText(/Compatibility evaluation unavailable: source dataset listing failed/i)
-    ).toBeVisible();
+    const mapError = page.getByTestId('multisource-map-error');
+    await expect(mapError).toBeVisible();
+    await expect(mapError).toContainText('REQUEST FAILED');
+    await expect(mapError).toContainText('The geographic overlay could not be loaded.');
+    await expect(mapError).toContainText('Simulated multisource catalog failure (DEF-041)');
+    const compatDatasetsError = page.getByTestId('multisource-compatibility-datasets-error');
+    await expect(compatDatasetsError).toBeVisible();
+    await expect(compatDatasetsError).toContainText(
+      'Source dataset records could not be loaded for compatibility evaluation.'
+    );
+    await expect(compatDatasetsError).toContainText('Simulated multisource catalog failure (DEF-041)');
+    await expect(page.getByTestId('multisource-compatibility-empty')).toHaveCount(0);
     await expect(page.getByText(/Ingest an ARGO or RAMA\/BOBOA dataset above/i)).toHaveCount(0);
 
     // Failure B: datasets load normally, /api/v1/sources/compatibility/evaluate returns HTTP 500
@@ -422,9 +449,11 @@ test.describe('DEF-041: Authenticated Multisource API & UI E2E Verification', ()
     ).toHaveCount(1, {
       timeout: 15_000,
     });
-    await expect(
-      page.getByRole('alert').filter({ hasText: 'Simulated compatibility evaluation failure (DEF-041)' })
-    ).toBeVisible({ timeout: 15_000 });
+    const compatError = page.getByTestId('multisource-compatibility-error');
+    await expect(compatError).toBeVisible({ timeout: 15_000 });
+    await expect(compatError).toContainText('REQUEST FAILED');
+    await expect(compatError).toContainText('Compatibility evaluation failed.');
+    await expect(compatError).toContainText('Simulated compatibility evaluation failure (DEF-041)');
 
     await context.close();
   });

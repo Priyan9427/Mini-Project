@@ -63,6 +63,36 @@ export const DEFAULT_CONFIG_DRAFT: ExperimentConfigDraft = {
   samplingSeed: 42,
 };
 
+export type RepresentationCountDraft = Pick<
+  ExperimentConfigDraft,
+  'temporalResolutions' | 'spatialResolutions' | 'spatialSubdomains' | 'samplingDensities'
+>;
+
+/** Count every alternative representation selected in a draft (excluding REP_0). */
+export function countAlternativeRepresentations(draft: RepresentationCountDraft): number {
+  return (
+    draft.temporalResolutions.length +
+    draft.spatialResolutions.length +
+    draft.spatialSubdomains.length +
+    draft.samplingDensities.length
+  );
+}
+
+export function countConfiguredRepresentations(draft: RepresentationCountDraft): number {
+  return 1 + countAlternativeRepresentations(draft);
+}
+
+/**
+ * The documented standard OAT suite is REP_0 plus every temporal and spatial
+ * alternative in the default draft. Sampling-density alternatives are not part
+ * of that suite; they belong to the configured default suite below.
+ */
+export const STANDARD_OAT_REPRESENTATION_COUNT =
+  1 + DEFAULT_CONFIG_DRAFT.temporalResolutions.length + DEFAULT_CONFIG_DRAFT.spatialResolutions.length;
+
+export const CONFIGURED_DEFAULT_REPRESENTATION_COUNT =
+  countConfiguredRepresentations(DEFAULT_CONFIG_DRAFT);
+
 export function validateSpatialSubdomain(
   sub: SpatialSubdomainDraft,
   domain: Pick<ExperimentConfigDraft, 'latMin' | 'latMax' | 'lonMin' | 'lonMax'>,

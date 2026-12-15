@@ -333,6 +333,8 @@ export const WorkspaceLatestScientificSchema = z.object({
   inconclusive_count: z.number(),
   unstable_count: z.number(),
   reversal_count: z.number(),
+  unsupported_count: z.number().nullable().optional(),
+  missing_or_ineligible_count: z.number().nullable().optional(),
   seasonal_diagnostic_statuses: z.record(z.string(), z.string()).default({}),
   unsupported_dimensions: z.array(z.string()).default([]),
 });
@@ -537,6 +539,7 @@ export const ComparisonDetailSchema = z.object({
   se_upper_bound: z.number().nullable().optional(),
   tost_p_value: z.number().nullable().optional(),
   stability_status: z.string().nullable().optional(),
+  conclusion_category: z.string().nullable().optional(),
   is_directional_reversal: z.boolean(),
   paired_ci_90: z.tuple([z.number(), z.number()]).nullable().optional(),
   paired_ci_95: z.tuple([z.number(), z.number()]).nullable().optional(),

@@ -211,6 +211,70 @@ def _sanitize_json_floats(val: Any) -> Any:
     return val
 
 
+_SIX_SCIENTIFIC_CATEGORIES = (
+    "STABLE",
+    "UNSTABLE",
+    "INCONCLUSIVE",
+    "DIRECTIONAL_REVERSAL",
+    "UNSUPPORTED",
+    "MISSING_OR_INELIGIBLE",
+)
+
+
+def _presentation_conclusion_category(
+    *,
+    status: Optional[str],
+    stability_status: Optional[str],
+    is_directional_reversal: bool,
+    detail: Optional[Dict[str, Any]],
+    error_message: Optional[str] = None,
+) -> str:
+    """Resolve a persisted comparison to the canonical six display categories.
+
+    Newer records persist ``conclusion_category`` directly. Legacy experiment
+    rows predate that field, so this presentation-only adapter maps their
+    persisted stability status and execution status onto the same categories.
+    It does not change classifications, thresholds, or scientific results.
+    """
+    detail = detail or {}
+    candidates: List[Any] = [
+        detail.get("conclusion_category"),
+        (detail.get("stability_classification") or {}).get("conclusion_category")
+        if isinstance(detail.get("stability_classification"), dict)
+        else None,
+        (detail.get("finding_comparison") or {}).get("conclusion_category")
+        if isinstance(detail.get("finding_comparison"), dict)
+        else None,
+    ]
+    for candidate in candidates:
+        value = str(candidate) if candidate is not None else ""
+        if value in _SIX_SCIENTIFIC_CATEGORIES:
+            return value
+
+    narrative = " ".join(
+        str(part)
+        for part in (
+            detail.get("justification"),
+            error_message,
+            (detail.get("stability_classification") or {}).get("justification")
+            if isinstance(detail.get("stability_classification"), dict)
+            else None,
+        )
+        if part
+    ).upper()
+    if "UNSUPPORTED" in narrative:
+        return "UNSUPPORTED"
+
+    if status != "SUCCESS":
+        return "MISSING_OR_INELIGIBLE"
+    normalized = str(stability_status or "").upper()
+    if normalized in _SIX_SCIENTIFIC_CATEGORIES:
+        return normalized
+    if is_directional_reversal:
+        return "DIRECTIONAL_REVERSAL"
+    return "MISSING_OR_INELIGIBLE"
+
+
 def _drain_result_queue_nonblocking(result_queue: Any, current: Any) -> Any:
     """Read once from an IPC queue without blocking to prevent pipe-buffer deadlock before join."""
     if result_queue is None or current is not None:
@@ -1665,14 +1729,21 @@ class OrchestrationService:
             try:
                 res = self.get_experiment_results(done_exp_id, tenant_id=valid_tenant)
                 rep0 = res.representations.get("REP_0")
-                stable_cnt = sum(1 for c in res.comparisons.values() if c.stability_status == "STABLE")
-                inconc = sum(1 for c in res.comparisons.values() if c.stability_status == "INCONCLUSIVE")
-                unstab = sum(1 for c in res.comparisons.values() if c.stability_status == "UNSTABLE")
-                rev_cnt = sum(
-                    1
-                    for c in res.comparisons.values()
-                    if c.stability_status == "DIRECTIONAL_REVERSAL" or c.is_directional_reversal
-                )
+                category_counts = {category: 0 for category in _SIX_SCIENTIFIC_CATEGORIES}
+                for comparison in res.comparisons.values():
+                    category = comparison.conclusion_category or _presentation_conclusion_category(
+                        status=comparison.status,
+                        stability_status=comparison.stability_status,
+                        is_directional_reversal=comparison.is_directional_reversal,
+                        detail={},
+                        error_message=comparison.error_message,
+                    )
+                    if category in category_counts:
+                        category_counts[category] += 1
+                stable_cnt = category_counts["STABLE"]
+                inconc = category_counts["INCONCLUSIVE"]
+                unstab = category_counts["UNSTABLE"]
+                rev_cnt = category_counts["DIRECTIONAL_REVERSAL"]
                 diag_statuses: Dict[str, str] = {}
                 for rid, rep in res.representations.items():
                     s_diag = rep.seasonal_diagnostic or (
@@ -1736,6 +1807,8 @@ class OrchestrationService:
                     inconclusive_count=inconc,
                     unstable_count=unstab,
                     reversal_count=rev_cnt,
+                    unsupported_count=category_counts["UNSUPPORTED"],
+                    missing_or_ineligible_count=category_counts["MISSING_OR_INELIGIBLE"],
                     seasonal_diagnostic_statuses=diag_statuses,
                     unsupported_dimensions=["multi_sensor_satellite", "in_situ_argo", "depth_representation"],
                 )
@@ -2175,6 +2248,13 @@ class OrchestrationService:
                     se_upper_bound=_finite_float(p_inf.get("se_upper_bound")),
                     tost_p_value=_finite_float(row["tost_p_value"]),
                     stability_status=row["stability_status"],
+                    conclusion_category=_presentation_conclusion_category(
+                        status=row["status"],
+                        stability_status=row["stability_status"],
+                        is_directional_reversal=bool(row["is_directional_reversal"]),
+                        detail=dtl,
+                        error_message=row["error_message"],
+                    ),
                     is_directional_reversal=bool(row["is_directional_reversal"]),
                     paired_ci_90=_finite_pair(stab.get("paired_ci_90")) if stab and "paired_ci_90" in stab else None,
                     paired_ci_95=_finite_pair(stab.get("paired_ci_95")) if stab and "paired_ci_95" in stab else None,

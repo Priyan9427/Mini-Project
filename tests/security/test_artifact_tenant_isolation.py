@@ -80,7 +80,8 @@ def test_runner_saves_artifacts_in_tenant_partition(temp_db_and_artifacts):
     )
 
     expected_path = (art_dir / "tenant_alpha" / "exp-100" / "test_file.txt").resolve()
-    assert Path(meta.file_path).resolve() == expected_path
+    assert meta.file_path == "tenant_alpha/exp-100/test_file.txt"
+    assert (art_dir / meta.file_path).resolve() == expected_path
     assert expected_path.exists()
     assert expected_path.read_text() == "tenant alpha content"
 

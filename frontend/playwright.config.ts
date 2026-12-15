@@ -4,6 +4,7 @@ import { defineConfig } from '@playwright/test';
 import {
   dataDir,
   realFixtures,
+  resultsDir,
   scratchArtDir,
   scratchDb,
   scratchSourcesDir,
@@ -29,13 +30,20 @@ const realFixtureSpecs = [
 export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/globalSetup.ts',
+  globalTeardown: './e2e/globalTeardown.ts',
+  // Keep all Playwright artifacts inside the isolated run directory. In
+  // particular this prevents writes to `frontend/test-results/`.
+  outputDir: resultsDir,
   timeout: 120_000,
   expect: {
     timeout: 15_000,
   },
   fullyParallel: false,
   workers: 1,
-  reporter: 'list',
+  // The status reporter records per-test progress for teardown and removes the
+  // disposable fixtures in `onEnd`, after the web server has stopped. Keep it
+  // last so no configured reporter needs those files afterwards.
+  reporter: [['list'], ['./e2e/runStatusReporter.ts']],
   projects: [
     realFixtures
       ? { name: 'real-fixtures', testMatch: realFixtureSpecs }

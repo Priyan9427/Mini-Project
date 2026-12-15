@@ -3,9 +3,26 @@
 Playwright drives the built SPA against a live FastAPI backend on
 `http://127.0.0.1:8019`.
 
+## Isolated run directories
+
+Every run creates a unique temporary directory (for example
+`%TEMP%/oceanx-e2e-<id>` or `$TMPDIR/oceanx-e2e-<id>`). The database, artifacts,
+sources, synthetic data, Playwright `test-results`, and reports all live inside
+that directory. Fixed `scratch/e2e_pw*` fixtures, the release database, backups,
+and `frontend/test-results/` are never written.
+
+- `OCEANX_E2E_RUN_DIR` uses an explicit empty directory (it must contain the
+  ownership marker written by the fixture seeder; a non-empty unowned directory
+  is refused).
+- `OCEANX_E2E_RUN_ROOT` selects the parent directory for a new run directory.
+- `OCEANX_E2E_KEEP_RUN_DIR=1` preserves the run directory after a passing run.
+
+A passing run removes its own directory during global teardown. A failed or
+interrupted run preserves it for evidence and prints the path.
+
 ## Ordinary synthetic workflow (default)
 
-The default suite seeds deterministic fixtures into `scratch/`:
+The default suite seeds deterministic fixtures into the run directory:
 
 - ten synthetic OISST days (2021-01-01 through 2021-01-10) aligned to the
   tracked official NOAA land-sea mask;
@@ -55,6 +72,7 @@ npx playwright install chromium
 npm run test:e2e:real
 ```
 
-The harness copies the production databases into `scratch/` through read-only
-SQLite access and points the API at the repository `data/` cache for genuine
-observations. It never writes to the production DB, artifacts, or catalog.
+The harness copies the production databases into the run-specific temporary
+directory through read-only SQLite access and points the API at the repository
+`data/` cache for genuine observations. It never writes to the production DB,
+artifacts, or catalog.

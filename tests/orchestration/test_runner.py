@@ -96,7 +96,8 @@ def test_full_experiment_execution_pipeline(tmp_path: Path, synthetic_baseline_1
     # 4. Artifact verification
     assert len(result.artifacts) >= 15  # At least 3 artifacts per representation
     for art in result.artifacts:
-        assert Path(art.file_path).exists()
+        assert not Path(art.file_path).is_absolute()
+        assert (art_dir / art.file_path).exists()
         assert art.file_size_bytes > 0
         assert len(art.sha256_checksum) == 64
 

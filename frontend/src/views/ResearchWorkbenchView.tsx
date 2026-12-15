@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -33,6 +33,7 @@ import {
   InvestigationSummary,
 } from '../components/InvestigationOverview';
 import { RepresentationCapabilityGuide } from '../components/RepresentationCapabilityGuide';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { StatusBadge } from '../components/StatusBadge';
 import {
   EvidenceInspector,
@@ -60,6 +61,10 @@ interface ResearchWorkbenchViewProps {
   /** URL-backed selected investigation; keeps refresh and direct routes stable. */
   investigationId?: string | null;
   onSelectInvestigation?: (id: string | null, options?: { replace?: boolean }) => void;
+  /** Canonical capability metadata from the app shell; falls back to a local query when omitted. */
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
@@ -67,6 +72,9 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   onRequestAuth,
   investigationId,
   onSelectInvestigation,
+  capabilities,
+  capabilitiesLoading: capabilitiesLoadingProp,
+  capabilitiesError: capabilitiesErrorProp,
 }) => {
   const qc = useQueryClient();
   const queryScope = useQueryScope();
@@ -100,28 +108,38 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   const [genSummary, setGenSummary] = useState<GenerationProtocolSummary | null>(null);
   const [internalInvId, setInternalInvId] = useState<string | null>(null);
   const [inspectedRun, setInspectedRun] = useState<ControlledInvestigationRun | null>(null);
-  const [replayRes, setReplayRes] = useState<InvestigationReplayVerification | null>(null);
-  const [exportNotice, setExportNotice] = useState<string | null>(null);
-  const [exportBusy, setExportBusy] = useState<'json' | 'csv' | 'markdown' | null>(null);
+  // Async results are stored with the investigation identity that produced them.
+  // Rendering is additionally gated on that identity, so a response that lands
+  // after the user has switched investigations can never be shown under the new
+  // one, even if a future refactor removes the synchronous reset below.
+  const [replayRes, setReplayRes] = useState<{
+    investigationId: string;
+    scope: string;
+    result: InvestigationReplayVerification;
+  } | null>(null);
+  const [exportNotice, setExportNotice] = useState<{
+    investigationId: string;
+    scope: string;
+    message: string;
+  } | null>(null);
+  const [exportBusy, setExportBusy] = useState<{
+    investigationId: string;
+    scope: string;
+    format: 'json' | 'csv' | 'markdown';
+  } | null>(null);
 
   const selectedInvId = investigationId !== undefined ? investigationId : internalInvId;
 
   const selectInvestigation = useCallback(
     (id: string | null, options?: { replace?: boolean }) => {
       setInternalInvId(id);
-      setReplayRes(null);
-      setInspectedRun(null);
-      setGenSummary(null);
-      setSelectedAltIds([]);
-      setExportNotice(null);
-      setExportBusy(null);
       onSelectInvestigation?.(id, options);
     },
     [onSelectInvestigation]
   );
 
   const { data: datasetInfo } = useQuery<DatasetInfo>({
-    queryKey: ['datasetInfo', latMin, latMax, lonMin, lonMax],
+    queryKey: ['datasetInfo', queryScope, latMin, latMax, lonMin, lonMax],
     queryFn: () => api.getDatasetInfo({ lat_min: latMin, lat_max: latMax, lon_min: lonMin, lon_max: lonMax }),
     enabled: isAuthenticated,
   });
@@ -133,15 +151,22 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   });
 
   const {
-    data: representationCapabilities,
-    isLoading: capabilitiesLoading,
-    error: capabilitiesError,
+    data: ownCapabilities,
+    isLoading: ownCapabilitiesLoading,
+    error: ownCapabilitiesError,
   } = useQuery<RepresentationCapabilities>({
     queryKey: ['representationCapabilities', queryScope],
     queryFn: () => api.getRepresentationCapabilities(),
-    enabled: isAuthenticated,
+    enabled: isAuthenticated && capabilities === undefined,
     staleTime: 5 * 60 * 1000,
   });
+
+  const representationCapabilities =
+    capabilities !== undefined ? capabilities : (ownCapabilities ?? null);
+  const capabilitiesLoading =
+    capabilities !== undefined ? Boolean(capabilitiesLoadingProp) : ownCapabilitiesLoading;
+  const capabilitiesError =
+    capabilities !== undefined ? capabilitiesErrorProp : ownCapabilitiesError;
 
   const {
     data: investigations = [],
@@ -159,6 +184,47 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   });
 
   const effectiveInvId = selectedInvId || investigations[0]?.investigation_id || null;
+
+  // Composite identity for all local, investigation-specific evidence state.
+  // It includes the authenticated-session scope so that an account/tenant
+  // change resets analysis state even when the investigation id is unchanged.
+  const identityKey = `${queryScope}::${effectiveInvId ?? ''}`;
+
+  // Session boundary: an authentication change invalidates local replay/export
+  // evidence even when the same investigation id remains selected. Query data
+  // is separately partitioned by queryScope in every tenant-scoped query key.
+  const [scopedAuthScope, setScopedAuthScope] = useState(queryScope);
+  if (scopedAuthScope !== queryScope) {
+    setScopedAuthScope(queryScope);
+    setReplayRes(null);
+    setExportNotice(null);
+    setExportBusy(null);
+  }
+
+  // Investigation identity boundary. React renders (and commits the DOM) only
+  // after this comparison, so the previous investigation's local analysis state
+  // is gone before the new investigation's loading state can paint. Draft form
+  // fields are deliberately outside this boundary and remain editable.
+  //
+  // Replay/export results are intentionally NOT cleared on an investigation
+  // change alone: they are stored with the investigation id that produced them
+  // and rendered only under that id, so keeping them lets the user return to
+  // the origin investigation and still see its result. They can never appear
+  // under a different investigation or authenticated session.
+  const [scopedIdentity, setScopedIdentity] = useState<string | null>(identityKey);
+  if (scopedIdentity !== identityKey) {
+    setScopedIdentity(identityKey);
+    setActiveBaselineId(null);
+    setSelectedAltIds([]);
+    setGenSummary(null);
+    setInspectedRun(null);
+  }
+
+  // Latest committed identity for asynchronous callbacks. React Query already
+  // partitions cached data by investigation id and session scope; this token
+  // does the same for mutation and export results that live in local state.
+  const identityRef = useRef<string | null>(identityKey);
+  identityRef.current = identityKey;
 
   const {
     data: activeInv,
@@ -226,7 +292,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   ]);
 
   const baselineMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (identity: string) =>
       api.defineBaselineInvestigation({
         name: invName.trim(),
         research_question: researchQuestion.trim(),
@@ -237,15 +303,16 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         lon_min: lonMin,
         lon_max: lonMax,
         is_synthetic: isSynthetic,
-      }),
-    onSuccess: (created) => {
+      }).then((created) => ({ created, identity })),
+    onSuccess: ({ created, identity }) => {
+      if (identityRef.current !== identity) return;
       setActiveBaselineId(created.config_id);
       qc.invalidateQueries({ queryKey: ['registeredEvidenceConfigs'] });
     },
   });
 
   const generateMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (identity: string) =>
       api.generateRepresentations({
         baseline_config_id: effectiveBaselineId!,
         protocol: {
@@ -262,8 +329,9 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         },
         is_synthetic: isSynthetic,
         register_accepted: true,
-      }),
-    onSuccess: (summary) => {
+      }).then((summary) => ({ summary, identity })),
+    onSuccess: ({ summary, identity }) => {
+      if (identityRef.current !== identity) return;
       setGenSummary(summary);
       const ids = summary.accepted
         .map((a) => (a.config as { config_id?: string } | undefined)?.config_id)
@@ -274,7 +342,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   });
 
   const launchMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (identity: string) =>
       api.startControlledInvestigation({
         name: invName.trim(),
         baseline_config_id: effectiveBaselineId!,
@@ -283,8 +351,13 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
         max_workers: maxWorkers,
         max_retries: 1,
         use_fast_synthetic: isSynthetic,
-      }),
-    onSuccess: (created) => {
+      }).then((created) => ({ created, identity })),
+    onSuccess: ({ created, identity }) => {
+      // Selecting the newly created investigation is the deliberate result of
+      // pressing Launch, but only while the initiating identity is still
+      // current. A late response after an investigation or session switch is
+      // never attributed to the new selection.
+      if (identityRef.current !== identity) return;
       selectInvestigation(created.investigation_id);
       qc.invalidateQueries({ queryKey: ['controlledInvestigations'] });
       qc.invalidateQueries({ queryKey: ['controlledInvestigationDetail', created.investigation_id] });
@@ -292,11 +365,16 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   });
 
   const replayMutation = useMutation({
-    mutationFn: (id: string) => api.replayControlledInvestigation(id),
-    onSuccess: (rep) => {
-      setReplayRes(rep);
-      qc.invalidateQueries({ queryKey: ['controlledInvestigationReplays', effectiveInvId] });
-      qc.invalidateQueries({ queryKey: ['controlledInvestigationReport', effectiveInvId] });
+    mutationFn: (vars: { id: string; scope: string }) =>
+      api.replayControlledInvestigation(vars.id),
+    onSuccess: (rep, vars) => {
+      // Store the result with the investigation and session that produced it.
+      // The render gate below keeps it invisible under any other investigation
+      // or account, while allowing it to reappear if the user navigates back
+      // to the origin investigation in the same session.
+      setReplayRes({ investigationId: vars.id, scope: vars.scope, result: rep });
+      qc.invalidateQueries({ queryKey: ['controlledInvestigationReplays', vars.id] });
+      qc.invalidateQueries({ queryKey: ['controlledInvestigationReport', vars.id] });
     },
   });
 
@@ -335,17 +413,62 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
 
   const handleExport = async (fmt: 'json' | 'csv' | 'markdown') => {
     if (!effectiveInvId || exportBusy) return;
+    // Bind the download and its user-visible result to the investigation and
+    // authenticated session that initiated it. Switching either clears local
+    // state synchronously; the scope tags stop a late result from being
+    // attached to the new identity.
+    const targetId = effectiveInvId;
+    const targetScope = queryScope;
     setExportNotice(null);
-    setExportBusy(fmt);
+    setExportBusy({ investigationId: targetId, scope: targetScope, format: fmt });
     try {
-      const fn = await api.exportControlledInvestigation(effectiveInvId, fmt);
-      setExportNotice(`Downloaded ${fn}`);
+      const fn = await api.exportControlledInvestigation(targetId, fmt);
+      setExportNotice({
+        investigationId: targetId,
+        scope: targetScope,
+        message: `Downloaded ${fn}`,
+      });
     } catch (err) {
-      setExportNotice(`Export failed: ${extractFastApiErrorMessage(err)}`);
+      setExportNotice({
+        investigationId: targetId,
+        scope: targetScope,
+        message: `Export failed: ${extractFastApiErrorMessage(err)}`,
+      });
     } finally {
-      setExportBusy(null);
+      // The operation is finished regardless of which investigation is now
+      // selected. Only clear the busy entry that belongs to this operation so
+      // a concurrent export for another investigation is not disturbed.
+      setExportBusy((prev) =>
+        prev &&
+        prev.investigationId === targetId &&
+        prev.scope === targetScope &&
+        prev.format === fmt
+          ? null
+          : prev
+      );
     }
   };
+
+  // Render only state that was produced by the currently selected investigation
+  // within the current authenticated session.
+  const activeReplayRes =
+    replayRes &&
+    replayRes.investigationId === effectiveInvId &&
+    replayRes.scope === queryScope
+      ? replayRes.result
+      : null;
+  const activeExportNotice =
+    exportNotice &&
+    exportNotice.investigationId === effectiveInvId &&
+    exportNotice.scope === queryScope
+      ? exportNotice.message
+      : null;
+  const activeExportBusy =
+    exportBusy &&
+    exportBusy.investigationId === effectiveInvId &&
+    exportBusy.scope === queryScope
+      ? exportBusy.format
+      : null;
 
   return (
     <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
@@ -379,6 +502,14 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           </select>
         )}
       </div>
+
+      <ScientificScopeDisclosure
+        capabilities={representationCapabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="workbench"
+        variant="compact"
+      />
 
       {effectiveInvId && (
         <div
@@ -418,7 +549,10 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
 
       {/* Step 1 & 2: Investigation Setup & Dataset Metadata */}
       {!isAuthenticated && (
-        <div className="rounded-xl border border-amber-700/60 bg-amber-950/25 p-4 text-xs text-amber-200 flex items-center justify-between gap-3">
+        <div
+          data-testid="workbench-auth-required"
+          className="rounded-xl border border-amber-700/60 bg-amber-950/25 p-4 text-xs text-amber-200 flex items-center justify-between gap-3"
+        >
           <span>Session authentication is required to register configurations, generate representations, or run investigations.</span>
           {onRequestAuth && (
             <button
@@ -501,7 +635,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             </label>
             <button
               type="button"
-              onClick={() => baselineMutation.mutate()}
+              onClick={() => baselineMutation.mutate(identityKey)}
               disabled={baselineMutation.isPending}
               className="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-medium transition disabled:opacity-40"
             >
@@ -522,7 +656,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           </div>
         )}
 
-        {baselineMutation.isError && (
+        {baselineMutation.isError && baselineMutation.variables === identityKey && (
           <div role="alert" className="p-2.5 rounded border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
             {extractFastApiErrorMessage(baselineMutation.error)}
           </div>
@@ -613,7 +747,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             <button
               type="button"
               disabled={!effectiveBaselineId || generateMutation.isPending}
-              onClick={() => generateMutation.mutate()}
+              onClick={() => generateMutation.mutate(identityKey)}
               className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-sans font-medium transition disabled:opacity-40"
             >
               {generateMutation.isPending ? 'Generating...' : 'Generate & Validate'}
@@ -664,7 +798,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           <button
             type="button"
             disabled={!effectiveBaselineId || selectedAltIds.length === 0 || launchMutation.isPending}
-            onClick={() => launchMutation.mutate()}
+            onClick={() => launchMutation.mutate(identityKey)}
             className="inline-flex items-center space-x-1.5 px-4 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-medium transition disabled:opacity-40"
           >
             <Play className="w-3.5 h-3.5" />
@@ -672,9 +806,14 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           </button>
         </div>
 
-        {(generateMutation.isError || launchMutation.isError) && (
+        {((generateMutation.isError && generateMutation.variables === identityKey) ||
+          (launchMutation.isError && launchMutation.variables === identityKey)) && (
           <div role="alert" className="p-2.5 rounded border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
-            {extractFastApiErrorMessage(generateMutation.error || launchMutation.error)}
+            {extractFastApiErrorMessage(
+              generateMutation.isError && generateMutation.variables === identityKey
+                ? generateMutation.error
+                : launchMutation.error
+            )}
           </div>
         )}
       </section>
@@ -1011,38 +1150,46 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                 <button
                   type="button"
                   disabled={!isInvTerminal || replayMutation.isPending}
-                  onClick={() => replayMutation.mutate(activeInv.investigation_id)}
+                  onClick={() =>
+                    replayMutation.mutate({ id: activeInv.investigation_id, scope: queryScope })
+                  }
                   className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 disabled:opacity-40"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
-                  <span>{replayMutation.isPending ? 'Replaying...' : 'Verify Deterministic Replay'}</span>
+                  <span>
+                    {replayMutation.isPending &&
+                    replayMutation.variables?.id === effectiveInvId &&
+                    replayMutation.variables?.scope === queryScope
+                      ? 'Replaying...'
+                      : 'Verify Deterministic Replay'}
+                  </span>
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal || exportBusy !== null}
+                  disabled={!isInvTerminal || activeExportBusy !== null}
                   onClick={() => void handleExport('json')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>{exportBusy === 'json' ? 'Exporting…' : 'Export JSON'}</span>
+                  <span>{activeExportBusy === 'json' ? 'Exporting…' : 'Export JSON'}</span>
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal || exportBusy !== null}
+                  disabled={!isInvTerminal || activeExportBusy !== null}
                   onClick={() => void handleExport('csv')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>{exportBusy === 'csv' ? 'Exporting…' : 'Export CSV'}</span>
+                  <span>{activeExportBusy === 'csv' ? 'Exporting…' : 'Export CSV'}</span>
                 </button>
                 <button
                   type="button"
-                  disabled={!isInvTerminal || exportBusy !== null}
+                  disabled={!isInvTerminal || activeExportBusy !== null}
                   onClick={() => void handleExport('markdown')}
                   className="inline-flex items-center space-x-1 px-2.5 py-1.5 rounded bg-blue-950/60 hover:bg-blue-900/60 border border-blue-800 text-blue-200 disabled:opacity-40"
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>{exportBusy === 'markdown' ? 'Exporting…' : 'Export Markdown'}</span>
+                  <span>{activeExportBusy === 'markdown' ? 'Exporting…' : 'Export Markdown'}</span>
                 </button>
               </div>
             </div>
@@ -1061,13 +1208,13 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
               </p>
             </div>
 
-            {replayRes && (
+            {activeReplayRes && (
               <div
                 data-testid="replay-tier-banner"
                 className={`p-3 rounded border text-xs font-mono space-y-2 ${
-                  replayRes.replay_tier === 'EXACT_REPLAY' && replayRes.replay_verified
+                  activeReplayRes.replay_tier === 'EXACT_REPLAY' && activeReplayRes.replay_verified
                     ? 'border-emerald-700/60 bg-emerald-950/25 text-emerald-200'
-                    : replayRes.replay_tier === 'COMPATIBLE_REPLAY'
+                    : activeReplayRes.replay_tier === 'COMPATIBLE_REPLAY'
                       ? 'border-amber-700/60 bg-amber-950/25 text-amber-200'
                       : 'border-rose-700/60 bg-rose-950/25 text-rose-200'
                 }`}
@@ -1075,14 +1222,14 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                 <div className="flex flex-wrap items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
-                    Replay Tier: <strong>{replayRes.replay_tier}</strong> | replay_id=
-                    {replayRes.replay_id ?? 'not recorded'} | max_abs_diff={replayRes.max_abs_diff} |
-                    baseline={String(replayRes.baseline_parity_verified)} | runs=
-                    {String(replayRes.run_parity_verified)} | classification=
-                    {String(replayRes.classification_parity_verified)} | lineage=
-                    {String(replayRes.lineage_hash_verified)}
-                    {replayRes.unavailability_reason
-                      ? ` | Reason: ${replayRes.unavailability_reason}`
+                    Replay Tier: <strong>{activeReplayRes.replay_tier}</strong> | replay_id=
+                    {activeReplayRes.replay_id ?? 'not recorded'} | max_abs_diff={activeReplayRes.max_abs_diff} |
+                    baseline={String(activeReplayRes.baseline_parity_verified)} | runs=
+                    {String(activeReplayRes.run_parity_verified)} | classification=
+                    {String(activeReplayRes.classification_parity_verified)} | lineage=
+                    {String(activeReplayRes.lineage_hash_verified)}
+                    {activeReplayRes.unavailability_reason
+                      ? ` | Reason: ${activeReplayRes.unavailability_reason}`
                       : ''}
                   </span>
                 </div>
@@ -1091,13 +1238,15 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                     Replay verification details
                   </summary>
                   <div className="mt-2">
-                    <ReplayVerificationDetails replay={replayRes} />
+                    <ReplayVerificationDetails replay={activeReplayRes} />
                   </div>
                 </details>
               </div>
             )}
 
-            {replayMutation.isError && (
+            {replayMutation.isError &&
+              replayMutation.variables?.id === effectiveInvId &&
+              replayMutation.variables?.scope === queryScope && (
               <div role="alert" className="p-2.5 rounded border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
                 Replay failed: {extractFastApiErrorMessage(replayMutation.error)}
               </div>
@@ -1169,13 +1318,13 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
               </div>
             )}
 
-            {exportNotice && (
+            {activeExportNotice && (
               <div
                 role="status"
                 data-testid="workbench-export-notice"
                 className="text-xs font-mono text-cyan-300"
               >
-                {exportNotice}
+                {activeExportNotice}
               </div>
             )}
 

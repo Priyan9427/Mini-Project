@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ResearchWorkbenchView } from '../views/ResearchWorkbenchView';
 import { EvaluationPlatformView } from '../views/EvaluationPlatformView';
@@ -343,7 +343,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     });
 
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    render(
+    const { rerender } = render(
       <QueryClientProvider client={qc}>
         <ResearchWorkbenchView isAuthenticated={true} />
       </QueryClientProvider>
@@ -437,6 +437,29 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     );
     expect(await screen.findByText(/# OceanX Scientific Stability Report/i)).toBeInTheDocument();
     expect(screen.getByTestId('report-preview')).toHaveTextContent('## 11');
+
+    // S2-1: changing the URL-backed investigation identity clears every scoped
+    // analysis artifact while preserving the separate draft form fields.
+    expect(screen.getByTestId('generation-summary')).toBeInTheDocument();
+    expect(screen.getByTestId('replay-tier-banner')).toBeInTheDocument();
+    expect(screen.getByTestId('evidence-inspector-panel')).toBeInTheDocument();
+    expect(
+      screen.getByText(/Selected Executable Alternatives \(pending launch\):/)
+    ).toHaveTextContent('1');
+
+    rerender(
+      <QueryClientProvider client={qc}>
+        <ResearchWorkbenchView isAuthenticated={true} investigationId="inv_wb_002" />
+      </QueryClientProvider>
+    );
+
+    await waitFor(() => expect(screen.queryByTestId('generation-summary')).not.toBeInTheDocument());
+    expect(screen.queryByTestId('replay-tier-banner')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('evidence-inspector-panel')).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/Selected Executable Alternatives \(pending launch\):/)
+    ).toHaveTextContent('0');
+    expect(screen.getByDisplayValue('Bay of Bengal Multidimensional Warming Study')).toBeInTheDocument();
   });
 
   it('EvaluationPlatformView separates synthetic benchmarks from real empirical telemetry', async () => {

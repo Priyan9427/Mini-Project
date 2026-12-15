@@ -1,0 +1,250 @@
+/**
+ * Frozen scientific-governance values and capability presentation helpers.
+ *
+ * These values are copied from the repository's authoritative scientific
+ * documentation (README.md, docs/SCIENTIFIC_VALIDATION.md). They must never be
+ * recomputed, rounded, or substituted for one another in the UI.
+ *
+ * The capability helper reads only the backend capability matrix. The
+ * documented fallback is used exclusively when the API is unavailable and is
+ * labelled as such by ScientificScopeDisclosure; it is never inferred from a
+ * visible configuration control.
+ */
+
+export const SCIENTIFIC_GOVERNANCE = Object.freeze({
+  overallStatus: 'INCONCLUSIVE',
+  calibrationStatus: 'CALIBRATION_NOT_ACCEPTED',
+  scientificallyValidated: 0,
+  canonicalRsi: 0.5959143907173985,
+  fourScoreMeanRsi: 0.5995581764290283,
+  canonicalRsiLabel: 'Canonical provisional RSI (SDR-008 Option A governance value)',
+  fourScoreMeanLabel: 'Four-score arithmetic mean (descriptive; not the canonical value)',
+  methodA: 'Method A (independent standard errors)',
+  methodB: 'Method B (common-calendar Moving Block Bootstrap)',
+});
+
+export const RSI_GOVERNANCE = Object.freeze({
+  canonical: SCIENTIFIC_GOVERNANCE.canonicalRsi,
+  fourScoreMean: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi,
+  canonicalText: SCIENTIFIC_GOVERNANCE.canonicalRsi.toFixed(16),
+  fourScoreMeanText: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi.toFixed(16),
+});
+
+/**
+ * The five information classes the UI must keep distinguishable. This is the
+ * single presentation source; individual views must not restate or re-order it.
+ */
+export const INFORMATION_CLASSES = Object.freeze([
+  {
+    id: 'reference',
+    label: 'Reference / illustrative',
+    description:
+      'Documented pilot, workflow narrative or canonical study definition. Not the selected investigation’s result.',
+  },
+  {
+    id: 'source_catalogue',
+    label: 'Public / tenant catalogue',
+    description:
+      'Dataset availability and metadata only. Catalogue availability is not proof that records were ingested.',
+  },
+  {
+    id: 'investigation',
+    label: 'Current investigation',
+    description:
+      'Persisted records belonging to the selected experiment or investigation. Not the canonical governance values.',
+  },
+  {
+    id: 'verified_empirical',
+    label: 'Verified empirical',
+    description:
+      'Observations traceable to ingested records and provenance. Record-level verification is not scientific validation.',
+  },
+  {
+    id: 'synthetic_analytical',
+    label: 'Synthetic / analytical',
+    description:
+      'Generated benchmarks, fixtures or analytical examples. They are not observational evidence.',
+  },
+] as const);
+
+export type InformationClassId = (typeof INFORMATION_CLASSES)[number]['id'];
+
+export const RSI_DISTINCTION =
+  'The canonical provisional RSI is the SDR-008 Option A governance value. The four-score mean is the arithmetic mean of the four committed representation scores (REP_1–REP_4) and is descriptive only. The canonical value is not reproducible from that arithmetic; the difference is a disclosed limitation. Neither value establishes calibration acceptance or scientific validation.';
+
+export const METHOD_PURPOSE = Object.freeze({
+  methodA:
+    'Method A evaluates TOST equivalence with independent standard errors, including cross-cadence comparisons without matched daily pairs.',
+  methodB:
+    'Method B applies a common-calendar Moving Block Bootstrap to preserve serial dependence when all seven applicability clauses pass and the representations share identical daily observations.',
+  nonSuperiority:
+    'Neither method is claimed more accurate or superior. Method B is reported only when its applicability contract passes; otherwise the documented Method A fallback applies.',
+});
+
+export const METHOD_B_CLAUSES: readonly { id: string; label: string }[] = [
+  { id: 'identical_source_provenance', label: 'Identical physical source provenance' },
+  { id: 'identical_daily_observations', label: 'Identical underlying daily observations' },
+  {
+    id: 'deterministic_linear_temporal_aggregation',
+    label: 'Deterministic linear temporal aggregation only',
+  },
+  { id: 'zero_independent_sensor_noise', label: 'Zero independent sensor noise' },
+  { id: 'sufficient_calendar_overlap', label: 'Sufficient calendar overlap' },
+  { id: 'compatible_missing_data_rules', label: 'Compatible missing-data rules' },
+  { id: 'valid_bootstrap_support', label: 'Valid bootstrap support' },
+];
+
+export const SAMPLING_DEFAULTS = Object.freeze({
+  protThreshold: '0.010 °C/year',
+  bootstrapReplications: 200,
+  minObservations: 30,
+  diagnosticAlpha: 0.01,
+  sieveBootstraps: 4999,
+  diagnosticSeed: 42,
+  rng: 'PCG64',
+  samplingSeed: 42,
+  replacement: false,
+  independenceNote:
+    'Sampling uses PCG64 with replace=False. Alternatives are deterministic subsets of the same underlying daily observations and overlap; they are not independent evidence.',
+});
+
+export const DEPTH_CAPABILITY = Object.freeze({
+  executionCapability: 'UNSUPPORTED',
+  disclosure:
+    'Depth regime is UNSUPPORTED for representation-stability inference. Surface OISST (~0.2 m) cannot establish subsurface representation robustness. Any depth observations shown elsewhere are descriptive inspection only.',
+});
+
+export const MULTISOURCE_DISCLOSURE = Object.freeze({
+  crossSensorTostInference: 'UNSUPPORTED',
+  short:
+    'Catalogue availability is not ingestion. Descriptive inspection is not stability inference. Geographic colocation is not sensor fusion. Compatibility is not inferential eligibility or scientific validation.',
+  argoFoundationSst:
+    'ARGO 0–5 m temperature is not identical to OISST foundation SST. A near-surface colocation compares different measurands and is not sensor equivalence or fusion.',
+  points: [
+    'Public/tenant catalogue availability and dataset metadata are not proof that empirical records were ingested.',
+    'Descriptive depth inspection is not depth-stability inference.',
+    'Geographic colocation is not sensor fusion.',
+    'ARGO 0–5 m temperature is not identical to OISST foundation SST; near-surface colocation is descriptive and does not establish sensor equivalence.',
+    'Schema support is not empirical multisource integration.',
+    'A successful API response is not scientific validation.',
+    'Formal cross-sensor TOST is UNSUPPORTED; any empirical count must trace to ingested records and provenance.',
+  ],
+});
+
+export const CANONICAL_DIMENSION_ORDER = [
+  'spatial_resolution',
+  'temporal_resolution',
+  'sampling_density',
+  'temporal_window',
+  'spatial_subdomain',
+  'depth_regime',
+  'source_composition',
+] as const;
+
+export type CanonicalDimension = (typeof CANONICAL_DIMENSION_ORDER)[number];
+
+export const DIMENSION_LABELS: Record<CanonicalDimension, string> = {
+  spatial_resolution: 'Spatial resolution',
+  temporal_resolution: 'Temporal resolution',
+  sampling_density: 'Sampling density',
+  temporal_window: 'Temporal window / season',
+  spatial_subdomain: 'Spatial subdomain',
+  depth_regime: 'Depth regime',
+  source_composition: 'Source composition',
+};
+
+export const EXECUTION_CAPABILITY_LABELS: Record<string, string> = {
+  IMPLEMENTED_AND_EXECUTABLE: 'Fully executable',
+  PARTIALLY_IMPLEMENTED: 'Partially executable',
+  UNSUPPORTED: 'Unsupported',
+  SCHEMA_ONLY: 'Schema only',
+};
+
+/**
+ * Documented profile from the engine capability matrix. Used only as a clearly
+ * labelled fallback when the canonical API cannot be reached.
+ */
+const DOCUMENTED_CAPABILITY_PROFILE: Record<CanonicalDimension, string> = {
+  spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
+  temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
+  sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
+  temporal_window: 'PARTIALLY_IMPLEMENTED',
+  spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
+  depth_regime: 'UNSUPPORTED',
+  source_composition: 'SCHEMA_ONLY',
+};
+
+export interface CapabilityDimensionView {
+  id: CanonicalDimension;
+  label: string;
+  executionCapability: string;
+  capabilityLabel: string;
+}
+
+export interface CapabilitySummary {
+  source: 'canonical_api' | 'documented_profile';
+  fullyExecutable: number;
+  partiallyExecutable: number;
+  unsupported: number;
+  schemaOnly: number;
+  total: number;
+  dimensions: CapabilityDimensionView[];
+}
+
+function buildSummary(
+  source: CapabilitySummary['source'],
+  values: Record<string, string>,
+): CapabilitySummary {
+  const dimensions = CANONICAL_DIMENSION_ORDER.map((id) => {
+    const executionCapability = values[id] ?? 'NOT_REPORTED';
+    return {
+      id,
+      label: DIMENSION_LABELS[id],
+      executionCapability,
+      capabilityLabel: EXECUTION_CAPABILITY_LABELS[executionCapability] ?? 'Not reported',
+    };
+  });
+  const count = (capability: string) =>
+    dimensions.filter((dimension) => dimension.executionCapability === capability).length;
+  return {
+    source,
+    fullyExecutable: count('IMPLEMENTED_AND_EXECUTABLE'),
+    partiallyExecutable: count('PARTIALLY_IMPLEMENTED'),
+    unsupported: count('UNSUPPORTED'),
+    schemaOnly: count('SCHEMA_ONLY'),
+    total: dimensions.length,
+    dimensions,
+  };
+}
+
+/**
+ * Summarize the canonical capability matrix. Returns null when metadata is
+ * unavailable; callers must show "capability metadata unavailable" instead of
+ * inferring executable capability from configuration controls.
+ */
+export function summarizeCapabilities(
+  canonicalDimensions?: Record<string, string> | null,
+  dimensions?: Record<string, { execution_capability?: string | null }> | null,
+): CapabilitySummary | null {
+  const values: Record<string, string> = {};
+  for (const id of CANONICAL_DIMENSION_ORDER) {
+    const capability =
+      dimensions?.[id]?.execution_capability ?? canonicalDimensions?.[id] ?? null;
+    if (capability) values[id] = capability;
+  }
+  if (Object.keys(values).length === 0) return null;
+  return buildSummary('canonical_api', values);
+}
+
+/** Clearly labelled documented fallback for when the capability API is down. */
+export function documentedCapabilitySummary(): CapabilitySummary {
+  return buildSummary('documented_profile', DOCUMENTED_CAPABILITY_PROFILE);
+}
+
+export function isCanonicalRsiDisplayed(value: number | null | undefined): boolean {
+  return value != null && Math.abs(value - SCIENTIFIC_GOVERNANCE.canonicalRsi) < 1e-15;
+}
+
+export function formatProvisionalRsi(value: number): string {
+  return value.toFixed(16);
+}

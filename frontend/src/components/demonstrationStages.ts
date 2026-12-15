@@ -79,8 +79,8 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'attribution',
     category: 'Metric',
     shortSummary:
-      'SDR-008 Option A computes 0.5996 in the 5Y pilot (1.00 coverage, 0 reversals). Category labels are provisional DOC-SPEC-RSI Section 3 guidance.',
-    keyMetric: 'RSI = 0.5996 (SDR-008 Option A, Prov. Band)',
+      'SDR-008 Option A yields the canonical provisional RSI 0.5959143907173985; the four-score arithmetic mean is 0.5995581764290283. These are distinct descriptive values, not interchangeable, and neither establishes calibration acceptance (5Y pilot: 1.00 coverage, 0 reversals).',
+    keyMetric: 'Canonical RSI 0.595914 • Four-score mean 0.599558',
   },
   {
     step: 9,

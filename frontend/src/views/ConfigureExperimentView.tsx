@@ -10,9 +10,21 @@ import {
   Layers,
   Activity
 } from 'lucide-react';
-import { api, extractFastApiErrorMessage, type ExperimentCreatePayload } from '../api/client';
+import { api, extractFastApiErrorMessage, type ExperimentCreatePayload, type RepresentationCapabilities } from '../api/client';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import {
+  METHOD_B_CLAUSES,
+  METHOD_PURPOSE,
+  SAMPLING_DEFAULTS,
+  documentedCapabilitySummary,
+  summarizeCapabilities,
+} from '../utils/scientificGovernance';
+import {
+  CONFIGURED_DEFAULT_REPRESENTATION_COUNT,
   DEFAULT_CONFIG_DRAFT,
+  STANDARD_OAT_REPRESENTATION_COUNT,
+  countAlternativeRepresentations,
+  countConfiguredRepresentations,
   validateExperimentDraft,
   validateSpatialSubdomain,
   type ExperimentConfigDraft,
@@ -36,12 +48,23 @@ const SAMPLING_PRESETS: ReadonlyArray<{ value: number; repId: string; label: str
   { value: 0.25, repId: 'REP_SAMP_25', label: '25% Retained' },
 ];
 
+const CAPABILITY_BADGE_TONE: Record<string, string> = {
+  IMPLEMENTED_AND_EXECUTABLE: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  PARTIALLY_IMPLEMENTED: 'bg-amber-500/10 text-amber-300 border-amber-500/30',
+  UNSUPPORTED: 'bg-orange-500/10 text-orange-300 border-orange-500/30',
+  SCHEMA_ONLY: 'bg-slate-500/10 text-slate-300 border-slate-500/30',
+  NOT_REPORTED: 'bg-slate-500/10 text-slate-400 border-slate-600/30',
+};
+
 interface ConfigureExperimentViewProps {
   draft?: ExperimentConfigDraft;
   onDraftChange?: (next: ExperimentConfigDraft) => void;
   onExperimentCreated: (experimentId: string) => void;
   isAuthenticated?: boolean;
   onRequestAuth?: () => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = ({
@@ -50,9 +73,37 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
   onExperimentCreated,
   isAuthenticated = true,
   onRequestAuth,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [localDraft, setLocalDraft] = useState<ExperimentConfigDraft>(draft ?? DEFAULT_CONFIG_DRAFT);
   const current = draft ?? localDraft;
+  const selectedAlternativeCount = countAlternativeRepresentations(current);
+  const selectedRepresentationCount = countConfiguredRepresentations(current);
+  const canonicalCapabilitySummary = summarizeCapabilities(
+    capabilities?.canonical_dimensions,
+    capabilities?.dimensions,
+  );
+  const capabilitySummary = canonicalCapabilitySummary ?? documentedCapabilitySummary();
+  const capabilityBadge = (dimensionId: string) => {
+    const dimension = capabilitySummary.dimensions.find((item) => item.id === dimensionId);
+    const executionCapability = dimension?.executionCapability ?? 'NOT_REPORTED';
+    const canonicalLabel = dimension?.capabilityLabel ?? 'Not reported';
+    return {
+      executionCapability,
+      label: canonicalCapabilitySummary
+        ? canonicalLabel
+        : capabilitiesLoading
+          ? 'Capability loading…'
+          : `Documented: ${canonicalLabel}`,
+    };
+  };
+  const temporalCapability = capabilityBadge('temporal_resolution');
+  const spatialCapability = capabilityBadge('spatial_resolution');
+  const samplingCapability = capabilityBadge('sampling_density');
+  const subdomainCapability = capabilityBadge('spatial_subdomain');
+  const capabilitySource = canonicalCapabilitySummary ? 'canonical_api' : 'documented_profile';
   const [subdomainForm, setSubdomainForm] = useState<SpatialSubdomainDraft>({
     latMin: 6.0,
     latMax: 12.0,
@@ -222,6 +273,14 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
           Specify geographic support, temporal horizon, and statistical inference thresholds matching backend contracts.
         </p>
       </div>
+
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="configure"
+        variant="compact"
+      />
 
       {error && (
         <div
@@ -565,14 +624,83 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
             <span className="inline-flex items-center space-x-1.5 text-[11px] text-blue-300 font-mono">
               <Lock className="w-3 h-3" />
               <span>
-                1 Baseline (REP_0) + {current.temporalResolutions.length + current.spatialResolutions.length + current.spatialSubdomains.length + current.samplingDensities.length} Alternative(s) &bull; {current.temporalResolutions.length + current.spatialResolutions.length + current.spatialSubdomains.length + current.samplingDensities.length} Comparison(s)
+                1 Baseline (REP_0) + {selectedAlternativeCount} Alternative(s) &bull; {selectedAlternativeCount} Comparison(s)
               </span>
             </span>
           </div>
 
           <p className="text-[11px] text-slate-400">
-            REP_0 (0.25° daily, 100% valid observations) is always anchored as the baseline finding. Method A (<code className="font-mono text-slate-300">se_choice=&quot;auto&quot;</code>) evaluates equivalence within &plusmn;{current.protThreshold.toFixed(3)} °C/yr; Method B remains restricted cleanly when sampling density is active.
+            REP_0 (0.25° daily, 100% valid observations) is always anchored as the baseline finding. Method A
+            (<code className="font-mono text-slate-300">se_choice=&quot;auto&quot;</code>) is the authoritative default and
+            evaluates equivalence within &plusmn;{current.protThreshold.toFixed(3)} °C/yr. Method B is permitted only when all
+            seven applicability clauses pass; sampling-density alternatives fail the identical-daily-observations clause.
           </p>
+
+          <div
+            data-testid="configure-capability-note"
+            className="text-[10px] text-slate-500 leading-relaxed"
+          >
+            Capability badges are derived from the canonical capability metadata. “Documented:” means the
+            capability API was unavailable and the documented fallback profile is shown; visible configuration
+            controls do not establish execution capability.
+          </div>
+
+          <div
+            data-testid="configure-representation-counts"
+            className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-[11px] text-slate-300 space-y-1"
+          >
+            <div className="font-mono text-[10px] uppercase text-slate-400">Representation counts</div>
+            <div>
+              Standard OAT suite:{' '}
+              <strong className="text-slate-100">{STANDARD_OAT_REPRESENTATION_COUNT} representations</strong> (REP_0 +{' '}
+              {STANDARD_OAT_REPRESENTATION_COUNT - 1} standard alternatives). Configured defaults:{' '}
+              <strong className="text-slate-100">{CONFIGURED_DEFAULT_REPRESENTATION_COUNT} representations</strong>{' '}
+              (REP_0 + {DEFAULT_CONFIG_DRAFT.temporalResolutions.length} temporal +{' '}
+              {DEFAULT_CONFIG_DRAFT.spatialResolutions.length} spatial +{' '}
+              {DEFAULT_CONFIG_DRAFT.samplingDensities.length} sampling alternatives, where applicable).
+            </div>
+            <div>
+              Currently selected:{' '}
+              <strong className="text-slate-100">{selectedRepresentationCount}</strong> representation(s) = REP_0 +{' '}
+              {selectedAlternativeCount} alternative(s). Configured, selected and executed counts differ when optional
+              dimensions are left unselected, rejected during validation, or fail execution.
+            </div>
+          </div>
+
+          <div
+            data-testid="configure-method-sampling-disclosure"
+            className="rounded-lg border border-indigo-900/60 bg-indigo-950/20 p-3 text-[11px] text-slate-300 space-y-2"
+          >
+            <div className="font-mono text-[10px] uppercase font-bold text-indigo-300">
+              Method A / Method B and sampling reproducibility
+            </div>
+            <p>
+              Method A remains authoritative under <code className="font-mono">se_choice=&quot;auto&quot;</code> until
+              SDR-009 ratification. Method B (common-calendar Moving Block Bootstrap) is not claimed as applied merely
+              because it is configured or considered. Its seven binding clauses are:
+            </p>
+            <ul className="list-disc pl-4 space-y-0.5 text-[10px] text-slate-400">
+              {METHOD_B_CLAUSES.map((clause) => (
+                <li key={clause.id}>{clause.label}</li>
+              ))}
+            </ul>
+            <p className="text-[10px] text-slate-400">
+              <span className="font-mono text-slate-300">Method A purpose:</span> {METHOD_PURPOSE.methodA}{' '}
+              <span className="font-mono text-slate-300">Method B purpose:</span> {METHOD_PURPOSE.methodB}
+            </p>
+            <p className="text-[10px] text-amber-200/90">{METHOD_PURPOSE.nonSuperiority}</p>
+            <p>
+              Sampling uses <strong>{SAMPLING_DEFAULTS.rng}</strong> with <code className="font-mono">replace=False</code>,
+              seed {SAMPLING_DEFAULTS.samplingSeed}. {SAMPLING_DEFAULTS.independenceNote} Canonical analysis defaults:
+              PROT {SAMPLING_DEFAULTS.protThreshold}, bootstrap replications {SAMPLING_DEFAULTS.bootstrapReplications},
+              minimum observations {SAMPLING_DEFAULTS.minObservations}, diagnostic alpha {SAMPLING_DEFAULTS.diagnosticAlpha},
+              sieve bootstraps {SAMPLING_DEFAULTS.sieveBootstraps}, diagnostic seed {SAMPLING_DEFAULTS.diagnosticSeed}.
+            </p>
+            <p className="text-[10px] text-amber-200/90">
+              These are methodological settings and exploratory diagnostics; they are not accepted calibration or
+              empirical validation.
+            </p>
+          </div>
 
           {/* Mandatory Baseline */}
           <div className="p-3 rounded-lg border border-blue-500/60 bg-blue-950/30 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -580,8 +708,11 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
               <div className="font-mono font-bold text-slate-100">REP_0 &bull; Baseline Daily 0.25° (100% Observations)</div>
               <div className="text-[11px] text-slate-400">Mandatory empirical anchor held invariant during comparisons.</div>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-bold">
-              BASELINE • SUPPORTED
+            <span
+              title="Mandatory empirical anchor; this badge is not a capability claim."
+              className="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/40 font-bold"
+            >
+              BASELINE • ANCHORED
             </span>
           </div>
 
@@ -590,8 +721,16 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-200">Temporal Scale Alternatives</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  SUPPORTED
+                <span
+                  data-testid="configure-capability-temporal_resolution"
+                  data-capability={temporalCapability.executionCapability}
+                  data-capability-source={capabilitySource}
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    CAPABILITY_BADGE_TONE[temporalCapability.executionCapability] ??
+                    CAPABILITY_BADGE_TONE.NOT_REPORTED
+                  }`}
+                >
+                  {temporalCapability.label}
                 </span>
               </div>
               <div className="space-y-2">
@@ -625,8 +764,16 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-200">Spatial Scale Alternatives</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  SUPPORTED
+                <span
+                  data-testid="configure-capability-spatial_resolution"
+                  data-capability={spatialCapability.executionCapability}
+                  data-capability-source={capabilitySource}
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    CAPABILITY_BADGE_TONE[spatialCapability.executionCapability] ??
+                    CAPABILITY_BADGE_TONE.NOT_REPORTED
+                  }`}
+                >
+                  {spatialCapability.label}
                 </span>
               </div>
               <div className="space-y-2">
@@ -660,8 +807,16 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-slate-200">Sampling Density Alternatives</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  SUPPORTED
+                <span
+                  data-testid="configure-capability-sampling_density"
+                  data-capability={samplingCapability.executionCapability}
+                  data-capability-source={capabilitySource}
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    CAPABILITY_BADGE_TONE[samplingCapability.executionCapability] ??
+                    CAPABILITY_BADGE_TONE.NOT_REPORTED
+                  }`}
+                >
+                  {samplingCapability.label}
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -737,9 +892,22 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
                   geographic-sensitivity test rather than an identical-support replicate.
                 </p>
               </div>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
-                CONTROLLED
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">
+                  CONTROLLED
+                </span>
+                <span
+                  data-testid="configure-capability-spatial_subdomain"
+                  data-capability={subdomainCapability.executionCapability}
+                  data-capability-source={capabilitySource}
+                  className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                    CAPABILITY_BADGE_TONE[subdomainCapability.executionCapability] ??
+                    CAPABILITY_BADGE_TONE.NOT_REPORTED
+                  }`}
+                >
+                  {subdomainCapability.label}
+                </span>
+              </div>
             </div>
 
             {current.spatialSubdomains.length > 0 ? (

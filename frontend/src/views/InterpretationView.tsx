@@ -13,7 +13,10 @@ import {
   extractFastApiErrorMessage,
   type ExperimentSummary,
   type ReportPreview,
+  type RepresentationCapabilities,
 } from '../api/client';
+import { RsiSourceLabel } from '../components/RsiSourceLabel';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { getRSITextColor } from '../utils/rsiPresentation';
 import { useQueryScope } from '../api/queryScope';
 
@@ -22,6 +25,9 @@ interface InterpretationViewProps {
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
   onNavigate: (tab: any) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 export const InterpretationView: React.FC<InterpretationViewProps> = ({
@@ -29,6 +35,9 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
   recentExperiments,
   onSelectExperiment,
   onNavigate,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const queryScope = useQueryScope();
@@ -45,19 +54,37 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <Scale className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select an experiment to inspect the in-depth researcher interpretation.</p>
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="interpretation"
+          variant="compact"
+        />
+        <div className="py-4 text-center space-y-4">
+          <Scale className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select an experiment to inspect the in-depth researcher interpretation.</p>
+        </div>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[300px] space-y-3">
-        <RefreshCw className="w-7 h-7 text-blue-400 animate-spin" />
-        <p className="text-xs font-mono text-slate-400">Loading researcher interpretation synthesis...</p>
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="interpretation"
+          variant="compact"
+        />
+        <div className="flex flex-col items-center justify-center min-h-[300px] space-y-3">
+          <RefreshCw className="w-7 h-7 text-blue-400 animate-spin" />
+          <p className="text-xs font-mono text-slate-400">Loading researcher interpretation synthesis...</p>
+        </div>
       </div>
     );
   }
@@ -186,7 +213,6 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
     attr?.weight_sampling != null
       ? Number(attr.weight_sampling) * 100
       : (attr?.weight_sampling_pct != null ? Number(attr.weight_sampling_pct) : null);
-  const rsiValStr = typeof sec8?.rsi_final === 'number' ? sec8.rsi_final.toFixed(4) : 'Not available';
   const rsiCatStr = sec8?.rsi_qualitative || 'Not available';
 
   let durationYears: number | null = null;
@@ -254,6 +280,14 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           </button>
         </div>
       </div>
+
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="interpretation"
+        variant="compact"
+      />
 
       {isSynthetic && (
         <div className="p-3.5 rounded-xl border border-amber-700/60 bg-amber-950/30 text-amber-200 text-xs font-mono flex items-center space-x-2">
@@ -573,8 +607,16 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
               </div>
             )}
             <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
-              <div className="text-slate-400 text-[10px]">RSI (SDR-008 OPTION A)</div>
-              <div className="text-base font-bold text-slate-100">{rsiValStr}</div>
+              <div className="text-slate-400 text-[10px]">EXPERIMENT REPORT RSI (SDR-008 OPTION A)</div>
+              <RsiSourceLabel
+                value={typeof sec8?.rsi_final === 'number' ? sec8.rsi_final : null}
+                source="experiment_comparisons"
+                precision={4}
+                className="mt-0.5"
+              />
+              <div className="text-[9px] text-slate-500 mt-0.5">
+                Report value for this experiment — not the canonical governance RSI.
+              </div>
               <div
                 data-testid="interpretation-rsi-category"
                 className={`text-[10px] font-semibold ${getRSITextColor(typeof sec8?.rsi_final === 'number' ? sec8.rsi_final : null)}`}

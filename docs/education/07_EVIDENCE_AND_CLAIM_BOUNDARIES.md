@@ -1,0 +1,66 @@
+# OceanX — Evidence, Capability and Claim Boundaries
+
+This document prevents proposal statements, software capabilities and empirical findings from being confused.
+
+## 1. Three evidence layers
+
+### A. Proposal-level research scope
+The original proposal describes an intended framework covering spatial scale, temporal scale/window, depth, sampling density, observation subsets and source composition, with repeated analysis, conclusion comparison, attribution and stability reporting.
+
+This describes the intended research direction. It is not proof every feature is implemented.
+
+### B. Implemented prototype capability
+Current project governance records:
+- Four of seven representation dimensions fully executable.
+- Temporal window: partial.
+- Depth regime: unsupported.
+- Source composition: schema-only.
+
+Use backend capability metadata and the current code as the authority for exact executable behavior.
+
+### C. Empirical evidence
+A capability is empirically demonstrated only when genuine input data, provenance, execution records and resulting outputs support the claim.
+
+Do not infer ingestion from a catalogue, a schema, a user-interface control or a successful synthetic test.
+
+## 2. Claim matrix
+
+| Claim | Safe wording | Do not say |
+|---|---|---|
+| Research novelty | Integration of representation-stability testing into an ocean investigation workflow | Invented robustness or sensitivity analysis |
+| Multisource | Designed for heterogeneous ocean evidence; describe actual sources only when verified | ARGO/RAMA/BOBOA empirically integrated without evidence |
+| Depth | Depth is a proposed dimension but unsupported in the current prototype | Depth stability demonstrated |
+| Temporal window | Partial capability | Fully supported temporal stability |
+| Source composition | Schema-only | Source-removal testing completed empirically |
+| Stability | Consistency across the tested eligible configurations | Universally robust or proven true |
+| Attribution | Dimension associated with observed change | Proven physical cause |
+| Inconclusive | Evidence does not establish stable or unstable | Stable, no change, or failed |
+| Unsupported | System cannot execute that test | Inconclusive scientific result |
+| Software tests | Software behavior and integration passed specified tests | Scientific validation passed |
+| RSI | Report exact RSI variant and source | Treat all RSI values as interchangeable |
+
+## 3. Governance values
+- Overall status: `INCONCLUSIVE`.
+- Calibration: `CALIBRATION_NOT_ACCEPTED`.
+- `SCIENTIFICALLY_VALIDATED = 0`.
+- Canonical provisional RSI: `0.5959143907173985`.
+- Four-score mean: `0.5995581764290283`.
+
+Never alter these values in educational material to make the project sound stronger.
+
+## 4. Data-specific cautions
+- Surface-only OISST does not establish depth stability.
+- ARGO 0–5m temperature is not identical to OISST foundation SST.
+- Catalogue availability is not data ingestion.
+- Geographic colocation is not sensor fusion.
+- A schema field is not an executable scientific method.
+- Failed/ineligible runs are excluded from scientific evidence.
+- Baseline reference runs are excluded from alternative counts.
+
+## 5. Reporting checklist
+Before presenting any claim, ask:
+1. Is this in the proposal, implemented in code, or demonstrated with empirical evidence?
+2. What source supports the claim?
+3. Is the configuration eligible?
+4. Is the result reference information or a live result?
+5. Does the wording preserve uncertainty and limitations?

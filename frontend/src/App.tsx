@@ -5,6 +5,19 @@ import { Navigation, type ActiveTab } from './components/Navigation';
 import { AuthSessionModal } from './components/AuthSessionModal';
 import { DEFAULT_CONFIG_DRAFT, type ExperimentConfigDraft } from './views/experimentConfig';
 import { DemonstrationStepper } from './components/DemonstrationStepper';
+import {
+  isWorkflowStep,
+  parseNavigation,
+  resolveStep,
+  resolveTab,
+  serializeNavigation,
+  type NavigationContext,
+  type NavigationState,
+  type WorkspaceTab,
+  type WorkflowStep,
+} from './components/navigationState';
+import { DEMONSTRATION_STAGES } from './components/demonstrationStages';
+import { ScreenGuide } from './components/education/ScreenGuide';
 
 // Route-level code splitting: each tab is fetched on first visit instead of being
 // bundled into the initial payload. Combined with the lazy Plotly boundary, this
@@ -57,6 +70,7 @@ import {
   subscribeAuthFailures,
   type Health,
   type ExperimentSummary,
+  type RepresentationCapabilities,
   type RepresentationInfo,
   type WorkspaceSummary,
 } from './api/client';
@@ -67,87 +81,17 @@ import {
 } from './api/authSession';
 import { useQueryScope } from './api/queryScope';
 
-const VALID_TABS: readonly ActiveTab[] = [
-  'dashboard',
-  'dataset',
-  'sources',
-  'experiments',
-  'configure',
-  'monitor',
-  'representations',
-  'stability',
-  'attribution',
-  'interpretation',
-  'provenance',
-  'reports',
-  'workbench',
-  'evaluation',
-];
-
-const TAB_TO_STAGE: Record<ActiveTab, number> = {
-  dashboard: 1,
-  dataset: 3,
-  sources: 10,
-  experiments: 2,
-  configure: 2,
-  monitor: 2,
-  representations: 4,
-  stability: 7,
-  attribution: 8,
-  interpretation: 12,
-  provenance: 13,
-  reports: 12,
-  workbench: 13,
-  evaluation: 13,
+const WORKSPACE_TAB_LABELS: Record<WorkspaceTab, string> = {
+  experiments: 'Experiments',
+  configure: 'Configure Experiment',
+  monitor: 'Execution Monitor',
+  reports: 'Reports',
+  workbench: 'Research Workbench',
+  evaluation: 'Evaluation',
 };
 
-function parseUrlState(): {
-  tab: ActiveTab;
-  experimentId: string | null;
-  investigationId: string | null;
-} {
-  if (typeof window === 'undefined') {
-    return { tab: 'dashboard', experimentId: null, investigationId: null };
-  }
-  const params = new URLSearchParams(window.location.search);
-  const rawTab = params.get('tab');
-  const tab: ActiveTab =
-    rawTab && (VALID_TABS as readonly string[]).includes(rawTab) ? (rawTab as ActiveTab) : 'dashboard';
-  const rawExp = params.get('exp');
-  const experimentId = rawExp && rawExp.trim().length > 0 ? rawExp.trim() : null;
-  const rawInv = params.get('inv');
-  const investigationId = rawInv && rawInv.trim().length > 0 ? rawInv.trim() : null;
-  return { tab, experimentId, investigationId };
-}
-
-function writeUrlState(
-  tab: ActiveTab,
-  experimentId: string | null,
-  investigationId: string | null = null,
-  replace: boolean = false
-): void {
-  if (typeof window === 'undefined') return;
-  const params = new URLSearchParams(window.location.search);
-  params.set('tab', tab);
-  if (experimentId) {
-    params.set('exp', experimentId);
-  } else {
-    params.delete('exp');
-  }
-  if (investigationId) {
-    params.set('inv', investigationId);
-  } else {
-    params.delete('inv');
-  }
-  const nextSearch = `?${params.toString()}`;
-  const currentSearch = window.location.search;
-  if (nextSearch === currentSearch) return;
-  const nextUrl = `${window.location.pathname}${nextSearch}${window.location.hash}`;
-  if (replace) {
-    window.history.replaceState({ tab, experimentId, investigationId }, '', nextUrl);
-  } else {
-    window.history.pushState({ tab, experimentId, investigationId }, '', nextUrl);
-  }
+function canonicalUrl(search: string): string {
+  return `${window.location.pathname}${search}${window.location.hash}`;
 }
 
 const queryClient = new QueryClient({
@@ -160,12 +104,23 @@ const queryClient = new QueryClient({
 });
 
 export const OceanXApp: React.FC = () => {
-  const initial = parseUrlState();
-  const [activeTab, setActiveTabState] = useState<ActiveTab>(initial.tab);
-  const [activeExperimentId, setActiveExperimentIdState] = useState<string | null>(initial.experimentId);
-  const [activeInvestigationId, setActiveInvestigationIdState] = useState<string | null>(
-    initial.investigationId
-  );
+  const [navigation, setNavigation] = useState<NavigationState>(() => {
+    if (typeof window === 'undefined') {
+      return {
+        kind: 'workflow',
+        step: 1,
+        tab: 'dashboard',
+        experimentId: null,
+        investigationId: null,
+      };
+    }
+    return parseNavigation(window.location.search).state;
+  });
+  const activeTab = navigation.tab;
+  const activeExperimentId = navigation.experimentId;
+  const activeInvestigationId = navigation.investigationId;
+  const currentStep = navigation.kind === 'workflow' ? navigation.step : null;
+
   const [configDraft, setConfigDraft] = useState<ExperimentConfigDraft>(DEFAULT_CONFIG_DRAFT);
   const [authCredentials, setAuthCredentialsState] = useState<AuthCredentials | null>(() => getAuthCredentials());
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
@@ -175,14 +130,38 @@ export const OceanXApp: React.FC = () => {
   // Non-secret partition for every tenant-scoped query key (see api/queryScope.ts).
   const queryScope = useQueryScope();
 
+  const commitNavigation = useCallback(
+    (next: NavigationState, mode: 'push' | 'replace' = 'push') => {
+      setNavigation(next);
+      if (typeof window === 'undefined') return;
+      const nextSearch = serializeNavigation(next);
+      if (nextSearch === window.location.search) return;
+      const nextUrl = canonicalUrl(nextSearch);
+      if (mode === 'replace') {
+        window.history.replaceState(next, '', nextUrl);
+      } else {
+        window.history.pushState(next, '', nextUrl);
+      }
+    },
+    []
+  );
+
+  // Canonicalize the initial URL once. Valid legacy links are upgraded with
+  // replaceState so refresh and sharing stay honest without adding history.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const parsed = parseNavigation(window.location.search);
+    if (parsed.needsReplace) {
+      window.history.replaceState(parsed.state, '', canonicalUrl(parsed.canonicalSearch));
+    }
+  }, []);
+
   // Keep session credentials synchronized
   useEffect(() => {
     return subscribeAuthCredentials(() => {
       setAuthCredentialsState(getAuthCredentials());
     });
   }, []);
-
-  const [currentStage, setCurrentStage] = useState<number>(() => TAB_TO_STAGE[initial.tab] ?? 1);
 
   // Listen for 401/403 API auth interceptor signals
   useEffect(() => {
@@ -194,19 +173,50 @@ export const OceanXApp: React.FC = () => {
     });
   }, []);
 
-  // Support browser back/forward navigation without state sync loops
+  // Support browser back/forward navigation without state sync loops.
+  // popstate restores step, experiment, and investigation directly from the
+  // URL and only normalizes malformed input with replaceState.
   useEffect(() => {
     const onPopState = () => {
-      const parsed = parseUrlState();
-      setActiveTabState(parsed.tab);
-      setActiveExperimentIdState(parsed.experimentId);
-      setActiveInvestigationIdState(parsed.investigationId);
-      setCurrentStage(TAB_TO_STAGE[parsed.tab] ?? 1);
+      const parsed = parseNavigation(window.location.search);
+      setNavigation(parsed.state);
+      if (parsed.needsReplace) {
+        window.history.replaceState(parsed.state, '', canonicalUrl(parsed.canonicalSearch));
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const handleNavigateStep = useCallback(
+    (step: WorkflowStep) => {
+      setActionError(null);
+      commitNavigation(
+        resolveStep(step, {
+          experimentId: navigation.experimentId,
+          investigationId: navigation.investigationId,
+        }),
+        'push'
+      );
+    },
+    [navigation.experimentId, navigation.investigationId, commitNavigation]
+  );
+
+  const handleTabChange = useCallback(
+    (tab: ActiveTab) => {
+      setActionError(null);
+      commitNavigation(
+        resolveTab(tab, {
+          experimentId: navigation.experimentId,
+          investigationId: navigation.investigationId,
+        }),
+        'push'
+      );
+    },
+    [navigation.experimentId, navigation.investigationId, commitNavigation]
+  );
+
+  // Context changes preserve the current workflow step when the tab stays put.
   const navigateState = useCallback(
     (
       nextTab: ActiveTab,
@@ -214,23 +224,20 @@ export const OceanXApp: React.FC = () => {
       nextInvestigationId: string | null | undefined = undefined,
       replace: boolean = false
     ) => {
-      const resolvedInvestigationId =
-        nextInvestigationId === undefined ? activeInvestigationId : nextInvestigationId;
-      setActiveTabState(nextTab);
-      setActiveExperimentIdState(nextExpId);
-      setActiveInvestigationIdState(resolvedInvestigationId);
-      setCurrentStage(TAB_TO_STAGE[nextTab] ?? 1);
-      writeUrlState(nextTab, nextExpId, resolvedInvestigationId, replace);
+      const context: NavigationContext = {
+        experimentId: nextExpId,
+        investigationId:
+          nextInvestigationId === undefined ? navigation.investigationId : nextInvestigationId,
+      };
+      const next: NavigationState =
+        nextTab === navigation.tab
+          ? navigation.kind === 'workflow'
+            ? { ...navigation, ...context }
+            : { ...navigation, ...context }
+          : resolveTab(nextTab, context);
+      commitNavigation(next, replace ? 'replace' : 'push');
     },
-    [activeInvestigationId]
-  );
-
-  const handleTabChange = useCallback(
-    (tab: ActiveTab) => {
-      setActionError(null);
-      navigateState(tab, activeExperimentId);
-    },
-    [activeExperimentId, navigateState]
+    [navigation, commitNavigation]
   );
 
   const handleSetExperimentId = useCallback(
@@ -251,6 +258,8 @@ export const OceanXApp: React.FC = () => {
   const {
     data: recentExperiments = [],
     error: listExperimentsError,
+    isLoading: experimentsLoading,
+    refetch: refetchExperiments,
   } = useQuery<ExperimentSummary[]>({
     queryKey: ['experimentsList', queryScope],
     queryFn: () => api.listExperiments(50),
@@ -266,7 +275,12 @@ export const OceanXApp: React.FC = () => {
   });
 
   // Workspace overview telemetry (authenticated)
-  const { data: workspaceSummary = null } = useQuery<WorkspaceSummary>({
+  const {
+    data: workspaceSummary = null,
+    error: workspaceSummaryError,
+    isLoading: workspaceSummaryLoading,
+    refetch: refetchWorkspaceSummary,
+  } = useQuery<WorkspaceSummary>({
     queryKey: ['workspaceSummary', queryScope],
     queryFn: api.getWorkspaceSummary,
     enabled: Boolean(authCredentials),
@@ -279,6 +293,16 @@ export const OceanXApp: React.FC = () => {
   });
   const representations = repsData?.representations || [];
 
+  // Canonical representation-capability matrix (public endpoint).
+  const {
+    data: representationCapabilities = null,
+    isLoading: capabilitiesLoading,
+    error: capabilitiesError,
+  } = useQuery<RepresentationCapabilities>({
+    queryKey: ['representationCapabilities'],
+    queryFn: api.getRepresentationCapabilities,
+  });
+
   // Default to the most recent experiment ONLY when URL lacks `exp=`
   const effectiveExperimentId = activeExperimentId ?? recentExperiments[0]?.experiment_id ?? null;
   const activeExperiment =
@@ -286,9 +310,26 @@ export const OceanXApp: React.FC = () => {
 
   useEffect(() => {
     if (!activeExperimentId && recentExperiments.length > 0) {
-      writeUrlState(activeTab, recentExperiments[0].experiment_id, activeInvestigationId, true);
+      const context: NavigationContext = {
+        experimentId: recentExperiments[0].experiment_id,
+        investigationId: activeInvestigationId,
+      };
+      const next: NavigationState =
+        navigation.kind === 'workflow'
+          ? { ...navigation, ...context }
+          : { ...navigation, ...context };
+      // This effect keeps the external URL in sync with the implicit default
+      // experiment after an authenticated list load; it is not derived state.
+      // oxlint-disable-next-line react/set-state-in-effect
+      commitNavigation(next, 'replace');
     }
-  }, [recentExperiments, activeExperimentId, activeTab, activeInvestigationId]);
+  }, [
+    recentExperiments,
+    activeExperimentId,
+    activeInvestigationId,
+    navigation,
+    commitNavigation,
+  ]);
 
   const isRunning = recentExperiments.some((e) =>
     ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(e.status)
@@ -334,14 +375,33 @@ export const OceanXApp: React.FC = () => {
   });
 
   const handleSelectExperiment = (id: string, tab?: ActiveTab) => {
-    navigateState(tab || activeTab, id);
+    if (!tab || tab === activeTab) {
+      navigateState(activeTab, id);
+      return;
+    }
+    commitNavigation(
+      resolveTab(tab, {
+        experimentId: id,
+        investigationId: navigation.investigationId,
+      }),
+      'push'
+    );
   };
 
   const handleSelectInvestigation = useCallback(
     (id: string | null, options?: { replace?: boolean }) => {
-      navigateState('workbench', activeExperimentId, id, options?.replace ?? false);
+      commitNavigation(
+        {
+          kind: 'workspace',
+          step: null,
+          tab: 'workbench',
+          experimentId: navigation.experimentId,
+          investigationId: id,
+        },
+        options?.replace ? 'replace' : 'push'
+      );
     },
-    [activeExperimentId, navigateState]
+    [navigation.experimentId, commitNavigation]
   );
 
   const handleExperimentCreated = (id: string) => {
@@ -374,14 +434,57 @@ export const OceanXApp: React.FC = () => {
         onOpenAuthModal={() => setAuthModalOpen(true)}
       />
 
-      <DemonstrationStepper
-        currentStage={currentStage}
-        onSelectStage={(stage) => setCurrentStage(stage)}
-        onNavigateTab={(tab) => handleTabChange(tab)}
-        activeExperimentId={effectiveExperimentId}
-        activeExperiment={activeExperiment}
-        onLaunchDemoStudy={() => handleSelectExperiment('exp_noaa_oisst_20210101_20251231', 'interpretation')}
-      />
+      {navigation.kind === 'workspace' ? (
+        <section
+          data-testid="workspace-context-bar"
+          aria-label="Workspace context"
+          className="border-b border-slate-800 bg-slate-950/80"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-mono">
+            <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 font-bold">
+              WORKSPACE
+            </span>
+            <span className="text-slate-100 font-semibold">
+              {WORKSPACE_TAB_LABELS[navigation.tab]}
+            </span>
+            <span className="text-slate-500 hidden sm:inline">
+              Operational surface — no workflow progress is claimed here.
+            </span>
+            <label className="w-full min-w-0 sm:ml-auto sm:w-auto flex flex-wrap items-center gap-2 text-slate-400">
+              <span className="text-[11px] whitespace-nowrap">Resume workflow</span>
+              <select
+                aria-label="Resume scientific workflow"
+                data-testid="workspace-workflow-resume"
+                value=""
+                onChange={(event) => {
+                  const step = Number(event.target.value);
+                  if (isWorkflowStep(step)) handleNavigateStep(step);
+                }}
+                className="w-full min-w-0 sm:w-auto px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"
+              >
+                <option value="" disabled>
+                  Select step…
+                </option>
+                {DEMONSTRATION_STAGES.map((stage) => (
+                  <option key={stage.step} value={stage.step}>
+                    {stage.step}. {stage.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </section>
+      ) : (
+        <DemonstrationStepper
+          currentStep={navigation.step}
+          onNavigateStep={handleNavigateStep}
+          activeExperimentId={effectiveExperimentId}
+          activeExperiment={activeExperiment}
+          onLaunchDemoStudy={() =>
+            handleSelectExperiment('exp_noaa_oisst_20210101_20251231', 'interpretation')
+          }
+        />
+      )}
 
       {authModalOpen && (
         <AuthSessionModal
@@ -426,6 +529,12 @@ export const OceanXApp: React.FC = () => {
       )}
 
       <main className="flex-1 pb-16">
+        <ScreenGuide
+          tab={activeTab}
+          step={currentStep}
+          onNavigateStep={handleNavigateStep}
+          onNavigateTab={handleTabChange}
+        />
         <Suspense
           fallback={
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs font-mono text-slate-500">
@@ -442,6 +551,19 @@ export const OceanXApp: React.FC = () => {
             representations={representations}
             onNavigate={handleTabChange}
             workspaceSummary={workspaceSummary}
+            activeStep={currentStep}
+            onNavigateStep={handleNavigateStep}
+            isAuthenticated={Boolean(authCredentials)}
+            onRequestAuth={() => setAuthModalOpen(true)}
+            experimentsLoading={experimentsLoading}
+            experimentsError={listExperimentsError}
+            onRetryExperiments={() => void refetchExperiments()}
+            workspaceSummaryLoading={workspaceSummaryLoading}
+            workspaceSummaryError={workspaceSummaryError}
+            onRetryWorkspaceSummary={() => void refetchWorkspaceSummary()}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -456,6 +578,11 @@ export const OceanXApp: React.FC = () => {
           <MultisourceView
             isAuthenticated={Boolean(authCredentials)}
             onRequestAuth={() => setAuthModalOpen(true)}
+            activeStep={currentStep}
+            onNavigateStep={handleNavigateStep}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -466,6 +593,9 @@ export const OceanXApp: React.FC = () => {
             onNavigateConfigure={() => handleTabChange('configure')}
             isAuthenticated={Boolean(authCredentials)}
             onRequestAuth={() => setAuthModalOpen(true)}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -476,6 +606,9 @@ export const OceanXApp: React.FC = () => {
             onExperimentCreated={handleExperimentCreated}
             isAuthenticated={Boolean(authCredentials)}
             onRequestAuth={() => setAuthModalOpen(true)}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -498,6 +631,11 @@ export const OceanXApp: React.FC = () => {
             experimentId={effectiveExperimentId}
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
+            activeStep={currentStep}
+            onNavigateStep={handleNavigateStep}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -507,6 +645,9 @@ export const OceanXApp: React.FC = () => {
             experimentId={effectiveExperimentId}
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -516,6 +657,11 @@ export const OceanXApp: React.FC = () => {
             experimentId={effectiveExperimentId}
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
+            activeStep={currentStep}
+            onNavigateStep={handleNavigateStep}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -526,6 +672,9 @@ export const OceanXApp: React.FC = () => {
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
             onNavigate={handleTabChange}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -535,6 +684,9 @@ export const OceanXApp: React.FC = () => {
             experimentId={effectiveExperimentId}
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -544,6 +696,9 @@ export const OceanXApp: React.FC = () => {
             experimentId={effectiveExperimentId}
             recentExperiments={recentExperiments}
             onSelectExperiment={handleSetExperimentId}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 
@@ -553,6 +708,9 @@ export const OceanXApp: React.FC = () => {
             onRequestAuth={() => setAuthModalOpen(true)}
             investigationId={activeInvestigationId}
             onSelectInvestigation={handleSelectInvestigation}
+            capabilities={representationCapabilities}
+            capabilitiesLoading={capabilitiesLoading}
+            capabilitiesError={capabilitiesError}
           />
         )}
 

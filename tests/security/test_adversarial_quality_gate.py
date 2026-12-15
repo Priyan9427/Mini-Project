@@ -260,7 +260,8 @@ class TestAdversarialTenantIsolation:
 
         assert len(results) == 16
         for r in results:
-            p = Path(r.file_path)
+            assert not Path(r.file_path).is_absolute()
+            p = art_dir / r.file_path
             assert p.exists()
             assert f"Worker {r.associated_id.split('_')[1]} data string" in p.read_text()
 

@@ -19,8 +19,13 @@ import {
   type ExperimentResults,
   type ExperimentSummary,
   type ComparisonDetail,
+  type RepresentationCapabilities,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
+import { StabilityCategorySummary, countsFromComparisons } from '../components/StabilityCategorySummary';
+import { RsiSourceLabel } from '../components/RsiSourceLabel';
+import { METHOD_B_CLAUSES, METHOD_PURPOSE, SAMPLING_DEFAULTS } from '../utils/scientificGovernance';
 import { getRSIBand, getRSIColor, RSI_QUALITATIVE_BANDS } from '../utils/rsiPresentation';
 import { useQueryScope } from '../api/queryScope';
 
@@ -28,12 +33,18 @@ interface StabilityAnalysisViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
   experimentId,
   recentExperiments,
   onSelectExperiment,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [expandedCompId, setExpandedCompId] = useState<string | null>(null);
   const [dimensionFilter, setDimensionFilter] = useState<'ALL' | 'temporal_resolution' | 'spatial_resolution' | 'sampling_density'>('ALL');
@@ -47,33 +58,51 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <Scale className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select a completed experiment to inspect its finding stability.</p>
-        {recentExperiments.length > 0 && (
-          <div className="pt-4 flex flex-wrap justify-center gap-2">
-            {recentExperiments.map((exp) => (
-              <button
-                key={exp.experiment_id}
-                type="button"
-                onClick={() => onSelectExperiment(exp.experiment_id)}
-                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 transition"
-              >
-                {exp.name}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="stability"
+          variant="compact"
+        />
+        <div className="py-4 text-center space-y-4">
+          <Scale className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select a completed experiment to inspect its finding stability.</p>
+          {recentExperiments.length > 0 && (
+            <div className="pt-4 flex flex-wrap justify-center gap-2">
+              {recentExperiments.map((exp) => (
+                <button
+                  key={exp.experiment_id}
+                  type="button"
+                  onClick={() => onSelectExperiment(exp.experiment_id)}
+                  className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 transition"
+                >
+                  {exp.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
-        <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
-        <p className="text-sm font-mono text-slate-400">Executing TOST equivalence evaluations &amp; attribution...</p>
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="stability"
+          variant="compact"
+        />
+        <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
+          <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
+          <p className="text-sm font-mono text-slate-400">Executing TOST equivalence evaluations &amp; attribution...</p>
+        </div>
       </div>
     );
   }
@@ -285,9 +314,9 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
           <p className="text-xs text-slate-400 font-mono mt-0.5">
             Baseline β:{' '}
             {baseline?.regional_trend != null
-              ? `${baseline.regional_trend > 0 ? '+' : ''}${baseline.regional_trend.toFixed(4)}`
+              ? `${baseline.regional_trend > 0 ? '+' : ''}${baseline.regional_trend.toFixed(4)} °C/yr`
               : 'Not available'}{' '}
-            °C/yr &bull; Configured Margin PROT: &plusmn;{protFormatted} °C/yr
+            &bull; Configured Margin PROT: &plusmn;{protFormatted} °C/yr
           </p>
         </div>
 
@@ -310,8 +339,16 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
         )}
       </div>
 
-      {/* Classification Legend Distinguishing All 4 States */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="stability"
+        variant="compact"
+      />
+
+      {/* Classification Legend Distinguishing All Six States */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 text-xs">
         <div className="p-3 rounded-lg border border-emerald-800/40 bg-emerald-950/15">
           <div className="font-mono font-bold text-emerald-400">STABLE</div>
           <p className="text-[11px] text-slate-400 mt-1">
@@ -336,7 +373,24 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             Alternative trend reverses sign relative to baseline above geophysical noise tolerance.
           </p>
         </div>
+        <div className="p-3 rounded-lg border border-amber-700/50 bg-amber-950/20">
+          <div className="font-mono font-bold text-amber-300">UNSUPPORTED</div>
+          <p className="text-[11px] text-slate-400 mt-1">
+            The selected inference method or dimension is not supported for this comparison. This is not a stability or instability finding.
+          </p>
+        </div>
+        <div className="p-3 rounded-lg border border-slate-600/60 bg-slate-800/40">
+          <div className="font-mono font-bold text-slate-300">MISSING_OR_INELIGIBLE</div>
+          <p className="text-[11px] text-slate-400 mt-1">
+            The run failed, was missing, or was ineligible. It is excluded from stability and instability evidence and is never counted as stable.
+          </p>
+        </div>
       </div>
+
+      <StabilityCategorySummary
+        counts={countsFromComparisons(comparisons)}
+        title="This experiment — six-category comparison accounting"
+      />
 
       {/* Directional Consistency Banner */}
       {hasDirectionalReversal ? (
@@ -383,6 +437,12 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                   {rsi.rsi_final.toFixed(3)}
                 </div>
                 <div className="text-[11px] font-mono text-slate-400">Scale: [0.000, 1.000]</div>
+                <RsiSourceLabel
+                  value={rsi.rsi_final}
+                  source="experiment_comparisons"
+                  showValue={false}
+                  className="justify-end mt-1"
+                />
                 {rsi.rsi_dimension_equal != null && (
                   <div className="text-[10px] font-mono text-cyan-300">
                     Dimension-Equal RSI: {rsi.rsi_dimension_equal.toFixed(3)}
@@ -469,7 +529,8 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
               <span className="text-[10px] uppercase font-mono text-slate-400">Evaluated Coverage</span>
               <div className="text-base font-bold font-mono text-emerald-400">{(rsi.coverage_ratio * 100).toFixed(0)}%</div>
               <p className="text-[10px] text-slate-500 font-mono">
-                {rsi.valid_representations_count} of {comparisons.length || 4} alternatives
+                {rsi.valid_representations_count} of{' '}
+                {comparisons.length > 0 ? comparisons.length : 'Not reported'} alternatives
               </p>
             </div>
 
@@ -605,6 +666,19 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                   c.delta_trend != null && totalDeltaSum > 0
                     ? `${((Math.abs(c.delta_trend) / totalDeltaSum) * 100).toFixed(1)}%`
                     : '—';
+                const methodB = c.method_b_evaluation ?? null;
+                const methodBFailed = Array.isArray(methodB?.clauses_failed)
+                  ? (methodB?.clauses_failed as string[])
+                  : [];
+                const methodBReasons = Array.isArray(methodB?.rejection_reasons)
+                  ? (methodB?.rejection_reasons as string[])
+                  : [];
+                const methodBPermitted =
+                  typeof methodB?.is_permitted === 'boolean' ? methodB.is_permitted : null;
+                const methodBSelected =
+                  typeof methodB?.selected_uncertainty_method === 'string'
+                    ? methodB.selected_uncertainty_method
+                    : null;
                 const explanationCopy =
                   c.stability_status === 'STABLE'
                     ? 'The alternative representation produces a result satisfying the existing equivalence criteria relative to the baseline.'
@@ -715,6 +789,64 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                               {tost?.inference_limitations && (
                                 <p className="text-[10px] text-amber-300/90 italic">{tost.inference_limitations}</p>
                               )}
+                            </div>
+                          </div>
+
+                          <div
+                            data-testid={`method-b-disclosure-${c.comparison_id}`}
+                            className="mt-3 rounded-lg border border-slate-800 bg-slate-900/50 p-3 text-[11px] text-slate-300 space-y-1"
+                          >
+                            <div className="font-mono text-[10px] uppercase font-bold text-indigo-300">
+                              Method A / Method B applicability
+                            </div>
+                            <div>
+                              Selected uncertainty method:{' '}
+                              <span className="font-mono text-slate-100">
+                                {methodBSelected ?? seMethod ?? 'Not reported'}
+                              </span>
+                              {methodBPermitted != null && (
+                                <>
+                                  {' '}• Method B contract:{' '}
+                                  <span className={methodBPermitted ? 'text-emerald-300' : 'text-amber-300'}>
+                                    {methodBPermitted ? 'permitted' : 'not permitted'}
+                                  </span>
+                                </>
+                              )}
+                            </div>
+                            {methodBFailed.length > 0 && (
+                              <div className="text-amber-200/90">
+                                Failed clauses: {methodBFailed.join(', ')}
+                              </div>
+                            )}
+                            {methodBReasons.length > 0 && (
+                              <ul className="list-disc pl-4 space-y-0.5 text-[10px] text-slate-400">
+                                {methodBReasons.map((reason) => (
+                                  <li key={reason}>{reason}</li>
+                                ))}
+                              </ul>
+                            )}
+                            {methodB == null && (
+                              <div className="text-[10px] text-slate-500">
+                                No Method B evaluation was persisted for this comparison. Production
+                                default remains Method A unless all seven contract clauses are met.
+                              </div>
+                            )}
+                            <div className="text-[10px] text-slate-400 space-y-1">
+                              <p>
+                                <span className="font-mono text-slate-300">Method A purpose:</span>{' '}
+                                {METHOD_PURPOSE.methodA}
+                              </p>
+                              <p>
+                                <span className="font-mono text-slate-300">Method B purpose:</span>{' '}
+                                {METHOD_PURPOSE.methodB}
+                              </p>
+                              <p className="text-amber-200/90">{METHOD_PURPOSE.nonSuperiority}</p>
+                            </div>
+                            <div className="text-[10px] text-slate-500">
+                              Seven clauses: {METHOD_B_CLAUSES.map((clause) => clause.label).join('; ')}.
+                              Sampling uses {SAMPLING_DEFAULTS.rng} with replace=
+                              {String(SAMPLING_DEFAULTS.replacement)}; overlapping alternatives are
+                              not independent.
                             </div>
                           </div>
                         </td>

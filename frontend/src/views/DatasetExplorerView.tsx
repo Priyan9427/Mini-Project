@@ -4,7 +4,6 @@ import {
   Database,
   Calendar,
   Table,
-  RefreshCw,
   Compass,
   AlertTriangle,
   CheckCircle2,
@@ -22,6 +21,8 @@ import {
   type SpatialGridSample,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
+import { useQueryScope } from '../api/queryScope';
 
 const DOMAIN_PRESETS = [
   { label: 'Default Bay of Bengal (5°–15°N, 80°–90°E)', latMin: 5.0, latMax: 15.0, lonMin: 80.0, lonMax: 90.0 },
@@ -38,6 +39,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
   isAuthenticated = false,
   onRequestAuth,
 }) => {
+  const queryScope = useQueryScope();
   const [viewMode, setViewMode] = useState<'sst' | 'mask'>('sst');
   const [showArchiveAudit, setShowArchiveAudit] = useState<boolean>(false);
 
@@ -138,7 +140,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     error: infoError,
     refetch: refetchInfo,
   } = useQuery<DatasetInfo>({
-    queryKey: ['datasetInfo', domainParams],
+    queryKey: ['datasetInfo', queryScope, domainParams],
     queryFn: () => api.getDatasetInfo(domainParams),
     enabled: isAuthenticated,
   });
@@ -149,7 +151,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     error: covError,
     refetch: refetchCoverage,
   } = useQuery<DatasetCoverage>({
-    queryKey: ['datasetCoverage', appliedQuery],
+    queryKey: ['datasetCoverage', queryScope, appliedQuery],
     queryFn: () => api.getDatasetCoverage(appliedQuery),
     enabled: isAuthenticated,
   });
@@ -160,66 +162,44 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
     error: gridError,
     refetch: refetchGrid,
   } = useQuery<SpatialGridSample>({
-    queryKey: ['spatialGridSample', domainParams],
+    queryKey: ['spatialGridSample', queryScope, domainParams],
     queryFn: () => api.getSpatialGridSample(domainParams),
     enabled: isAuthenticated,
   });
 
   if (!isAuthenticated) {
     return (
-      <div className="rounded-xl border border-amber-700/60 bg-amber-950/25 p-4 text-xs text-amber-200 flex items-center justify-between gap-3">
-        <span>
-          Session authentication is required to view dataset metadata, coverage, and spatial grids.
-        </span>
-        {onRequestAuth && (
-          <button
-            type="button"
-            onClick={onRequestAuth}
-            className="px-3 py-1 rounded bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-100 font-mono shrink-0"
-          >
-            Authenticate API
-          </button>
-        )}
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <DataStatePanel
+          state="AUTH_REQUIRED"
+          title="Dataset metadata, coverage, and spatial grids require an authenticated session."
+          description="No dataset title, coverage percentage, grid coordinates, or archive claim is shown while signed out."
+          onRequestAuth={onRequestAuth}
+          testId="dataset-explorer-auth"
+        />
       </div>
     );
   }
 
-  if (infoLoading || covLoading || gridLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
-        <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
-        <p className="text-sm font-mono text-slate-400">Loading dataset metadata, coverage &amp; spatial grids...</p>
-      </div>
-    );
-  }
-
-  if (infoError || covError || gridError || !info) {
-    const errObj = infoError || covError || gridError;
-    return (
-      <div className="max-w-5xl mx-auto py-8 px-4">
-        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-3">
-          <h3 className="font-semibold text-sm">Failed to retrieve dataset specifications or coverage</h3>
-          <p className="text-xs font-mono">{extractFastApiErrorMessage(errObj)}</p>
-          <button
-            type="button"
-            onClick={() => {
-              void refetchInfo();
-              void refetchCoverage();
-              void refetchGrid();
-            }}
-            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retry Dataset Loading</span>
-          </button>
-        </div>
-      </div>
-    );
-  }
+  const infoFailure = infoError ? classifyRequestFailure(infoError) : null;
+  const coverageFailure = covError ? classifyRequestFailure(covError) : null;
+  const gridFailure = gridError ? classifyRequestFailure(gridError) : null;
 
   const sstAvailable = Boolean(gridSample?.sst_available && gridSample?.sample_sst != null);
   const effectiveViewMode = viewMode === 'sst' && sstAvailable ? 'sst' : 'mask';
   const heatmapZ = effectiveViewMode === 'sst' ? gridSample?.sample_sst : gridSample?.ocean_mask;
+  const gridHasData = Boolean(
+    gridSample &&
+      Array.isArray(gridSample.lats) &&
+      gridSample.lats.length > 0 &&
+      Array.isArray(gridSample.lons) &&
+      gridSample.lons.length > 0 &&
+      Array.isArray(heatmapZ) &&
+      heatmapZ.length > 0
+  );
+  const timeseriesHasData = Boolean(
+    coverage && coverage.coverage_timeseries.length > 0
+  );
   const colorscale =
     effectiveViewMode === 'sst'
       ? [
@@ -326,22 +306,43 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             <Database className="w-4 h-4" />
             <span>SATELLITE DATASET ARCHIVE</span>
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">{info.dataset_name}</h1>
-          <p className="text-xs text-slate-400 font-mono mt-0.5">
-            Provider: {info.provider} &bull; Product: {info.product_type} &bull; Version: {info.version} &bull;{' '}
-            {info.study_domain}
-          </p>
+          <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+            {info ? info.dataset_name : infoLoading ? 'Loading dataset metadata…' : 'Satellite Dataset Archive Explorer'}
+          </h1>
+          {info ? (
+            <p className="text-xs text-slate-400 font-mono mt-0.5">
+              Provider: {info.provider} &bull; Product: {info.product_type} &bull; Version: {info.version} &bull;{' '}
+              {info.study_domain}
+            </p>
+          ) : (
+            <p className="text-xs text-slate-400 font-mono mt-0.5">
+              Dataset identity is withheld until the authenticated metadata request succeeds.
+            </p>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300">
-            Resolution: {info.spatial_resolution}° (~27.8 km)
-          </span>
-          <span className="px-2.5 py-1 rounded bg-blue-950 border border-blue-800 text-xs font-mono text-blue-300">
-            Mask: {info.mask_source}
-          </span>
-        </div>
+        {info && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700 text-xs font-mono text-slate-300">
+              Resolution: {info.spatial_resolution}° (~27.8 km)
+            </span>
+            <span className="px-2.5 py-1 rounded bg-blue-950 border border-blue-800 text-xs font-mono text-blue-300">
+              Mask: {info.mask_source}
+            </span>
+          </div>
+        )}
       </div>
+
+      {infoFailure && (
+        <DataStatePanel
+          compact
+          state={infoFailure}
+          title="Dataset metadata could not be loaded."
+          detail={extractFastApiErrorMessage(infoError)}
+          onRetry={() => void refetchInfo()}
+          testId="dataset-info-error"
+        />
+      )}
 
       {/* Study Period & Spatial Domain Query Bar */}
       <form
@@ -464,6 +465,32 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
       </form>
 
       {/* 6 Metric Cards */}
+      {infoLoading || covLoading ? (
+        <DataStatePanel
+          state="LOADING"
+          title="Loading dataset metadata and coverage telemetry…"
+          description="Metric cards remain blank until both responses succeed; no zero values are substituted."
+          testId="dataset-metrics-loading"
+        />
+      ) : infoError || covError ? (
+        <DataStatePanel
+          state={classifyRequestFailure(infoError || covError)}
+          title="Dataset metrics could not be loaded."
+          detail={extractFastApiErrorMessage(infoError || covError)}
+          onRetry={() => {
+            void refetchInfo();
+            void refetchCoverage();
+          }}
+          testId="dataset-metrics-error"
+        />
+      ) : !info || !coverage ? (
+        <DataStatePanel
+          state="EMPTY"
+          title="No dataset metadata or coverage summary was returned."
+          description="The request succeeded without metric payloads; values are not inferred."
+          testId="dataset-metrics-empty"
+        />
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-4 space-y-1">
           <div className="flex items-center justify-between">
@@ -545,12 +572,13 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             {coverage ? `${coverage.duplicate_file_count} Dups / ${coverage.invalid_file_count} Invalid` : 'Not available'}
           </p>
           <p className="text-xs text-slate-500 font-mono">
-            {coverage?.cache_manifest_present
+            {coverage.cache_manifest_present
               ? `${coverage.manifest_checksum_count} files indexed with SHA-256`
               : 'Cache manifest checksums unavailable'}
           </p>
         </div>
       </div>
+      )}
 
       {/* Archive Status Callout */}
       {coverage && !coverage.is_complete_archive && (
@@ -624,30 +652,59 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
       )}
 
       {/* Checksum Verification Panel */}
-      {(gridSample?.sample_sha256 || sampleChecksumEntries.length > 0) && (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-xs font-mono space-y-2">
-          <div className="flex items-center space-x-2 text-emerald-400 font-semibold">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Cached Observation SHA-256 Checksums</span>
-          </div>
-          {gridSample?.sample_file && gridSample.sample_sha256 && (
-            <div className="text-[11px] text-slate-300">
-              Preview file <span className="text-blue-300">{gridSample.sample_file}</span>: SHA-256{' '}
-              <span className="text-emerald-300 break-all">{gridSample.sample_sha256}</span>
-            </div>
-          )}
-          {sampleChecksumEntries.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
-              {sampleChecksumEntries.map(([fname, sha]) => (
-                <div key={fname} className="p-2 rounded bg-slate-950 border border-slate-800 text-[11px] truncate">
-                  <span className="text-slate-300">{fname}:</span>{' '}
-                  <span className="text-emerald-400">{sha}</span>
-                </div>
-              ))}
-            </div>
-          )}
+      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-xs font-mono space-y-2">
+        <div className="flex items-center space-x-2 text-emerald-400 font-semibold">
+          <ShieldCheck className="w-4 h-4" />
+          <span>Cached Observation SHA-256 Checksums</span>
         </div>
-      )}
+        {gridLoading || covLoading ? (
+          <DataStatePanel
+            compact
+            state="LOADING"
+            title="Loading checksum and integrity records…"
+            testId="dataset-checksums-loading"
+          />
+        ) : gridFailure || coverageFailure ? (
+          <DataStatePanel
+            compact
+            state={gridFailure || coverageFailure || 'ERROR'}
+            title="Checksum and integrity records could not be loaded."
+            detail={extractFastApiErrorMessage(gridError || covError)}
+            onRetry={() => {
+              void refetchGrid();
+              void refetchCoverage();
+            }}
+            testId="dataset-checksums-error"
+          />
+        ) : !(gridSample?.sample_sha256 || sampleChecksumEntries.length > 0) ? (
+          <DataStatePanel
+            compact
+            state="EMPTY"
+            title="No cached checksum entries were returned."
+            description="No SHA-256 digest is displayed because none was present in the successful response."
+            testId="dataset-checksums-empty"
+          />
+        ) : (
+          <>
+            {gridSample?.sample_file && gridSample.sample_sha256 && (
+              <div className="text-[11px] text-slate-300">
+                Preview file <span className="text-blue-300">{gridSample.sample_file}</span>: SHA-256{' '}
+                <span className="text-emerald-300 break-all">{gridSample.sample_sha256}</span>
+              </div>
+            )}
+            {sampleChecksumEntries.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+                {sampleChecksumEntries.map(([fname, sha]) => (
+                  <div key={fname} className="p-2 rounded bg-slate-950 border border-slate-800 text-[11px] truncate">
+                    <span className="text-slate-300">{fname}:</span>{' '}
+                    <span className="text-emerald-400">{sha}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       {/* Spatial Grid & Coverage Timeseries */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -655,7 +712,9 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Compass className="w-4 h-4 text-blue-400" />
-              <span className="text-xs font-semibold text-slate-200">Spatial Domain Grid ({info.spatial_resolution}°)</span>
+              <span className="text-xs font-semibold text-slate-200">
+                Spatial Domain Grid{info ? ` (${info.spatial_resolution}°)` : ''}
+              </span>
             </div>
             <div className="flex items-center space-x-1 bg-slate-950 p-0.5 rounded border border-slate-800 text-[11px] font-mono">
               <button
@@ -680,18 +739,42 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             </div>
           </div>
 
-          {!sstAvailable && (
+          {gridHasData && gridSample && !sstAvailable && (
             <div
               data-testid="sst-unavailable-notice"
               className="p-3 rounded-lg border border-amber-800/60 bg-amber-950/20 text-amber-200 text-[11px] font-mono"
             >
               <strong>SST Field Unavailable:</strong>{' '}
-              {gridSample?.sst_unavailable_reason ||
+              {gridSample.sst_unavailable_reason ||
                 'No cached satellite NetCDF observations are available for this domain. Displaying verified NOAA land-sea mask instead without fabricating SST values.'}
             </div>
           )}
 
-          <PlotlyChart data={mapData} layout={mapLayout} style={{ height: '340px' }} />
+          {gridLoading ? (
+            <DataStatePanel
+              state="LOADING"
+              title="Loading the spatial grid sample…"
+              description="No axes or placeholder Bay of Bengal frame is rendered before coordinates arrive."
+              testId="dataset-grid-loading"
+            />
+          ) : gridFailure ? (
+            <DataStatePanel
+              state={gridFailure}
+              title="The spatial grid sample could not be loaded."
+              detail={extractFastApiErrorMessage(gridError)}
+              onRetry={() => void refetchGrid()}
+              testId="dataset-grid-error"
+            />
+          ) : !gridHasData ? (
+            <DataStatePanel
+              state="EMPTY"
+              title="No spatial grid coordinates or cells were returned for this domain."
+              description="This is a valid empty response. No coordinates, cells, or default axes are fabricated."
+              testId="dataset-grid-empty"
+            />
+          ) : (
+            <PlotlyChart data={mapData} layout={mapLayout} style={{ height: '340px' }} />
+          )}
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-3">
@@ -699,9 +782,34 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             <Calendar className="w-4 h-4 text-emerald-400" />
             <span className="text-xs font-semibold text-slate-200">Temporal Ocean Support Continuity</span>
           </div>
-          <PlotlyChart data={timeseriesData} layout={timeseriesLayout} style={{ height: '340px' }} />
+          {covLoading ? (
+            <DataStatePanel
+              state="LOADING"
+              title="Loading the coverage timeseries…"
+              testId="dataset-timeseries-loading"
+            />
+          ) : coverageFailure ? (
+            <DataStatePanel
+              state={coverageFailure}
+              title="The coverage timeseries could not be loaded."
+              detail={extractFastApiErrorMessage(covError)}
+              onRetry={() => void refetchCoverage()}
+              testId="dataset-timeseries-error"
+            />
+          ) : !timeseriesHasData ? (
+            <DataStatePanel
+              state="EMPTY"
+              title="No coverage timeseries points were returned."
+              description="The request succeeded with an empty series; no synthetic dates or percentages are plotted."
+              testId="dataset-timeseries-empty"
+            />
+          ) : (
+            <PlotlyChart data={timeseriesData} layout={timeseriesLayout} style={{ height: '340px' }} />
+          )}
           <p className="text-[11px] text-slate-500 font-mono">
-            * Spatial validity f_valid(t) = A_valid(t) / A_eff across {coverage?.unique_available_valid_dates ?? 0} available dates.
+            {coverage
+              ? `* Spatial validity f_valid(t) = A_valid(t) / A_eff across ${coverage.unique_available_valid_dates} available dates.`
+              : '* Spatial validity is computed from the coverage response; not available until it loads successfully.'}
           </p>
         </div>
       </div>
@@ -712,22 +820,30 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
           <div className="flex items-center justify-between">
             <span className="font-mono font-bold text-cyan-400">DATASET PROVENANCE &amp; MANIFEST</span>
             <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 font-mono text-[10px] text-slate-300">
-              {info.dataset_id || 'noaa_oisst_v21_bob'}
+              {info?.dataset_id || 'Not reported'}
             </span>
           </div>
           <div className="font-mono text-[11px] text-slate-300 space-y-1">
-            <div>Area Weighting: <span className="text-slate-100">{info.area_weighting_method}</span></div>
+            <div>Area Weighting: <span className="text-slate-100">{info?.area_weighting_method ?? 'Not loaded'}</span></div>
             <div>
               Cache Manifest:{' '}
               <span className={coverage?.cache_manifest_present ? 'text-emerald-300' : 'text-amber-300'}>
-                {coverage?.cache_manifest_present
-                  ? `Present (${coverage.manifest_checksum_count} indexed SHA-256 digests)`
-                  : 'Manifest file unavailable'}
+                {!coverage
+                  ? 'Not loaded'
+                  : coverage.cache_manifest_present
+                    ? `Present (${coverage.manifest_checksum_count} indexed SHA-256 digests)`
+                    : 'Manifest file unavailable'}
               </span>
             </div>
             <div>
-              Ocean / Land Mask Split: <span className="text-slate-100">{info.admitted_ocean_cells} ocean cells</span> &bull;{' '}
-              <span className="text-slate-400">{info.excluded_land_cells} excluded land/coastal cells</span>
+              Ocean / Land Mask Split:{' '}
+              <span className="text-slate-100">
+                {info ? `${info.admitted_ocean_cells} ocean cells` : 'Not loaded'}
+              </span>{' '}
+              &bull;{' '}
+              <span className="text-slate-400">
+                {info ? `${info.excluded_land_cells} excluded land/coastal cells` : 'Not loaded'}
+              </span>
             </div>
           </div>
         </div>
@@ -738,12 +854,16 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             <div>
               QC Flags (Missing / Invalid / Duplicate):{' '}
               <span className="text-slate-100">
-                {coverage?.missing_date_count ?? 0} missing &bull; {coverage?.invalid_file_count ?? 0} invalid &bull; {coverage?.duplicate_file_count ?? 0} duplicate
+                {coverage
+                  ? `${coverage.missing_date_count} missing • ${coverage.invalid_file_count} invalid • ${coverage.duplicate_file_count} duplicate`
+                  : 'Not loaded'}
               </span>
             </div>
             <div>
               Point-Observation Fields (Depth, Buoy/Float Timestamp Distribution, In-Situ QC):{' '}
-              <span className="text-amber-300">{info.observation_level_note || 'Unavailable for gridded L4 satellite analysis'}</span>
+              <span className="text-amber-300">
+                {info ? info.observation_level_note || 'Unavailable for gridded L4 satellite analysis' : 'Not loaded'}
+              </span>
             </div>
             <p className="font-sans text-[11px] text-slate-400 pt-0.5">
               Missing or masked observations reflect input data gaps (preserved as NaN without imputation), distinct from representation sensitivity between valid estimators.
@@ -759,8 +879,49 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             <Table className="w-4 h-4 text-blue-400" />
             <h2 className="text-sm font-semibold text-slate-200">Available NetCDF Variables &amp; Units</h2>
           </div>
-          <span className="text-xs font-mono text-slate-400">{info.variables.length} registered variables</span>
+          <span className="text-xs font-mono text-slate-400">
+            {info ? `${info.variables.length} registered variables` : 'Not loaded'}
+          </span>
         </div>
+        {infoLoading ? (
+          <div className="p-4">
+            <DataStatePanel
+              compact
+              state="LOADING"
+              title="Loading registered NetCDF variables…"
+              testId="dataset-variables-loading"
+            />
+          </div>
+        ) : infoFailure ? (
+          <div className="p-4">
+            <DataStatePanel
+              compact
+              state={infoFailure}
+              title="Registered NetCDF variables could not be loaded."
+              detail={extractFastApiErrorMessage(infoError)}
+              onRetry={() => void refetchInfo()}
+              testId="dataset-variables-error"
+            />
+          </div>
+        ) : !info ? (
+          <div className="p-4">
+            <DataStatePanel
+              compact
+              state="EMPTY"
+              title="No dataset metadata was returned."
+              testId="dataset-variables-empty"
+            />
+          </div>
+        ) : info.variables.length === 0 ? (
+          <div className="p-4">
+            <DataStatePanel
+              compact
+              state="EMPTY"
+              title="No NetCDF variables are registered for this dataset."
+              testId="dataset-variables-empty"
+            />
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] border-b border-slate-800">
@@ -783,6 +944,7 @@ export const DatasetExplorerView: React.FC<DatasetExplorerViewProps> = ({
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );

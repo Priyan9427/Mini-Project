@@ -649,6 +649,93 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     );
   });
 
+  it('OceanXApp keeps step authoritative across direct URLs, same-tab Next, popstate, workflow tabs, and workspace tabs', async () => {
+    clearAuthCredentials();
+    window.sessionStorage.clear();
+    await import('../views/RepresentationsView');
+    await import('../views/AttributionView');
+    await import('../views/ReportsView');
+    const { OceanXApp } = await import('../App');
+    window.history.replaceState({}, '', '/?tab=representations&step=5&exp=exp-step-1');
+
+    vi.spyOn(api, 'getHealth').mockResolvedValue({
+      status: 'healthy',
+      timestamp_utc: '2026-01-01T00:00:00Z',
+      version: '0.5.0',
+      scientific_engine: 'OceanX',
+    });
+    vi.spyOn(api, 'getRepresentations').mockResolvedValue({ representations: [] });
+    vi.spyOn(api, 'getExperimentResults').mockResolvedValue({
+      experiment_id: 'exp-step-1',
+      manifest_hash: 'h'.repeat(64),
+      summary: {
+        experiment_id: 'exp-step-1',
+        name: 'Step Navigation Test',
+        status: 'COMPLETED',
+        is_full_success: true,
+        is_partial_scientific_failure: false,
+        created_at_utc: '2026-01-01T00:00:00Z',
+        manifest_hash: 'h'.repeat(64),
+        global_seed: 42,
+      },
+      representations: {},
+      comparisons: {},
+      rsi: null,
+      multidimensional_attribution: null,
+    });
+    vi.spyOn(api, 'getExperimentReportPreview').mockResolvedValue({
+      experiment_id: 'exp-step-1',
+      experiment_name: 'Step Navigation Test',
+      execution_mode: 'empirical',
+      generated_at_utc: '2026-01-01T00:00:00Z',
+      markdown: '# Step Navigation Test',
+      json_report: {},
+    } as never);
+
+    renderWithQuery(<OceanXApp />);
+
+    await waitFor(() =>
+      expect(screen.getByTestId('demonstration-stepper')).toHaveTextContent('STEP 5 OF 13')
+    );
+    expect(window.location.search).toBe('?tab=representations&step=5&exp=exp-step-1');
+    expect(await screen.findByTestId('shared-step-banner')).toHaveAttribute('data-active-step', '5');
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTitle('Next Step'));
+    await waitFor(() =>
+      expect(screen.getByTestId('demonstration-stepper')).toHaveTextContent('STEP 6 OF 13')
+    );
+    expect(window.location.search).toContain('tab=representations');
+    expect(window.location.search).toContain('step=6');
+
+    await act(async () => {
+      window.history.replaceState(
+        {},
+        '',
+        '/?tab=representations&step=5&exp=exp-step-1'
+      );
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId('demonstration-stepper')).toHaveTextContent('STEP 5 OF 13')
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Attribution' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('demonstration-stepper')).toHaveTextContent('STEP 8 OF 13')
+    );
+    expect(window.location.search).toContain('tab=attribution');
+    expect(window.location.search).toContain('step=8');
+
+    await user.click(screen.getByRole('button', { name: 'Reports' }));
+    await waitFor(() =>
+      expect(screen.getByTestId('workspace-context-bar')).toHaveTextContent('Reports')
+    );
+    expect(screen.queryByTestId('demonstration-stepper')).toBeNull();
+    expect(window.location.search).toContain('tab=reports');
+    expect(window.location.search).not.toContain('step=');
+  });
+
   it('ExecutionMonitorView treats PARTIAL_FAILURE as terminal and surfaces INTERRUPTED_RECOVERY diagnostics', async () => {
     vi.spyOn(api, 'getExperimentStatus').mockResolvedValue({
       experiment_id: 'exp-pf-1',
@@ -1686,6 +1773,7 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
         onSelectExperiment={() => {}}
         representations={[]}
         onNavigate={() => {}}
+        isAuthenticated={true}
         workspaceSummary={{
           dataset: {
             dataset_id: 'noaa_oisst_v21_bob',
@@ -2084,9 +2172,8 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     const { DemonstrationStepper } = await import('../components/DemonstrationStepper');
     render(
       <DemonstrationStepper
-        currentStage={4}
-        onSelectStage={() => {}}
-        onNavigateTab={() => {}}
+        currentStep={4}
+        onNavigateStep={() => {}}
         activeExperimentId="exp-other-synthetic"
         activeExperiment={{
           experiment_id: 'exp-other-synthetic',
@@ -2250,7 +2337,8 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     const listDatasetsSpy = vi.spyOn(api, 'listSourceDatasets');
 
     renderWithQuery(<MultisourceView isAuthenticated={false} />);
-    await waitFor(() => expect(screen.getByText(/Source catalogue and NOAA spatial overlay require tenant authentication/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('multisource-auth')).toHaveTextContent(/Multisource inspection requires a tenant-authenticated session/i));
+    expect(screen.getByTestId('multisource-auth')).toHaveTextContent(/no public catalogue endpoint/i);
     expect(screen.queryByText('NOAA Daily OISST v2.1')).toBeNull();
     expect(getSourceCatalogSpy).not.toHaveBeenCalled();
     expect(getSpatialGridSampleSpy).not.toHaveBeenCalled();

@@ -149,6 +149,7 @@ The authoritative definitions are
 │   ├── SCIENTIFIC_VALIDATION.md
 │   ├── RSI_SPECIFICATION.md
 │   ├── BENCHMARK_RESULTS.json
+│   ├── education/                 # Study guides, glossary, handbook and original research documents
 │   └── evidence/                  # Committed scientific evidence and reproducibility results
 ├── frontend/                      # React SPA, Vitest tests, Playwright E2E
 ├── oceanx/                        # FastAPI app, scientific engine, benchmarks, reporting
@@ -164,7 +165,17 @@ The authoritative definitions are
 └── LICENSE
 ```
 
+The educational and mentor material is indexed at
+[docs/education/README.md](docs/education/README.md); the formal scientific
+documents listed above remain authoritative wherever they differ.
+
 ## 8. Install and run
+
+> **Running the prepared demonstration?** Follow
+> [`docs/DEMONSTRATION_GUIDE.md`](docs/DEMONSTRATION_GUIDE.md). It covers the
+> disposable demo database, the `key-tenant-alpha` session, the 15-step click
+> script with verified values, and teardown. The general instructions below are
+> for a fresh development environment.
 
 ### Prerequisites
 

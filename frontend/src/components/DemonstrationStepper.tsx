@@ -6,31 +6,34 @@ import {
   Maximize2,
   Minimize2,
 } from 'lucide-react';
-import type { ActiveTab } from './Navigation';
 import type { ExperimentSummary } from '../api/client';
 import { DEMONSTRATION_STAGES } from './demonstrationStages';
+import { isWorkflowStep, type WorkflowStep } from './navigationState';
 
 interface DemonstrationStepperProps {
-  currentStage: number;
-  onSelectStage: (stage: number) => void;
-  onNavigateTab: (tab: ActiveTab) => void;
+  currentStep: WorkflowStep | null;
+  onNavigateStep: (step: WorkflowStep) => void;
   activeExperimentId: string | null;
   activeExperiment?: ExperimentSummary | null;
   onLaunchDemoStudy?: () => void;
 }
 
 export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
-  currentStage,
-  onSelectStage,
-  onNavigateTab,
+  currentStep,
+  onNavigateStep,
   activeExperimentId,
   activeExperiment,
   onLaunchDemoStudy,
 }) => {
   const [collapsed, setCollapsed] = useState(false);
 
-  const stageIndex = Math.max(0, Math.min(currentStage - 1, DEMONSTRATION_STAGES.length - 1));
-  const activeStage = DEMONSTRATION_STAGES[stageIndex];
+  if (currentStep === null) {
+    return null;
+  }
+
+  const stageIndex = DEMONSTRATION_STAGES.findIndex((stage) => stage.step === currentStep);
+  const resolvedIndex = stageIndex >= 0 ? stageIndex : 0;
+  const activeStage = DEMONSTRATION_STAGES[resolvedIndex];
   const isRefPilotActive = activeExperimentId === 'exp_noaa_oisst_20210101_20251231';
   const activeModeLabel =
     activeExperiment?.execution_mode === 'synthetic'
@@ -40,26 +43,24 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
         : 'NO ACTIVE RUN';
 
   const handlePrev = () => {
-    if (stageIndex > 0) {
-      const nextStage = DEMONSTRATION_STAGES[stageIndex - 1];
-      onSelectStage(nextStage.step);
-      onNavigateTab(nextStage.tab);
+    if (resolvedIndex > 0) {
+      const previous = DEMONSTRATION_STAGES[resolvedIndex - 1];
+      if (isWorkflowStep(previous.step)) onNavigateStep(previous.step);
     }
   };
 
   const handleNext = () => {
-    if (stageIndex < DEMONSTRATION_STAGES.length - 1) {
-      const nextStage = DEMONSTRATION_STAGES[stageIndex + 1];
-      onSelectStage(nextStage.step);
-      onNavigateTab(nextStage.tab);
+    if (resolvedIndex < DEMONSTRATION_STAGES.length - 1) {
+      const next = DEMONSTRATION_STAGES[resolvedIndex + 1];
+      if (isWorkflowStep(next.step)) onNavigateStep(next.step);
     }
   };
 
   const handleJump = (step: number) => {
+    if (!isWorkflowStep(step)) return;
     const target = DEMONSTRATION_STAGES.find((s) => s.step === step);
     if (target) {
-      onSelectStage(target.step);
-      onNavigateTab(target.tab);
+      onNavigateStep(step);
     }
   };
 
@@ -95,7 +96,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
           {/* Middle: Key Metric Pill + Active Context Guard */}
           <div className="hidden xl:flex items-center space-x-2 px-3 py-1 rounded-full bg-slate-950/80 border border-slate-800 text-xs font-mono">
             <span className="text-slate-400">
-              {isRefPilotActive ? 'Key Evidence:' : '5Y Reference Guide:'}
+              {isRefPilotActive ? 'Baseline reference:' : '5Y Reference Guide:'}
             </span>
             <span className="font-semibold text-emerald-300">{activeStage.keyMetric}</span>
             {activeExperiment && !isRefPilotActive && (
@@ -123,6 +124,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
             <select
               value={activeStage.step}
               onChange={(e) => handleJump(Number(e.target.value))}
+              aria-label="Jump to scientific workflow stage"
               className="min-w-0 max-w-full px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:border-blue-500"
               title="Jump to scientific workflow stage"
             >
@@ -136,7 +138,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
             <button
               type="button"
               onClick={handlePrev}
-              disabled={stageIndex === 0}
+              disabled={resolvedIndex === 0}
               className="p-1.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 border border-slate-700 transition"
               title="Previous Step"
             >
@@ -146,7 +148,7 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              disabled={stageIndex === DEMONSTRATION_STAGES.length - 1}
+              disabled={resolvedIndex === DEMONSTRATION_STAGES.length - 1}
               className="inline-flex items-center space-x-1 px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono text-white transition font-medium"
               title="Next Step"
             >
@@ -168,15 +170,28 @@ export const DemonstrationStepper: React.FC<DemonstrationStepperProps> = ({
         {/* Narrative Description & Stage Dots (Visible when expanded) */}
         {!collapsed && (
           <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
-            <p className="text-slate-300 font-sans leading-relaxed text-[11px] sm:text-xs">
-              {activeStage.shortSummary}
-            </p>
+            <div className="space-y-1">
+              <span
+                data-testid="stepper-value-source"
+                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase tracking-wide ${
+                  isRefPilotActive
+                    ? 'border-blue-700/60 bg-blue-950/50 text-blue-300'
+                    : 'border-slate-600/70 bg-slate-800/70 text-slate-300'
+                }`}
+              >
+                {isRefPilotActive ? 'Baseline reference — 5Y pilot' : 'Reference guide — not a live result'}
+              </span>
+              <p className="text-slate-300 font-sans leading-relaxed text-[11px] sm:text-xs">
+                {activeStage.shortSummary}
+              </p>
+            </div>
 
             {/* Visual Step Progress Bar */}
             <div className="flex items-center space-x-1 shrink-0">
               {DEMONSTRATION_STAGES.map((s) => (
                 <button
                   key={s.step}
+                  type="button"
                   onClick={() => handleJump(s.step)}
                   className={`w-4 h-1.5 rounded-full transition-all ${
                     s.step === activeStage.step

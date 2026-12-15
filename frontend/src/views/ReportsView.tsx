@@ -18,19 +18,28 @@ import {
   extractFastApiErrorMessage,
   type ExperimentSummary,
   type ReportPreview,
+  type RepresentationCapabilities,
 } from '../api/client';
+import { RsiSourceLabel } from '../components/RsiSourceLabel';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
 
 interface ReportsViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 export const ReportsView: React.FC<ReportsViewProps> = ({
   experimentId,
   recentExperiments,
   onSelectExperiment,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [viewFormat, setViewFormat] = useState<'structured' | 'markdown' | 'json'>('structured');
   const [downloadBusy, setDownloadBusy] = useState<string | null>(null);
@@ -93,10 +102,19 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <FileText className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select an experiment to inspect and export publication-ready stability reports.</p>
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="reports"
+          variant="compact"
+        />
+        <div className="py-4 text-center space-y-4">
+          <FileText className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select an experiment to inspect and export publication-ready stability reports.</p>
+        </div>
       </div>
     );
   }
@@ -197,6 +215,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
         </div>
       </div>
 
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="reports"
+        variant="compact"
+      />
+
       {downloadError && (
         <div role="alert" className="p-3 rounded-lg border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
           Download failed: {downloadError}
@@ -259,6 +285,16 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             </div>
             <span>Manifest: {String(secH.specification_hash || sec15?.specification_hash || 'Not available').slice(0, 16)}...</span>
           </div>
+
+          <p
+            data-testid="report-reference-live-note"
+            className="text-[10px] text-slate-400 leading-relaxed"
+          >
+            Live values in this report come from the selected experiment; reference-guide values are
+            never substituted for them. Markdown and JSON exports retain the SDR-008 Option A formula
+            label and its provisional status. An export records provisional findings; it does not
+            establish calibration acceptance or scientific validation.
+          </p>
 
           {/* Preview Format Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -369,7 +405,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                       <div>Directional Reversals: <span className="text-emerald-300 font-bold">{sec7?.directional_reversals_count ?? 'N/A'}</span></div>
                       <div>Dominant Factor: <span className="text-purple-300 font-bold">{sec8?.attribution?.dominant_dimension || 'Not available'}</span></div>
                       <div>
-                        RSI (Option A):{' '}
+                        Report RSI (Option A, not canonical):{' '}
                         <span className="text-cyan-300 font-bold">
                           {sec8?.rsi_final != null ? Number(sec8.rsi_final).toFixed(4) : 'Not available'}
                         </span>
@@ -430,10 +466,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
                     {(sec8?.rsi_final != null || sec8?.attribution?.weight_temporal != null) && (
                       <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800/80 font-mono text-[11px] text-slate-300 space-y-1">
-                        <div>
-                          <strong>RSI (SDR-008 Option A):</strong>{' '}
-                          {sec8?.rsi_final != null ? Number(sec8.rsi_final).toFixed(4) : 'Not available'}{' '}
-                          ({sec8?.rsi_qualitative || 'Not available'} — <em>provisional descriptive guidance, DOC-SPEC-RSI Section 3</em>)
+                        <div className="space-y-1">
+                          <div>
+                            <strong>Report RSI (SDR-008 Option A):</strong>{' '}
+                            ({sec8?.rsi_qualitative || 'Not available'} — <em>provisional descriptive guidance, DOC-SPEC-RSI Section 3</em>)
+                          </div>
+                          <RsiSourceLabel
+                            value={sec8?.rsi_final != null ? Number(sec8.rsi_final) : null}
+                            source="experiment_comparisons"
+                            precision={4}
+                          />
+                          <div className="text-[10px] text-slate-500">
+                            This is this experiment&apos;s report RSI. It is not the canonical governance
+                            RSI and exporting it does not establish scientific validation.
+                          </div>
                         </div>
                         <div>
                           <strong>OAT Attribution:</strong>{' '}

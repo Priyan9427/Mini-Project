@@ -215,7 +215,7 @@ export const ExecutionMonitorView: React.FC<ExecutionMonitorViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <div className="flex items-center space-x-2 text-xs font-mono text-blue-400">
             <Activity className="w-4 h-4" />
@@ -236,7 +236,7 @@ export const ExecutionMonitorView: React.FC<ExecutionMonitorViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
           {recentExperiments.length > 1 && (
             <select
               value={experimentId}

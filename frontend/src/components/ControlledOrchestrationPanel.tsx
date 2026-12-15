@@ -17,6 +17,7 @@ import {
   type RegisteredEvidenceConfig,
 } from '../api/client';
 import { useQueryScope } from '../api/queryScope';
+import { RsiSourceLabel } from './RsiSourceLabel';
 
 const ACTIVE_INV_STATUSES = new Set(['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING']);
 
@@ -302,9 +303,11 @@ export const ControlledOrchestrationPanel: React.FC<ControlledOrchestrationPanel
                 Finding Status: <strong className="text-slate-200">{activeInv.overall_stability || 'UNAVAILABLE'}</strong>
               </span>
               {activeInv.rsi_score != null && (
-                <span className="text-slate-400">
-                  RSI: <strong className="text-emerald-300">{activeInv.rsi_score.toFixed(3)}</strong>
-                </span>
+                <RsiSourceLabel
+                  value={activeInv.rsi_score}
+                  source="persisted_investigation"
+                  precision={3}
+                />
               )}
               <span className="text-slate-400">
                 Progress: {activeInv.progress.completed_runs}/{activeInv.progress.total_runs}

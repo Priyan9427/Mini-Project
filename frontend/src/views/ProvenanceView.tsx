@@ -25,13 +25,18 @@ import {
   type Provenance,
   type ExperimentSummary,
   type ReplayJobStatus,
+  type RepresentationCapabilities,
 } from '../api/client';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
 
 interface ProvenanceViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 function presentOrNa(val: unknown): string {
@@ -48,6 +53,9 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
   experimentId,
   recentExperiments,
   onSelectExperiment,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const queryClient = useQueryClient();
   const queryScope = useQueryScope();
@@ -250,24 +258,33 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <ShieldCheck className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select an experiment to inspect cryptographic provenance, artifacts, and replay verification.</p>
-        {recentExperiments.length > 0 && (
-          <div className="pt-4 flex flex-wrap justify-center gap-2">
-            {recentExperiments.map((exp) => (
-              <button
-                key={exp.experiment_id}
-                type="button"
-                onClick={() => onSelectExperiment(exp.experiment_id)}
-                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
-              >
-                {exp.name}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="provenance"
+          variant="compact"
+        />
+        <div className="py-4 text-center space-y-4">
+          <ShieldCheck className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select an experiment to inspect cryptographic provenance, artifacts, and replay verification.</p>
+          {recentExperiments.length > 0 && (
+            <div className="pt-4 flex flex-wrap justify-center gap-2">
+              {recentExperiments.map((exp) => (
+                <button
+                  key={exp.experiment_id}
+                  type="button"
+                  onClick={() => onSelectExperiment(exp.experiment_id)}
+                  className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
+                >
+                  {exp.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
@@ -369,6 +386,14 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
           </button>
         </div>
       </div>
+
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="provenance"
+        variant="compact"
+      />
 
       {downloadError && (
         <div role="alert" className="p-3 rounded-lg border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">
@@ -509,6 +534,12 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
               Tol: {replayResult.tolerance.toExponential(1)}
             </span>
           </div>
+
+          <p className="text-[10px] text-slate-400 leading-relaxed">
+            Replay verification establishes byte and numerical reproducibility of persisted records.
+            A VERIFIED replay is not scientific acceptance, calibration acceptance or empirical
+            validation, and it does not upgrade any provisional finding.
+          </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
             <div className="p-3 rounded bg-slate-950/70 border border-slate-800">

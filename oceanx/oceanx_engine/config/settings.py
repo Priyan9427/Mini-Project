@@ -149,6 +149,25 @@ def get_artifact_dir() -> Path:
     return get_data_dir() / "artifacts"
 
 
+def get_legacy_artifact_roots() -> Tuple[Path, ...]:
+    """Return explicitly configured legacy artifact roots for path compatibility.
+
+    ``OCEANX_LEGACY_ARTIFACT_ROOTS`` is a platform-separated list of roots recorded
+    by older checkouts or deployments. Stored absolute paths beneath a listed root
+    are deterministically mapped to the configured artifact root. Tenant and
+    experiment identity is always re-validated after mapping.
+    """
+    raw = os.environ.get("OCEANX_LEGACY_ARTIFACT_ROOTS", "")
+    if "\x00" in raw:
+        raise ValueError("OCEANX_LEGACY_ARTIFACT_ROOTS contains a NUL character.")
+    roots: list[Path] = []
+    for part in raw.split(os.pathsep):
+        cleaned = part.strip()
+        if cleaned:
+            roots.append(Path(cleaned))
+    return tuple(roots)
+
+
 def get_mask_path(data_dir: Optional[Path] = None) -> Path:
     """
     Return the NOAA land-sea mask path using install-safe resource discovery.

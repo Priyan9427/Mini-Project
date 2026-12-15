@@ -22,7 +22,7 @@ import hashlib
 import json
 import logging
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import secrets
 import shutil
@@ -36,6 +36,7 @@ from oceanx.oceanx_engine.config.settings import (
     assert_test_paths_isolated,
     get_artifact_dir,
     get_db_path,
+    get_legacy_artifact_roots,
     is_test_isolation_enforced,
 )
 from oceanx.oceanx_engine.orchestration.process_identity import (
@@ -775,7 +776,7 @@ class ExperimentDatabase:
 
         self._apply_pending_schema_upgrade(preflight_version)
 
-    def _apply_pending_schema_upgrade(self, preflight_version: int) -> None:
+    def _apply_pending_schema_upgrade(self, preflight_version: int) -> Dict[str, Any]:
         """
         Apply a pending upgrade with a verified, fresh pre-migration backup.
 
@@ -793,8 +794,7 @@ class ExperimentDatabase:
             if not self._should_create_pre_migration_backup(preflight_version):
                 # Fresh database or already current: nothing to preserve.
                 self.last_migration_backup = None
-                self._run_migration_transaction()
-                return
+                return self._run_migration_transaction()
 
             guard = self._connect_read_only()
             try:
@@ -814,12 +814,11 @@ class ExperimentDatabase:
                     backup.target_schema_version,
                     backup.size_bytes,
                 )
-                self._run_migration_transaction(
+                return self._run_migration_transaction(
                     snapshot_guard=guard,
                     snapshot_token=snapshot_token,
                     expected_backup_counts=backup.table_row_counts,
                 )
-                return
             except MigrationSourceChangedError as exc:
                 logger.warning(
                     "Pre-migration snapshot of '%s' became stale (attempt %d/%d): %s",
@@ -897,6 +896,7 @@ class ExperimentDatabase:
             "backup": None,
             "pre_validation": pre_validation,
             "post_validation": None,
+            "artifact_migration": None,
         }
 
         if source_version > target_version:
@@ -909,10 +909,11 @@ class ExperimentDatabase:
             if dry_run:
                 report["would_migrate"] = True
                 return report
-            self._run_migration_transaction()
+            transaction_result = self._run_migration_transaction()
             report["migrated"] = True
             report["source_schema_version"] = 0
             report["post_validation"] = self.verify_database_integrity()
+            report["artifact_migration"] = transaction_result.get("artifact_migration")
             return report
 
         if source_version == target_version:
@@ -923,8 +924,9 @@ class ExperimentDatabase:
         if dry_run:
             return report
 
-        self._apply_pending_schema_upgrade(source_version)
+        transaction_result = self._apply_pending_schema_upgrade(source_version)
         report["migrated"] = True
+        report["artifact_migration"] = transaction_result.get("artifact_migration")
         if self.last_migration_backup is not None:
             backup = self.last_migration_backup
             report["backup"] = {
@@ -944,8 +946,14 @@ class ExperimentDatabase:
         snapshot_guard: Optional[sqlite3.Connection] = None,
         snapshot_token: Optional[int] = None,
         expected_backup_counts: Optional[Dict[str, int]] = None,
-    ) -> None:
-        """Apply all pending migrations in a single atomic transaction."""
+    ) -> Dict[str, Any]:
+        """Apply all pending migrations in a single atomic transaction.
+
+        Returns the post-commit artifact-migration report. The schema transaction
+        is committed before the artifact mover runs; callers must surface artifact
+        errors as a distinct partial-completion outcome rather than rolling back
+        or silently reporting full success.
+        """
         with self.get_connection() as conn:
             conn.execute("PRAGMA journal_mode = WAL;")
             conn.execute("BEGIN IMMEDIATE;")
@@ -1059,8 +1067,10 @@ class ExperimentDatabase:
 
             conn.commit()
 
-        # Idempotently migrate legacy unpartitioned artifact directories
-        self.migrate_legacy_artifacts()
+        # Idempotently migrate legacy unpartitioned artifact directories. The
+        # schema transaction above is already committed; report, never discard.
+        artifact_result = self.migrate_legacy_artifacts()
+        return {"artifact_migration": artifact_result}
 
 
     def _apply_schema_v5(self, cursor: sqlite3.Cursor) -> None:
@@ -1649,24 +1659,162 @@ class ExperimentDatabase:
             current = parent
         return False
 
+    def _artifact_relative_reference(
+        self,
+        stored_path: str,
+        *,
+        tenant_id: Optional[str] = None,
+        experiment_id: Optional[str] = None,
+    ) -> Path:
+        """Return the canonical root-relative artifact path for a stored reference.
+
+        Accepts canonical relative references (``tenant/experiment/file``) and
+        legacy absolute paths. Legacy absolute paths are mapped deterministically
+        through ``OCEANX_LEGACY_ARTIFACT_ROOTS`` or a ``data/artifacts`` path
+        segment. The mapped reference must still start with the owning tenant and
+        experiment and may not contain traversal components.
+        """
+        raw = str(stored_path or "").strip()
+        if not raw or "\x00" in raw:
+            raise ValueError("Artifact path must be a non-empty path without NUL bytes.")
+        normalized = raw.replace("\\", "/")
+        lowered = normalized.lower()
+        if "%2e" in lowered or "%2f" in lowered:
+            raise ValueError(
+                f"Artifact path contains encoded traversal sequences: '{stored_path}'."
+            )
+
+        is_absolute = normalized.startswith("/") or bool(re.match(r"^[A-Za-z]:", normalized))
+        if is_absolute:
+            base_prefix = self.artifact_dir.resolve().as_posix().rstrip("/") + "/"
+            if lowered.startswith(base_prefix.lower()):
+                tail = normalized[len(base_prefix):]
+            else:
+                tail = None
+                for legacy_root in get_legacy_artifact_roots():
+                    prefix = str(legacy_root).replace("\\", "/").rstrip("/") + "/"
+                    if lowered.startswith(prefix.lower()):
+                        tail = normalized[len(prefix):]
+                        break
+                if tail is None:
+                    marker = "/data/artifacts/"
+                    marker_index = lowered.rfind(marker)
+                    if marker_index == -1:
+                        raise ValueError(
+                            f"Stored artifact path '{stored_path}' is outside the configured "
+                            "artifact root and has no recognized legacy mapping."
+                        )
+                    tail = normalized[marker_index + len(marker):]
+        else:
+            tail = normalized
+
+        if not tail:
+            raise ValueError(f"Stored artifact path '{stored_path}' has no root-relative component.")
+        relative = PurePosixPath(tail)
+        if relative.is_absolute() or any(part in ("", ".", "..") for part in relative.parts):
+            raise ValueError(f"Stored artifact path '{stored_path}' contains traversal components.")
+        if ":" in tail:
+            raise ValueError(f"Stored artifact path '{stored_path}' contains a drive or stream separator.")
+        if len(relative.parts) < 3:
+            raise ValueError(
+                f"Stored artifact path '{stored_path}' must include tenant, experiment and filename components."
+            )
+        if tenant_id is not None and relative.parts[0] != tenant_id:
+            raise PermissionError(
+                "Artifact path tenant does not match the owning experiment tenant."
+            )
+        if experiment_id is not None and relative.parts[1] != experiment_id:
+            raise PermissionError(
+                "Artifact path experiment does not match the owning experiment."
+            )
+        return Path(*relative.parts)
+
+    def _expected_experiment_artifact_dir(self, tenant_id: str, experiment_id: str) -> Path:
+        """Return the resolved tenant/experiment artifact directory without creating it."""
+        base = self.artifact_dir.resolve()
+        expected = (base / tenant_id / experiment_id).resolve()
+        if not expected.is_relative_to(base):
+            raise ValueError("Artifact directory escapes the configured artifact root.")
+        return expected
+
+    def canonical_artifact_reference(
+        self,
+        path: Path,
+        *,
+        tenant_id: str,
+        experiment_id: str,
+    ) -> str:
+        """Validate an on-disk artifact path and return its portable canonical reference.
+
+        New database records store this root-relative POSIX reference instead of a
+        machine-specific absolute path. The path must resolve inside the tenant's
+        experiment directory and must not traverse a symlink or reparse point.
+        """
+        base_dir = self.artifact_dir.resolve()
+        candidate = Path(path)
+        if not candidate.is_absolute():
+            candidate = base_dir / candidate
+        if self._is_reparse_or_symlink(candidate, stop_at=base_dir):
+            raise ValueError(f"Artifact symlink or junction escape detected: '{path}'.")
+        resolved = candidate.resolve()
+        expected_dir = self._expected_experiment_artifact_dir(tenant_id, experiment_id)
+        if not resolved.is_relative_to(expected_dir):
+            raise ValueError(
+                f"Artifact path traversal escape detected: '{path}' resolves outside '{expected_dir}'."
+            )
+        return resolved.relative_to(base_dir).as_posix()
+
     def save_artifact_metadata(
         self,
         artifact: ArtifactMetadata,
     ) -> None:
-        """Persist metadata describing an artifact on disk with strict directory containment check."""
-        raw_path = Path(artifact.file_path)
+        """Persist artifact metadata with strict containment and portable path storage."""
+        safe_exp_id = self._validate_safe_identifier(artifact.experiment_id, "experiment_id")
+        # Enforce containment before the ownership lookup so traversal attempts are
+        # rejected identically whether or not the target experiment exists.
         base_dir = self.artifact_dir.resolve()
-        if self._is_reparse_or_symlink(raw_path, stop_at=base_dir):
-            raise ValueError(
-                f"Artifact symlink or junction escape detected: '{artifact.file_path}'."
-            )
-        art_path = raw_path.resolve()
-        if not art_path.is_relative_to(base_dir):
-            raise ValueError(
-                f"Artifact path traversal escape detected: '{artifact.file_path}' resolves outside '{base_dir}'."
-            )
-
+        raw_candidate = Path(artifact.file_path)
+        if raw_candidate.is_absolute():
+            resolved_candidate = raw_candidate.resolve()
+            if not resolved_candidate.is_relative_to(base_dir):
+                legacy_roots = [root.resolve() for root in get_legacy_artifact_roots()]
+                has_marker = "/data/artifacts/" in raw_candidate.as_posix().lower()
+                if not has_marker and not any(
+                    resolved_candidate.is_relative_to(root) for root in legacy_roots
+                ):
+                    raise ValueError(
+                        f"Artifact path traversal escape detected: '{artifact.file_path}' resolves "
+                        f"outside '{base_dir}'."
+                    )
         with self.get_connection() as conn:
+            owner_row = conn.execute(
+                "SELECT tenant_id FROM experiments WHERE experiment_id = ?;",
+                (safe_exp_id,),
+            ).fetchone()
+            if owner_row is None:
+                raise ValueError(
+                    f"Cannot persist artifact for unknown experiment '{safe_exp_id}'."
+                )
+            tenant_id = self._validate_tenant_id(owner_row["tenant_id"])
+            relative = self._artifact_relative_reference(
+                artifact.file_path,
+                tenant_id=tenant_id,
+                experiment_id=safe_exp_id,
+            )
+            raw_path = base_dir / relative
+            if self._is_reparse_or_symlink(raw_path, stop_at=base_dir):
+                raise ValueError(
+                    f"Artifact symlink or junction escape detected: '{artifact.file_path}'."
+                )
+            art_path = raw_path.resolve()
+            expected_dir = self._expected_experiment_artifact_dir(tenant_id, safe_exp_id)
+            if not art_path.is_relative_to(expected_dir):
+                raise ValueError(
+                    f"Artifact path traversal escape detected: '{artifact.file_path}' resolves "
+                    f"outside '{expected_dir}'."
+                )
+            canonical_reference = relative.as_posix()
+
             if self._is_aborted_terminal_conn(conn, artifact.experiment_id):
                 return
             # Never let a write re-point an existing artifact row at another
@@ -1703,7 +1851,7 @@ class ExperimentDatabase:
                     artifact.experiment_id,
                     artifact.associated_id,
                     artifact.artifact_type,
-                    artifact.file_path,
+                    canonical_reference,
                     artifact.file_size_bytes,
                     artifact.sha256_checksum,
                     artifact.created_at_utc,
@@ -2009,15 +2157,42 @@ class ExperimentDatabase:
             target.mkdir(parents=True, exist_ok=True)
             return target
 
+    def _tree_contains_reparse(self, root: Path) -> bool:
+        """Return True if ``root`` or any entry below it is a symlink/reparse point."""
+        if self._is_reparse_or_symlink(root):
+            return True
+        isjunction_fn = getattr(os.path, "isjunction", lambda _p: False)
+        for current, dirnames, filenames in os.walk(root, followlinks=False):
+            current_path = Path(current)
+            for name in list(dirnames) + list(filenames):
+                candidate = current_path / name
+                if os.path.islink(candidate) or isjunction_fn(candidate):
+                    return True
+        return False
+
     def migrate_legacy_artifacts(self) -> Dict[str, Any]:
         """
-        Safely and idempotently migrate existing unpartitioned artifacts in self.artifact_dir
-        into data/artifacts/<tenant_id>/<experiment_id>/ structure.
-        Preserves files, validates SHA-256 before and after, and updates SQLite references.
+        Safely and idempotently migrate unpartitioned artifacts into
+        ``<artifact_root>/<tenant_id>/<experiment_id>/``.
+
+        Safety properties:
+        - symlinks, junctions and Windows reparse points are rejected, never traversed;
+        - files are copied and checksum-verified before any database row is rewritten;
+        - database rows for one experiment are updated in a single transaction;
+        - source files are deleted only after the database commit succeeds;
+        - conflicting destinations are preserved and reported, never overwritten;
+        - a rerun is idempotent and completes an interrupted operation.
         """
         base = self.artifact_dir.resolve()
         if not base.exists():
             return {"migrated": 0, "skipped": 0, "errors": []}
+
+        if self._is_reparse_or_symlink(base):
+            return {
+                "migrated": 0,
+                "skipped": 0,
+                "errors": [f"Artifact root '{base}' is a symlink or reparse point; refusing to migrate."],
+            }
 
         # Query all experiments to map experiment_id -> tenant_id
         with self.get_connection() as conn:
@@ -2036,93 +2211,477 @@ class ExperimentDatabase:
 
         migrated_count = 0
         skipped_count = 0
+        files_migrated = 0
+        rows_updated = 0
         errors: List[str] = []
 
         def _calc_sha(fpath: Path) -> str:
-            h = hashlib.sha256()
-            with open(fpath, "rb") as f:
-                while chunk := f.read(65536):
-                    h.update(chunk)
-            return h.hexdigest()
+            hasher = hashlib.sha256()
+            with open(fpath, "rb") as handle:
+                while chunk := handle.read(65536):
+                    hasher.update(chunk)
+            return hasher.hexdigest()
 
-        # Find any direct subdirectories of artifact_dir that match experiment_ids
-        for child in list(base.iterdir()):
+        # Find direct subdirectories of artifact_dir that match experiment_ids.
+        for child in sorted(base.iterdir()):
+            if child.name in known_tenant_dirs:
+                continue
             if not child.is_dir():
                 continue
-            # If child name is already a known tenant directory (including custom tenants), don't migrate it
-            if child.name in known_tenant_dirs:
+            if self._is_reparse_or_symlink(child, stop_at=base):
+                errors.append(
+                    f"Refusing to migrate legacy artifact directory '{child.name}': symlink or reparse point."
+                )
                 continue
 
             exp_id = child.name
             tenant_id = exp_to_tenant.get(exp_id)
             if not tenant_id:
-                # If not mapped to any known experiment in DB, preserve in unassigned directory
+                # Preserve unmapped directories without following any nested link.
+                if self._tree_contains_reparse(child):
+                    errors.append(
+                        f"Refusing to move unmapped directory '{child.name}': contains a symlink or reparse point."
+                    )
+                    continue
                 unassigned_dir = base / "unassigned" / exp_id
                 unassigned_dir.parent.mkdir(parents=True, exist_ok=True)
                 if not unassigned_dir.exists():
                     try:
                         shutil.move(str(child), str(unassigned_dir))
-                    except Exception as e:
-                        errors.append(f"Could not move unmapped dir {child.name}: {e}")
+                    except Exception as exc:
+                        errors.append(f"Could not move unmapped dir {child.name}: {exc}")
                 skipped_count += 1
                 continue
 
-            target_dir = self.get_tenant_artifact_dir(tenant_id, exp_id)
+            try:
+                target_dir = self.get_tenant_artifact_dir(tenant_id, exp_id)
+            except Exception as exc:
+                errors.append(f"Failed resolving target directory for '{exp_id}': {exc}")
+                continue
+
+            staged: List[Tuple[Path, Path, str]] = []
             try:
                 with self._dir_lock:
-                    for item in list(child.iterdir()):
-                        if item.is_file():
-                            dst_file = target_dir / item.name
-                            sha_before = _calc_sha(item)
-                            if dst_file.exists():
-                                sha_after = _calc_sha(dst_file)
-                                if sha_before != sha_after:
-                                    errors.append(
-                                        f"Checksum mismatch for existing target {dst_file.name}: {sha_before} vs {sha_after}"
-                                    )
-                                    continue
-                                item.unlink()
-                            else:
-                                shutil.move(str(item), str(dst_file))
-                                sha_after = _calc_sha(dst_file)
-                                if sha_before != sha_after:
-                                    errors.append(f"Checksum mismatch moving {item.name}: {sha_before} vs {sha_after}")
-                                    continue
+                    for item in sorted(child.iterdir()):
+                        if self._is_reparse_or_symlink(item, stop_at=base):
+                            errors.append(
+                                f"Refusing artifact '{item.name}' in '{exp_id}': symlink or reparse point."
+                            )
+                            continue
+                        if item.is_dir():
+                            errors.append(
+                                f"Refusing nested directory '{item.name}' in legacy artifact dir '{exp_id}'."
+                            )
+                            continue
+                        if not item.is_file():
+                            errors.append(f"Refusing non-regular artifact '{item.name}' in '{exp_id}'.")
+                            continue
 
+                        destination = target_dir / item.name
+                        if self._is_reparse_or_symlink(destination, stop_at=base):
+                            errors.append(
+                                f"Refusing existing destination '{destination.name}': symlink or reparse point."
+                            )
+                            continue
+                        try:
+                            source_sha = _calc_sha(item)
+                        except OSError as exc:
+                            errors.append(f"Could not hash source '{item.name}': {exc}")
+                            continue
+
+                        if destination.exists():
+                            if not destination.is_file():
+                                errors.append(
+                                    f"Conflicting non-file destination for '{item.name}'; source preserved."
+                                )
+                                continue
+                            destination_sha = _calc_sha(destination)
+                            if destination_sha != source_sha:
+                                errors.append(
+                                    f"Checksum mismatch for existing target '{item.name}': "
+                                    f"{source_sha} vs {destination_sha}; source preserved."
+                                )
+                                continue
+                            staged.append((item, destination, source_sha))
+                            continue
+
+                        temporary = destination.with_name(
+                            destination.name + f".{uuid.uuid4().hex}.partial"
+                        )
+                        try:
+                            shutil.copy2(item, temporary)
+                            if temporary.stat().st_size != item.stat().st_size:
+                                raise OSError("copied size does not match source")
+                            copied_sha = _calc_sha(temporary)
+                            if copied_sha != source_sha:
+                                raise OSError("copied SHA-256 does not match source")
+                            os.replace(temporary, destination)
+                        except OSError as exc:
+                            errors.append(f"Failed copying '{item.name}' for '{exp_id}': {exc}")
+                            if temporary.exists():
+                                try:
+                                    temporary.unlink()
+                                except OSError:
+                                    pass
+                            continue
+                        staged.append((item, destination, source_sha))
+
+                    if not staged:
+                        continue
+
+                    # One transaction per experiment. The verified destination files
+                    # already exist, so a rollback leaves the source files intact.
+                    with self.get_connection() as conn:
+                        conn.execute("BEGIN IMMEDIATE;")
+                        for _source, destination, _sha in staged:
                             escaped_name = (
-                                item.name.replace("\\", "\\\\")
+                                destination.name.replace("\\", "\\\\")
                                 .replace("%", "\\%")
                                 .replace("_", "\\_")
                             )
-                            # Update SQLite result_artifacts table
-                            with self.get_connection() as conn:
-                                conn.execute(
-                                    """
-                                    UPDATE result_artifacts
-                                    SET file_path = ?
-                                    WHERE experiment_id = ?
-                                      AND (file_path LIKE ? ESCAPE '\\' OR file_path LIKE ? ESCAPE '\\');
-                                    """,
-                                    (
-                                        str(dst_file.resolve()),
-                                        exp_id,
-                                        f"%/{escaped_name}",
-                                        f"%\\{escaped_name}",
-                                    ),
-                                )
-                                conn.commit()
+                            cursor = conn.execute(
+                                """
+                                UPDATE result_artifacts
+                                SET file_path = ?
+                                WHERE experiment_id = ?
+                                  AND (file_path LIKE ? ESCAPE '\\' OR file_path LIKE ? ESCAPE '\\');
+                                """,
+                                (
+                                    destination.relative_to(base).as_posix(),
+                                    exp_id,
+                                    f"%/{escaped_name}",
+                                    f"%\\{escaped_name}",
+                                ),
+                            )
+                            rows_updated += max(cursor.rowcount, 0)
+                        conn.commit()
 
-                    # Clean up empty legacy directory
+                    # Delete sources only after the database commit succeeded.
+                    for source, _destination, _sha in staged:
+                        try:
+                            source.unlink()
+                            files_migrated += 1
+                        except OSError as exc:
+                            errors.append(
+                                f"Migrated '{source.name}' but could not remove the legacy source: {exc}"
+                            )
+
                     try:
                         child.rmdir()
                     except OSError:
                         pass
                 migrated_count += 1
-            except Exception as e:
-                errors.append(f"Failed migrating legacy artifact dir {child.name}: {e}")
+            except Exception as exc:
+                errors.append(f"Failed migrating legacy artifact dir {child.name}: {exc}")
 
-        logger.info(f"Artifact migration completed: {migrated_count} migrated, {skipped_count} unassigned, {len(errors)} errors.")
-        return {"migrated": migrated_count, "skipped": skipped_count, "errors": errors}
+        logger.info(
+            "Artifact migration completed: %d directories, %d files, %d rows updated, "
+            "%d unassigned, %d errors.",
+            migrated_count,
+            files_migrated,
+            rows_updated,
+            skipped_count,
+            len(errors),
+        )
+        return {
+            "migrated": migrated_count,
+            "skipped": skipped_count,
+            "files_migrated": files_migrated,
+            "rows_updated": rows_updated,
+            "errors": errors,
+        }
+
+    def _inspect_artifact_reference(
+        self,
+        stored_path: str,
+        tenant_id: str,
+        experiment_id: str,
+        expected_sha256: str,
+        expected_size: int,
+        *,
+        check_hash: bool,
+    ) -> Tuple[str, Optional[Path], Optional[Path]]:
+        """Classify one stored artifact reference without writing anything."""
+        try:
+            relative = self._artifact_relative_reference(
+                stored_path,
+                tenant_id=tenant_id,
+                experiment_id=experiment_id,
+            )
+        except PermissionError:
+            return "identity_mismatch", None, None
+        except ValueError:
+            return "invalid_path", None, None
+
+        base = self.artifact_dir.resolve()
+        expected_dir = self._expected_experiment_artifact_dir(tenant_id, experiment_id)
+        candidate = base / relative
+        if self._is_reparse_or_symlink(candidate, stop_at=base):
+            return "access_blocked", relative, None
+        try:
+            resolved = candidate.resolve(strict=True)
+        except FileNotFoundError:
+            return "missing", relative, None
+        except OSError:
+            return "access_blocked", relative, None
+        if not resolved.is_relative_to(expected_dir):
+            return "identity_mismatch", relative, resolved
+        if not resolved.is_file():
+            return "missing", relative, resolved
+        if expected_size and resolved.stat().st_size != expected_size:
+            return "size_mismatch", relative, resolved
+        if check_hash:
+            expected = (expected_sha256 or "").strip().lower()
+            if not expected:
+                return "checksum_mismatch", relative, resolved
+            hasher = hashlib.sha256()
+            with open(resolved, "rb") as handle:
+                while chunk := handle.read(1024 * 1024):
+                    hasher.update(chunk)
+            if not secrets.compare_digest(hasher.hexdigest().lower(), expected):
+                return "checksum_mismatch", relative, resolved
+        return "verified", relative, resolved
+
+    def _artifact_rows_with_tenants(self) -> List[sqlite3.Row]:
+        """Read artifact rows with their owning tenant using a read-only connection."""
+        with contextlib.closing(self._connect_read_only()) as conn:
+            conn.row_factory = sqlite3.Row
+            return conn.execute(
+                """
+                SELECT ra.artifact_id, ra.experiment_id, ra.associated_id,
+                       ra.artifact_type, ra.file_path, ra.file_size_bytes,
+                       ra.sha256_checksum, e.tenant_id
+                FROM result_artifacts AS ra
+                JOIN experiments AS e ON e.experiment_id = ra.experiment_id
+                ORDER BY ra.experiment_id, ra.artifact_id;
+                """
+            ).fetchall()
+
+    def verify_artifact_inventory(
+        self,
+        *,
+        check_hashes: bool = True,
+        tenant_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Verify every artifact reference resolves inside its tenant scope.
+
+        Returns per-status counts and the identifiers that failed. ``check_hashes``
+        re-reads every file; callers may disable it for a fast containment-only
+        preflight.
+        """
+        valid_tenant = self._validate_tenant_id(tenant_id) if tenant_id is not None else None
+        counts: Dict[str, int] = {}
+        failures: List[Dict[str, Any]] = []
+        total = 0
+        for row in self._artifact_rows_with_tenants():
+            if valid_tenant is not None and row["tenant_id"] != valid_tenant:
+                continue
+            total += 1
+            status, relative, resolved = self._inspect_artifact_reference(
+                row["file_path"],
+                row["tenant_id"],
+                row["experiment_id"],
+                row["sha256_checksum"],
+                int(row["file_size_bytes"] or 0),
+                check_hash=check_hashes,
+            )
+            counts[status] = counts.get(status, 0) + 1
+            if status != "verified":
+                failures.append(
+                    {
+                        "artifact_id": row["artifact_id"],
+                        "experiment_id": row["experiment_id"],
+                        "tenant_id": row["tenant_id"],
+                        "stored_path": row["file_path"],
+                        "relative_path": relative.as_posix() if relative is not None else None,
+                        "resolved_path": str(resolved) if resolved is not None else None,
+                        "status": status,
+                    }
+                )
+        return {
+            "db_path": str(self.db_path.resolve()),
+            "artifact_dir": str(self.artifact_dir.resolve()),
+            "rows": total,
+            "verified": counts.get("verified", 0),
+            "status_counts": dict(sorted(counts.items())),
+            "failures": failures,
+            "check_hashes": check_hashes,
+        }
+
+    def _create_verified_database_backup(self, backup_dir: Optional[Path] = None) -> Dict[str, Any]:
+        """Create and verify a durable copy of the database before a path rewrite."""
+        base_dir = (
+            Path(backup_dir)
+            if backup_dir is not None
+            else self.db_path.parent / "backups" / f"artifact_path_rebase_{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}"
+        )
+        base_dir.mkdir(parents=True, exist_ok=True)
+        target = base_dir / "release_pre_artifact_path_rebase.db"
+        counter = 0
+        while target.exists():
+            counter += 1
+            target = base_dir / f"release_pre_artifact_path_rebase_{counter}.db"
+        source = sqlite3.connect(
+            self.db_path.resolve().as_uri() + "?mode=ro", uri=True, timeout=30.0
+        )
+        try:
+            destination = sqlite3.connect(str(target))
+            try:
+                source.backup(destination)
+                destination.execute("PRAGMA wal_checkpoint(TRUNCATE);")
+            finally:
+                destination.close()
+        finally:
+            source.close()
+
+        hasher = hashlib.sha256()
+        with open(target, "rb") as handle:
+            while chunk := handle.read(1024 * 1024):
+                hasher.update(chunk)
+        digest = hasher.hexdigest()
+        with contextlib.closing(sqlite3.connect(str(target))) as conn:
+            integrity = str(conn.execute("PRAGMA integrity_check;").fetchone()[0])
+            violations = len(conn.execute("PRAGMA foreign_key_check;").fetchall())
+        if integrity.lower() != "ok" or violations:
+            raise MigrationValidationError(
+                f"Pre-rebase backup '{target}' failed validation "
+                f"(integrity={integrity}, foreign_key_violations={violations})."
+            )
+        return {
+            "path": str(target.resolve()),
+            "sha256": digest,
+            "size_bytes": target.stat().st_size,
+            "integrity_check": integrity,
+            "foreign_key_violations": violations,
+        }
+
+    def rebase_artifact_paths(
+        self,
+        *,
+        dry_run: bool = True,
+        backup_dir: Optional[Path] = None,
+        require_all: bool = True,
+    ) -> Dict[str, Any]:
+        """Rewrite verified legacy absolute artifact paths to canonical references.
+
+        Only ``result_artifacts.file_path`` is changed, inside one transaction,
+        after every planned destination has been verified against its recorded
+        size and SHA-256 and a verified database backup has been created. The
+        caller is responsible for running this against a disposable copy first;
+        the release database must not be modified without explicit authorization.
+        """
+        rows = self._artifact_rows_with_tenants()
+        planned: List[sqlite3.Row] = []
+        counts: Dict[str, int] = {}
+        failures: List[Dict[str, Any]] = []
+        already_canonical = 0
+
+        for row in rows:
+            status, relative, _resolved = self._inspect_artifact_reference(
+                row["file_path"],
+                row["tenant_id"],
+                row["experiment_id"],
+                row["sha256_checksum"],
+                int(row["file_size_bytes"] or 0),
+                check_hash=True,
+            )
+            if status != "verified" or relative is None:
+                counts[status] = counts.get(status, 0) + 1
+                failures.append(
+                    {
+                        "artifact_id": row["artifact_id"],
+                        "experiment_id": row["experiment_id"],
+                        "tenant_id": row["tenant_id"],
+                        "stored_path": row["file_path"],
+                        "status": status,
+                    }
+                )
+                continue
+            canonical = relative.as_posix()
+            if row["file_path"] == canonical:
+                already_canonical += 1
+                counts["already_canonical"] = counts.get("already_canonical", 0) + 1
+                continue
+            planned.append(row)
+            counts["ready"] = counts.get("ready", 0) + 1
+
+        report: Dict[str, Any] = {
+            "db_path": str(self.db_path.resolve()),
+            "artifact_dir": str(self.artifact_dir.resolve()),
+            "dry_run": dry_run,
+            "rows": len(rows),
+            "already_canonical": already_canonical,
+            "planned_updates": len(planned),
+            "status_counts": dict(sorted(counts.items())),
+            "failures": failures,
+            "backup": None,
+            "updated": 0,
+            "post_validation": None,
+            "verified_after": None,
+        }
+        if require_all and (failures or len(planned) + already_canonical != len(rows)):
+            report["error"] = "Not every artifact reference verified; refusing to rewrite any row."
+            return report
+        if dry_run or not planned:
+            return report
+
+        report["backup"] = self._create_verified_database_backup(backup_dir)
+        pre_counts = {"result_artifacts": len(rows)}
+        with self.get_connection() as conn:
+            conn.execute("BEGIN IMMEDIATE;")
+            inside_count = int(
+                conn.execute("SELECT COUNT(*) FROM result_artifacts;").fetchone()[0]
+            )
+            if inside_count != len(rows):
+                conn.rollback()
+                raise MigrationValidationError(
+                    f"Artifact row count changed before the rewrite transaction "
+                    f"({len(rows)} -> {inside_count}); transaction rolled back."
+                )
+            for row in planned:
+                canonical = self._artifact_relative_reference(
+                    row["file_path"],
+                    tenant_id=row["tenant_id"],
+                    experiment_id=row["experiment_id"],
+                ).as_posix()
+                cursor = conn.execute(
+                    """
+                    UPDATE result_artifacts
+                    SET file_path = ?
+                    WHERE artifact_id = ? AND experiment_id = ? AND file_path = ?;
+                    """,
+                    (canonical, row["artifact_id"], row["experiment_id"], row["file_path"]),
+                )
+                if cursor.rowcount != 1:
+                    conn.rollback()
+                    raise MigrationValidationError(
+                        f"Artifact path update for '{row['artifact_id']}' affected "
+                        f"{cursor.rowcount} rows; transaction rolled back."
+                    )
+            conn.commit()
+
+        report["updated"] = len(planned)
+        report["post_validation"] = self.verify_database_integrity()
+        with contextlib.closing(self._connect_read_only()) as conn:
+            conn.row_factory = sqlite3.Row
+            post_count = int(
+                conn.execute("SELECT COUNT(*) FROM result_artifacts;").fetchone()[0]
+            )
+        post_counts = {"result_artifacts": post_count}
+        report["pre_row_counts"] = pre_counts
+        report["post_row_counts"] = post_counts
+        report["row_counts_preserved"] = post_counts == pre_counts
+        if post_counts != pre_counts:
+            report["error"] = (
+                f"Artifact row count changed during rebase: {pre_counts} -> {post_counts}."
+            )
+        post_inventory = self.verify_artifact_inventory(check_hashes=False)
+        report["verified_after"] = {
+            "rows": post_inventory["rows"],
+            "verified": post_inventory["verified"],
+            "status_counts": post_inventory["status_counts"],
+        }
+        return report
 
     def get_experiment_summary(
         self,
@@ -2986,8 +3545,13 @@ class ExperimentDatabase:
             meta = ArtifactMetadata(**dict(row))
 
         base_art_dir = self.artifact_dir.resolve()
-        expected_exp_dir = self.get_tenant_artifact_dir(valid_tenant, safe_exp_id).resolve()
-        raw_path = Path(meta.file_path)
+        expected_exp_dir = self._expected_experiment_artifact_dir(valid_tenant, safe_exp_id)
+        relative = self._artifact_relative_reference(
+            meta.file_path,
+            tenant_id=valid_tenant,
+            experiment_id=safe_exp_id,
+        )
+        raw_path = base_art_dir / relative
 
         if self._is_reparse_or_symlink(raw_path, stop_at=base_art_dir):
             raise PermissionError("Artifact access blocked: symlink or junction containment violation.")

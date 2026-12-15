@@ -83,7 +83,8 @@ def test_apply_restores_orphan_under_experiment_scoped_id(tmp_path: Path):
     assert len(restored) == 1
     art: ArtifactMetadata = restored[0]
     assert art.artifact_id.startswith("art_exp_first_REP_0_regional_timeseries_json_")
-    assert Path(art.file_path) == paths["exp_first"].resolve()
+    assert art.file_path == "tenant_alpha/exp_first/REP_0_regional_timeseries.json"
+    assert (db.artifact_dir / art.file_path).resolve() == paths["exp_first"].resolve()
     assert art.sha256_checksum == hashlib.sha256(PAYLOAD).hexdigest()
 
     # The surviving row of the other experiment is untouched; nothing left to repair.

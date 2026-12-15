@@ -163,6 +163,18 @@ describe('MultisourceView Phase 4B', () => {
       expect(screen.getByText(/CROSS-SENSOR STATISTICAL INFERENCE: UNSUPPORTED/)).toBeTruthy();
       expect(screen.getByText(/0.14 °C/)).toBeTruthy();
     });
+
+    const depthDisclosure = screen.getByTestId('multisource-depth-disclosure');
+    expect(depthDisclosure).toHaveTextContent('Descriptive inspection only');
+    expect(depthDisclosure).toHaveTextContent('Depth regime is UNSUPPORTED');
+    expect(depthDisclosure).toHaveTextContent('surface OISST');
+    expect(depthDisclosure).toHaveTextContent('cannot establish subsurface representation robustness');
+
+    const argoNote = screen.getByTestId('multisource-argo-foundation-sst-note');
+    expect(argoNote).toHaveTextContent(
+      'ARGO 0–5 m temperature is not identical to OISST foundation SST'
+    );
+    expect(argoNote).toHaveTextContent('not sensor equivalence or fusion');
   });
 });
 
@@ -172,14 +184,12 @@ describe('DemonstrationStepper Phase 4C', () => {
     const { DEMONSTRATION_STAGES } = await import('../components/demonstrationStages');
     expect(DEMONSTRATION_STAGES).toHaveLength(13);
 
-    const onSelectStage = vi.fn();
-    const onNavigateTab = vi.fn();
+    const onNavigateStep = vi.fn();
 
     const { rerender } = render(
       <DemonstrationStepper
-        currentStage={1}
-        onSelectStage={onSelectStage}
-        onNavigateTab={onNavigateTab}
+        currentStep={1}
+        onNavigateStep={onNavigateStep}
         activeExperimentId="exp_noaa_oisst_20210101_20251231"
       />
     );
@@ -189,20 +199,32 @@ describe('DemonstrationStepper Phase 4C', () => {
 
     const nextBtn = screen.getByTitle('Next Step');
     nextBtn.click();
-    expect(onSelectStage).toHaveBeenCalledWith(2);
-    expect(onNavigateTab).toHaveBeenCalledWith('dashboard');
+    expect(onNavigateStep).toHaveBeenCalledTimes(1);
+    expect(onNavigateStep).toHaveBeenCalledWith(2);
 
     rerender(
       <DemonstrationStepper
-        currentStage={12}
-        onSelectStage={onSelectStage}
-        onNavigateTab={onNavigateTab}
+        currentStep={12}
+        onNavigateStep={onNavigateStep}
         activeExperimentId="exp_noaa_oisst_20210101_20251231"
       />
     );
 
     expect(screen.getByText(/STEP 12 OF 13/)).toBeTruthy();
     expect(screen.getAllByText(/In-Depth Researcher Interpretation/).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('renders nothing when currentStep is null (workspace surface)', async () => {
+    const { DemonstrationStepper } = await import('../components/DemonstrationStepper');
+    const { container } = render(
+      <DemonstrationStepper
+        currentStep={null}
+        onNavigateStep={() => {}}
+        activeExperimentId={null}
+      />
+    );
+    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByText(/STEP \d+ OF 13/)).toBeNull();
   });
 });
 

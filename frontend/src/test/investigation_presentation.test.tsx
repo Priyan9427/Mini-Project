@@ -486,7 +486,7 @@ describe('Prompt 2 investigation presentation', () => {
     expect(summary).toHaveTextContent('Generation-gate rejects this session: 2');
 
     expect(summary).toHaveTextContent('INCONCLUSIVE');
-    expect(summary).toHaveTextContent('RSI (persisted): 0.5919');
+    expect(summary).toHaveTextContent(/Persisted investigation RSI\s*0\.5919/);
     expect(summary).toHaveTextContent('INCONCLUSIVE does not mean STABLE.');
     expect(summary.querySelector('.grid')).toHaveClass('xl:grid-cols-4');
   });

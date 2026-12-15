@@ -183,6 +183,11 @@ class ExperimentRunner:
         file_size = os.path.getsize(out_path)
         sha256_hash = compute_file_sha256(str(out_path))
         now_utc = datetime.now(timezone.utc).isoformat()
+        canonical_reference = self.db.canonical_artifact_reference(
+            out_path,
+            tenant_id=self.tenant_id,
+            experiment_id=experiment_id,
+        )
 
         meta = ArtifactMetadata(
             # Scoped to the experiment: rep ids (REP_0..REP_n) and deterministic
@@ -192,7 +197,7 @@ class ExperimentRunner:
             experiment_id=experiment_id,
             associated_id=associated_id,
             artifact_type=artifact_type,
-            file_path=str(out_path.resolve()),
+            file_path=canonical_reference,
             file_size_bytes=int(file_size),
             sha256_checksum=sha256_hash,
             created_at_utc=now_utc,

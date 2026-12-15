@@ -13,6 +13,7 @@ import type {
   RegisteredEvidenceConfig,
 } from '../api/client';
 import { StatusBadge } from './StatusBadge';
+import { RsiSourceLabel } from './RsiSourceLabel';
 import { HashValue, ProvenanceRow } from './InvestigationProvenance';
 import {
   asNumber,
@@ -198,10 +199,14 @@ export const InvestigationSummary: React.FC<InvestigationSummaryProps> = ({
               note={
                 investigation.rsi_score != null ? (
                   <span title={String(investigation.rsi_score)}>
-                    RSI (persisted): {investigation.rsi_score.toFixed(4)}
+                    <RsiSourceLabel
+                      value={investigation.rsi_score}
+                      source="persisted_investigation"
+                      precision={4}
+                    />
                   </span>
                 ) : (
-                  'RSI not available'
+                  'Persisted investigation RSI not available'
                 )
               }
             />

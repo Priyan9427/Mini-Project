@@ -5,10 +5,8 @@ import {
   Compass,
   Download,
   GitCompare,
-  KeyRound,
   Layers,
   MapPin,
-  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Waves,
@@ -18,10 +16,16 @@ import {
   extractFastApiErrorMessage,
   type SourceCatalogEntry,
   type SourceDatasetRecord,
+  type RepresentationCapabilities,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
+import { MULTISOURCE_DISCLOSURE } from '../utils/scientificGovernance';
 import { useQueryScope } from '../api/queryScope';
 import { isValidIsoCalendarDate } from '../utils/dateValidation';
+import { WorkflowStepBanner } from '../components/WorkflowStepBanner';
+import type { WorkflowStep } from '../components/navigationState';
 
 const COMPAT_BADGE_MAP: Record<string, string> = {
   COMPATIBLE: 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300',
@@ -30,9 +34,24 @@ const COMPAT_BADGE_MAP: Record<string, string> = {
   INSUFFICIENT_METADATA: 'bg-slate-800 border-slate-600 text-slate-300',
 };
 
-export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAuth?: () => void }> = ({
+interface MultisourceViewProps {
+  isAuthenticated?: boolean;
+  onRequestAuth?: () => void;
+  activeStep?: WorkflowStep | null;
+  onNavigateStep?: (step: WorkflowStep) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
+}
+
+export const MultisourceView: React.FC<MultisourceViewProps> = ({
   isAuthenticated = false,
   onRequestAuth,
+  activeStep = null,
+  onNavigateStep,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const qc = useQueryClient();
   const queryScope = useQueryScope();
@@ -50,8 +69,21 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [actionErr, setActionErr] = useState<string | null>(null);
 
+  // Session boundary: a tenant-ingested dataset selection and the one-shot
+  // ingestion/action messages from a previous authentication context must not
+  // survive an account switch. Every source query is separately partitioned by
+  // queryScope, so only records fetched for the current session can render.
+  const [scopedAuthScope, setScopedAuthScope] = useState(queryScope);
+  if (scopedAuthScope !== queryScope) {
+    setScopedAuthScope(queryScope);
+    setSelectedDatasetId('noaa_oisst_v21_bob');
+    setCompareDatasetId('');
+    setActionMsg(null);
+    setActionErr(null);
+  }
+
   const catalogQ = useQuery({
-    queryKey: ['source-catalog'],
+    queryKey: ['source-catalog', queryScope],
     queryFn: api.getSourceCatalog,
     enabled: isAuthenticated,
   });
@@ -63,7 +95,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
   });
 
   const gridQ = useQuery({
-    queryKey: ['spatial-grid-sample-multisource'],
+    queryKey: ['spatial-grid-sample-multisource', queryScope],
     queryFn: () => api.getSpatialGridSample({ lat_min: 5, lat_max: 15, lon_min: 80, lon_max: 90 }),
     enabled: isAuthenticated,
   });
@@ -71,6 +103,15 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
   const datasets: SourceDatasetRecord[] = isAuthenticated ? (datasetsQ.data?.datasets ?? []) : [];
   const activeDataset = datasets.find((d) => d.source_dataset_id === selectedDatasetId) ?? datasets[0] ?? null;
   const activeId = activeDataset?.source_dataset_id ?? 'noaa_oisst_v21_bob';
+  const datasetsLoaded = Boolean(isAuthenticated && datasetsQ.data);
+  const gridHasData = Boolean(
+    gridQ.data &&
+      Array.isArray(gridQ.data.lats) &&
+      gridQ.data.lats.length > 0 &&
+      Array.isArray(gridQ.data.lons) &&
+      gridQ.data.lons.length > 0 &&
+      Array.isArray(gridQ.data.sst_available && gridQ.data.sample_sst ? gridQ.data.sample_sst : gridQ.data.ocean_mask)
+  );
 
   const obsQ = useQuery({
     queryKey: ['source-observations', activeId, queryScope],
@@ -79,6 +120,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
   });
 
   const nonNoaaDatasets = datasets.filter((d) => d.source_system !== 'noaa_oisst');
+  const catalogSources: SourceCatalogEntry[] = catalogQ.data?.sources ?? [];
   const effectiveCompareId = compareDatasetId || nonNoaaDatasets[0]?.source_dataset_id || '';
 
   const compatQ = useQuery({
@@ -96,6 +138,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
     onMutate: () => {
       setActionErr(null);
       setActionMsg(null);
+      return { scope: queryScope };
     },
     mutationFn: async () => {
       if (!isAuthenticated) {
@@ -125,20 +168,25 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
         ...depthOpts,
       });
     },
-    onSuccess: (rec) => {
+    onSuccess: (rec, _vars, context) => {
+      if (!context || context.scope !== queryScope) return;
       setActionErr(null);
       setActionMsg(`Ingested ${rec.dataset_label} (${rec.qc_accounting.accepted_measurements} QC-valid measurements).`);
       setSelectedDatasetId(rec.source_dataset_id);
       setCompareDatasetId(rec.source_dataset_id);
-      qc.invalidateQueries({ queryKey: ['source-datasets'] });
+      qc.invalidateQueries({ queryKey: ['source-datasets', context.scope] });
     },
-    onError: (err) => setActionErr(extractFastApiErrorMessage(err)),
+    onError: (err, _vars, context) => {
+      if (!context || context.scope !== queryScope) return;
+      setActionErr(extractFastApiErrorMessage(err));
+    },
   });
 
   const ingestRamaMut = useMutation({
     onMutate: () => {
       setActionErr(null);
       setActionMsg(null);
+      return { scope: queryScope };
     },
     mutationFn: async () => {
       if (!isAuthenticated) {
@@ -161,14 +209,18 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
         lon_max: 90.0,
       });
     },
-    onSuccess: (rec) => {
+    onSuccess: (rec, _vars, context) => {
+      if (!context || context.scope !== queryScope) return;
       setActionErr(null);
       setActionMsg(`Ingested ${rec.dataset_label} (${rec.qc_accounting.accepted_measurements} QC-valid measurements).`);
       setSelectedDatasetId(rec.source_dataset_id);
       setCompareDatasetId(rec.source_dataset_id);
-      qc.invalidateQueries({ queryKey: ['source-datasets'] });
+      qc.invalidateQueries({ queryKey: ['source-datasets', context.scope] });
     },
-    onError: (err) => setActionErr(extractFastApiErrorMessage(err)),
+    onError: (err, _vars, context) => {
+      if (!context || context.scope !== queryScope) return;
+      setActionErr(extractFastApiErrorMessage(err));
+    },
   });
 
   // Build map traces: NOAA OISST base + ARGO / RAMA overlay markers
@@ -239,6 +291,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
       <div className="border-b border-slate-800 pb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
           <div className="flex items-center space-x-2 text-xs font-mono text-cyan-400">
@@ -254,6 +307,14 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
         </div>
       </div>
 
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="multisource"
+        variant="full"
+      />
+
       {(actionMsg || actionErr) && (
         <div
           role={actionErr ? 'alert' : 'status'}
@@ -268,45 +329,68 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
       )}
 
       {!isAuthenticated && (
-        <div className="rounded-lg border border-amber-700/60 bg-amber-950/30 px-4 py-3 text-xs text-amber-200 flex items-center justify-between gap-3">
-          <span>
-            Source catalogue and NOAA spatial overlay require tenant authentication. Sign in with your tenant API key to inspect the catalogue, ingested ARGO/RAMA datasets, ingest live feeds, or run compatibility diagnostics.
+        <DataStatePanel
+          state="AUTH_REQUIRED"
+          title="Multisource inspection requires a tenant-authenticated session."
+          description="The source catalogue, tenant-ingested ARGO/RAMA/BOBOA records, geographic overlay, depth bins, and compatibility diagnostics are all tenant-scoped. This build exposes no public catalogue endpoint, so nothing about private datasets is implied or shown while signed out."
+          onRequestAuth={onRequestAuth}
+          authLabel="Authenticate API"
+          testId="multisource-auth"
+        />
+      )}
+
+      {/* 1. Tenant-scoped source catalog */}
+      <section
+        className={`space-y-3 rounded-xl ${
+          activeStep === 10 ? 'ring-2 ring-blue-500/50 p-1' : ''
+        }`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-white">TENANT SOURCE CATALOGUE</h2>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-slate-700 bg-slate-900 text-slate-400">
+            Tenant-authenticated endpoint
           </span>
-          {onRequestAuth && (
-            <button
-              type="button"
-              onClick={onRequestAuth}
-              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-amber-600 hover:bg-amber-500 text-slate-950 font-semibold shrink-0"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>Authenticate</span>
-            </button>
-          )}
         </div>
-      )}
-
-      {(catalogQ.error || gridQ.error || datasetsQ.error || obsQ.error) && (
-        <div role="alert" className="rounded-lg border border-rose-700 bg-rose-950/40 px-4 py-3 text-xs font-mono text-rose-200 flex flex-wrap items-center justify-between gap-3">
-          <span>{extractFastApiErrorMessage(catalogQ.error || gridQ.error || datasetsQ.error || obsQ.error)}</span>
-          <button
-            type="button"
-            onClick={() => {
-              void catalogQ.refetch();
-              void gridQ.refetch();
-              void datasetsQ.refetch();
-              void obsQ.refetch();
-            }}
-            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 shrink-0"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retry Multisource Loading</span>
-          </button>
-        </div>
-      )}
-
-      {/* 1. Source Catalog */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {(catalogQ.data?.sources ?? []).map((src: SourceCatalogEntry) => (
+        <p className="text-[11px] text-slate-500">
+          Catalogue entries describe platform capabilities only. They are served by a tenant-scoped API in
+          this build, not a public catalogue, and are never presented as evidence that a private ARGO,
+          RAMA, or BOBOA dataset has been ingested.
+        </p>
+        {!isAuthenticated ? (
+          <DataStatePanel
+            compact
+            state="AUTH_REQUIRED"
+            title="The source catalogue is tenant-scoped."
+            description="No catalogue rows, platform locations, or availability claims are shown while signed out."
+            onRequestAuth={onRequestAuth}
+            testId="multisource-catalog-auth"
+          />
+        ) : catalogQ.isLoading ? (
+          <DataStatePanel
+            compact
+            state="LOADING"
+            title="Loading the tenant source catalogue…"
+            testId="multisource-catalog-loading"
+          />
+        ) : catalogQ.error ? (
+          <DataStatePanel
+            compact
+            state={classifyRequestFailure(catalogQ.error)}
+            title="The tenant source catalogue could not be loaded."
+            detail={extractFastApiErrorMessage(catalogQ.error)}
+            onRetry={() => void catalogQ.refetch()}
+            testId="multisource-catalog-error"
+          />
+        ) : catalogSources.length === 0 ? (
+          <DataStatePanel
+            compact
+            state="EMPTY"
+            title="No source catalogue entries were returned for this tenant."
+            testId="multisource-catalog-empty"
+          />
+        ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {catalogSources.map((src: SourceCatalogEntry) => (
           <div key={src.source_system} className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-semibold text-white flex items-center gap-1.5">
@@ -338,9 +422,12 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
             </ul>
           </div>
         ))}
-      </div>
+        </div>
+        )}
+      </section>
 
-      {/* 2. Official Source Ingestion Forms */}
+      {/* 2. Official Source Ingestion Forms (authenticated only) */}
+      {isAuthenticated && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-3">
           <div className="flex items-center justify-between">
@@ -451,6 +538,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
           </button>
         </div>
       </div>
+      )}
 
       {/* 3. Spatial Coverage Overlay + Vertical Depth Profile */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -460,6 +548,7 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
               <MapPin className="w-4 h-4 text-cyan-400" />
               <span>Geographic Sensor &amp; Grid Overlay</span>
             </h2>
+            {datasets.length > 0 && (
             <select
               aria-label="Select overlay dataset"
               value={activeId}
@@ -472,20 +561,85 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
                 </option>
               ))}
             </select>
+            )}
           </div>
-          <PlotlyChart
-            data={mapTraces}
-            layout={{
-              height: 330,
-              margin: { l: 48, r: 20, t: 20, b: 42 },
-              paper_bgcolor: 'rgba(15,23,42,0.0)',
-              plot_bgcolor: '#020617',
-              font: { color: '#cbd5e1', size: 11 },
-              xaxis: { title: { text: 'Longitude (°E)' }, gridcolor: '#1e293b' },
-              yaxis: { title: { text: 'Latitude (°N)' }, gridcolor: '#1e293b' },
-              legend: { orientation: 'h', y: -0.22 },
-            }}
-          />
+          <p className="text-[10px] font-mono text-slate-500">
+            {datasetsQ.data
+              ? `Source datasets returned: ${datasets.length} (${nonNoaaDatasets.length} tenant-ingested in-situ; the NOAA baseline is listed separately). These records are separate from the platform catalogue.`
+              : 'Source datasets returned: not loaded.'}
+          </p>
+          {isAuthenticated && (datasetsQ.isLoading || gridQ.isLoading) ? (
+            <DataStatePanel
+              compact
+              state="LOADING"
+              title="Loading the NOAA grid overlay and tenant-ingested datasets…"
+              testId="multisource-map-loading"
+            />
+          ) : isAuthenticated && (datasetsQ.error || gridQ.error) ? (
+            <DataStatePanel
+              compact
+              state={classifyRequestFailure(datasetsQ.error || gridQ.error)}
+              title="The geographic overlay could not be loaded."
+              detail={extractFastApiErrorMessage(datasetsQ.error || gridQ.error)}
+              onRetry={() => {
+                void datasetsQ.refetch();
+                void gridQ.refetch();
+              }}
+              testId="multisource-map-error"
+            />
+          ) : !isAuthenticated ? (
+            <DataStatePanel
+              compact
+              state="AUTH_REQUIRED"
+              title="Geographic overlay requires an authenticated session."
+              description="No map frame, coordinates, or platform markers are rendered while signed out."
+              onRequestAuth={onRequestAuth}
+              testId="multisource-map-auth"
+            />
+          ) : !gridHasData ? (
+            <DataStatePanel
+              compact
+              state="EMPTY"
+              title="No NOAA grid cells were returned for the overlay domain."
+              description="No axes, coordinates, or markers are fabricated for an empty grid."
+              testId="multisource-map-empty"
+            />
+          ) : (
+            <>
+              {datasetsLoaded && datasets.length === 0 && (
+                <DataStatePanel
+                  compact
+                  state="EMPTY"
+                  title="No tenant-ingested ARGO or RAMA/BOBOA datasets were returned."
+                  description="Only the authenticated NOAA grid is shown. The source catalogue does not imply that any private dataset was ingested."
+                  testId="multisource-datasets-empty"
+                />
+              )}
+              {obsQ.error && (
+                <DataStatePanel
+                  compact
+                  state={classifyRequestFailure(obsQ.error)}
+                  title="Observational overlay markers could not be loaded."
+                  detail={extractFastApiErrorMessage(obsQ.error)}
+                  onRetry={() => void obsQ.refetch()}
+                  testId="multisource-observations-error"
+                />
+              )}
+              <PlotlyChart
+                data={mapTraces}
+                layout={{
+                  height: 330,
+                  margin: { l: 48, r: 20, t: 20, b: 42 },
+                  paper_bgcolor: 'rgba(15,23,42,0.0)',
+                  plot_bgcolor: '#020617',
+                  font: { color: '#cbd5e1', size: 11 },
+                  xaxis: { title: { text: 'Longitude (°E)' }, gridcolor: '#1e293b' },
+                  yaxis: { title: { text: 'Latitude (°N)' }, gridcolor: '#1e293b' },
+                  legend: { orientation: 'h', y: -0.22 },
+                }}
+              />
+            </>
+          )}
           {activeDataset && (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono pt-1">
               <div className="p-2 rounded bg-slate-950/70 border border-slate-800">
@@ -515,7 +669,51 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
             <Layers className="w-4 h-4 text-purple-400" />
             <span>Vertical Depth Structure (Non-Interpolated Bins)</span>
           </h2>
-          {depthTraces.length > 0 ? (
+          <p
+            data-testid="multisource-depth-disclosure"
+            className="text-[10px] text-amber-200/90 leading-relaxed"
+          >
+            Descriptive inspection only. Depth regime is UNSUPPORTED for representation-stability
+            inference; surface OISST (~0.2 m) cannot establish subsurface representation robustness.
+          </p>
+          {!isAuthenticated ? (
+            <DataStatePanel
+              compact
+              state="AUTH_REQUIRED"
+              title="Depth structure requires an authenticated session."
+              description="No depth bins, temperatures, platforms, or location claims are shown while signed out."
+              onRequestAuth={onRequestAuth}
+              testId="multisource-depth-auth"
+            />
+          ) : datasetsQ.isLoading ? (
+            <DataStatePanel
+              compact
+              state="LOADING"
+              title="Loading tenant-ingested depth datasets…"
+              testId="multisource-depth-loading"
+            />
+          ) : datasetsQ.error ? (
+            <DataStatePanel
+              compact
+              state={classifyRequestFailure(datasetsQ.error)}
+              title="Depth dataset records could not be loaded."
+              detail={extractFastApiErrorMessage(datasetsQ.error)}
+              onRetry={() => void datasetsQ.refetch()}
+              testId="multisource-depth-error"
+            />
+          ) : depthTraces.length === 0 ? (
+            <DataStatePanel
+              compact
+              state="EMPTY"
+              title="No valid depth bins are available to plot."
+              description={
+                activeDataset
+                  ? `Dataset ${activeDataset.dataset_label} reports no vertical bins with valid measurements. No placeholder profile is drawn.`
+                  : 'No tenant-ingested ARGO or depth-resolved RAMA dataset is available. Ingest or select a depth-resolved dataset to inspect discrete bins.'
+              }
+              testId="multisource-depth-empty"
+            />
+          ) : (
             <>
               <PlotlyChart
                 data={depthTraces}
@@ -539,16 +737,16 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
                 ) : null;
               })()}
             </>
-          ) : (
-            <div className="h-[330px] flex items-center justify-center rounded border border-slate-800 bg-slate-950/60 text-xs text-slate-400 text-center px-6">
-              Select an ingested ARGO or depth-resolved RAMA dataset to inspect discrete vertical depth bins and Saunders depth provenance.
-            </div>
           )}
         </div>
       </div>
 
       {/* 4. Compatibility Assessment & Honest Scientific Boundaries */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+      <div
+        className={`rounded-xl border bg-slate-900/40 p-5 space-y-4 ${
+          activeStep === 11 ? 'border-blue-500/70 ring-2 ring-blue-500/40' : 'border-slate-800'
+        }`}
+      >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <h2 className="text-sm font-semibold text-white flex items-center gap-2">
             <GitCompare className="w-4 h-4 text-purple-400" />
@@ -570,20 +768,62 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
           )}
         </div>
 
-        {compatQ.error ? (
-          <div role="alert" className="rounded-lg border border-rose-700 bg-rose-950/40 px-4 py-3 text-xs font-mono text-rose-200">
-            {extractFastApiErrorMessage(compatQ.error)}
-          </div>
+        {!isAuthenticated ? (
+          <DataStatePanel
+            compact
+            state="AUTH_REQUIRED"
+            title="Compatibility evaluation requires an authenticated session."
+            description="No compatibility status, dimension result, or colocation statistic is inferred while signed out."
+            onRequestAuth={onRequestAuth}
+            testId="multisource-compatibility-auth"
+          />
+        ) : datasetsQ.isLoading ? (
+          <DataStatePanel
+            compact
+            state="LOADING"
+            title="Loading tenant source datasets for compatibility evaluation…"
+            testId="multisource-compatibility-datasets-loading"
+          />
         ) : datasetsQ.error ? (
-          <p className="text-xs text-rose-300 font-mono">
-            Compatibility evaluation unavailable: source dataset listing failed ({extractFastApiErrorMessage(datasetsQ.error)}).
-          </p>
+          <DataStatePanel
+            compact
+            state={classifyRequestFailure(datasetsQ.error)}
+            title="Source dataset records could not be loaded for compatibility evaluation."
+            detail={extractFastApiErrorMessage(datasetsQ.error)}
+            onRetry={() => void datasetsQ.refetch()}
+            testId="multisource-compatibility-datasets-error"
+          />
+        ) : nonNoaaDatasets.length === 0 ? (
+          <DataStatePanel
+            compact
+            state="EMPTY"
+            title="No tenant-ingested ARGO or RAMA/BOBOA dataset is available to compare."
+            description="The source dataset request succeeded. Ingest a dataset above to run compatibility diagnostics against NOAA OISST v2.1."
+            testId="multisource-compatibility-empty"
+          />
+        ) : compatQ.isLoading ? (
+          <DataStatePanel
+            compact
+            state="LOADING"
+            title="Evaluating cross-source compatibility…"
+            testId="multisource-compatibility-loading"
+          />
+        ) : compatQ.error ? (
+          <DataStatePanel
+            compact
+            state={classifyRequestFailure(compatQ.error)}
+            title="Compatibility evaluation failed."
+            detail={extractFastApiErrorMessage(compatQ.error)}
+            onRetry={() => void compatQ.refetch()}
+            testId="multisource-compatibility-error"
+          />
         ) : !compatQ.data ? (
-          <p className="text-xs text-slate-400">
-            {isAuthenticated
-              ? 'Ingest an ARGO or RAMA/BOBOA dataset above to run live multi-dimension compatibility checks and colocated diagnostics against NOAA OISST v2.1.'
-              : 'Authenticate your session to evaluate compatibility between NOAA OISST v2.1 and tenant-ingested ARGO or RAMA/BOBOA datasets.'}
-          </p>
+          <DataStatePanel
+            compact
+            state="EMPTY"
+            title="No compatibility report was returned."
+            testId="multisource-compatibility-no-report"
+          />
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
@@ -636,6 +876,12 @@ export const MultisourceView: React.FC<{ isAuthenticated?: boolean; onRequestAut
                 ) : (
                   <p className="text-slate-400">{compatQ.data.colocated_diagnostic.note}</p>
                 )}
+                <p
+                  data-testid="multisource-argo-foundation-sst-note"
+                  className="text-[10px] text-amber-200/90 leading-relaxed"
+                >
+                  {MULTISOURCE_DISCLOSURE.argoFoundationSst}
+                </p>
               </div>
             )}
           </div>

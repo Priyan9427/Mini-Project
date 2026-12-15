@@ -313,3 +313,87 @@ def test_cli_surfaces_validation_failure(tmp_path, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["ok"] is False
     assert payload["error_type"] == "MigrationValidationError"
+
+
+def test_cli_usage_error_exits_64_without_touching_database(tmp_path, capsys):
+    db_path = tmp_path / "data" / "oceanx_experiments.db"
+    artifacts = tmp_path / "artifacts"
+    _make_v3_database(db_path, artifacts)
+
+    with pytest.raises(SystemExit) as excinfo:
+        migrate_cli.main(["--unknown-option"])
+
+    assert excinfo.value.code == migrate_cli.EXIT_USAGE == 64
+    assert _schema_versions(db_path) == [1, 2, 3]
+
+
+def test_cli_maps_sqlite_error_to_migration_failure(tmp_path, capsys, monkeypatch):
+    db_path = tmp_path / "data" / "oceanx_experiments.db"
+    artifacts = tmp_path / "artifacts"
+    _make_v3_database(db_path, artifacts)
+
+    def _boom(self, cursor):
+        raise sqlite3.OperationalError("injected schema failure")
+
+    monkeypatch.setattr(ExperimentDatabase, "_apply_schema_v5", _boom)
+
+    exit_code = migrate_cli.main(
+        ["--db-path", str(db_path), "--artifact-dir", str(artifacts), "--json"]
+    )
+
+    assert exit_code == migrate_cli.EXIT_MIGRATION_FAILED == 2
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert payload["error_type"] == "OperationalError"
+    assert _schema_versions(db_path) == [1, 2, 3]
+    assert any((tmp_path / "data" / "backups").rglob("*.db"))
+
+
+def test_cli_surfaces_post_commit_artifact_errors_as_attention(tmp_path, capsys, monkeypatch):
+    db_path = tmp_path / "data" / "oceanx_experiments.db"
+    artifacts = tmp_path / "artifacts"
+    _make_v3_database(db_path, artifacts)
+
+    def _artifact_errors(self):
+        return {
+            "migrated": 0,
+            "skipped": 1,
+            "files_migrated": 0,
+            "rows_updated": 0,
+            "errors": ["injected artifact reconciliation failure"],
+        }
+
+    monkeypatch.setattr(ExperimentDatabase, "migrate_legacy_artifacts", _artifact_errors)
+
+    exit_code = migrate_cli.main(
+        ["--db-path", str(db_path), "--artifact-dir", str(artifacts), "--json"]
+    )
+
+    assert exit_code == migrate_cli.EXIT_POST_MIGRATION_ATTENTION == 3
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert payload["migration_ok"] is True
+    assert payload["post_migration_attention"] is True
+    assert payload["error_type"] == "ArtifactMigrationIncomplete"
+    assert "injected artifact reconciliation failure" in payload["error"]
+    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6, 7]
+
+
+def test_cli_keeps_unexpected_errors_distinct(tmp_path, capsys, monkeypatch):
+    db_path = tmp_path / "data" / "oceanx_experiments.db"
+    artifacts = tmp_path / "artifacts"
+    _make_v3_database(db_path, artifacts)
+
+    def _unexpected(self, *, dry_run=False):
+        raise RuntimeError("unexpected programmer failure")
+
+    monkeypatch.setattr(ExperimentDatabase, "migrate_explicit", _unexpected)
+
+    exit_code = migrate_cli.main(
+        ["--db-path", str(db_path), "--artifact-dir", str(artifacts), "--json"]
+    )
+
+    assert exit_code == migrate_cli.EXIT_UNEXPECTED == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["ok"] is False
+    assert payload["error_type"] == "RuntimeError"

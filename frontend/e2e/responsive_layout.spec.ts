@@ -113,7 +113,9 @@ async function stubExperimentDetailEndpoints(page: Page): Promise<void> {
   );
 }
 
-test('every workspace tab stays within the 320 and 390 px viewport', async ({ page }) => {
+test('every workspace tab stays within the 320, 375, 768, 1280 and 1920 px viewport', async ({
+  page,
+}) => {
   const apiKey = process.env.OCEANX_E2E_API_KEY;
   if (!apiKey) throw new Error('OCEANX_E2E_API_KEY is required for responsive layout E2E.');
 
@@ -140,8 +142,33 @@ test('every workspace tab stays within the 320 and 390 px viewport', async ({ pa
   await expect(page.getByTestId('auth-session-button')).toContainText('Session');
   await page.waitForTimeout(1200);
 
-  for (const width of [320, 390]) {
+  for (const width of [320, 375, 768, 1280, 1920]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(400);
+
+    const nav = page.locator('nav[aria-label="Primary sections"]');
+    const navMetrics = await nav.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    const navOverflows = navMetrics.scrollWidth - navMetrics.clientWidth > 1;
+    if (navOverflows) {
+      await expect(page.getByTestId('tab-scroll-left')).toBeVisible();
+      await expect(page.getByTestId('tab-scroll-right')).toBeVisible();
+    } else {
+      await expect(page.getByTestId('tab-scroll-left')).toHaveCount(0);
+      await expect(page.getByTestId('tab-scroll-right')).toHaveCount(0);
+    }
+    const tabTops = await nav.locator('button').evaluateAll((buttons) =>
+      buttons.map((button) => Math.round(button.getBoundingClientRect().top))
+    );
+    expect(Math.max(...tabTops) - Math.min(...tabTops)).toBeLessThanOrEqual(1);
+
+    const stepperBox = await page.getByTestId('demonstration-stepper').boundingBox();
+    expect(stepperBox).not.toBeNull();
+    expect(stepperBox!.x).toBeGreaterThanOrEqual(-1);
+    expect(stepperBox!.x + stepperBox!.width).toBeLessThanOrEqual(width + 1);
+
     for (const [label, id] of tabs) {
       await page.locator('nav button').filter({ hasText: label }).first().click();
       await page.waitForTimeout(800);

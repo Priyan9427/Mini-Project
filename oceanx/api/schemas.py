@@ -499,6 +499,8 @@ class WorkspaceLatestScientificSummary(BaseModel):
     inconclusive_count: int = 0
     unstable_count: int = 0
     reversal_count: int = 0
+    unsupported_count: Optional[int] = None
+    missing_or_ineligible_count: Optional[int] = None
     seasonal_diagnostic_statuses: Dict[str, str] = Field(default_factory=dict)
     unsupported_dimensions: List[str] = Field(default_factory=list)
 
@@ -675,6 +677,7 @@ class ComparisonDetailResponse(BaseModel):
     se_upper_bound: Optional[float] = None
     tost_p_value: Optional[float] = None
     stability_status: Optional[str] = None
+    conclusion_category: Optional[str] = None
     is_directional_reversal: bool = False
     paired_ci_90: Optional[Tuple[float, float]] = None
     paired_ci_95: Optional[Tuple[float, float]] = None

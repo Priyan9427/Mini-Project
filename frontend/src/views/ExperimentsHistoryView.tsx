@@ -18,7 +18,9 @@ import {
   extractFastApiErrorMessage,
   type ExperimentSummary,
   type PaginatedExperimentHistory,
+  type RepresentationCapabilities,
 } from '../api/client';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
 
 interface ExperimentsHistoryViewProps {
@@ -27,6 +29,9 @@ interface ExperimentsHistoryViewProps {
   onNavigateConfigure: () => void;
   isAuthenticated?: boolean;
   onRequestAuth?: () => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 function bboxKey(bbox?: Record<string, number> | null): string {
@@ -53,6 +58,9 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   onNavigateConfigure,
   isAuthenticated = true,
   onRequestAuth,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -190,6 +198,14 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
           Configure New Experiment
         </button>
       </div>
+
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="history"
+        variant="compact"
+      />
 
       {/* Filters & Grouping Controls */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 space-y-3 text-xs">
@@ -400,10 +416,10 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2 px-3 text-slate-400">Stability / RSI</td>
+                  <td className="py-2 px-3 text-slate-400">Stability / persisted RSI</td>
                   {selectedForCompare.map((e) => (
                     <td key={e.experiment_id} className="py-2 px-3">
-                      {e.overall_stability ?? 'Not available'} ({e.rsi_score != null ? `RSI ${e.rsi_score.toFixed(3)}` : 'N/A'})
+                      {e.overall_stability ?? 'Not available'} ({e.rsi_score != null ? `Persisted RSI ${e.rsi_score.toFixed(3)}` : 'Persisted RSI N/A'})
                     </td>
                   ))}
                 </tr>
@@ -457,7 +473,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                       <th className="py-2.5 px-3">Experiment &amp; Basis</th>
                       <th className="py-2.5 px-3">Horizon</th>
                       <th className="py-2.5 px-3">Classification</th>
-                      <th className="py-2.5 px-3">RSI / Dominant</th>
+                      <th className="py-2.5 px-3">Persisted RSI / Dominant</th>
                       <th className="py-2.5 px-3">Replay</th>
                       <th className="py-2.5 px-3 text-right">Inspect</th>
                     </tr>
@@ -513,7 +529,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                           </td>
                           <td className="py-2.5 px-3">{getStabilityBadge(exp.overall_stability)}</td>
                           <td className="py-2.5 px-3 text-[11px]">
-                            <div>{exp.rsi_score != null ? `RSI ${exp.rsi_score.toFixed(3)}` : '—'}</div>
+                            <div>{exp.rsi_score != null ? `Persisted RSI ${exp.rsi_score.toFixed(3)}` : 'Persisted RSI —'}</div>
                             <div className="text-[10px] text-slate-400">{exp.dominant_dimension ?? ''}</div>
                           </td>
                           <td className="py-2.5 px-3 text-[11px]">

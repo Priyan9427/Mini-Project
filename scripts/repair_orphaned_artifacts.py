@@ -57,6 +57,20 @@ def classify(filename: str) -> Optional[Dict[str, str]]:
 _ABORTED_STATES = ("FAILED", "CANCELLED")
 
 
+def _referenced_path(stored: str, artifact_root: Path) -> str:
+    """Resolve a stored artifact reference (canonical relative or legacy absolute)."""
+    normalized = str(stored or "").replace("\\", "/")
+    lowered = normalized.lower()
+    base = artifact_root.resolve().as_posix().rstrip("/") + "/"
+    if lowered.startswith(base.lower()):
+        tail = normalized[len(base):]
+    else:
+        marker = "/data/artifacts/"
+        index = lowered.rfind(marker)
+        tail = normalized[index + len(marker):] if index != -1 else normalized
+    return str((artifact_root / tail).resolve()).lower()
+
+
 def scan(db_path: Path, artifact_root: Path) -> Dict[str, List[Dict[str, str]]]:
     """Classify unreferenced runner artifacts. Opens the database read-only.
 
@@ -78,7 +92,7 @@ def scan(db_path: Path, artifact_root: Path) -> Dict[str, List[Dict[str, str]]]:
             for row in con.execute("SELECT experiment_id, tenant_id, status FROM experiments;")
         }
         referenced = {
-            str(Path(row[0]).resolve()).lower()
+            _referenced_path(row[0], artifact_root)
             for row in con.execute("SELECT file_path FROM result_artifacts;")
         }
         legacy_owner = {

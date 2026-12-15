@@ -16,14 +16,28 @@ import {
   type ExperimentResults,
   type ExperimentSummary,
   type SeasonalDiagnostic,
+  type RepresentationCapabilities,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
+import { RepresentationCapabilityGuide } from '../components/RepresentationCapabilityGuide';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
+import { WorkflowStepBanner } from '../components/WorkflowStepBanner';
+import type { WorkflowStep } from '../components/navigationState';
+import {
+  CONFIGURED_DEFAULT_REPRESENTATION_COUNT,
+  STANDARD_OAT_REPRESENTATION_COUNT,
+} from './experimentConfig';
 
 interface RepresentationsViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
+  activeStep?: WorkflowStep | null;
+  onNavigateStep?: (step: WorkflowStep) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 function getDiagnosticBadgeClass(status: string): string {
@@ -43,6 +57,11 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
   experimentId,
   recentExperiments,
   onSelectExperiment,
+  activeStep = null,
+  onNavigateStep,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const [dimFilter, setDimFilter] = useState<'ALL' | 'temporal_resolution' | 'spatial_resolution' | 'sampling_density'>('ALL');
   const [selectedCompareRepId, setSelectedCompareRepId] = useState<string | null>(null);
@@ -56,57 +75,85 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <Layers className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select a completed experiment to inspect its representations and seasonal diagnostics.</p>
-        {recentExperiments.length > 0 && (
-          <div className="pt-4 flex flex-wrap justify-center gap-2">
-            {recentExperiments.map((exp) => (
-              <button
-                key={exp.experiment_id}
-                type="button"
-                onClick={() => onSelectExperiment(exp.experiment_id)}
-                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
-              >
-                {exp.name}
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="representations"
+          variant="compact"
+        />
+        <div className="max-w-4xl mx-auto py-6 text-center space-y-4">
+          <Layers className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select a completed experiment to inspect its representations and seasonal diagnostics.</p>
+          {recentExperiments.length > 0 && (
+            <div className="pt-4 flex flex-wrap justify-center gap-2">
+              {recentExperiments.map((exp) => (
+                <button
+                  key={exp.experiment_id}
+                  type="button"
+                  onClick={() => onSelectExperiment(exp.experiment_id)}
+                  className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200"
+                >
+                  {exp.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
-        <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
-        <p className="text-sm font-mono text-slate-400">Retrieving representation metrics &amp; harmonic fits...</p>
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="representations"
+          variant="compact"
+        />
+        <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
+          <RefreshCw className="w-8 h-8 text-blue-400 animate-spin" />
+          <p className="text-sm font-mono text-slate-400">Retrieving representation metrics &amp; harmonic fits...</p>
+        </div>
       </div>
     );
   }
 
   if (error || !results) {
     return (
-      <div className="max-w-5xl mx-auto py-6 px-4">
-        <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-3">
-          <h3 className="font-semibold text-sm">Failed to load representation results</h3>
-          <p className="text-xs font-mono">{extractFastApiErrorMessage(error)}</p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retry Representation Results</span>
-          </button>
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <div className="max-w-5xl mx-auto">
+          <div role="alert" className="p-6 rounded-xl border border-rose-800 bg-rose-950/20 text-rose-300 space-y-3">
+            <h3 className="font-semibold text-sm">Failed to load representation results</h3>
+            <p className="text-xs font-mono">{extractFastApiErrorMessage(error)}</p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700 text-xs font-mono"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Representation Results</span>
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
   const reps = Object.values(results.representations);
+  const comparisonList = Object.values(results.comparisons);
+  const comparisonCount = comparisonList.length;
+  const completedComparisonCount = comparisonList.filter((c) => c.status === 'SUCCESS').length;
+  const executedRepCount = reps.length;
+  const selectedAlternativeCount = comparisonCount > 0 ? comparisonCount : null;
 
   const repIds = reps.map((r) => r.rep_id);
   const repTrends = reps.map((r) => (r.regional_trend != null ? r.regional_trend : null));
@@ -161,6 +208,7 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <div className="flex items-center space-x-2 text-xs font-mono text-blue-400">
@@ -192,6 +240,60 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
             ))}
           </select>
         )}
+      </div>
+
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="representations"
+        variant="compact"
+      />
+
+      <RepresentationCapabilityGuide
+        capabilities={capabilities}
+        isLoading={capabilitiesLoading}
+        error={capabilitiesError}
+      />
+
+      <div
+        data-testid="representation-count-strip"
+        className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 space-y-1 text-[11px] text-slate-300"
+      >
+        <div className="font-mono text-[10px] uppercase text-slate-400">
+          Representation and comparison counts
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono">
+          <span>
+            Standard OAT suite (documented):{' '}
+            <strong className="text-slate-100">{STANDARD_OAT_REPRESENTATION_COUNT}</strong> = REP_0 +{' '}
+            {STANDARD_OAT_REPRESENTATION_COUNT - 1}
+          </span>
+          <span>
+            Configured defaults (documented):{' '}
+            <strong className="text-slate-100">{CONFIGURED_DEFAULT_REPRESENTATION_COUNT}</strong> = REP_0 +{' '}
+            {CONFIGURED_DEFAULT_REPRESENTATION_COUNT - 1}
+          </span>
+          <span>
+            Alternatives in selected experiment:{' '}
+            <strong className="text-slate-100">{selectedAlternativeCount ?? 'Not reported'}</strong>
+          </span>
+          <span>
+            Executed representations:{' '}
+            <strong className="text-slate-100">{executedRepCount}</strong>
+            {executedRepCount > 0 ? ` (REP_0 + ${Math.max(executedRepCount - 1, 0)} alternatives)` : ''}
+          </span>
+          <span>
+            Completed comparisons:{' '}
+            <strong className="text-slate-100">{completedComparisonCount}</strong>
+            {comparisonCount > 0 ? ` of ${comparisonCount}` : ''}
+          </span>
+        </div>
+        <p className="text-[10px] text-slate-500">
+          These counts describe different populations. A representation that was configured, selected,
+          executed or compared is not thereby a stable finding, and the documented suite counts are
+          reference values rather than results from the selected experiment.
+        </p>
       </div>
 
       {/* Comparative Chart */}
@@ -299,6 +401,10 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
             <div
               key={rep.rep_id}
               className={`rounded-xl border p-4 space-y-3 transition ${
+                (isBaseline && activeStep === 4) || (!isBaseline && activeStep === 5)
+                  ? 'ring-2 ring-blue-500/60'
+                  : ''
+              } ${
                 isBaseline
                   ? 'border-blue-500/60 bg-blue-950/20'
                   : rep.status === 'FAILED'
@@ -670,7 +776,11 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
       </div>
 
       {/* Comparative Summary Table */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden space-y-0">
+      <div
+        className={`rounded-xl border bg-slate-900/40 overflow-hidden space-y-0 ${
+          activeStep === 6 ? 'border-blue-500/70 ring-2 ring-blue-500/40' : 'border-slate-800'
+        }`}
+      >
         <div className="p-4 border-b border-slate-800 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Table className="w-4 h-4 text-blue-400" />

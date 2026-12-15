@@ -12,13 +12,23 @@ import {
   extractFastApiErrorMessage,
   type ExperimentResults,
   type ExperimentSummary,
+  type RepresentationCapabilities,
 } from '../api/client';
 import { useQueryScope } from '../api/queryScope';
+import { WorkflowStepBanner } from '../components/WorkflowStepBanner';
+import { RsiSourceLabel } from '../components/RsiSourceLabel';
+import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
+import type { WorkflowStep } from '../components/navigationState';
 
 interface AttributionViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
+  activeStep?: WorkflowStep | null;
+  onNavigateStep?: (step: WorkflowStep) => void;
+  capabilities?: RepresentationCapabilities | null;
+  capabilitiesLoading?: boolean;
+  capabilitiesError?: unknown;
 }
 
 const UNSUPPORTED_DIMENSIONS: ReadonlyArray<{ id: string; label: string; note: string }> = [
@@ -31,6 +41,11 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
   experimentId,
   recentExperiments,
   onSelectExperiment,
+  activeStep = null,
+  onNavigateStep,
+  capabilities = null,
+  capabilitiesLoading = false,
+  capabilitiesError = null,
 }) => {
   const queryScope = useQueryScope();
   const { data: results, isLoading, error, refetch } = useQuery<ExperimentResults>({
@@ -41,50 +56,73 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
 
   if (!experimentId) {
     return (
-      <div className="max-w-4xl mx-auto py-12 px-4 text-center space-y-4">
-        <Sliders className="w-12 h-12 text-slate-600 mx-auto" />
-        <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
-        <p className="text-xs text-slate-400">Select an experiment to inspect multidimensional point-estimate attribution.</p>
-        {recentExperiments.length > 0 && (
-          <div className="pt-4 flex flex-wrap justify-center gap-2">
-            {recentExperiments.slice(0, 6).map((exp) => (
-              <button
-                key={exp.experiment_id}
-                type="button"
-                onClick={() => onSelectExperiment(exp.experiment_id)}
-                className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200"
-              >
-                {exp.name} ({exp.status})
-              </button>
-            ))}
-          </div>
-        )}
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="attribution"
+          variant="compact"
+        />
+        <div className="max-w-4xl mx-auto py-6 text-center space-y-4">
+          <Sliders className="w-12 h-12 text-slate-600 mx-auto" />
+          <h2 className="text-lg font-semibold text-slate-200">No Experiment Selected</h2>
+          <p className="text-xs text-slate-400">Select an experiment to inspect multidimensional point-estimate attribution.</p>
+          {recentExperiments.length > 0 && (
+            <div className="pt-4 flex flex-wrap justify-center gap-2">
+              {recentExperiments.slice(0, 6).map((exp) => (
+                <button
+                  key={exp.experiment_id}
+                  type="button"
+                  onClick={() => onSelectExperiment(exp.experiment_id)}
+                  className="px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200"
+                >
+                  {exp.name} ({exp.status})
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     );
   }
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[360px] space-y-3">
-        <RefreshCw className="w-7 h-7 text-purple-400 animate-spin" />
-        <p className="text-xs font-mono text-slate-400">Loading multidimensional attribution...</p>
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <ScientificScopeDisclosure
+          capabilities={capabilities}
+          capabilitiesLoading={capabilitiesLoading}
+          capabilitiesError={capabilitiesError}
+          context="attribution"
+          variant="compact"
+        />
+        <div className="flex flex-col items-center justify-center min-h-[360px] space-y-3">
+          <RefreshCw className="w-7 h-7 text-purple-400 animate-spin" />
+          <p className="text-xs font-mono text-slate-400">Loading multidimensional attribution...</p>
+        </div>
       </div>
     );
   }
 
   if (error || !results) {
     return (
-      <div className="max-w-5xl mx-auto py-6 px-4">
-        <div role="alert" className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono space-y-3">
-          <p>Failed loading attribution: {extractFastApiErrorMessage(error)}</p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Retry Attribution Loading</span>
-          </button>
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+        <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
+        <div className="max-w-5xl mx-auto">
+          <div role="alert" className="p-5 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono space-y-3">
+            <p>Failed loading attribution: {extractFastApiErrorMessage(error)}</p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="inline-flex items-center space-x-1.5 px-3 py-1 rounded bg-rose-900/50 hover:bg-rose-800/60 border border-rose-700"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Retry Attribution Loading</span>
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -96,6 +134,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+      <WorkflowStepBanner activeStep={activeStep} onNavigateStep={onNavigateStep} />
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
           <div className="flex items-center space-x-2 text-xs font-mono text-purple-400">
@@ -125,6 +164,14 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
         )}
       </div>
 
+      <ScientificScopeDisclosure
+        capabilities={capabilities}
+        capabilitiesLoading={capabilitiesLoading}
+        capabilitiesError={capabilitiesError}
+        context="attribution"
+        variant="compact"
+      />
+
       {/* OAT Non-Interaction & Non-Causality Notice */}
       <div className="p-4 rounded-xl border border-amber-700/50 bg-amber-950/20 text-amber-200 text-xs space-y-1.5">
         <div className="flex items-center space-x-2 font-semibold text-amber-300">
@@ -139,7 +186,11 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
 
       {attr ? (
         <>
-          <div className="rounded-xl border border-purple-700/40 bg-slate-900/50 p-5 space-y-4">
+          <div
+            className={`rounded-xl border bg-slate-900/50 p-5 space-y-4 ${
+              activeStep === 9 ? 'border-blue-500/70 ring-2 ring-blue-500/40' : 'border-purple-700/40'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-100">Dimensional Point-Estimate Impact (I_d &amp; Relative Share W_d)</h2>
               <span className="px-2.5 py-1 rounded text-xs font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
@@ -195,6 +246,18 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
                   {rsiWeights.sampling_density != null ? ` • RSI Weight: ${(rsiWeights.sampling_density * 100).toFixed(1)}%` : ''}
                 </div>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-2 text-[10px] text-slate-400">
+              <span>
+                Displayed RSI weights belong to this experiment&apos;s report RSI, not to the
+                canonical governance RSI.
+              </span>
+              <RsiSourceLabel
+                value={results.rsi?.rsi_final}
+                source="experiment_comparisons"
+                precision={4}
+              />
             </div>
 
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/70 space-y-1.5 text-xs">

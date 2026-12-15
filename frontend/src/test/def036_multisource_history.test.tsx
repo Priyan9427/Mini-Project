@@ -231,20 +231,30 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
       </QueryClientProvider>
     );
 
-    // Catalog and grid queries must not fire when unauthenticated — no 401s from auto-mounted requests.
-    await waitFor(() => expect(screen.getByText(/Source catalogue and NOAA spatial overlay require tenant authentication/i)).toBeInTheDocument());
-    expect(screen.getByText(/Sign in with your tenant API key to inspect the catalogue/i)).toBeInTheDocument();
+    // No protected query may fire while unauthenticated. Every panel renders an
+    // explicit auth gate, and no private catalogue row or ingestion form leaks.
+    await waitFor(() => {
+      expect(screen.getByTestId('multisource-auth')).toHaveTextContent(
+        /Multisource inspection requires a tenant-authenticated session/i
+      );
+    });
+    expect(screen.getByTestId('multisource-catalog-auth')).toBeInTheDocument();
+    expect(screen.getByTestId('multisource-map-auth')).toBeInTheDocument();
+    expect(screen.getByTestId('multisource-depth-auth')).toBeInTheDocument();
+    expect(screen.getByTestId('multisource-compatibility-auth')).toBeInTheDocument();
+    expect(screen.getByTestId('multisource-auth')).toHaveTextContent(/no public catalogue endpoint/i);
+    expect(screen.queryByText('ARGO Profiling Floats')).toBeNull();
     expect(requestedUrls).not.toContain('/sources/catalog');
     expect(requestedUrls).not.toContain('/dataset/grid-sample');
     expect(requestedUrls).not.toContain('/sources/datasets');
     expect(requestedUrls).not.toContain('/sources/compatibility/evaluate');
 
-    const overlaySelect = screen.getByLabelText('Select overlay dataset') as HTMLSelectElement;
-    expect(overlaySelect.options).toHaveLength(0);
+    expect(screen.queryByLabelText('Select overlay dataset')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Ingest ARGO Profiles/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Ingest Mooring Dataset/i })).toBeNull();
 
-    await user.click(screen.getByRole('button', { name: /Ingest ARGO Profiles/i }));
+    await user.click(screen.getAllByRole('button', { name: /Authenticate API/i })[0]);
     expect(onRequestAuth).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('alert')).toHaveTextContent('API key required for source ingestion.');
   });
 
   it('surfaces HTTP 401 from /sources/datasets visibly and does not show empty-dataset prompt', async () => {
@@ -272,16 +282,29 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
       </QueryClientProvider>
     );
 
-    const alerts = await screen.findAllByRole('alert');
-    expect(alerts.some((el) => /Invalid or expired authentication credentials\./i.test(el.textContent || ''))).toBe(true);
+    await waitFor(() => {
+      expect(screen.getByTestId('multisource-map-error')).toHaveAttribute(
+        'data-state',
+        'AUTH_REQUIRED'
+      );
+    });
+    for (const testId of [
+      'multisource-map-error',
+      'multisource-depth-error',
+      'multisource-compatibility-datasets-error',
+    ]) {
+      expect(screen.getByTestId(testId)).toHaveAttribute('data-state', 'AUTH_REQUIRED');
+      expect(screen.getByTestId(testId)).toHaveTextContent(
+        /Invalid or expired authentication credentials\./i
+      );
+    }
     expect(authErrors).toHaveLength(1);
     expect(authErrors[0].statusCode).toBe(401);
 
-    expect(
-      screen.getByText(/Compatibility evaluation unavailable: source dataset listing failed \(Invalid or expired authentication credentials\.\)/i)
-    ).toBeInTheDocument();
+    expect(screen.queryByTestId('multisource-datasets-empty')).toBeNull();
     expect(screen.queryByText(/Ingest an ARGO or RAMA\/BOBOA dataset above/i)).toBeNull();
-    expect((screen.getByLabelText('Select overlay dataset') as HTMLSelectElement).options).toHaveLength(0);
+    expect(screen.queryByLabelText('Select overlay dataset')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
 
     unsub();
   });
@@ -331,18 +354,33 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent("Credentials are not authorized for tenant 'tenant_beta'.");
+      expect(screen.getByTestId('multisource-map-error')).toHaveAttribute(
+        'data-state',
+        'FORBIDDEN'
+      );
     });
-    expect(
-      screen.getByText(/Compatibility evaluation unavailable: source dataset listing failed \(Credentials are not authorized for tenant 'tenant_beta'\.\)/i)
-    ).toBeInTheDocument();
+    for (const testId of [
+      'multisource-map-error',
+      'multisource-depth-error',
+      'multisource-compatibility-datasets-error',
+    ]) {
+      expect(screen.getByTestId(testId)).toHaveAttribute('data-state', 'FORBIDDEN');
+      expect(screen.getByTestId(testId)).toHaveTextContent(
+        /Credentials are not authorized for tenant 'tenant_beta'\./i
+      );
+    }
+    expect(screen.queryByTestId('multisource-datasets-empty')).toBeNull();
     expect(screen.queryByText(/Ingest an ARGO or RAMA\/BOBOA dataset above/i)).toBeNull();
+    expect(screen.queryByLabelText('Select overlay dataset')).toBeNull();
     expect(authErrors[0]?.statusCode).toBe(403);
 
     // Also verify 403 on write endpoint surfaces in action alert cleanly
     denyDatasets = false;
     await qc.invalidateQueries({ queryKey: ['source-datasets'] });
     await waitFor(() => expect(screen.getByText(/OVERALL COMPATIBILITY: COMPATIBLE_WITH_LIMITATIONS/)).toBeInTheDocument());
+    expect(screen.queryByTestId('multisource-map-error')).toBeNull();
+    expect(screen.queryByTestId('multisource-depth-error')).toBeNull();
+    expect(screen.queryByTestId('multisource-compatibility-datasets-error')).toBeNull();
 
     await user.click(screen.getByRole('button', { name: /Ingest ARGO Profiles/i }));
     await waitFor(() => {
@@ -406,11 +444,18 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
 
     // 1. Datasets 500 is surfaced visibly and never mistaken for empty success
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Simulated multisource catalog database failure (500)');
+      expect(screen.getByTestId('multisource-map-error')).toHaveAttribute('data-state', 'ERROR');
     });
-    expect(
-      screen.getByText(/Compatibility evaluation unavailable: source dataset listing failed/i)
-    ).toBeInTheDocument();
+    for (const testId of [
+      'multisource-map-error',
+      'multisource-depth-error',
+      'multisource-compatibility-datasets-error',
+    ]) {
+      expect(screen.getByTestId(testId)).toHaveTextContent(
+        'Simulated multisource catalog database failure (500)'
+      );
+    }
+    expect(screen.queryByTestId('multisource-datasets-empty')).toBeNull();
     expect(screen.queryByText(/Ingest an ARGO or RAMA\/BOBOA dataset above/i)).toBeNull();
 
     // 2. Retry datasets query -> error clears and compatibility 500 is surfaced independently
@@ -418,8 +463,12 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
     failCompat = true;
     await qc.invalidateQueries({ queryKey: ['source-datasets'] });
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent('Compatibility engine internal failure (500)');
+      expect(screen.getByTestId('multisource-compatibility-error')).toHaveTextContent(
+        'Compatibility engine internal failure (500)'
+      );
     });
+    expect(screen.queryByTestId('multisource-map-error')).toBeNull();
+    expect(screen.queryByTestId('multisource-depth-error')).toBeNull();
     expect(screen.queryByText(/Simulated multisource catalog database failure/i)).toBeNull();
 
     // 3. Retry compatibility query -> loads protected compatibility data cleanly
@@ -439,7 +488,9 @@ describe('DEF-036: Multisource Authentication & API Error Handling', () => {
     failIngest = false;
     await user.click(screen.getByRole('button', { name: /Ingest ARGO Profiles/i }));
     await waitFor(() => {
-      expect(screen.getByRole('status')).toHaveTextContent(/Ingested ARGO Bay of Bengal Jan 2024.*114 QC-valid measurements/i);
+      expect(
+        screen.getByText(/Ingested ARGO Bay of Bengal Jan 2024.*114 QC-valid measurements/i)
+      ).toBeInTheDocument();
     });
     expect(screen.queryByRole('alert')).toBeNull();
   });

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from pathlib import Path
 from typing import Any, Dict, Optional, Sequence
@@ -36,10 +37,29 @@ from oceanx.oceanx_engine.orchestration.persistence import (
 EXIT_OK = 0
 EXIT_UNEXPECTED = 1
 EXIT_MIGRATION_FAILED = 2
+EXIT_POST_MIGRATION_ATTENTION = 3
+EXIT_USAGE = 64
+
+# Exit-code contract:
+#   0  migration succeeded and any post-commit artifact operation was clean
+#   1  truly unexpected programmer/runtime error
+#   2  migration, database, validation or filesystem failure (schema unchanged
+#      or rolled back; a verified backup remains when one was required)
+#   3  schema migration committed but post-commit artifact reconciliation
+#      reported errors; the report lists them for a safe retry
+#  64  command-line usage error (distinct from migration failure)
+
+
+class _MigrationArgumentParser(argparse.ArgumentParser):
+    """Argument parser that reports usage errors with POSIX ``EX_USAGE`` (64)."""
+
+    def error(self, message: str) -> None:
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {message}\n")
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _MigrationArgumentParser(
         prog="python -m oceanx.oceanx_engine.orchestration.migrate",
         description="Explicitly migrate the OceanX SQLite database to the supported schema version.",
     )
@@ -118,6 +138,14 @@ def _print_report(report: Dict[str, Any]) -> None:
             f"Post-check:      integrity={post.get('integrity_check')}, "
             f"foreign_key_violations={post.get('foreign_key_violations')}"
         )
+    artifact = report.get("artifact_migration")
+    if isinstance(artifact, dict):
+        print(
+            f"Artifacts:       directories={artifact.get('migrated', 0)}, "
+            f"files={artifact.get('files_migrated', 0)}, "
+            f"rows_updated={artifact.get('rows_updated', 0)}, "
+            f"errors={len(artifact.get('errors') or [])}"
+        )
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -135,6 +163,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         MigrationValidationError,
         SchemaMigrationRequiredError,
         SchemaVersionMismatchError,
+        sqlite3.Error,
+        OSError,
         ValueError,
     ) as exc:
         if args.json:
@@ -164,6 +194,30 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         else:
             print(f"MIGRATION FAILED ({type(exc).__name__}): {exc}", file=sys.stderr)
         return EXIT_UNEXPECTED
+
+    artifact = report.get("artifact_migration")
+    artifact_errors = list(artifact.get("errors") or []) if isinstance(artifact, dict) else []
+    if artifact_errors:
+        if args.json:
+            payload = {
+                "ok": False,
+                "migration_ok": True,
+                "post_migration_attention": True,
+                "error_type": "ArtifactMigrationIncomplete",
+                "error": "; ".join(str(item) for item in artifact_errors),
+                **report,
+            }
+            print(json.dumps(payload, indent=2, sort_keys=True))
+        else:
+            _print_report(report)
+            print(
+                "POST-MIGRATION ATTENTION: schema migration committed, but artifact "
+                "reconciliation reported errors:",
+                file=sys.stderr,
+            )
+            for item in artifact_errors:
+                print(f"  - {item}", file=sys.stderr)
+        return EXIT_POST_MIGRATION_ATTENTION
 
     if args.json:
         payload = {"ok": True, **report}

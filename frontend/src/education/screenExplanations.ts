@@ -173,7 +173,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Trend (°C/year)',
         meaning:
-          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year.',
+          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.',
       },
       {
         label: 'HAC standard error',
@@ -183,7 +183,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'p value',
         meaning:
-          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct.',
+          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.',
       },
       {
         label: 'N / sample count',
@@ -272,11 +272,11 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       },
     ],
     takeaway:
-      'In the reference pilot the two spatial coarsenings are STABLE and the two temporal aggregations are INCONCLUSIVE, with zero directional reversals. Overall scientific status is still INCONCLUSIVE.',
+      'In the reference pilot the two spatial coarsenings are STABLE. The weekly and monthly comparisons are INCONCLUSIVE because equivalence at this margin is not testable with five years of data. There are zero directional reversals. Overall scientific status is still INCONCLUSIVE.',
     notEstablished: [
       'INCONCLUSIVE is not stability, not instability, not "no change", and not a failed execution.',
       'A STABLE verdict is equivalence within ±0.010 °C/year for this design, not proof of physical truth.',
-      'Depth regime is UNSUPPORTED: surface results never establish subsurface stability.',
+      'Depth regime statistical inference is UNSUPPORTED: surface results never establish subsurface stability.',
       'RSI is not a probability of correctness nor a measure of sensor accuracy.',
     ],
     research: [
@@ -297,30 +297,30 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       'rsi_source',
       'calibration',
     ],
-    next: { label: 'See what drives the sensitivity', step: 8 },
+    next: { label: 'See the observed differences by dimension', step: 8 },
     source: 'StabilityAnalysisView; demonstrationStages.ts step 7',
   },
   {
     id: 'attribution',
-    title: 'Attribution: what drives the movement',
-    researchTitle: 'Representation Sensitivity Index & OAT Variance Attribution',
+    title: 'Attribution: share of observed differences',
+    researchTitle: 'Representation Sensitivity Index & Share of Observed Differences',
     steps: [8, 9],
     what:
-      'A breakdown showing how much of the change in the estimate comes from changing the time step versus changing the map-square size.',
+      'A comparison of how much the estimate differed when the time step changed and when the map-square size changed.',
     why:
-      'It tells you which choice matters. That is useful for reporting caveats and for deciding what to investigate next.',
+      'It shows where the larger differences were observed. That is useful for reporting caveats and for deciding what to investigate next.',
     doThis:
       'Read the two impact values and their shares. Note that the decomposition is descriptive and one factor at a time.',
     values: [
       {
         label: 'I_temporal / I_spatial',
         meaning:
-          'Mean absolute trend deviation caused by temporal (REP_1, REP_2) and spatial (REP_3, REP_4) changes, in °C/year. Reference pilot: 0.001188 and 0.000022.',
+          'Mean absolute trend difference observed for the temporal (REP_1, REP_2) and spatial (REP_3, REP_4) alternatives, in °C/year. Reference pilot: 0.001188 and 0.000022, both below the ±0.010 margin.',
       },
       {
         label: 'W_d (relative share)',
         meaning:
-          'Each impact divided by their sum. Reference pilot: 98.2% temporal, 1.8% spatial.',
+          'Each value divided by their sum: a share of observed differences. It is not meaningful when the differences are below the ±0.010 °C/year margin, as in the reference pilot.',
       },
       {
         label: 'Per-representation score S_k',
@@ -334,11 +334,11 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       },
     ],
     takeaway:
-      'In the reference pilot the movement is almost entirely a time-grouping effect, which tells you the temporal design matters far more than grid size here.',
+      'In the reference pilot both differences are below the ±0.010 °C/year margin, so the split between them supports no conclusion about which choice matters more.',
     notEstablished: [
       'This is not causal attribution: it cannot show that temporal aggregation physically causes anything.',
       'It is not a variance decomposition from a fitted model, and the shares are not probabilities.',
-      'It does not explain why temporal aggregation matters - only how much of the movement it accounts for.',
+      'It does not test whether the differences are larger than chance, and it does not say why they occur.',
     ],
     research: [
       'I_temporal = mean(|Δβ_REP_1|, |Δβ_REP_2|); I_spatial = mean(|Δβ_REP_3|, |Δβ_REP_4|); W_d = I_d / (I_temporal + I_spatial).',
@@ -360,12 +360,12 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
   {
     id: 'sources',
     title: 'Multisource: what other instruments say',
-    researchTitle: 'Empirical Multisource Integration & Descriptive Colocation',
+    researchTitle: 'In-Situ Source Inventory & Descriptive ARGO-OISST Colocation (January 2024)',
     steps: [10, 11],
     what:
       'The list of datasets available to this tenant, plus a descriptive comparison between satellite and in-situ measurements at matching places and dates.',
     why:
-      'A trend from one product is stronger if an independent instrument broadly agrees - or at least if the disagreement is measured rather than assumed.',
+      'It shows what in-situ data exist and how ARGO and OISST differed in January 2024. That comparison is descriptive, and OISST already uses ARGO data, so it cannot confirm the trend.',
     doThis:
       'Separate the two ideas: what the catalogue lists, and what was actually compared. Only the second can support a statement about agreement.',
     values: [
@@ -382,7 +382,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Mean bias (ARGO − NOAA)',
         meaning:
-          'Average difference between in-situ and satellite values at colocated points. Reference pilot: +0.0729 °C over 294 pairs on 23 dates.',
+          'Average difference between in-situ and satellite values at colocated points. Genuine Jan 2024 pilot: +0.0704 °C over 294 pairs on 23 dates (descriptive; not independent source validation).',
       },
       {
         label: 'UNSUPPORTED markers',
@@ -391,17 +391,18 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       },
     ],
     takeaway:
-      'The project can describe how satellite and float values differ in this pilot, and it must say plainly that no formal cross-sensor equivalence test and no depth integration have been completed.',
+      'The project can describe how satellite and float values differ in this pilot and reports descriptive in-situ depth slices, but it must say plainly that no formal cross-sensor equivalence test and no depth-stability statistical inference have been completed.',
     notEstablished: [
       'Catalogue availability is not ingestion; a listed dataset may have no empirical records.',
-      'Geographic colocation is not sensor fusion, and schema support is not empirical multisource integration.',
+      'Geographic colocation is not sensor fusion, and composition validation is not cross-sensor statistical integration.',
       'ARGO 0-5 m temperature is not identical to OISST foundation SST.',
-      'A descriptive bias is not a validated agreement, and depth stability remains UNSUPPORTED.',
+      'A descriptive bias is not a validated agreement, and depth stability statistical inference remains UNSUPPORTED.',
+      'NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO–OISST agreement is not independent source validation.',
     ],
     research: [
-      'Only committed cross-source comparison: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).',
+      'Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).',
       'Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.',
-      '`source_composition` is SCHEMA_ONLY; `depth_regime` is UNSUPPORTED in the capability matrix.',
+      'In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion, QC and descriptive slices run) and `source_composition` is SCHEMA_ONLY (compositions are validated but never executed). Cross-sensor and cross-depth statistical inference remains UNSUPPORTED.',
     ],
     terms: [
       'multisource_evidence',
@@ -422,7 +423,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     researchTitle: 'In-Depth Researcher Interpretation (Sections A-H)',
     steps: [12],
     what:
-      'A structured synthesis of the selected experiment: what the trend is, how stable it is, what drives sensitivity, what is unsupported, and how it reproduces.',
+      'A structured synthesis of the selected experiment: what the trend is, how stable it is, which of cadence, grid and sampling shows the largest observed difference, what is unsupported, and how it reproduces.',
     why:
       'Individual screens show pieces. This one states what may be concluded when the pieces are read together, and what may not.',
     doThis:
@@ -617,7 +618,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     research: [
       'Defaults: PROT ±0.010 °C/yr, 200 bootstrap replications, 4,999 sieve bootstraps, min 30 observations, diagnostic α = 0.01, seed 42, PCG64, replace = False.',
       'Method B requires: identical source provenance, identical daily observations, deterministic linear temporal aggregation only, zero independent sensor noise, sufficient calendar overlap, compatible missing-data rules, valid bootstrap support.',
-      'Depth regime is UNSUPPORTED and source composition is SCHEMA_ONLY in the capability matrix.',
+      'In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is SCHEMA_ONLY (validated but never executed); cross-depth and cross-sensor statistical inference remains UNSUPPORTED.',
     ],
     terms: [
       'execution_capability',

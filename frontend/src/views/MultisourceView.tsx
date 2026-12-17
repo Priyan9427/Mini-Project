@@ -21,7 +21,10 @@ import {
 import { PlotlyChart } from '../components/PlotlyChart';
 import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
-import { MULTISOURCE_DISCLOSURE } from '../utils/scientificGovernance';
+import {
+  DEPTH_CAPABILITY,
+  MULTISOURCE_DISCLOSURE,
+} from '../utils/scientificGovernance';
 import { useQueryScope } from '../api/queryScope';
 import { isValidIsoCalendarDate } from '../utils/dateValidation';
 import { WorkflowStepBanner } from '../components/WorkflowStepBanner';
@@ -673,8 +676,7 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
             data-testid="multisource-depth-disclosure"
             className="text-[10px] text-amber-200/90 leading-relaxed"
           >
-            Descriptive inspection only. Depth regime is UNSUPPORTED for representation-stability
-            inference; surface OISST (~0.2 m) cannot establish subsurface representation robustness.
+            Descriptive inspection only. {DEPTH_CAPABILITY.disclosure}
           </p>
           {!isAuthenticated ? (
             <DataStatePanel

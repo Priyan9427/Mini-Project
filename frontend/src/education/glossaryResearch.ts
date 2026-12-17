@@ -33,7 +33,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     research:
       'REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).',
     why: 'A comparison needs a fixed reference; without it, "stability" would have no meaning.',
-    example: 'Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540 and p = 0.0015.',
+    example: 'Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year.',
     where: ['Representations', 'Stability Analysis', 'Attribution', 'Interpretation', 'Reports'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1',
@@ -74,7 +74,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     research:
       'Area-weighted block averaging over nested fine cells, with a 50% valid-ocean-area retention rule and no zero filling. Coarsening reduces noise but can smooth real gradients.',
     why: 'Coarser grids are cheaper and smoother, so the project must show the finding does not depend on that convenience.',
-    example: 'The reference pilot\'s spatial sensitivity contribution is about 1.8% of total attribution impact.',
+    example: 'In the reference pilot, coarser grids moved the fitted trend by less than 0.0001 °C/yr, far below the 0.010 °C/yr margin.',
     where: ['Representations', 'Attribution', 'Stability Analysis'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §2.1, §7',
@@ -87,7 +87,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     research:
       'Deterministic linear temporal smoothing into ISO weeks or calendar months with minimum-valid-day rules. It reduces N, changes the autocorrelation structure and interacts with the annual harmonic.',
     why: 'It is often used to reduce noise, so its effect on the trend must be measured rather than assumed harmless.',
-    example: 'The reference pilot attributes 98.2% of OAT sensitivity to temporal aggregation.',
+    example: 'In the reference pilot, weekly averaging moved the fitted trend by about 0.0013 °C/yr, well below the 0.010 °C/yr margin.',
     where: ['Representations', 'Attribution', 'Stability Analysis'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §2, §6.2, §7',
@@ -98,11 +98,12 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     simpleLabel: 'Time period being studied',
     simple: 'The start and end dates that define which measurements count.',
     research:
-      'The analysis interval, a separate canonical dimension (`temporal_window`, PARTIALLY_IMPLEMENTED). Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.',
+      'The analysis interval or seasonal selection, a separate canonical dimension (`temporal_window`, IMPLEMENTED_AND_EXECUTABLE). Registered experiments and controlled investigations materialize windows/seasons at daily cadence and run trend comparison and stability classification. A selection is refused if it removes no days, keeps no days, keeps a single calendar month, spans less than 365.25 days, or is combined with weekly or monthly aggregation. Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.',
     why: 'A different window is different evidence, so it must never be silently folded into a resolution comparison.',
-    example: 'The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days).',
+    example:
+      'The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days); JJAS and 2022-2023 windows execute as restricted-period sensitivity analyses. A single-year window such as 2022 is refused because it spans less than 365.25 days.',
     where: ['Overview', 'Configure Experiment', 'Representations'],
-    status: 'PARTIALLY_IMPLEMENTED',
+    status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §7.1; dimension `temporal_window`',
   },
   {
@@ -135,14 +136,14 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     simpleLabel: 'Which data sources are combined',
     simple: 'The mix of satellites, floats and moorings that feed the analysis.',
     research:
-      'The set of included or combined physical sources. In the current schema it is `SCHEMA_ONLY`: the structure exists, but empirical multi-source integration into stability inference is not executed.',
+      'The set of included or combined physical sources (`source_composition`, SCHEMA_ONLY). Compositions can be described, validated and checked for compatibility, with duplicate-source and leave-one-source-out guards, and sources can be colocated descriptively. No execution path materializes a composition change. Cross-sensor statistical fusion, trend/TOST/stability inference and source-removal trend stability remain UNSUPPORTED.',
     why:
-      'Combining sources is the natural next step, and the interface must not imply it already happens.',
+      'Combining sources is the natural next step, and the interface must not imply that statistical cross-sensor integration already happens.',
     where: ['Multisource', 'Configure Experiment'],
-    status: 'UNSUPPORTED',
+    status: 'DOCUMENTED_ONLY',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §7.1; frontend/src/utils/scientificGovernance.ts',
     caveat:
-      'Schema support is not empirical multisource integration. Stability inference remains single-source (OISST).',
+      'Validating a composition is not running one, and it is not cross-sensor statistical support. NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.',
   },
   {
     id: 'multisource_evidence',
@@ -152,8 +153,9 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
       'Comparing what different instruments say about the same patch of ocean, to see whether they broadly agree.',
     research:
       'Cross-platform comparison (satellite vs ARGO vs mooring) requiring colocation, matching rules and an inferential design. OceanX currently reports only a descriptive ARGO-versus-OISST comparison; formal cross-sensor TOST is UNSUPPORTED.',
-    why: 'Agreement across independent instruments would strengthen the finding; the project must show how far it actually got.',
-    example: 'Reference pilot: ARGO minus NOAA mean bias +0.0729 °C over 294 matched pairs on 23 dates.',
+    why: 'The application shows one descriptive comparison, ARGO against OISST for January 2024. It shows no multisource trend or stability result.',
+    example:
+      'Genuine Jan 2024 pilot: ARGO minus NOAA mean bias +0.0704 °C over 294 matched pairs on 23 dates (descriptive only; not independent source validation).',
     where: ['Multisource', 'Interpretation', 'Reports'],
     status: 'PARTIALLY_IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §9; docs/SCIENTIFIC_VALIDATION.md §7',
@@ -180,10 +182,10 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     formal: 'Representation sensitivity',
     simpleLabel: 'How much the answer moves when grouping changes',
     simple:
-      'The size of the change in the trend estimate caused by changing the time step or the map-square size.',
+      'How much the trend estimate differs when the time step or the map-square size is changed.',
     research:
       'The magnitude of Δβ_k = β_k − β_0 across controlled representations, summarised per dimension and in total by the Representation Sensitivity Index.',
-    why: 'Sensitivity is the mechanism behind instability, so it is measured before any stability verdict is claimed.',
+    why: 'The size of the difference is measured before any stability verdict is claimed.',
     example: 'Reference pilot: trend estimates span +0.07944 to +0.08182 °C/year, max |Δtrend| = 0.00130 °C/yr.',
     where: ['Representations', 'Attribution', 'Stability Analysis'],
     status: 'IMPLEMENTED',
@@ -218,14 +220,14 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
   },
   {
     id: 'attribution',
-    formal: 'Attribution (descriptive OAT decomposition)',
-    simpleLabel: 'What may explain the change?',
+    formal: 'Attribution (share of observed differences)',
+    simpleLabel: 'Which change went with the larger difference?',
     simple:
-      'A breakdown showing whether time grouping or area grouping is responsible for most of the movement in the estimate.',
+      'A comparison of how much the estimate differed when the time grouping changed and when the area grouping changed.',
     research:
       'One-factor-at-a-time decomposition into temporal impact I_temporal and spatial impact I_spatial with relative shares W_d. It is descriptive sensitivity accounting, not causal inference or variance decomposition from a fitted model.',
-    why: 'Knowing which knob matters helps decide what to fix first, and it bounds how the finding may be described.',
-    example: 'Reference pilot: 98.2% temporal (I_temp = 0.001188) and 1.8% spatial (I_spat = 0.000022).',
+    why: 'It shows where the larger differences were observed, and it bounds how the finding may be described.',
+    example: 'Reference pilot: mean difference 0.001188 °C/year for time grouping and 0.000022 °C/year for area grouping. Both are below the ±0.010 °C/year margin, so a percentage split is not meaningful.',
     where: ['Attribution', 'Interpretation', 'Reports'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §7',

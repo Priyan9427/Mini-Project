@@ -297,7 +297,7 @@ export const STATISTICS_TERMS: GlossaryEntry[] = [
       'The 90% CI extends beyond ±PROT while |Δβ| fails to establish both practical breach and 95% significance, so neither equivalence nor non-equivalence is demonstrated. It is a scientific outcome, not an execution failure.',
     why: 'Reporting an honest non-result prevents the project from overstating what it has shown.',
     example:
-      'In the reference pilot the two cross-cadence comparisons are INCONCLUSIVE while both spatial coarsenings are STABLE.',
+      'In the reference pilot the weekly and monthly comparisons are INCONCLUSIVE because equivalence within ±0.010 °C/year is not testable with five years of data. Both spatial coarsenings are STABLE.',
     where: ['Overview', 'Stability Analysis', 'Interpretation', 'Reports'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §6.3',

@@ -180,7 +180,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
         </div>
         <p className="leading-relaxed text-[11px] text-amber-100/90">
           OceanX attributes representation sensitivity strictly from one-factor perturbations anchored to <code className="font-mono">REP_0</code>.
-          Simultaneous cross-factor interactions (<code className="font-mono">spatial &times; temporal &times; sampling</code>) are <strong>not modeled or measured</strong> in this experiment design, and attribution does not establish physical causality. Point-estimate shifts (<code className="font-mono">|&Delta;trend|</code>) are reported separately from inference uncertainty (<code className="font-mono">Effective SE</code>) and TOST classification.
+          Simultaneous cross-factor interactions (<code className="font-mono">spatial &times; temporal &times; sampling</code>) are <strong>not modeled or measured</strong> in this experiment design, and attribution does not establish physical causality. Percentages are shares of observed differences; they are not meaningful when the differences are below the equivalence margin. Point-estimate shifts (<code className="font-mono">|&Delta;trend|</code>) are reported separately from inference uncertainty (<code className="font-mono">Effective SE</code>) and TOST classification.
         </p>
       </div>
 
@@ -194,7 +194,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-100">Dimensional Point-Estimate Impact (I_d &amp; Relative Share W_d)</h2>
               <span className="px-2.5 py-1 rounded text-xs font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                Dominant Dimension: {attr.dominant_dimension}
+                Largest among cadence, grid and sampling: {attr.dominant_dimension}
               </span>
             </div>
 

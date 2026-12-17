@@ -109,9 +109,9 @@ export const SAMPLING_DEFAULTS = Object.freeze({
 });
 
 export const DEPTH_CAPABILITY = Object.freeze({
-  executionCapability: 'UNSUPPORTED',
+  executionCapability: 'PARTIALLY_IMPLEMENTED',
   disclosure:
-    'Depth regime is UNSUPPORTED for representation-stability inference. Surface OISST (~0.2 m) cannot establish subsurface representation robustness. Any depth observations shown elsewhere are descriptive inspection only.',
+    'Depth regime is PARTIALLY_IMPLEMENTED: genuine ARGO/RAMA ingestion, QC accounting, pressure-to-depth conversion, vertical binning and descriptive depth slices execute. Cross-depth representation-stability/TOST inference is UNSUPPORTED because surface OISST (~0.2 m) cannot establish subsurface representation robustness; OISST subsurface values are never fabricated.',
 });
 
 export const MULTISOURCE_DISCLOSURE = Object.freeze({
@@ -122,10 +122,11 @@ export const MULTISOURCE_DISCLOSURE = Object.freeze({
     'ARGO 0–5 m temperature is not identical to OISST foundation SST. A near-surface colocation compares different measurands and is not sensor equivalence or fusion.',
   points: [
     'Public/tenant catalogue availability and dataset metadata are not proof that empirical records were ingested.',
-    'Descriptive depth inspection is not depth-stability inference.',
+    'Descriptive depth slicing is not depth-stability inference.',
     'Geographic colocation is not sensor fusion.',
     'ARGO 0–5 m temperature is not identical to OISST foundation SST; near-surface colocation is descriptive and does not establish sensor equivalence.',
-    'Schema support is not empirical multisource integration.',
+    'NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO–OISST agreement is NOT independent source validation.',
+    'Source composition is SCHEMA_ONLY: compositions are described and validated, but no execution path materializes a composition change, and cross-sensor statistical fusion and stability inference are UNSUPPORTED.',
     'A successful API response is not scientific validation.',
     'Formal cross-sensor TOST is UNSUPPORTED; any empirical count must trace to ingested records and provenance.',
   ],
@@ -168,9 +169,9 @@ const DOCUMENTED_CAPABILITY_PROFILE: Record<CanonicalDimension, string> = {
   spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
   temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
   sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
-  temporal_window: 'PARTIALLY_IMPLEMENTED',
+  temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
   spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-  depth_regime: 'UNSUPPORTED',
+  depth_regime: 'PARTIALLY_IMPLEMENTED',
   source_composition: 'SCHEMA_ONLY',
 };
 

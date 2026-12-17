@@ -56,29 +56,28 @@ const CANONICAL_CAPABILITIES: RepresentationCapabilities = {
     spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
-    temporal_window: 'PARTIALLY_IMPLEMENTED',
+    temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
     spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-    depth_regime: 'UNSUPPORTED',
+    depth_regime: 'PARTIALLY_IMPLEMENTED',
     source_composition: 'SCHEMA_ONLY',
   },
   dimensions: {
     temporal_window: {
-      status: 'PARTIALLY_IMPLEMENTED',
-      execution_capability: 'PARTIALLY_IMPLEMENTED',
-      notes: 'Seasonal window variants are conditional.',
-      limitations: 'Not every window is executable.',
+      status: 'IMPLEMENTED_AND_EXECUTABLE',
+      execution_capability: 'IMPLEMENTED_AND_EXECUTABLE',
+      notes: 'Window and season variants execute.',
     },
     depth_regime: {
-      status: 'UNSUPPORTED',
-      execution_capability: 'UNSUPPORTED',
-      notes: 'Surface-only product.',
-      limitations: 'No subsurface representation inference.',
+      status: 'PARTIALLY_IMPLEMENTED',
+      execution_capability: 'PARTIALLY_IMPLEMENTED',
+      notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
+      limitations: 'Cross-depth representation inference is unsupported against surface-only OISST.',
     },
     source_composition: {
       status: 'SCHEMA_ONLY',
       execution_capability: 'SCHEMA_ONLY',
-      notes: 'Schema support only.',
-      limitations: 'No empirical multisource integration.',
+      notes: 'Compositions are validated but never executed.',
+      limitations: 'Cross-sensor statistical inference is unsupported.',
     },
   },
   multisource_capabilities: { cross_sensor_tost_inference: 'UNSUPPORTED' },
@@ -309,12 +308,12 @@ describe('Phase 3 governance constants and capability metadata', () => {
     expect(summary).not.toBeNull();
     expect(summary?.source).toBe('canonical_api');
     expect(summary?.total).toBe(7);
-    expect(summary?.fullyExecutable).toBe(4);
+    expect(summary?.fullyExecutable).toBe(5);
     expect(summary?.partiallyExecutable).toBe(1);
-    expect(summary?.unsupported).toBe(1);
+    expect(summary?.unsupported).toBe(0);
     expect(summary?.schemaOnly).toBe(1);
     expect(summary?.dimensions.find((d) => d.id === 'depth_regime')?.executionCapability).toBe(
-      'UNSUPPORTED',
+      'PARTIALLY_IMPLEMENTED',
     );
     expect(
       summary?.dimensions.find((d) => d.id === 'source_composition')?.executionCapability,
@@ -325,9 +324,9 @@ describe('Phase 3 governance constants and capability metadata', () => {
     expect(summarizeCapabilities(undefined, undefined)).toBeNull();
     const fallback = documentedCapabilitySummary();
     expect(fallback.source).toBe('documented_profile');
-    expect(fallback.fullyExecutable).toBe(4);
+    expect(fallback.fullyExecutable).toBe(5);
     expect(fallback.partiallyExecutable).toBe(1);
-    expect(fallback.unsupported).toBe(1);
+    expect(fallback.unsupported).toBe(0);
     expect(fallback.schemaOnly).toBe(1);
   });
 });
@@ -410,7 +409,7 @@ describe('Phase 3 six-category stability accounting', () => {
 });
 
 describe('Phase 3 shared scientific scope disclosure', () => {
-  it('uses canonical metadata, exact RSI values, depth UNSUPPORTED and an explicit context note', () => {
+  it('uses canonical metadata, exact RSI values, partial depth/source status and an explicit context note', () => {
     render(
       <ScientificScopeDisclosure
         capabilities={CANONICAL_CAPABILITIES}
@@ -427,18 +426,18 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       '0.5995581764290283',
     );
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
-      '4/7 fully executable',
+      '5/7 fully executable',
     );
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent('1 partial');
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
-      '1 unsupported',
+      '0 unsupported',
     );
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
       '1 schema-only',
     );
     expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveAttribute(
       'data-capability',
-      'UNSUPPORTED',
+      'PARTIALLY_IMPLEMENTED',
     );
     expect(screen.getByTestId('scientific-scope-capability-source_composition')).toHaveAttribute(
       'data-capability',
@@ -508,7 +507,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
     );
   });
 
-  it('names partial, unsupported and schema-only dimensions plus inference limits in compact form', () => {
+  it('names partial dimensions plus inference limits in compact form and omits fully executable dimensions', () => {
     render(
       <ScientificScopeDisclosure
         capabilities={CANONICAL_CAPABILITIES}
@@ -517,15 +516,12 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       />
     );
 
-    expect(screen.getByTestId('scientific-scope-capability-temporal_window')).toHaveAttribute(
+    expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveAttribute(
       'data-capability',
       'PARTIALLY_IMPLEMENTED',
     );
-    expect(screen.getByTestId('scientific-scope-capability-temporal_window')).toHaveTextContent(
-      'Temporal window / season: Partially executable',
-    );
     expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveTextContent(
-      'Depth regime: Unsupported',
+      'Depth regime: Partially executable',
     );
     expect(screen.getByTestId('scientific-scope-capability-source_composition')).toHaveTextContent(
       'Source composition: Schema only',
@@ -536,6 +532,9 @@ describe('Phase 3 shared scientific scope disclosure', () => {
     expect(screen.getByTestId('scientific-scope-inference-limits')).toHaveTextContent(
       'deterministic subsets, not independent evidence',
     );
+    expect(
+      screen.queryByTestId('scientific-scope-capability-temporal_window'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('scientific-scope-capability-spatial_resolution'),
     ).not.toBeInTheDocument();
@@ -635,10 +634,10 @@ describe('Phase 3 representation and configuration presentation', () => {
     const guide = screen.getByTestId('representation-capability-guide');
     expect(guide).toHaveTextContent('Representation dimension guide (7)');
     expect(screen.getByTestId('representation-capability-depth_regime')).toHaveTextContent(
-      'UNSUPPORTED',
+      'PARTIALLY SUPPORTED',
     );
     expect(screen.getByTestId('representation-capability-source_composition')).toHaveTextContent(
-      'SCHEMA_ONLY',
+      'SCHEMA ONLY',
     );
   });
 
@@ -902,7 +901,7 @@ describe('Phase 3 disclosure presence in empty, loading and dashboard states', (
     expect(screen.getByText('No Experiment Selected')).toBeInTheDocument();
     const disclosure = screen.getByTestId('scientific-scope-disclosure');
     expect(disclosure).toHaveAttribute('data-context', 'stability');
-    expect(disclosure).toHaveTextContent('Temporal window / season: Partially executable');
+    expect(disclosure).toHaveTextContent('Depth regime: Partially executable');
     expect(screen.getByTestId('scientific-scope-information-classes')).toBeInTheDocument();
     expect(screen.queryByTestId('rsi-source-label')).not.toBeInTheDocument();
   });

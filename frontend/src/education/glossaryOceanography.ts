@@ -54,7 +54,7 @@ export const OCEANOGRAPHY_TERMS: GlossaryEntry[] = [
     status: 'UNSUPPORTED',
     source: 'frontend/src/utils/scientificGovernance.ts DEPTH_CAPABILITY; docs/SCIENTIFIC_METHODOLOGY.md §9',
     caveat:
-      'Depth regime is UNSUPPORTED for representation-stability inference. Depth observations shown anywhere are descriptive inspection only.',
+      'Depth regime is PARTIALLY_IMPLEMENTED: genuine ARGO/RAMA descriptive depth slices, QC and vertical binning execute, but cross-depth representation-stability inference is UNSUPPORTED and OISST subsurface values are never fabricated.',
   },
   {
     id: 'argo_float',
@@ -64,7 +64,7 @@ export const OCEANOGRAPHY_TERMS: GlossaryEntry[] = [
       'An autonomous float that sinks, drifts and rises through the water, recording temperature and salinity at many depths as it climbs.',
     research:
       'An autonomous Lagrangian profiling platform providing temperature/salinity profiles over roughly 0-2,000 m, with quality-control flags per level. Profiles are irregular in space and time, unlike a satellite grid.',
-    why: 'ARGO is the in-situ source used for the descriptive multisource comparison, which is the only cross-source check the project committed.',
+    why: 'ARGO is the in-situ source in the cross-source comparison the application shows: one descriptive ARGO-OISST comparison for January 2024.',
     example:
       'The reference pilot records 57 ARGO profiles and 8,152 accepted quality-controlled levels across the Bay of Bengal domain.',
     where: ['Multisource', 'Interpretation', 'Reports'],
@@ -150,11 +150,12 @@ export const OCEANOGRAPHY_TERMS: GlossaryEntry[] = [
     research:
       'The vertical coordinate or depth band of an observation. Treating depth as a representation dimension would require depth-resolved evidence, which the OISST pipeline does not have.',
     why:
-      'The project explicitly separates a surface finding from a depth claim, so the UI shows the depth dimension as unsupported rather than silently absent.',
+      'The project explicitly separates a surface finding from a depth claim, so the UI marks depth regime as partially implemented and keeps cross-depth statistical inference unsupported rather than silently absent.',
     where: ['Multisource', 'Stability Analysis', 'Configure Experiment'],
-    status: 'UNSUPPORTED',
+    status: 'PARTIALLY_IMPLEMENTED',
     source: 'oceanx/oceanx_engine/representation/dimensions.py; DEPTH_CAPABILITY',
-    caveat: 'Surface-only OISST does not establish depth stability under any configuration.',
+    caveat:
+      'Genuine in-situ descriptive depth slices execute, but surface-only OISST does not establish depth stability under any configuration.',
   },
   {
     id: 'sampling',

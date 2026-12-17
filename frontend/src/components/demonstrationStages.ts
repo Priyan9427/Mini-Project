@@ -43,7 +43,7 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'representations',
     category: 'Baseline',
     shortSummary:
-      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540, p = 0.0015).',
+      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.',
     keyMetric: 'Ref Baseline: +0.08074 °C/yr (SE 0.02540)',
   },
   {
@@ -70,7 +70,7 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'stability',
     category: 'Inference',
     shortSummary:
-      'TOST against PROT = ±0.010 °C/yr: Spatial grids (paired SE) are STABLE; temporal aggregations (Method A independent SE) are INCONCLUSIVE. 0 reversals.',
+      'TOST against PROT = ±0.010 °C/yr: Spatial grids (paired SE) are STABLE; weekly and monthly aggregations (Method A independent SE) are INCONCLUSIVE because equivalence at this margin is not testable with five years of data. 0 reversals.',
     keyMetric: '2 STABLE • 2 INCONCLUSIVE • 0 REVERSALS',
   },
   {
@@ -84,20 +84,20 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
   },
   {
     step: 9,
-    title: 'Multidimensional Variance Attribution',
+    title: 'Share of Observed Differences by Dimension',
     tab: 'attribution',
     category: 'Attribution',
     shortSummary:
-      '5Y OAT decomposition attributes sensitivity to 98.2% temporal aggregation (I_temp=0.001188) and 1.8% spatial aggregation (I_spat=0.000022).',
-    keyMetric: 'Temporal 98.2% • Spatial 1.8% (OAT Ref)',
+      'Mean observed trend difference: 0.001188 °C/yr for weekly and monthly averaging, 0.000022 °C/yr for coarser grids. Both are below the ±0.010 °C/yr margin, so no percentage split is quoted.',
+    keyMetric: 'Both differences below ±0.010 °C/yr (Ref)',
   },
   {
     step: 10,
-    title: 'Empirical Multisource Integration',
+    title: 'In-Situ Source Inventory (Descriptive)',
     tab: 'sources',
     category: 'Multisource',
     shortSummary:
-      'ARGO floats (18 floats, 57 profiles, 8,141 in 7 bins [0,5)..[500,2000] + 11 >2000m = 8,152 accepted), BOBOA (1/735), and RAMA 8s65e (1,141, 16 depths).',
+      'ARGO floats (18 floats, 57 profiles, 8,141 in 7 bins [0,5)..[500,2000] + 11 >2000m = 8,152 accepted), BOBOA 2021 (735 rows, 1 finite value, 0 accepted), and RAMA 8s65e (1,141, 16 depths). No trend or stability result in this application uses these records.',
     keyMetric: '57 ARGO Profiles • 8,152 QC Levels',
   },
   {
@@ -106,8 +106,8 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'sources',
     category: 'Diagnostic',
     shortSummary:
-      'Point-to-grid nearest cell matching shows ARGO − NOAA mean bias +0.0729 °C (294 pairs, 23 dates). Cross-sensor TOST is strictly UNSUPPORTED.',
-    keyMetric: 'ARGO − NOAA: +0.0729 °C (UNSUPPORTED TOST)',
+      'Point-to-grid nearest cell matching shows ARGO - NOAA mean bias +0.0704 °C (294 pairs, 23 dates; descriptive only; OISST assimilates ARGO, so not independent validation). Cross-sensor TOST is strictly UNSUPPORTED.',
+    keyMetric: 'ARGO - NOAA: +0.0704 °C (UNSUPPORTED TOST)',
   },
   {
     step: 12,

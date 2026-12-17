@@ -19,7 +19,7 @@ export const APPLICATION_TERMS: GlossaryEntry[] = [
       'The engine capability matrix entry per canonical dimension: IMPLEMENTED_AND_EXECUTABLE, PARTIALLY_IMPLEMENTED, UNSUPPORTED or SCHEMA_ONLY, read from canonical API metadata rather than inferred from visible controls.',
     why: 'A control that exists is not a capability that works; the project states the difference explicitly.',
     example:
-      'Spatial resolution, temporal resolution, sampling density and spatial subdomain are executable; temporal window is partial; depth is unsupported; source composition is schema-only.',
+      'Spatial resolution, temporal resolution, sampling density, temporal window/season and spatial subdomain are fully executable; depth regime is partially implemented because only descriptive slices run and its statistical inference is blocked; source composition is SCHEMA_ONLY because no path runs a composition change; no canonical dimension is currently UNSUPPORTED.',
     where: ['Configure Experiment', 'Overview', 'Representations', 'Multisource'],
     status: 'IMPLEMENTED',
     source: 'frontend/src/utils/scientificGovernance.ts; ScientificScopeDisclosure',
@@ -95,12 +95,12 @@ export const APPLICATION_TERMS: GlossaryEntry[] = [
     simple:
       'A kind of analysis the current data or engine cannot perform, shown as unsupported instead of hidden.',
     research:
-      'A canonical dimension whose execution capability is UNSUPPORTED, principally `depth_regime` because OISST is surface-only. It is excluded from evidence rather than reported as a null result.',
+      'An analysis or dimension capability that cannot be executed under the ratified scientific contract. In the current canonical matrix no dimension is UNSUPPORTED: `depth_regime` is PARTIALLY_IMPLEMENTED because genuine ingestion and descriptive slicing run, and `source_composition` is SCHEMA_ONLY because compositions are validated but never executed. Cross-depth and cross-sensor statistical trend/TOST/stability inference remains UNSUPPORTED. Legacy API keys (`in_situ_argo`, `depth_representation`, `multi_sensor_satellite`) preserve UNSUPPORTED status. Unsupported runs are excluded from evidence rather than reported as null results.',
     why: 'A silent gap looks like a passed test; an explicit gap is honest.',
     where: ['Configure Experiment', 'Multisource', 'Stability Analysis', 'Overview'],
     status: 'IMPLEMENTED',
-    source: 'DEPTH_CAPABILITY; dimension capability matrix',
-    caveat: 'UNSUPPORTED is distinct from INCONCLUSIVE and must not be counted as either stability or instability.',
+    source: 'DEPTH_CAPABILITY; MULTISOURCE_DISCLOSURE; dimension capability matrix',
+    caveat: 'UNSUPPORTED statistical inference is distinct from INCONCLUSIVE and must not be counted as either stability or instability; partial descriptive implementation is never advertised as full support.',
   },
   {
     id: 'schema_only_capability',
@@ -109,12 +109,12 @@ export const APPLICATION_TERMS: GlossaryEntry[] = [
     simple:
       'The database can store this kind of analysis, but the engine does not execute it yet.',
     research:
-      'A dimension with persistence support but no execution path, currently `source_composition`. Reported as SCHEMA_ONLY so that future work is visible without being overstated.',
+      'A dimension with persistence/schema support but no execution path, currently `source_composition`. Compositions can be described, validated and checked for compatibility, but no path materializes a composition change, and cross-sensor statistical inference remains UNSUPPORTED.',
     why: 'It separates "we designed for this" from "we can measure this".',
     where: ['Configure Experiment', 'Multisource'],
     status: 'IMPLEMENTED',
     source: 'dimension capability matrix; MULTISOURCE_DISCLOSURE',
-    caveat: 'Schema support is not empirical multisource integration.',
+    caveat: 'Schema support is not empirical multisource integration, and validating a composition is not running one.',
   },
   {
     id: 'reference_guide',

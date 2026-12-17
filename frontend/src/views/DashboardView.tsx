@@ -214,7 +214,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               {sciSum.baseline_hac_se != null ? ` (HAC SE ${sciSum.baseline_hac_se.toFixed(5)})` : ''}, overall status{' '}
               <strong>{sciSum.overall_stability || 'Not available'}</strong>
               {sciSum.temporal_weight != null && sciSum.spatial_weight != null
-                ? `, and OAT attribution weighting (temporal ${(sciSum.temporal_weight * 100).toFixed(1)}%, spatial ${(sciSum.spatial_weight * 100).toFixed(1)}%${
+                ? `, and shares of observed differences (not meaningful below the equivalence margin; temporal ${(sciSum.temporal_weight * 100).toFixed(1)}%, spatial ${(sciSum.spatial_weight * 100).toFixed(1)}%${
                     sciSum.sampling_weight != null && sciSum.sampling_weight > 0
                       ? `, sampling ${(sciSum.sampling_weight * 100).toFixed(1)}%`
                       : ''
@@ -541,7 +541,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   showValue={false}
                 />
               )}
-              <div>Dominant Factor: <span className="text-purple-300">{sciSum.dominant_dimension || 'Not reported'}</span></div>
+              <div>Largest among cadence, grid and sampling: <span className="text-purple-300">{sciSum.dominant_dimension || 'Not reported'}</span></div>
               <div>
                 Inconclusive Comps: <span className="text-amber-300">{sciSum.inconclusive_count}</span> &bull; Unsupported:{' '}
                 <span className="text-slate-400">{sciSum.unsupported_dimensions.join(', ') || 'None listed'}</span>

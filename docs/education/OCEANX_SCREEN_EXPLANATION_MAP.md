@@ -484,7 +484,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 **Stage metric:** Sections A to H Synthesized
 
 
-1. **What am I looking at?** A structured synthesis of the selected experiment: what the trend is, how stable it is, which dimension shows the largest observed difference, what is unsupported, and how it reproduces.
+1. **What am I looking at?** A structured synthesis of the selected experiment: what the trend is, how stable it is, which of cadence, grid and sampling shows the largest observed difference, what is unsupported, and how it reproduces.
 2. **Why does this screen exist?** Individual screens show pieces. This one states what may be concluded when the pieces are read together, and what may not.
 3. **What should I do here?** Read the stability and RSI sections first, then the limitations, then provenance. Treat anything marked reference as background rather than a result.
 4. **What do the displayed values mean?**

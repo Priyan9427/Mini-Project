@@ -568,7 +568,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             </p>
           </div>
           <div className="p-3.5 rounded-lg border border-slate-800/80 bg-slate-950/50 space-y-1.5">
-            <span className="text-[11px] font-bold text-slate-200">Dominant Attribution Axis</span>
+            <span className="text-[11px] font-bold text-slate-200">Share of Observed Differences</span>
             <p className="text-slate-400 leading-relaxed text-[11px]">
               {multiAttr ? multiAttr.attribution_statement : 'Multidimensional attribution is unavailable without completed comparisons.'}
             </p>
@@ -764,10 +764,13 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                                 <div>95% TOST CI: {tost ? `[${tost.ci_95_lower.toFixed(5)}, ${tost.ci_95_upper.toFixed(5)}] °C/yr` : 'Not available'}</div>
                                 {c.paired_support_summary && c.paired_support_summary.paired_timesteps != null && (
                                   <div className="text-cyan-300/90">
-                                    Paired Support: {String(c.paired_support_summary.paired_unit ?? '1D regional series')} (
+                                    {c.paired_support_summary.is_paired_se === false ? 'Shared Support (SE not paired)' : 'Paired Support'}: {String(c.paired_support_summary.paired_unit ?? '1D regional series')} (
                                     {Number(c.paired_support_summary.paired_timesteps).toLocaleString()} steps
                                     {c.paired_support_summary.shared_cell_day_observations != null
                                       ? ` • ${Number(c.paired_support_summary.shared_cell_day_observations).toLocaleString()} shared cell-days`
+                                      : ''}
+                                    {c.paired_support_summary.support_relationship != null
+                                      ? ` • ${String(c.paired_support_summary.support_relationship).replaceAll('_', ' ').replaceAll('+', ' + ')}`
                                       : ''}
                                     )
                                   </div>
@@ -903,13 +906,13 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
               <div>
                 <h3 className="text-sm font-semibold text-slate-200">Multidimensional Representation Attribution</h3>
                 <p className="text-[10px] font-mono text-slate-400">
-                  Point-estimate trend shift (|&Delta;trend|); distinct from inference SE &amp; TOST uncertainty
+                  Point-estimate trend shift (|&Delta;trend|); distinct from inference SE &amp; TOST uncertainty. Shares are not meaningful below the equivalence margin.
                 </p>
               </div>
             </div>
             {multiAttr && (
               <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                Dominant: {multiAttr.dominant_dimension.replace('_', ' ')}
+                Largest among cadence, grid and sampling: {multiAttr.dominant_dimension.replace('_', ' ')}
               </span>
             )}
           </div>

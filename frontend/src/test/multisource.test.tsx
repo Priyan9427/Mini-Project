@@ -166,7 +166,7 @@ describe('MultisourceView Phase 4B', () => {
 
     const depthDisclosure = screen.getByTestId('multisource-depth-disclosure');
     expect(depthDisclosure).toHaveTextContent('Descriptive inspection only');
-    expect(depthDisclosure).toHaveTextContent('Depth regime is UNSUPPORTED');
+    expect(depthDisclosure).toHaveTextContent('Depth regime is PARTIALLY_IMPLEMENTED');
     expect(depthDisclosure).toHaveTextContent('surface OISST');
     expect(depthDisclosure).toHaveTextContent('cannot establish subsurface representation robustness');
 

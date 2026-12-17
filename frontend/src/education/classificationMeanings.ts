@@ -106,7 +106,7 @@ export const CLASSIFICATION_MEANINGS: Record<string, ClassificationMeaning> = {
     detail:
       'The system has no valid way to test this, for example depth stability from a surface-only satellite product. It is shown so the gap is visible.',
     research:
-      'Execution capability UNSUPPORTED for the dimension (principally depth_regime). Excluded from stability and instability evidence rather than reported as a null result.',
+      'An analysis/run capability is UNSUPPORTED by the ratified scientific contract (for example cross-depth or cross-sensor trend/TOST/stability inference against surface-only OISST, or legacy API keys such as depth_representation). Unsupported runs are excluded from stability and instability evidence rather than reported as null results.',
     doesNotMean: [
       'It is not INCONCLUSIVE - it was never testable.',
       'It is not evidence of stability or instability.',

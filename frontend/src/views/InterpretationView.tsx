@@ -331,7 +331,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
         </div>
 
         <div className="p-3 rounded-lg bg-slate-900/60 border border-slate-800">
-          <div className="text-slate-400 text-[10px]">OAT ATTRIBUTION</div>
+          <div className="text-slate-400 text-[10px]">SHARE OF OBSERVED DIFFERENCES</div>
           <div className="text-sm font-bold text-purple-300 mt-0.5">
             {wTempPct != null ? `Temporal ${wTempPct.toFixed(1)}%` : dominantDimStr}
           </div>
@@ -396,7 +396,8 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                   ? `${sec4?.verified_cache_files ?? sec4?.available_observations ?? 'N/A'} / ${sec4?.expected_daily_files ?? 'N/A'} days (${sec4?.temporal_completeness_pct ?? 'N/A'}%, ${sec4?.missing_files ?? 'N/A'} missing)`
                   : 'Coverage telemetry not available'}
               </div>
-              <div>HAC Variance Estimator: Bartlett kernel with Andrews automatic bandwidth</div>
+              <div>HAC Variance Estimator: Bartlett kernel with a rule-based bandwidth (8 days for the five-year daily record)</div>
+              <div>The p value depends on that bandwidth and on the seasonal model. For the five-year pilot it rises from 0.0015 to 0.064 at 30 days, and a semiannual cycle lowers the trend to +0.0575 &deg;C/yr.</div>
               <div>
                 Statistical Significance:{' '}
                 {baselineTStatNum != null && baselinePValNum != null
@@ -512,7 +513,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
             </button>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            When formal Two One-Sided Tests (TOST) equivalence testing is evaluated against <strong className="text-slate-100">PROT = {protStr}</strong> (90% CI), same-cadence vs cross-cadence uncertainty estimation drives stability outcomes:
+            When formal Two One-Sided Tests (TOST) equivalence testing is evaluated against <strong className="text-slate-100">PROT = {protStr}</strong> (90% CI), same-cadence and cross-cadence comparisons use different uncertainty estimates:
           </p>
           <ul className="list-disc pl-5 text-xs text-slate-300 space-y-1.5">
             <li>
@@ -648,7 +649,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                 E
               </span>
               <h2 className="text-sm font-semibold text-slate-100">
-                Empirical Multisource Evidence (ARGO, RAMA &amp; PMEL BOBOA)
+                Empirical Multisource Evidence: Source Inventory and One Descriptive ARGO&ndash;OISST Comparison
               </h2>
             </div>
             <button
@@ -660,7 +661,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
             </button>
           </div>
           <p className="text-xs text-slate-300 leading-relaxed">
-            Multisource observational datasets provide independent in-situ depth and mooring validation:
+            In-situ records held in the workspace. They are an inventory, not validation: no trend or stability result in this application uses them, and OISST already uses ARGO data in its bias correction.
           </p>
           <ul className="list-disc pl-5 text-xs text-slate-300 space-y-1.5">
             <li>
@@ -774,7 +775,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
               <>
                 <li>Satellite SST measures foundation temperature (~0.2m); it cannot quantify ocean heat content (OHC) in the water column.</li>
                 <li>Cloud cover and monsoon-driven aerosol optical depth affect satellite infrared sensor retrievals.</li>
-                <li>Cross-cadence comparisons lack matched daily pairs, requiring conservative independent standard errors.</li>
+                <li>Weekly and monthly equivalence at the &plusmn;0.010 &deg;C/yr margin is not testable with five years of data: the independent standard error is too large for a STABLE result.</li>
                 <li>Mooring telemetry constraints (BOBOA) prevent continuous multi-year subsurface validation.</li>
                 <li>The configured PROT = {protStr} equivalence threshold represents an oceanographic choice; tighter or wider thresholds shift TOST classifications.</li>
               </>

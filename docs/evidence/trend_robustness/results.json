@@ -1,0 +1,112 @@
+{
+  "dataset": "NOAA OISST v2.1, 5-15N 80-90E, 2021-01-01 to 2025-12-31, regional daily mean",
+  "default_bandwidth_lags": 8,
+  "models": {
+    "model_a": {
+      "annual_amplitude_c": 0.7207642169376748,
+      "inference": [
+        {
+          "bandwidth_lags": 8,
+          "ci_95": [
+            0.030929079184442092,
+            0.13054767817463697
+          ],
+          "hac_se": 0.02539649282888941,
+          "p_value": 0.0015020642962597862
+        },
+        {
+          "bandwidth_lags": 30,
+          "ci_95": [
+            -0.004599203370419622,
+            0.1660759607294987
+          ],
+          "hac_se": 0.043511458955166935,
+          "p_value": 0.06367684981654244
+        },
+        {
+          "bandwidth_lags": 60,
+          "ci_95": [
+            -0.021392617876037787,
+            0.18286937523511687
+          ],
+          "hac_se": 0.05207399316841114,
+          "p_value": 0.12120603711754917
+        },
+        {
+          "bandwidth_lags": 90,
+          "ci_95": [
+            -0.019239929504286823,
+            0.1807166868633659
+          ],
+          "hac_se": 0.05097639221135716,
+          "p_value": 0.1134039930075889
+        }
+      ],
+      "r_squared": 0.440601315006214,
+      "residual_autocorrelation": {
+        "1": 0.9933967671845287,
+        "30": 0.39198808871278085,
+        "60": -0.2742770834041694,
+        "8": 0.8731352282551406,
+        "90": -0.5580024250123627
+      },
+      "trend_c_per_year": 0.08073837867953954
+    },
+    "model_b": {
+      "annual_amplitude_c": 0.7187301944974135,
+      "inference": [
+        {
+          "bandwidth_lags": 8,
+          "ci_95": [
+            0.03169182503989025,
+            0.08324237669395049
+          ],
+          "hac_se": 0.013142146871557233,
+          "p_value": 1.2963837326693417e-05
+        },
+        {
+          "bandwidth_lags": 30,
+          "ci_95": [
+            0.017535713589282,
+            0.09739848814455873
+          ],
+          "hac_se": 0.020359982174756115,
+          "p_value": 0.00481610663006808
+        },
+        {
+          "bandwidth_lags": 60,
+          "ci_95": [
+            0.011304968662186048,
+            0.1036292330716547
+          ],
+          "hac_se": 0.023536877952733914,
+          "p_value": 0.01471793387371809
+        },
+        {
+          "bandwidth_lags": 90,
+          "ci_95": [
+            0.007335547664684541,
+            0.1075986540691562
+          ],
+          "hac_se": 0.02556078311263531,
+          "p_value": 0.024679321909097735
+        }
+      ],
+      "r_squared": 0.8178014215305132,
+      "residual_autocorrelation": {
+        "1": 0.9809920006622511,
+        "30": 0.1673293687508161,
+        "60": 0.17338610174040783,
+        "8": 0.6911262330712601,
+        "90": 0.33826736376062433
+      },
+      "semiannual_amplitude_c": 0.6788815788546072,
+      "trend_c_per_year": 0.05746710086692037
+    }
+  },
+  "observations": 1826,
+  "purpose": "Sensitivity check after the fact. No stability label, threshold or governance value is affected.",
+  "seasonal_diagnostic_calibration": "CALIBRATION_NOT_ACCEPTED",
+  "seasonal_diagnostic_status": "INCONCLUSIVE_HIGH_AUTOCORRELATION",
+  "series_sha256": "fa87d5d9bb1aeaeb1abd59cb9d1891e6d5dbc2c59465822ae97b0173e99b30aa"
+}

@@ -1,0 +1,5179 @@
+{
+ "bootstrap_replications": 200,
+ "case": "C",
+ "is_synthetic": true,
+ "n_seeds": 20,
+ "registration": "docs/FINAL_SPRINT/SYNTHETIC_VALIDATION_REPORT.md Part 1, commit 43e6a35",
+ "seeds": [
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0346739,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.77556e-17,
+       "flips": [],
+       "hac_se": 0.0204353,
+       "se_method": "paired",
+       "se_used": 1.12037e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.107731,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0305084,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00187556,
+       "flips": [],
+       "hac_se": 0.0205255,
+       "se_method": "paired",
+       "se_used": 0.000613785,
+       "status": "STABLE",
+       "tost_p": 2.69608e-40,
+       "trend": 0.109606,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0357823,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00187556,
+       "flips": [],
+       "hac_se": 0.0205255,
+       "se_method": "paired",
+       "se_used": 0.00054577,
+       "status": "STABLE",
+       "tost_p": 2.0253e-50,
+       "trend": 0.109606,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.47986e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0019 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0019 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0412574,
+       0.16754
+      ],
+      "boot_se": 0.0328164,
+      "hac_p": 1.51166e-07,
+      "hac_se": 0.0204353,
+      "n": 1826,
+      "trend": 0.107731
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.962489,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.924978
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.949985,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.924978,
+       "REP_SUBDOMAIN": 0.924978
+      }
+     },
+     "seed": 20261217,
+     "seed_index": 0
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0346751,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121551,
+       "flips": [],
+       "hac_se": 0.0204357,
+       "se_method": "paired",
+       "se_used": 7.9744e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.106527,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0305204,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0371946,
+       "flips": [],
+       "hac_se": 0.0205684,
+       "se_method": "paired",
+       "se_used": 0.000786604,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0705475,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0358455,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00264726,
+       "flips": [],
+       "hac_se": 0.0205589,
+       "se_method": "paired",
+       "se_used": 0.00068496,
+       "status": "STABLE",
+       "tost_p": 3.50293e-27,
+       "trend": 0.110389,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.314674,
+       "spatial_subdomain": 0.685326
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0026 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": 0.00143175,
+        "observed": -0.0371946,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0386264
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_subdomain",
+       "spatial_scale"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.490852,
+       "spatial_subdomain": 0.509148
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0372 vs additive expectation +0.0014, residual=-0.0386 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0372 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.041252,
+       0.167556
+      ],
+      "boot_se": 0.032818,
+      "hac_p": 1.50786e-07,
+      "hac_se": 0.0204357,
+      "n": 1826,
+      "trend": 0.107742
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.922745,
+      "scores": {
+       "REP_3": 0.95138,
+       "REP_SUBDOMAIN": 0.89411
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.633087,
+      "scores": {
+       "REP_3": 0.95138,
+       "REP_JOINT": 0.0537712,
+       "REP_SUBDOMAIN": 0.89411
+      }
+     },
+     "seed": 20261217,
+     "seed_index": 0
+    }
+   },
+   "seed": 20261217,
+   "seed_index": 0
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0356329,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 2.56739e-16,
+       "flips": [],
+       "hac_se": 0.0213283,
+       "se_method": "paired",
+       "se_used": 1.16864e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0440902,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0363836,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00224073,
+       "flips": [],
+       "hac_se": 0.0214191,
+       "se_method": "paired",
+       "se_used": 0.000717371,
+       "status": "STABLE",
+       "tost_p": 1.44147e-27,
+       "trend": 0.0463309,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0354384,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00224073,
+       "flips": [],
+       "hac_se": 0.0214191,
+       "se_method": "paired",
+       "se_used": 0.000614316,
+       "status": "STABLE",
+       "tost_p": 7.14543e-37,
+       "trend": 0.0463309,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.14578e-13,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0022 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0022 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0270524,
+       0.113025
+      ],
+      "boot_se": 0.036153,
+      "hac_p": 0.0388546,
+      "hac_se": 0.0213283,
+      "n": 1826,
+      "trend": 0.0440902
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.955185,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.910371
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.940247,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.910371,
+       "REP_SUBDOMAIN": 0.910371
+      }
+     },
+     "seed": 20261218,
+     "seed_index": 1
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0356304,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00120857,
+       "flips": [],
+       "hac_se": 0.0213286,
+       "se_method": "paired",
+       "se_used": 9.8152e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0428568,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0363757,
+       "category": "DISAPPEARED",
+       "category_if_hac_significance": "DISAPPEARED",
+       "delta": -0.0376395,
+       "flips": [
+        "SIGNIFICANCE_LOSS",
+        "FINDING_DISAPPEARANCE"
+       ],
+       "hac_se": 0.0214598,
+       "se_method": "paired",
+       "se_used": 0.000689924,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.00642594,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0354156,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00202549,
+       "flips": [],
+       "hac_se": 0.0214639,
+       "se_method": "paired",
+       "se_used": 0.000688159,
+       "status": "STABLE",
+       "tost_p": 2.36546e-31,
+       "trend": 0.0460909,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.373701,
+       "spatial_subdomain": 0.626299
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0020 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": 0.000816922,
+        "observed": -0.0376395,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0384564
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_subdomain",
+       "spatial_scale"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.494798,
+       "spatial_subdomain": 0.505202
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0376 vs additive expectation +0.0008, residual=-0.0385 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0376 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0270894,
+       0.112995
+      ],
+      "boot_se": 0.0361523,
+      "hac_p": 0.0389717,
+      "hac_se": 0.0213291,
+      "n": 1826,
+      "trend": 0.0440654
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.935319,
+      "scores": {
+       "REP_3": 0.951657,
+       "REP_SUBDOMAIN": 0.91898
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.641258,
+      "scores": {
+       "REP_3": 0.951657,
+       "REP_JOINT": 0.0531357,
+       "REP_SUBDOMAIN": 0.91898
+      }
+     },
+     "seed": 20261218,
+     "seed_index": 1
+    }
+   },
+   "seed": 20261218,
+   "seed_index": 1
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0367766,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 1.38778e-16,
+       "flips": [],
+       "hac_se": 0.0206331,
+       "se_method": "paired",
+       "se_used": 1.07601e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.164521,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0421253,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00043101,
+       "flips": [],
+       "hac_se": 0.0206637,
+       "se_method": "paired",
+       "se_used": 0.000721815,
+       "status": "STABLE",
+       "tost_p": 2.05907e-40,
+       "trend": 0.16409,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0406613,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00043101,
+       "flips": [],
+       "hac_se": 0.0206637,
+       "se_method": "paired",
+       "se_used": 0.000778613,
+       "status": "STABLE",
+       "tost_p": 5.13917e-35,
+       "trend": 0.16409,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 3.21983e-13,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0838098,
+       0.235642
+      ],
+      "boot_se": 0.0405043,
+      "hac_p": 2.69416e-15,
+      "hac_se": 0.0206331,
+      "n": 1826,
+      "trend": 0.164521
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.99138,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.98276
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.988506,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.98276,
+       "REP_SUBDOMAIN": 0.98276
+      }
+     },
+     "seed": 20261219,
+     "seed_index": 2
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0367748,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00122283,
+       "flips": [],
+       "hac_se": 0.0206327,
+       "se_method": "paired",
+       "se_used": 8.56179e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.163312,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0420816,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0404305,
+       "flips": [],
+       "hac_se": 0.020664,
+       "se_method": "paired",
+       "se_used": 0.000706763,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.124105,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0406585,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000117031,
+       "flips": [],
+       "hac_se": 0.0206596,
+       "se_method": "paired",
+       "se_used": 0.000848496,
+       "status": "STABLE",
+       "tost_p": 1.17963e-31,
+       "trend": 0.164418,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.912655,
+       "spatial_subdomain": 0.0873454
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00133986,
+        "observed": -0.0404305,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0390907
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.506726,
+       "spatial_subdomain": 0.493274
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0404 vs additive expectation -0.0013, residual=-0.0391 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0404 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0838256,
+       0.235657
+      ],
+      "boot_se": 0.0405033,
+      "hac_p": 2.67673e-15,
+      "hac_se": 0.0206327,
+      "n": 1826,
+      "trend": 0.164535
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.973203,
+      "scores": {
+       "REP_3": 0.951087,
+       "REP_SUBDOMAIN": 0.995319
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.665291,
+      "scores": {
+       "REP_3": 0.951087,
+       "REP_JOINT": 0.0494676,
+       "REP_SUBDOMAIN": 0.995319
+      }
+     },
+     "seed": 20261219,
+     "seed_index": 2
+    }
+   },
+   "seed": 20261219,
+   "seed_index": 2
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0621834,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -1.02696e-15,
+       "flips": [],
+       "hac_se": 0.0199438,
+       "se_method": "paired",
+       "se_used": 1.27676e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.152766,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0706784,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000301905,
+       "flips": [],
+       "hac_se": 0.0199562,
+       "se_method": "paired",
+       "se_used": 0.000863421,
+       "status": "STABLE",
+       "tost_p": 1.41707e-29,
+       "trend": 0.152464,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0670917,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000301905,
+       "flips": [],
+       "hac_se": 0.0199562,
+       "se_method": "paired",
+       "se_used": 0.000827964,
+       "status": "STABLE",
+       "tost_p": 5.45497e-32,
+       "trend": 0.152464,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 3.40159e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0003 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0003 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0207565,
+       0.26212
+      ],
+      "boot_se": 0.0676585,
+      "hac_p": 3.00338e-14,
+      "hac_se": 0.0199438,
+      "n": 1826,
+      "trend": 0.152766
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.993962,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.987924
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.991949,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.987924,
+       "REP_SUBDOMAIN": 0.987924
+      }
+     },
+     "seed": 20261220,
+     "seed_index": 3
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0621819,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121142,
+       "flips": [],
+       "hac_se": 0.0199449,
+       "se_method": "paired",
+       "se_used": 7.63106e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.151549,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0708318,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0405235,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0199948,
+       "se_method": "paired",
+       "se_used": 0.000975965,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.112237,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0670937,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000549926,
+       "flips": [],
+       "hac_se": 0.0199802,
+       "se_method": "paired",
+       "se_used": 0.000816063,
+       "status": "STABLE",
+       "tost_p": 2.59973e-31,
+       "trend": 0.15221,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.687781,
+       "spatial_subdomain": 0.312219
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00176135,
+        "observed": -0.0405235,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0387622
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.503994,
+       "spatial_subdomain": 0.496006
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0405 vs additive expectation -0.0018, residual=-0.0388 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0405 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0207567,
+       0.262101
+      ],
+      "boot_se": 0.0676538,
+      "hac_p": 3.01643e-14,
+      "hac_se": 0.0199445,
+      "n": 1826,
+      "trend": 0.15276
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.964773,
+      "scores": {
+       "REP_3": 0.951543,
+       "REP_SUBDOMAIN": 0.978003
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.659633,
+      "scores": {
+       "REP_3": 0.951543,
+       "REP_JOINT": 0.049354,
+       "REP_SUBDOMAIN": 0.978003
+      }
+     },
+     "seed": 20261220,
+     "seed_index": 3
+    }
+   },
+   "seed": 20261220,
+   "seed_index": 3
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0466758,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -8.32667e-17,
+       "flips": [],
+       "hac_se": 0.0255832,
+       "se_method": "paired",
+       "se_used": 1.0388e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0629079,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0510236,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00131916,
+       "flips": [],
+       "hac_se": 0.0255786,
+       "se_method": "paired",
+       "se_used": 0.000556029,
+       "status": "STABLE",
+       "tost_p": 3.00659e-55,
+       "trend": 0.0642271,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0463861,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00131916,
+       "flips": [],
+       "hac_se": 0.0255786,
+       "se_method": "paired",
+       "se_used": 0.000538621,
+       "status": "STABLE",
+       "tost_p": 9.72097e-59,
+       "trend": 0.0642271,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 6.31211e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0013 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0013 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0299229,
+       0.147696
+      ],
+      "boot_se": 0.0453842,
+      "hac_p": 0.0140265,
+      "hac_se": 0.0255832,
+      "n": 1826,
+      "trend": 0.0629079
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.973617,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.947234
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.964822,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.947234,
+       "REP_SUBDOMAIN": 0.947234
+      }
+     },
+     "seed": 20261221,
+     "seed_index": 4
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0466753,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121739,
+       "flips": [],
+       "hac_se": 0.0255833,
+       "se_method": "paired",
+       "se_used": 9.40915e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0616673,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0509959,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.0391083,
+       "flips": [
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.0255822,
+       "se_method": "paired",
+       "se_used": 0.000639819,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0237764,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0464081,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00093807,
+       "flips": [],
+       "hac_se": 0.0255621,
+       "se_method": "paired",
+       "se_used": 0.000655751,
+       "status": "STABLE",
+       "tost_p": 9.76671e-44,
+       "trend": 0.0638227,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.564795,
+       "spatial_subdomain": 0.435205
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.000279325,
+        "observed": -0.0391083,
+        "rep_id": "REP_JOINT",
+        "residual": -0.038829
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.501738,
+       "spatial_subdomain": 0.498262
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0391 vs additive expectation -0.0003, residual=-0.0388 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0391 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0299636,
+       0.147696
+      ],
+      "boot_se": 0.0453856,
+      "hac_p": 0.0140599,
+      "hac_se": 0.0255826,
+      "n": 1826,
+      "trend": 0.0628847
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.956891,
+      "scores": {
+       "REP_3": 0.951304,
+       "REP_SUBDOMAIN": 0.962477
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.654974,
+      "scores": {
+       "REP_3": 0.951304,
+       "REP_JOINT": 0.05114,
+       "REP_SUBDOMAIN": 0.962477
+      }
+     },
+     "seed": 20261221,
+     "seed_index": 4
+    }
+   },
+   "seed": 20261221,
+   "seed_index": 4
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0379151,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 3.747e-16,
+       "flips": [],
+       "hac_se": 0.0174724,
+       "se_method": "paired",
+       "se_used": 1.17829e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.112096,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0395965,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000996449,
+       "flips": [],
+       "hac_se": 0.0175394,
+       "se_method": "paired",
+       "se_used": 0.000823143,
+       "status": "STABLE",
+       "tost_p": 3.7922e-28,
+       "trend": 0.113092,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0333877,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000996449,
+       "flips": [],
+       "hac_se": 0.0175394,
+       "se_method": "paired",
+       "se_used": 0.000949975,
+       "status": "STABLE",
+       "tost_p": 1.30014e-21,
+       "trend": 0.113092,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 3.76035e-13,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0010 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0010 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0488462,
+       0.184613
+      ],
+      "boot_se": 0.0346625,
+      "hac_p": 1.78362e-10,
+      "hac_se": 0.0174724,
+      "n": 1826,
+      "trend": 0.112096
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.980071,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.960142
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.973428,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.960142,
+       "REP_SUBDOMAIN": 0.960142
+      }
+     },
+     "seed": 20261222,
+     "seed_index": 5
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0379173,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00122063,
+       "flips": [],
+       "hac_se": 0.0174726,
+       "se_method": "paired",
+       "se_used": 7.17756e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.110892,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0397422,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0383593,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0175694,
+       "se_method": "paired",
+       "se_used": 0.000946942,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0737534,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0334272,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00172793,
+       "flips": [],
+       "hac_se": 0.0175832,
+       "se_method": "paired",
+       "se_used": 0.00103639,
+       "status": "STABLE",
+       "tost_p": 7.2211e-16,
+       "trend": 0.113841,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.413976,
+       "spatial_subdomain": 0.586024
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0017 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": 0.000507296,
+        "observed": -0.0383593,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0388666
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_subdomain",
+       "spatial_scale"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.496816,
+       "spatial_subdomain": 0.503184
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0384 vs additive expectation +0.0005, residual=-0.0389 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0384 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0488621,
+       0.184662
+      ],
+      "boot_se": 0.0346624,
+      "hac_p": 1.77631e-10,
+      "hac_se": 0.0174733,
+      "n": 1826,
+      "trend": 0.112113
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.941029,
+      "scores": {
+       "REP_3": 0.951175,
+       "REP_SUBDOMAIN": 0.930883
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.644732,
+      "scores": {
+       "REP_3": 0.951175,
+       "REP_JOINT": 0.0521386,
+       "REP_SUBDOMAIN": 0.930883
+      }
+     },
+     "seed": 20261222,
+     "seed_index": 5
+    }
+   },
+   "seed": 20261222,
+   "seed_index": 5
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0394973,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -1.84575e-15,
+       "flips": [],
+       "hac_se": 0.0202209,
+       "se_method": "paired",
+       "se_used": 1.5629e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.114259,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0387227,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000183976,
+       "flips": [],
+       "hac_se": 0.0202975,
+       "se_method": "paired",
+       "se_used": 0.000663408,
+       "status": "STABLE",
+       "tost_p": 7.73094e-50,
+       "trend": 0.114075,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0404259,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000183976,
+       "flips": [],
+       "hac_se": 0.0202975,
+       "se_method": "paired",
+       "se_used": 0.000649612,
+       "status": "STABLE",
+       "tost_p": 6.89366e-52,
+       "trend": 0.114075,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.00326e-11,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0002 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0002 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0335142,
+       0.195611
+      ],
+      "boot_se": 0.0400453,
+      "hac_p": 1.85219e-08,
+      "hac_se": 0.0202209,
+      "n": 1826,
+      "trend": 0.114259
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.99632,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.992641
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.995094,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.992641,
+       "REP_SUBDOMAIN": 0.992641
+      }
+     },
+     "seed": 20261223,
+     "seed_index": 6
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0394884,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.0012027,
+       "flips": [],
+       "hac_se": 0.0202183,
+       "se_method": "paired",
+       "se_used": 8.15472e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.113045,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0390982,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.0402688,
+       "flips": [
+        "SIGNIFICANCE_LOSS",
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.0202386,
+       "se_method": "paired",
+       "se_used": 0.000747878,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0739785,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.040435,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000580055,
+       "flips": [],
+       "hac_se": 0.0202711,
+       "se_method": "paired",
+       "se_used": 0.000709244,
+       "status": "STABLE",
+       "tost_p": 1.47876e-40,
+       "trend": 0.113667,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.674631,
+       "spatial_subdomain": 0.325369
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00178276,
+        "observed": -0.0402688,
+        "rep_id": "REP_JOINT",
+        "residual": -0.038486
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.503782,
+       "spatial_subdomain": 0.496218
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0403 vs additive expectation -0.0018, residual=-0.0385 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0403 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0334922,
+       0.195569
+      ],
+      "boot_se": 0.0400422,
+      "hac_p": 1.85416e-08,
+      "hac_se": 0.0202194,
+      "n": 1826,
+      "trend": 0.114247
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.964345,
+      "scores": {
+       "REP_3": 0.951892,
+       "REP_SUBDOMAIN": 0.976798
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.659452,
+      "scores": {
+       "REP_3": 0.951892,
+       "REP_JOINT": 0.0496663,
+       "REP_SUBDOMAIN": 0.976798
+      }
+     },
+     "seed": 20261223,
+     "seed_index": 6
+    }
+   },
+   "seed": 20261223,
+   "seed_index": 6
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0486144,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 5.55112e-17,
+       "flips": [],
+       "hac_se": 0.0239488,
+       "se_method": "paired",
+       "se_used": 1.13503e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.194805,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0456131,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.43924e-05,
+       "flips": [],
+       "hac_se": 0.0239851,
+       "se_method": "paired",
+       "se_used": 0.000646119,
+       "status": "STABLE",
+       "tost_p": 4.45574e-54,
+       "trend": 0.194781,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0453678,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.43924e-05,
+       "flips": [],
+       "hac_se": 0.0239851,
+       "se_method": "paired",
+       "se_used": 0.000633301,
+       "status": "STABLE",
+       "tost_p": 3.34017e-56,
+       "trend": 0.194781,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 2.27576e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.122902,
+       0.291241
+      ],
+      "boot_se": 0.0416334,
+      "hac_p": 7.58618e-16,
+      "hac_se": 0.0239488,
+      "n": 1826,
+      "trend": 0.194805
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.999512,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.999024
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.99935,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.999024,
+       "REP_SUBDOMAIN": 0.999024
+      }
+     },
+     "seed": 20261224,
+     "seed_index": 7
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0486087,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121779,
+       "flips": [],
+       "hac_se": 0.0239476,
+       "se_method": "paired",
+       "se_used": 4.66566e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.193591,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0452771,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0400648,
+       "flips": [],
+       "hac_se": 0.0239576,
+       "se_method": "paired",
+       "se_used": 0.00076925,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.154744,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.045775,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 6.70867e-05,
+       "flips": [],
+       "hac_se": 0.0239616,
+       "se_method": "paired",
+       "se_used": 0.000730626,
+       "status": "STABLE",
+       "tost_p": 2.14195e-42,
+       "trend": 0.194876,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.947787,
+       "spatial_subdomain": 0.0522128
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.0011507,
+        "observed": -0.0400648,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0389141
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.507067,
+       "spatial_subdomain": 0.492933
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0401 vs additive expectation -0.0012, residual=-0.0389 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0401 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.122917,
+       0.291237
+      ],
+      "boot_se": 0.041629,
+      "hac_p": 7.55607e-16,
+      "hac_se": 0.0239478,
+      "n": 1826,
+      "trend": 0.194808
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.974303,
+      "scores": {
+       "REP_3": 0.951289,
+       "REP_SUBDOMAIN": 0.997317
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.666175,
+      "scores": {
+       "REP_3": 0.951289,
+       "REP_JOINT": 0.0499192,
+       "REP_SUBDOMAIN": 0.997317
+      }
+     },
+     "seed": 20261224,
+     "seed_index": 7
+    }
+   },
+   "seed": 20261224,
+   "seed_index": 7
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0338044,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 2.77556e-17,
+       "flips": [],
+       "hac_se": 0.0164591,
+       "se_method": "paired",
+       "se_used": 1.02014e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.131599,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0331579,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 2.30636e-05,
+       "flips": [],
+       "hac_se": 0.0164548,
+       "se_method": "paired",
+       "se_used": 0.000676602,
+       "status": "STABLE",
+       "tost_p": 1.64098e-49,
+       "trend": 0.131622,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0299956,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 2.30636e-05,
+       "flips": [],
+       "hac_se": 0.0164548,
+       "se_method": "paired",
+       "se_used": 0.000623603,
+       "status": "STABLE",
+       "tost_p": 6.50801e-58,
+       "trend": 0.131622,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.20344e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0513828,
+       0.186843
+      ],
+      "boot_se": 0.0350975,
+      "hac_p": 2.27058e-15,
+      "hac_se": 0.0164591,
+      "n": 1826,
+      "trend": 0.131599
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.999539,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.999077
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.999385,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.999077,
+       "REP_SUBDOMAIN": 0.999077
+      }
+     },
+     "seed": 20261225,
+     "seed_index": 8
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0338052,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00120745,
+       "flips": [],
+       "hac_se": 0.0164597,
+       "se_method": "paired",
+       "se_used": 7.27331e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.130421,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0332257,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0388451,
+       "flips": [],
+       "hac_se": 0.0164725,
+       "se_method": "paired",
+       "se_used": 0.000847665,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0927829,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0369626,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000878671,
+       "flips": [],
+       "hac_se": 0.0164681,
+       "se_method": "paired",
+       "se_used": 0.000708442,
+       "status": "STABLE",
+       "tost_p": 3.10382e-38,
+       "trend": 0.132507,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.578803,
+       "spatial_subdomain": 0.421197
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.000328784,
+        "observed": -0.0388451,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0385163
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.502061,
+       "spatial_subdomain": 0.497939
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0388 vs additive expectation -0.0003, residual=-0.0385 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0388 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0513996,
+       0.186878
+      ],
+      "boot_se": 0.0351009,
+      "hac_p": 2.2439e-15,
+      "hac_se": 0.0164596,
+      "n": 1826,
+      "trend": 0.131628
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.958277,
+      "scores": {
+       "REP_3": 0.951702,
+       "REP_SUBDOMAIN": 0.964853
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.656014,
+      "scores": {
+       "REP_3": 0.951702,
+       "REP_JOINT": 0.0514866,
+       "REP_SUBDOMAIN": 0.964853
+      }
+     },
+     "seed": 20261225,
+     "seed_index": 8
+    }
+   },
+   "seed": 20261225,
+   "seed_index": 8
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0491037,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 9.24608e-16,
+       "flips": [],
+       "hac_se": 0.0272406,
+       "se_method": "paired",
+       "se_used": 1.45653e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.00551052,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0511237,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00073231,
+       "flips": [],
+       "hac_se": 0.0271348,
+       "se_method": "paired",
+       "se_used": 0.000860032,
+       "status": "STABLE",
+       "tost_p": 2.23485e-27,
+       "trend": 0.00624283,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.047554,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00073231,
+       "flips": [],
+       "hac_se": 0.0271348,
+       "se_method": "paired",
+       "se_used": 0.000944792,
+       "status": "STABLE",
+       "tost_p": 5.13701e-23,
+       "trend": 0.00624283,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.26259e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0007 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0007 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.08136,
+       0.0965158
+      ],
+      "boot_se": 0.0449854,
+      "hac_p": 0.839712,
+      "hac_se": 0.0272406,
+      "n": 1826,
+      "trend": 0.00551052
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.985354,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.970708
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.980472,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.970708,
+       "REP_SUBDOMAIN": 0.970708
+      }
+     },
+     "seed": 20261226,
+     "seed_index": 9
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0491014,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00122137,
+       "flips": [],
+       "hac_se": 0.0272385,
+       "se_method": "paired",
+       "se_used": 5.34188e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0042936,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0509155,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0391372,
+       "flips": [],
+       "hac_se": 0.0270304,
+       "se_method": "paired",
+       "se_used": 0.000926903,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": -0.0336222,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0473829,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.00103252,
+       "flips": [],
+       "hac_se": 0.0270626,
+       "se_method": "paired",
+       "se_used": 0.000977522,
+       "status": "STABLE",
+       "tost_p": 2.28559e-20,
+       "trend": 0.00654749,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.541895,
+       "spatial_subdomain": 0.458105
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.000188853,
+        "observed": -0.0391372,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0389483
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.501173,
+       "spatial_subdomain": 0.498827
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0391 vs additive expectation -0.0002, residual=-0.0389 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0391 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0813378,
+       0.0964951
+      ],
+      "boot_se": 0.0449825,
+      "hac_p": 0.839575,
+      "hac_se": 0.027239,
+      "n": 1826,
+      "trend": 0.00551497
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.954922,
+      "scores": {
+       "REP_3": 0.951145,
+       "REP_SUBDOMAIN": 0.958699
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.653649,
+      "scores": {
+       "REP_3": 0.951145,
+       "REP_JOINT": 0.0511023,
+       "REP_SUBDOMAIN": 0.958699
+      }
+     },
+     "seed": 20261226,
+     "seed_index": 9
+    }
+   },
+   "seed": 20261226,
+   "seed_index": 9
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0520689,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.77556e-17,
+       "flips": [],
+       "hac_se": 0.0196864,
+       "se_method": "paired",
+       "se_used": 1.0254e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.102337,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0607887,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00154966,
+       "flips": [],
+       "hac_se": 0.0196585,
+       "se_method": "paired",
+       "se_used": 0.000664883,
+       "status": "STABLE",
+       "tost_p": 2.61808e-37,
+       "trend": 0.100787,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0561107,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00154966,
+       "flips": [],
+       "hac_se": 0.0196585,
+       "se_method": "paired",
+       "se_used": 0.000590415,
+       "status": "STABLE",
+       "tost_p": 9.13708e-47,
+       "trend": 0.100787,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.79107e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0015 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0015 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0107916,
+       0.215965
+      ],
+      "boot_se": 0.0559165,
+      "hac_p": 2.2366e-07,
+      "hac_se": 0.0196864,
+      "n": 1826,
+      "trend": 0.102337
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.969007,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.938014
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.958676,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.938014,
+       "REP_SUBDOMAIN": 0.938014
+      }
+     },
+     "seed": 20261227,
+     "seed_index": 10
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0520645,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121699,
+       "flips": [],
+       "hac_se": 0.019688,
+       "se_method": "paired",
+       "se_used": 6.99975e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.101137,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0607241,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.0416335,
+       "flips": [
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.019703,
+       "se_method": "paired",
+       "se_used": 0.000643878,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0607203,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0559986,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00140513,
+       "flips": [],
+       "hac_se": 0.0196902,
+       "se_method": "paired",
+       "se_used": 0.000622827,
+       "status": "STABLE",
+       "tost_p": 1.27831e-43,
+       "trend": 0.100949,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.464124,
+       "spatial_subdomain": 0.535876
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0014 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00262212,
+        "observed": -0.0416335,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0390114
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_subdomain",
+       "spatial_scale"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.498905,
+       "spatial_subdomain": 0.501095
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0416 vs additive expectation -0.0026, residual=-0.0390 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0416 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0107807,
+       0.215977
+      ],
+      "boot_se": 0.055912,
+      "hac_p": 2.2303e-07,
+      "hac_se": 0.0196877,
+      "n": 1826,
+      "trend": 0.102354
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.947558,
+      "scores": {
+       "REP_3": 0.95132,
+       "REP_SUBDOMAIN": 0.943795
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.647718,
+      "scores": {
+       "REP_3": 0.95132,
+       "REP_JOINT": 0.0480383,
+       "REP_SUBDOMAIN": 0.943795
+      }
+     },
+     "seed": 20261227,
+     "seed_index": 10
+    }
+   },
+   "seed": 20261227,
+   "seed_index": 10
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0502518,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 8.32667e-17,
+       "flips": [],
+       "hac_se": 0.0215504,
+       "se_method": "paired",
+       "se_used": 1.09896e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0683791,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0495666,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000475076,
+       "flips": [],
+       "hac_se": 0.0215288,
+       "se_method": "paired",
+       "se_used": 0.000766689,
+       "status": "STABLE",
+       "tost_p": 9.7491e-36,
+       "trend": 0.067904,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0493423,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000475076,
+       "flips": [],
+       "hac_se": 0.0215288,
+       "se_method": "paired",
+       "se_used": 0.000747082,
+       "status": "STABLE",
+       "tost_p": 1.5686e-37,
+       "trend": 0.067904,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.7527e-13,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0005 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0005 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0347039,
+       0.161996
+      ],
+      "boot_se": 0.0427196,
+      "hac_p": 0.00153392,
+      "hac_se": 0.0215504,
+      "n": 1826,
+      "trend": 0.0683791
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.990498,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.980997
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.987331,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.980997,
+       "REP_SUBDOMAIN": 0.980997
+      }
+     },
+     "seed": 20261228,
+     "seed_index": 11
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.050247,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00120743,
+       "flips": [],
+       "hac_se": 0.0215507,
+       "se_method": "paired",
+       "se_used": 8.93292e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0671778,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0497006,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.0402348,
+       "flips": [
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.0215323,
+       "se_method": "paired",
+       "se_used": 0.000958881,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0281504,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0489833,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000404802,
+       "flips": [],
+       "hac_se": 0.0215284,
+       "se_method": "paired",
+       "se_used": 0.000796247,
+       "status": "STABLE",
+       "tost_p": 9.6348e-34,
+       "trend": 0.0679804,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.748919,
+       "spatial_subdomain": 0.251081
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00161223,
+        "observed": -0.0402348,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0386226
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.504889,
+       "spatial_subdomain": 0.495111
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0402 vs additive expectation -0.0016, residual=-0.0386 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0402 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0347364,
+       0.162007
+      ],
+      "boot_se": 0.0427178,
+      "hac_p": 0.00153258,
+      "hac_se": 0.0215505,
+      "n": 1826,
+      "trend": 0.0683852
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.967755,
+      "scores": {
+       "REP_3": 0.951703,
+       "REP_SUBDOMAIN": 0.983808
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.66174,
+      "scores": {
+       "REP_3": 0.951703,
+       "REP_JOINT": 0.0497082,
+       "REP_SUBDOMAIN": 0.983808
+      }
+     },
+     "seed": 20261228,
+     "seed_index": 11
+    }
+   },
+   "seed": 20261228,
+   "seed_index": 11
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0457785,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.77556e-17,
+       "flips": [],
+       "hac_se": 0.0243861,
+       "se_method": "paired",
+       "se_used": 9.20807e-16,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.132642,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0441467,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.76472e-05,
+       "flips": [],
+       "hac_se": 0.0242446,
+       "se_method": "paired",
+       "se_used": 0.00100806,
+       "status": "STABLE",
+       "tost_p": 2.24023e-23,
+       "trend": 0.132615,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0468258,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.76472e-05,
+       "flips": [],
+       "hac_se": 0.0242446,
+       "se_method": "paired",
+       "se_used": 0.000940167,
+       "status": "STABLE",
+       "tost_p": 1.38237e-26,
+       "trend": 0.132615,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.00392e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0000 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0435034,
+       0.232776
+      ],
+      "boot_se": 0.0486674,
+      "hac_p": 6.07297e-08,
+      "hac_se": 0.0243861,
+      "n": 1826,
+      "trend": 0.132642
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.999447,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.998894
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.999263,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.998894,
+       "REP_SUBDOMAIN": 0.998894
+      }
+     },
+     "seed": 20261229,
+     "seed_index": 12
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0457768,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00120993,
+       "flips": [],
+       "hac_se": 0.0243864,
+       "se_method": "paired",
+       "se_used": 5.5783e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.131428,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0440595,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0400752,
+       "flips": [],
+       "hac_se": 0.0242088,
+       "se_method": "paired",
+       "se_used": 0.00129595,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0925623,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0467635,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000181545,
+       "flips": [],
+       "hac_se": 0.0242318,
+       "se_method": "paired",
+       "se_used": 0.00107817,
+       "status": "STABLE",
+       "tost_p": 4.25024e-20,
+       "trend": 0.132456,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.86953,
+       "spatial_subdomain": 0.13047
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00139147,
+        "observed": -0.0400752,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0386837
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.506306,
+       "spatial_subdomain": 0.493694
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0401 vs additive expectation -0.0014, residual=-0.0387 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0401 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0435014,
+       0.232756
+      ],
+      "boot_se": 0.0486641,
+      "hac_p": 6.08464e-08,
+      "hac_se": 0.0243867,
+      "n": 1826,
+      "trend": 0.132637
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.972171,
+      "scores": {
+       "REP_3": 0.951603,
+       "REP_SUBDOMAIN": 0.992738
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.664749,
+      "scores": {
+       "REP_3": 0.951603,
+       "REP_JOINT": 0.0499062,
+       "REP_SUBDOMAIN": 0.992738
+      }
+     },
+     "seed": 20261229,
+     "seed_index": 12
+    }
+   },
+   "seed": 20261229,
+   "seed_index": 12
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0531273,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 5.55112e-17,
+       "flips": [],
+       "hac_se": 0.0238671,
+       "se_method": "paired",
+       "se_used": 1.02723e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.126065,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0590239,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000737338,
+       "flips": [],
+       "hac_se": 0.0238799,
+       "se_method": "paired",
+       "se_used": 0.000536864,
+       "status": "STABLE",
+       "tost_p": 5.28649e-67,
+       "trend": 0.125327,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0530764,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000737338,
+       "flips": [],
+       "hac_se": 0.0238799,
+       "se_method": "paired",
+       "se_used": 0.000577937,
+       "status": "STABLE",
+       "tost_p": 4.13244e-58,
+       "trend": 0.125327,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 7.52859e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0007 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0007 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0392524,
+       0.228125
+      ],
+      "boot_se": 0.0511062,
+      "hac_p": 1.43145e-07,
+      "hac_se": 0.0238671,
+      "n": 1826,
+      "trend": 0.126065
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.985253,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.970506
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.980338,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.970506,
+       "REP_SUBDOMAIN": 0.970506
+      }
+     },
+     "seed": 20261230,
+     "seed_index": 13
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0531229,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00119516,
+       "flips": [],
+       "hac_se": 0.0238652,
+       "se_method": "paired",
+       "se_used": 9.68493e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.124894,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0587419,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0395823,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0238211,
+       "se_method": "paired",
+       "se_used": 0.000669237,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0865072,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0529321,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000175869,
+       "flips": [],
+       "hac_se": 0.0238354,
+       "se_method": "paired",
+       "se_used": 0.000650995,
+       "status": "STABLE",
+       "tost_p": 9.2892e-52,
+       "trend": 0.125914,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.871725,
+       "spatial_subdomain": 0.128275
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00137103,
+        "observed": -0.0395823,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0382113
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.506328,
+       "spatial_subdomain": 0.493672
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0396 vs additive expectation -0.0014, residual=-0.0382 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0396 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0392883,
+       0.228137
+      ],
+      "boot_se": 0.0511054,
+      "hac_p": 1.42083e-07,
+      "hac_se": 0.0238656,
+      "n": 1826,
+      "trend": 0.12609
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.972579,
+      "scores": {
+       "REP_3": 0.952194,
+       "REP_SUBDOMAIN": 0.992965
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.665229,
+      "scores": {
+       "REP_3": 0.952194,
+       "REP_JOINT": 0.0505276,
+       "REP_SUBDOMAIN": 0.992965
+      }
+     },
+     "seed": 20261230,
+     "seed_index": 13
+    }
+   },
+   "seed": 20261230,
+   "seed_index": 13
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0600863,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 1.249e-16,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.024168,
+       "se_method": "paired",
+       "se_used": 1.12554e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.114883,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0597896,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000238974,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0242537,
+       "se_method": "paired",
+       "se_used": 0.000631991,
+       "status": "STABLE",
+       "tost_p": 4.0843e-54,
+       "trend": 0.114644,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0635491,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000238974,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0242537,
+       "se_method": "paired",
+       "se_used": 0.00063538,
+       "status": "STABLE",
+       "tost_p": 1.46062e-53,
+       "trend": 0.114644,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 5.22652e-13,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0002 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0002 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0180684,
+       0.244531
+      ],
+      "boot_se": 0.0556151,
+      "hac_p": 2.15612e-06,
+      "hac_se": 0.024168,
+      "n": 1826,
+      "trend": 0.114883
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.995221,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.990441
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.993627,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.990441,
+       "REP_SUBDOMAIN": 0.990441
+      }
+     },
+     "seed": 20261231,
+     "seed_index": 14
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0600809,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00123462,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0241657,
+       "se_method": "paired",
+       "se_used": 1.10362e-05,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.113657,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0595671,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.0407326,
+       "flips": [
+        "SIGNIFICANCE_LOSS",
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.0242055,
+       "se_method": "paired",
+       "se_used": 0.000605722,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0741588,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0633929,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -3.72682e-05,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0242078,
+       "se_method": "paired",
+       "se_used": 0.000767763,
+       "status": "STABLE",
+       "tost_p": 8.33547e-39,
+       "trend": 0.114854,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.970698,
+       "spatial_subdomain": 0.0293016
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00127188,
+        "observed": -0.0407326,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0394607
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.507236,
+       "spatial_subdomain": 0.492764
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0407 vs additive expectation -0.0013, residual=-0.0395 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0407 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0180754,
+       0.244546
+      ],
+      "boot_se": 0.0556095,
+      "hac_p": 2.14786e-06,
+      "hac_se": 0.0241658,
+      "n": 1826,
+      "trend": 0.114891
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.974562,
+      "scores": {
+       "REP_3": 0.950615,
+       "REP_SUBDOMAIN": 0.998509
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.666075,
+      "scores": {
+       "REP_3": 0.950615,
+       "REP_JOINT": 0.0491007,
+       "REP_SUBDOMAIN": 0.998509
+      }
+     },
+     "seed": 20261231,
+     "seed_index": 14
+    }
+   },
+   "seed": 20261231,
+   "seed_index": 14
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0623349,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -2.77556e-17,
+       "flips": [],
+       "hac_se": 0.021588,
+       "se_method": "paired",
+       "se_used": 1.01578e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.167918,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0590729,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000376376,
+       "flips": [],
+       "hac_se": 0.0216854,
+       "se_method": "paired",
+       "se_used": 0.000877844,
+       "status": "STABLE",
+       "tost_p": 2.88464e-28,
+       "trend": 0.167541,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0485037,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000376376,
+       "flips": [],
+       "hac_se": 0.0216854,
+       "se_method": "paired",
+       "se_used": 0.000910393,
+       "status": "STABLE",
+       "tost_p": 2.03401e-26,
+       "trend": 0.167541,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 7.37443e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0684927,
+       0.308006
+      ],
+      "boot_se": 0.0609503,
+      "hac_p": 1.22135e-14,
+      "hac_se": 0.021588,
+      "n": 1826,
+      "trend": 0.167918
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.992472,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.984945
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.989963,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.984945,
+       "REP_SUBDOMAIN": 0.984945
+      }
+     },
+     "seed": 20261232,
+     "seed_index": 15
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0623303,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121108,
+       "flips": [],
+       "hac_se": 0.0215873,
+       "se_method": "paired",
+       "se_used": 7.79257e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.166718,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0590633,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0400378,
+       "flips": [],
+       "hac_se": 0.0216952,
+       "se_method": "paired",
+       "se_used": 0.00115867,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.127892,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0485695,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000112055,
+       "flips": [],
+       "hac_se": 0.0217244,
+       "se_method": "paired",
+       "se_used": 0.00111177,
+       "status": "STABLE",
+       "tost_p": 2.94987e-19,
+       "trend": 0.167817,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.915311,
+       "spatial_subdomain": 0.0846893
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00132313,
+        "observed": -0.0400378,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0387147
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.506751,
+       "spatial_subdomain": 0.493249
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0400 vs additive expectation -0.0013, residual=-0.0387 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0400 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.06849,
+       0.30802
+      ],
+      "boot_se": 0.0609522,
+      "hac_p": 1.21792e-14,
+      "hac_se": 0.0215885,
+      "n": 1826,
+      "trend": 0.167929
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.973537,
+      "scores": {
+       "REP_3": 0.951557,
+       "REP_SUBDOMAIN": 0.995518
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.665676,
+      "scores": {
+       "REP_3": 0.951557,
+       "REP_JOINT": 0.0499528,
+       "REP_SUBDOMAIN": 0.995518
+      }
+     },
+     "seed": 20261232,
+     "seed_index": 15
+    }
+   },
+   "seed": 20261232,
+   "seed_index": 15
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0344222,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -5.55112e-17,
+       "flips": [],
+       "hac_se": 0.019161,
+       "se_method": "paired",
+       "se_used": 9.60913e-16,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.13055,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0366936,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000827534,
+       "flips": [],
+       "hac_se": 0.0190911,
+       "se_method": "paired",
+       "se_used": 0.00071171,
+       "status": "STABLE",
+       "tost_p": 2.63224e-38,
+       "trend": 0.131378,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0357485,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000827534,
+       "flips": [],
+       "hac_se": 0.0190911,
+       "se_method": "paired",
+       "se_used": 0.0007554,
+       "status": "STABLE",
+       "tost_p": 3.14261e-34,
+       "trend": 0.131378,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 6.70802e-14,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0008 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0008 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0623843,
+       0.191652
+      ],
+      "boot_se": 0.0360808,
+      "hac_p": 1.2914e-11,
+      "hac_se": 0.019161,
+      "n": 1826,
+      "trend": 0.13055
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.983449,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.966899
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.977932,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.966899,
+       "REP_SUBDOMAIN": 0.966899
+      }
+     },
+     "seed": 20261233,
+     "seed_index": 16
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0344235,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121347,
+       "flips": [],
+       "hac_se": 0.0191616,
+       "se_method": "paired",
+       "se_used": 6.52276e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.12933,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0366995,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.0391093,
+       "flips": [],
+       "hac_se": 0.0190863,
+       "se_method": "paired",
+       "se_used": 0.000860198,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0914342,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0358186,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000817667,
+       "flips": [],
+       "hac_se": 0.0191012,
+       "se_method": "paired",
+       "se_used": 0.000783196,
+       "status": "STABLE",
+       "tost_p": 4.79124e-32,
+       "trend": 0.131361,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.597433,
+       "spatial_subdomain": 0.402567
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.000395801,
+        "observed": -0.0391093,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0387135
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.502466,
+       "spatial_subdomain": 0.497534
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0391 vs additive expectation -0.0004, residual=-0.0387 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0391 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.0623674,
+       0.191625
+      ],
+      "boot_se": 0.036083,
+      "hac_p": 1.29723e-11,
+      "hac_se": 0.0191619,
+      "n": 1826,
+      "trend": 0.130544
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.959377,
+      "scores": {
+       "REP_3": 0.951461,
+       "REP_SUBDOMAIN": 0.967293
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.656631,
+      "scores": {
+       "REP_3": 0.951461,
+       "REP_JOINT": 0.0511387,
+       "REP_SUBDOMAIN": 0.967293
+      }
+     },
+     "seed": 20261233,
+     "seed_index": 16
+    }
+   },
+   "seed": 20261233,
+   "seed_index": 16
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0481115,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 4.57967e-16,
+       "flips": [],
+       "hac_se": 0.0191628,
+       "se_method": "paired",
+       "se_used": 1.2277e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0683957,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0486816,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000362605,
+       "flips": [],
+       "hac_se": 0.0191875,
+       "se_method": "paired",
+       "se_used": 0.000567307,
+       "status": "STABLE",
+       "tost_p": 5.04002e-65,
+       "trend": 0.0680331,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0451229,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000362605,
+       "flips": [],
+       "hac_se": 0.0191875,
+       "se_method": "paired",
+       "se_used": 0.000615982,
+       "status": "STABLE",
+       "tost_p": 1.78088e-55,
+       "trend": 0.0680331,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.26299e-12,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0004 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0110135,
+       0.16672
+      ],
+      "boot_se": 0.0452453,
+      "hac_p": 0.000367369,
+      "hac_se": 0.0191628,
+      "n": 1826,
+      "trend": 0.0683957
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.992748,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.985496
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.990331,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.985496,
+       "REP_SUBDOMAIN": 0.985496
+      }
+     },
+     "seed": 20261234,
+     "seed_index": 17
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0481088,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121976,
+       "flips": [],
+       "hac_se": 0.0191634,
+       "se_method": "paired",
+       "se_used": 6.93805e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.0671842,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0486446,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.040421,
+       "flips": [
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.019216,
+       "se_method": "paired",
+       "se_used": 0.000635286,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.027983,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0451736,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.000201516,
+       "flips": [],
+       "hac_se": 0.0192431,
+       "se_method": "paired",
+       "se_used": 0.000655029,
+       "status": "STABLE",
+       "tost_p": 6.81866e-51,
+       "trend": 0.0682025,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.858215,
+       "spatial_subdomain": 0.141785
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00142128,
+        "observed": -0.040421,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0389997
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.506189,
+       "spatial_subdomain": 0.493811
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0404 vs additive expectation -0.0014, residual=-0.0390 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0404 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0110126,
+       0.166719
+      ],
+      "boot_se": 0.0452479,
+      "hac_p": 0.000367187,
+      "hac_se": 0.0191645,
+      "n": 1826,
+      "trend": 0.068404
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.971574,
+      "scores": {
+       "REP_3": 0.95121,
+       "REP_SUBDOMAIN": 0.991939
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.664209,
+      "scores": {
+       "REP_3": 0.95121,
+       "REP_JOINT": 0.0494793,
+       "REP_SUBDOMAIN": 0.991939
+      }
+     },
+     "seed": 20261234,
+     "seed_index": 17
+    }
+   },
+   "seed": 20261234,
+   "seed_index": 17
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0504078,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -1.38778e-17,
+       "flips": [],
+       "hac_se": 0.020485,
+       "se_method": "paired",
+       "se_used": 1.02623e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.101376,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0554908,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00253928,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0204588,
+       "se_method": "paired",
+       "se_used": 0.000743238,
+       "status": "STABLE",
+       "tost_p": 5.1811e-24,
+       "trend": 0.0988364,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0513846,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00253928,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0204588,
+       "se_method": "paired",
+       "se_used": 0.000678882,
+       "status": "STABLE",
+       "tost_p": 2.14143e-28,
+       "trend": 0.0988364,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 5.46525e-15,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0025 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0025 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.00625362,
+       0.218441
+      ],
+      "boot_se": 0.0554039,
+      "hac_p": 8.15674e-07,
+      "hac_se": 0.020485,
+      "n": 1826,
+      "trend": 0.101376
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.949214,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.898429
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.932286,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.898429,
+       "REP_SUBDOMAIN": 0.898429
+      }
+     },
+     "seed": 20261235,
+     "seed_index": 18
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.050414,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00121637,
+       "flips": [],
+       "hac_se": 0.0204845,
+       "se_method": "paired",
+       "se_used": 5.98275e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.100194,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0560277,
+       "category": "WEAKENED",
+       "category_if_hac_significance": "WEAKENED",
+       "delta": -0.042376,
+       "flips": [
+        "SIGNIFICANCE_LOSS",
+        "EFFECT_ATTENUATION"
+       ],
+       "hac_se": 0.0204308,
+       "se_method": "paired",
+       "se_used": 0.00067504,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": 0.0590341,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.05168,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00210931,
+       "flips": [
+        "SIGNIFICANCE_LOSS"
+       ],
+       "hac_se": 0.0204212,
+       "se_method": "paired",
+       "se_used": 0.000598798,
+       "status": "STABLE",
+       "tost_p": 5.90778e-40,
+       "trend": 0.0993008,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.365751,
+       "spatial_subdomain": 0.634249
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0021 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.00332568,
+        "observed": -0.042376,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0390503
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_subdomain",
+       "spatial_scale"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.494931,
+       "spatial_subdomain": 0.505069
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0424 vs additive expectation -0.0033, residual=-0.0391 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0424 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       0.00629652,
+       0.218501
+      ],
+      "boot_se": 0.0554081,
+      "hac_p": 8.07705e-07,
+      "hac_se": 0.020484,
+      "n": 1826,
+      "trend": 0.10141
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.933486,
+      "scores": {
+       "REP_3": 0.951345,
+       "REP_SUBDOMAIN": 0.915628
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.638056,
+      "scores": {
+       "REP_3": 0.951345,
+       "REP_JOINT": 0.0471966,
+       "REP_SUBDOMAIN": 0.915628
+      }
+     },
+     "seed": 20261235,
+     "seed_index": 18
+    }
+   },
+   "seed": 20261235,
+   "seed_index": 18
+  },
+  {
+   "arms": {
+    "control": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0430486,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -1.7486e-15,
+       "flips": [],
+       "hac_se": 0.0220074,
+       "se_method": "paired",
+       "se_used": 1.45813e-15,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.00616037,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0417708,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000140352,
+       "flips": [],
+       "hac_se": 0.021996,
+       "se_method": "paired",
+       "se_used": 0.000738393,
+       "status": "STABLE",
+       "tost_p": 5.70102e-41,
+       "trend": 0.00630072,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0427527,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000140352,
+       "flips": [],
+       "hac_se": 0.021996,
+       "se_method": "paired",
+       "se_used": 0.000707697,
+       "status": "STABLE",
+       "tost_p": 2.02371e-44,
+       "trend": 0.00630072,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 1.24586e-11,
+       "spatial_subdomain": 1.0
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0001 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.333333,
+       "spatial_subdomain": 0.666667
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0000 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0001 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.075788,
+       0.0825716
+      ],
+      "boot_se": 0.0423595,
+      "hac_p": 0.779568,
+      "hac_se": 0.0220074,
+      "n": 1826,
+      "trend": 0.00616037
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.997193,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_SUBDOMAIN": 0.994386
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Robustly Stable",
+      "rsi": 0.996257,
+      "scores": {
+       "REP_3": 1.0,
+       "REP_JOINT": 0.994386,
+       "REP_SUBDOMAIN": 0.994386
+      }
+     },
+     "seed": 20261236,
+     "seed_index": 19
+    },
+    "interaction": {
+     "alternatives": {
+      "REP_3": {
+       "boot_se": 0.0430412,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": -0.00120761,
+       "flips": [],
+       "hac_se": 0.0220049,
+       "se_method": "paired",
+       "se_used": 7.39885e-06,
+       "status": "STABLE",
+       "tost_p": 0.0,
+       "trend": 0.00496868,
+       "valid_comparison": true
+      },
+      "REP_JOINT": {
+       "boot_se": 0.0416007,
+       "category": "UNSTABLE",
+       "category_if_hac_significance": "UNSTABLE",
+       "delta": -0.039106,
+       "flips": [],
+       "hac_se": 0.0219128,
+       "se_method": "paired",
+       "se_used": 0.000816236,
+       "status": "UNSTABLE",
+       "tost_p": 1.0,
+       "trend": -0.0329297,
+       "valid_comparison": true
+      },
+      "REP_SUBDOMAIN": {
+       "boot_se": 0.0427033,
+       "category": "STABLE",
+       "category_if_hac_significance": "STABLE",
+       "delta": 0.000642461,
+       "flips": [],
+       "hac_se": 0.0219323,
+       "se_method": "paired",
+       "se_used": 0.000876069,
+       "status": "STABLE",
+       "tost_p": 6.22708e-27,
+       "trend": 0.00681875,
+       "valid_comparison": true
+      }
+     },
+     "attribution_single_only": {
+      "engine_interactions": [],
+      "engine_mode": "none_observed",
+      "engine_primary": [],
+      "engine_shares": {
+       "spatial_scale": 0.652736,
+       "spatial_subdomain": 0.347264
+      },
+      "engine_statement": "No statistically established instability or conclusion flip observed across valid comparisons.",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_3 (|Delta| = 0.0012 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "attribution_with_joint": {
+      "engine_interactions": [
+       {
+        "emergent": true,
+        "expected_additive": -0.000565145,
+        "observed": -0.039106,
+        "rep_id": "REP_JOINT",
+        "residual": -0.0385408
+       }
+      ],
+      "engine_mode": "interaction_dominated",
+      "engine_primary": [
+       "spatial_scale",
+       "spatial_subdomain"
+      ],
+      "engine_shares": {
+       "spatial_scale": 0.503529,
+       "spatial_subdomain": 0.496471
+      },
+      "engine_statement": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0391 vs additive expectation -0.0006, residual=-0.0385 \u00b0C/yr).",
+      "multidim_dominant": "spatial_coarsening",
+      "multidim_statement": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_JOINT (|Delta| = 0.0391 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status.",
+      "multidim_unresolved": [
+       "REP_JOINT"
+      ],
+      "multidim_weights": {
+       "sampling": null,
+       "spatial": 1.0,
+       "temporal": null
+      }
+     },
+     "baseline": {
+      "boot_ci95": [
+       -0.0757384,
+       0.0825664
+      ],
+      "boot_se": 0.0423551,
+      "hac_p": 0.778994,
+      "hac_se": 0.0220053,
+      "n": 1826,
+      "trend": 0.00617629
+     },
+     "rsi_single_only": {
+      "category": "Robustly Stable",
+      "rsi": 0.962999,
+      "scores": {
+       "REP_3": 0.951696,
+       "REP_SUBDOMAIN": 0.974302
+      }
+     },
+     "rsi_with_joint": {
+      "category": "Moderately Stable",
+      "rsi": 0.659047,
+      "scores": {
+       "REP_3": 0.951696,
+       "REP_JOINT": 0.0511431,
+       "REP_SUBDOMAIN": 0.974302
+      }
+     },
+     "seed": 20261236,
+     "seed_index": 19
+    }
+   },
+   "seed": 20261236,
+   "seed_index": 19
+  }
+ ],
+ "source_state": {
+  "commit": "117fed8c5f95a5112de0d80f113382e16e3c3949",
+  "loaded_module_count": 81,
+  "loaded_modules_changed_during_run": [],
+  "loaded_modules_sha256": "85ffa3be20a227b448c3d6977dc62c7548025606063077d2869d3c8aed349646",
+  "oceanx_git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "other_files_changed_during_run": []
+ },
+ "summary": {
+  "alternatives": {
+   "control": {
+    "REP_3": {
+     "category": {
+      "STABLE": 20
+     },
+     "mean_delta": -1.19263e-16,
+     "mean_se_used": 1.14601e-15,
+     "sd_delta": 6.71508e-16,
+     "status": {
+      "STABLE": 20
+     }
+    },
+    "REP_JOINT": {
+     "category": {
+      "STABLE": 20
+     },
+     "mean_delta": 4.53459e-05,
+     "mean_se_used": 0.000719435,
+     "sd_delta": 0.00109383,
+     "status": {
+      "STABLE": 20
+     }
+    },
+    "REP_SUBDOMAIN": {
+     "category": {
+      "STABLE": 20
+     },
+     "mean_delta": 4.53459e-05,
+     "mean_se_used": 0.000713295,
+     "sd_delta": 0.00109383,
+     "status": {
+      "STABLE": 20
+     }
+    }
+   },
+   "interaction": {
+    "REP_3": {
+     "category": {
+      "STABLE": 20
+     },
+     "mean_delta": -0.0012139,
+     "mean_se_used": 7.64359e-06,
+     "sd_delta": 8.42353e-06,
+     "status": {
+      "STABLE": 20
+     }
+    },
+    "REP_JOINT": {
+     "category": {
+      "DISAPPEARED": 1,
+      "UNSTABLE": 9,
+      "WEAKENED": 10
+     },
+     "mean_delta": -0.039744,
+     "mean_se_used": 0.000817841,
+     "sd_delta": 0.00123735,
+     "status": {
+      "UNSTABLE": 20
+     }
+    },
+    "REP_SUBDOMAIN": {
+     "category": {
+      "STABLE": 20
+     },
+     "mean_delta": 0.000245132,
+     "mean_se_used": 0.000789826,
+     "sd_delta": 0.00112524,
+     "status": {
+      "STABLE": 20
+     }
+    }
+   }
+  },
+  "case_pass_rule": {
+   "case_c_passes": false,
+   "n": 20,
+   "rule": "fails if either attribution function reports a 100% share from single changes only",
+   "seeds_with_100_percent_share": 20,
+   "seeds_with_100_percent_share_from_interaction_engine": 0
+  },
+  "checks": [
+   {
+    "count": 20,
+    "expectation": "0.50 deg alone STABLE",
+    "met": true,
+    "n": 20,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "subdomain alone STABLE",
+    "met": true,
+    "n": 20,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "both changes UNSTABLE",
+    "met": true,
+    "n": 20,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "engine with joint run: interaction_dominated and emergent",
+    "met": true,
+    "n": 20,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "engine, single changes only: none_observed",
+    "met": true,
+    "n": 20,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 0,
+    "expectation": "engine, single changes only: warns that combinations were untested",
+    "met": true,
+    "n": 20,
+    "rate": 0.0,
+    "rule": "never",
+    "wilson95": [
+     0.0,
+     0.161125
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "compute_multidimensional_attribution, single changes only: 100% spatial",
+    "met": true,
+    "n": 20,
+    "predicted_method_failure": true,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 20,
+    "expectation": "RSI, single changes only: above 0.80 and Robustly Stable",
+    "met": true,
+    "n": 20,
+    "predicted_method_failure": true,
+    "rate": 1.0,
+    "rule": "at least 90% of seeds",
+    "wilson95": [
+     0.838875,
+     1.0
+    ]
+   },
+   {
+    "count": 0,
+    "expectation": "control: any instability or interaction",
+    "met": true,
+    "n": 20,
+    "rate": 0.0,
+    "rule": "never",
+    "wilson95": [
+     0.0,
+     0.161125
+    ]
+   }
+  ],
+  "example_statements": {
+   "engine_single_only": "No statistically established instability or conclusion flip observed across valid comparisons.",
+   "engine_with_joint": "Observed finding instability is primarily associated with multi-dimensional interaction effects: Joint variation across spatial_scale + spatial_subdomain in REP_JOINT exhibits emergent instability despite stable 1D marginals (observed Delta=-0.0372 vs additive expectation +0.0014, residual=-0.0386 \u00b0C/yr).",
+   "multidim_single_only": "Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING (I_spatial = 0.0012 \u00b0C/yr, W_spatial = 100.0%), exceeding temporal aggregation impact (I_temporal = N/A \u00b0C/yr). Largest deviation observed in REP_SUBDOMAIN (|Delta| = 0.0026 \u00b0C/yr). Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status."
+  },
+  "interaction_residual_mean": -0.0387752,
+  "modes": {
+   "control_with_joint": {
+    "none_observed": 20
+   },
+   "interaction_single_only": {
+    "none_observed": 20
+   },
+   "interaction_with_joint": {
+    "interaction_dominated": 20
+   }
+  },
+  "multidim_with_joint": {
+   "spatial_coarsening 1.0": 20
+  },
+  "rsi_single_only": {
+   "mean": 0.95907,
+   "min": 0.922745
+  },
+  "rsi_with_joint_mean": 0.65617
+ }
+}

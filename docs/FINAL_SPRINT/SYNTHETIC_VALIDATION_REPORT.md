@@ -291,6 +291,8 @@ owner's decision.
 
 ### 2.9 Existing coverage of the ten scenarios
 
+This describes the repository before the runs in Part 5.
+
 Existing Monte Carlo benchmarks add the chosen trend difference directly to a second daily series
 (`scripts/run_phase7_2_comprehensive_benchmark.py:452`). They use the production statistics but never
 the representation generators, and use one year of weakly correlated noise (phi 0.2). "Monthly",
@@ -325,6 +327,12 @@ false-instability and inconclusive rates with Wilson intervals. Cases A, B and C
 5. One written calibration criterion before any new holdout.
 6. Whether to drop percentage attribution for differences below the margin.
 
+**Handling in this sprint (set by the sprint coordinator; the questions stay open for the owner).** The
+production method, margin and thresholds do not change. The semiannual term, error bandwidth and weekly/monthly
+comparisons are reported as sensitivities and limitations, with weekly and monthly described as "not testable at
+five years". RSI is not quoted as a headline, attribution percentages are not quoted for differences below the
+margin, calibration stays not accepted, and no new holdout is run.
+
 ### 2.11 Method of this audit, and limits
 
 Real-series checks used a scratch copy of the OISST cache and production loaders. Focused tests
@@ -333,7 +341,7 @@ passed. They confirm the code does what it says, not that the rules are sound. T
 audit calculation, not a production result. Part 1 was committed as `43e6a35` before any case was run and
 is unchanged (SHA-256 of the text above Part 2: `c75f44cb2e8da0029d51336141e6cf34ba4bf11a9353d897b410dd90f66dd38d`). The pilot noise is AR(1), simpler than the real residuals.
 
-**Status: PARTIALLY_COMPLETE.** Audit and pre-registration done; Cases A, B and C not run.
+**Audit status: COMPLETE.** The case results are in Part 5.
 
 ## Part 3. Runs of Cases A, B and C
 
@@ -389,3 +397,163 @@ is therefore only about +0.052 C/yr: an artefact of missing data. The missing pa
 With the three standard alternatives only, `InstabilityAttributionEngine` should name spatial resolution and
 never missing data: a **predicted misattribution**. The 95% check is a production option but not one of
 OceanX's comparison dimensions, so the harness requests it directly. Realistic noise only.
+
+## Part 5. Results
+
+Synthetic data only, 20 registered seeds each, 200 bootstrap replications. Brackets are Wilson 95% intervals.
+20/20 means [83.9%, 100%] and 0/20 means [0%, 16.1%], so "always" is shown only to that precision.
+Raw output: `docs/evidence/synthetic_validation/case_*.json`.
+Command: `python scripts/run_synthetic_validation_cases.py --case all --seeds 20 --workers 4`.
+
+**Overall: every registered prediction about labels and rates was met, including each predicted method failure.
+Case C fails its own pass rule, as predicted. The single engine run did not complete: it exposed a production
+bug I had not predicted.** Meeting a prediction means I understood the code. It does not mean the method is right.
+
+### 5.1 Case A: known stable finding
+
+| Alternative | Result | Expected | Met |
+|---|---|---|---|
+| 0.50 deg, 1.00 deg | `STABLE` 20/20 each | `STABLE` | Yes |
+| 50% sampling | `STABLE` 20/20 | `STABLE` | Yes |
+| Subdomain | `STABLE` 20/20 | `STABLE` | Yes |
+| Weekly, monthly | `INCONCLUSIVE` 20/20 each | `INCONCLUSIVE` (method failure) | Yes |
+| Any `UNSTABLE` or reversal | 0/20 | none | Yes |
+| RSI of the four canonical alternatives | 0.60 in every seed | about 0.60 (method failure) | Yes |
+
+**Shows:** the method does not invent instability here. It also cannot recognize perfect stability at weekly or
+monthly cadence. Those comparisons are **not testable at five years**: the estimates moved by about 0.002 and
+0.001 between seeds, while the method assumed errors of about 0.065 and 0.060.
+
+**Does not show:**
+
+- The 0.50 and 1.00 deg results are true by construction. On a complete all-ocean grid, area-weighted coarsening
+  gives exactly the same regional mean (differences near 1e-16). Real coasts and gaps are not tested here.
+- The subdomain test is much easier than reality. Cell noise is independent in space, so its error was 0.00015,
+  against 0.0038 for the real data, where the label changes with the bootstrap seed (2.2, item 5).
+
+**Single engine run (seed 0, commit `117fed8`): expectation not met.** `ControlledInvestigationEngine` gave the expected label for
+five of six alternatives, but the subdomain run **failed**, so the investigation ended `PARTIAL_FAILURE` with
+overall stability `UNAVAILABLE`. Cause: `orchestration/investigation_engine.py:817` compares the full-domain trend
+map with the smaller subdomain map without cutting them to shared cells. `runner.py:857-864` does cut them. The
+result of the failing call is not used. The bug was already present at `43e6a35` and is not specific to synthetic data.
+
+For the five that ran, the engine's trends and differences equal the component path's for the same seed to all
+six recorded digits, so the component results stand for what the engine computes.
+
+### 5.2 Case B: finding that depends on one source
+
+| Check | Realistic noise | Quiet noise | Met |
+|---|---|---|---|
+| Removing S1, S2 or S3 is flagged | 20/20 each | 20/20 each | Yes |
+| S1 removal `DISAPPEARED`, as OceanX computes it (bootstrap error) | 4/20 [8, 42]% | 17/20 = 85% [64, 95]% | Yes, at the edge |
+| Same, with the HAC error I registered | 4/20 [8, 42]% | 12/20 = 60% [39, 78]% | Yes, at the edge |
+| S2 or S3 removal `DISAPPEARED` | 0/20 | 0/20 | Yes |
+| Engine names "source dependency" | 20/20 | 20/20 | Yes |
+| Engine names S1 | 0/20 | 0/20 | Yes |
+| Control: all removals `STABLE` | 20/20 each | 20/20 each | Yes |
+| Production refuses to build the source removals | 6/6 attempts | | Yes |
+
+The two quiet-noise rates fall exactly on the ends of the registered 60-85% range, and their intervals extend well
+outside it. This is weak support for that range.
+
+**Shows:** given merged series, the production statistics detect that the finding depends on the sources. The label
+does not say which one: removing a *good* source is flagged just as often. At realistic noise, the label that would
+single out S1 appears in only 4 of 20 runs. The size of the change was largest for S1 in all 20, so a reader of
+the numbers could find it, but OceanX does not point it out.
+
+**Does not show:** that OceanX can do this end to end. Production refused every source removal as `NOT_COMPARABLE`.
+**The test harness merged the sources, not OceanX.** Only configuration handling and the statistics are production code.
+
+### 5.3 Case C: instability only when two changes occur together
+
+| Check | Result | Met |
+|---|---|---|
+| 0.50 deg alone: `STABLE` (mean change -0.0012) | 20/20 | Yes |
+| Subdomain alone: `STABLE` (+0.0002) | 20/20 | Yes |
+| Both: `UNSTABLE` (-0.0397) | 20/20 | Yes |
+| Interaction engine, joint run included: `interaction_dominated`, emergent | 20/20 | Yes |
+| Interaction engine, single changes only: `none_observed` | 20/20 | Yes |
+| Same, with any warning that combinations were untested | 0/20 | Yes (gap) |
+| `compute_multidimensional_attribution`: 100% "spatial coarsening" | 20/20 | Yes (method failure) |
+| RSI from single changes: "Robustly Stable" (mean 0.96, lowest 0.92) | 20/20 | Yes (method failure) |
+| Control: instability or interaction | 0/20 | Yes |
+
+**Case C FAILS the registered pass rule.** `compute_multidimensional_attribution` claimed a complete, 100%
+explanation in every seed, and still did when the joint run was supplied. The measured interaction averaged -0.039 C/yr.
+
+**Shows:** OceanX can detect an interaction if someone runs the combination. If nobody does, every summary says
+the finding is stable, and nothing warns that the combination was not tried.
+
+**Does not show:** how common such interactions are. This field was built to contain one.
+
+### 5.4 Extra scenarios (registered in Part 4)
+
+| Scenario | Check | Result | Met |
+|---|---|---|---|
+| Weakened | Flagged `UNSTABLE`, both noise levels | 20/20 each | Yes |
+| | Category `WEAKENED`, quiet | 20/20 | Yes |
+| | Category `WEAKENED`, realistic (40-75%) | 12/20 = 60% [39, 78]% | Yes |
+| Reversed | `DIRECTIONAL_REVERSAL`, quiet | 20/20 | Yes |
+| | `UNSTABLE`, realistic | 20/20 | Yes |
+| | `DIRECTIONAL_REVERSAL`, realistic (under 10%) | 0/20 [0, 16]% | Yes (method failure) |
+| Missing data | 95%-observed cells `UNSTABLE` | 20/20 | Yes |
+| | 50% sampling and 0.50 deg `STABLE`; 1.00 deg `UNSTABLE` | 20/20 each | Yes |
+| | Engine names spatial resolution, never missing data | 20/20 | Yes (misattribution) |
+
+- **Reversed:** at realistic noise the estimated trend changed sign in 17 of 20 seeds, and none was called a reversal.
+- **Missing data:** growing gaps removed about a third of the true trend. The 50% sampling and 0.50 deg checks still
+  said `STABLE`, and the 1.00 deg change was blamed on grid size. Agreement between representations does not show
+  that the data are unbiased. The check that exposed it is not one of OceanX's comparison dimensions.
+
+### 5.5 Findings I did not predict
+
+1. **The engine cannot finish an investigation that includes a typical subdomain** (5.1).
+2. **False "significance loss" on identical data.** In 2 of 20 Case A seeds the comparator reported
+   `SIGNIFICANCE_LOSS` for a series identical to the baseline. The baseline is judged by its bootstrap percentile
+   interval (`stability/normalizer.py:387`), alternatives by 1.96 times a separately seeded bootstrap error (`:455`).
+   The `STABLE` label was unaffected.
+3. **Subdomain errors look too small,** as in the pilot (2.5). The true spread was 1.4 to 1.6 times the assumed
+   error, and nominal 95% intervals held the truth in 15 or 16 of 20 seeds. With 20 seeds this is suggestive only.
+4. **The interaction engine also gives shares to noise.** In Case C with single changes only, it reported
+   `none_observed` yet still gave "spatial resolution" 67% of the weight on average.
+
+### 5.6 Deviations from the registration
+
+| # | Deviation | Effect |
+|---|---|---|
+| 1 | Nine open details were fixed in 3.1 before the first run. The important one is running two significance rules in Case B | Both are reported |
+| 2 | The harness was smoke-tested on seed 5000, which is not a registered seed, and the Case C layout was checked without noise | None: no registered seed was used |
+| 3 | After the first runs of A, B and C, the harness gained the Part 4 scenarios and a record of which modules were loaded | Case code unchanged; everything was rerun |
+| 4 | Other agents were editing `oceanx/` during the first runs, so all cases were run again | None: the numbers are identical (5.7) |
+| 5 | Part 4 was registered after I had seen Case A, but before seeing B or C | Stated in Part 4 |
+
+No parameter, seed, expectation or pass rule was changed.
+
+### 5.7 Reproducibility and code version
+
+The saved output comes from run 4: commit `117fed8`, exported to a separate folder so that other agents' edits
+could not reach it. There were no uncommitted changes to `oceanx/`.
+
+| Run | Code | Loaded modules changed during the run |
+|---|---|---|
+| 1 | Shared working tree | Some `oceanx/` files changed during Case C, weakened and missing. The names were not recorded |
+| 2 | Shared working tree | B: `investigation_contracts.py`, `investigation_engine.py`, `runner.py`. C and weakened: `validator.py`. Missing: `dimensions.py`, `protocol.py`, `generators/temporal.py`. Engine: `generators/temporal.py`. A and reversed: none |
+| 3 | Export of `4155619` | None. Three files recorded the wrong commit because `HEAD` moved, so the harness now reads it once at the start |
+| 4 | Export of `117fed8` | None |
+
+**The numbers did not change between runs.** All 12,552 recorded values for the six cases are identical in all four
+runs. The 78 engine values are identical in runs 2, 3 and 4; run 1 did not include the engine.
+
+A partial check on the working tree at 00:46 on 2026-12-18 (`f3aca6f` plus uncommitted engine edits) also matched:
+the engine run, including its failure, and the first four seeds of Cases A and C.
+
+These results describe the code **before** the planned fix to the subdomain failure and the planned change to the
+attribution wording. The failed engine run stays here as the registered result. Any rerun belongs in a new section.
+
+### 5.8 What remains untested
+
+Depth has no statistical comparison to test. None of these scenarios uses coastlines, spatially correlated noise or
+the omitted semiannual cycle (2.2, item 1), so all are easier than the real data. Nothing here calibrates the
+method, and calibration remains **not accepted**.
+
+**Status: COMPLETE for the registered cases. Case C fails; the Case A engine run fails on a production bug.**

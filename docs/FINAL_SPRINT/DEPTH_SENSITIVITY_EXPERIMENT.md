@@ -123,4 +123,101 @@ A check **agrees** when the sign is unchanged in every variant and, for checks 1
 
 ## Results
 
-Not computed. This section is written after the plan is committed.
+**No trend and no depth difference is resolved.** At this mooring, five years of data cannot show that temperature rose or fell at any of the seven depths, or that the three deeper levels changed differently from 20 m. This does not show that the depths changed alike: the intervals are wide.
+
+This describes one site in the southwest Indian Ocean over 2016-2020. It says nothing about the Bay of Bengal or about climate trends.
+
+All numbers are in `docs/evidence/depth_sensitivity_rama_8s67e/results.json`. All 21,046 values in the file were accepted, and every depth has all 1,827 days.
+
+### Trend at each depth
+
+| Depth (m) | Mean (C) | Trend (C/yr) | Headline 95% interval | Set by | Reading |
+|---|---|---|---|---|---|
+| 20 | 28.43 | +0.129 | -0.051 to +0.310 | Bootstrap, 12-month blocks | not resolved |
+| 40 | 27.09 | +0.470 | -0.058 to +0.999 | HAC, 12 months | not resolved |
+| 60 | 23.90 | +0.695 | -0.173 to +1.562 | HAC, 6 months | not resolved |
+| 80 | 20.78 | +0.761 | -0.245 to +1.767 | HAC, 6 months | not resolved |
+| 120 | 16.83 | +0.305 | -0.433 to +1.042 | HAC, 6 months | not resolved |
+| 140 | 15.53 | +0.142 | -0.414 to +0.697 | HAC, 6 months | not resolved |
+| 500 | 8.98 | +0.018 | -0.044 to +0.080 | HAC, 12 months | not resolved |
+
+### Difference between depths
+
+| Pair | Difference (C/yr) | Headline 95% interval | Set by | Reading |
+|---|---|---|---|---|
+| 80 m minus 20 m | +0.632 | -0.229 to +1.493 | HAC, 6 months | not resolved |
+| 140 m minus 20 m | +0.013 | -0.387 to +0.412 | HAC, 6 months | not resolved |
+| 500 m minus 20 m | -0.111 | -0.315 to +0.090 | Bootstrap, 12-month blocks | not resolved |
+
+Ten comparisons were made: seven depths and three pairs. The fitted values are largest at 60 and 80 m, where the intervals are also widest, so their size is not evidence of faster change there.
+
+### Sensitivity checks
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Twice-yearly cycle added | Estimates move by at most 0.037 C/yr. At 6 and 12 months every interval still includes zero. At the 2-month default the 40 m interval just excludes zero (+0.002 to +0.934), as it does in the main model (+0.003 to +0.938) |
+| 2 | HAC at 18 and 24 months | Narrower than the headline in every case. At 24 months the intervals for 40, 60 and 80 m and for 80 minus 20 m exclude zero, and at 18 months the one for 40 m does. The plan ruled out using these to replace the headline, because with 60 months such long bandwidths can be too small |
+| 3 | Leave one year out | The sign changes at 140 m, at 500 m and for 140 minus 20 m. At 80 m the fitted value ranges from +0.44 (without 2017) to +1.51 (without 2016) |
+| 4 | Daily values | Estimates agree with the monthly ones within 0.004 C/yr. The choice of bandwidth decides the answer (see below) |
+| 5 | Does the headline rule cover? | **No.** It contains the true value 87%, 84% and 69% of the time at persistence 0.5, 0.7 and 0.9, not 95% |
+
+**The production daily default would have given the opposite message.** With the default 8-day bandwidth, seven of the ten intervals exclude zero: 20, 40, 60, 80 and 120 m, and the pairs 80 minus 20 m and 500 minus 20 m. At 90 days only 40 m does. At 180 and 365 days none do. An 8-day bandwidth treats anomalies that last for months as independent evidence.
+
+**One or two years carry most of the signal.** The yearly means at 80 m are 20.7, 17.8, 20.2, 23.2 and 22.0 C for 2016 to 2020. A cold 2017 and a warm 2019 produce the upward slope. This breakdown was added after the results were seen, to explain check 3.
+
+### The headline intervals are too narrow
+
+Check 5 used synthetic series with no trend, so a correct 95% interval should contain zero in 95% of them.
+
+| Month-to-month persistence | Headline rule | Best single method | Production default (HAC, 2 months) |
+|---|---|---|---|
+| 0.5 | 86.5% | 81.5% | 80.5% |
+| 0.7 | 84.0% | 82.5% | 76.0% |
+| 0.9 | 68.5% | 66.0% | 53.0% |
+
+With 200 series each, these shares are uncertain by about 2 to 3 percentage points (one standard error).
+
+| Series | Measured persistence (1 month) |
+|---|---|
+| 20, 40, 60, 80, 120, 140, 500 m | 0.63, 0.75, 0.71, 0.84, 0.85, 0.83, 0.47 |
+| 80, 140, 500 m, each minus 20 m | 0.80, 0.69, 0.65 |
+
+- By the plan's rule, nine of the ten results carry the "too narrow" warning. The exception is 500 m, whose persistence is just below the lowest value tested. Coverage at 0.5 was already below 90%, so 500 m should not be treated as safe.
+- **Honest intervals would be wider than those in the tables above.** That strengthens "not resolved". It would have weakened any "resolved" result.
+- Persistence measured from 60 months tends to be underestimated, so the true shortfall may be larger.
+- The test assumes one simple form of persistence (first-order autoregressive). The real series are not exactly of that form.
+- The source experiment uses the same rule on 60 months, so this warning is relevant there too.
+
+### Departures from the plan and additions
+
+| Item | Reason |
+|---|---|
+| The plan says "finished 23:31 IST" but its commit, 1bdacb6, is stamped 23:30:49 | The time in the text was rounded up. **The commit time is the one to use** |
+| Time-mean temperature per depth, and residual persistence at 3, 6 and 12 months, are also reported | Description only. They do not affect any reading |
+| Yearly means at 80 m | Added after the results were seen, as stated above |
+| An early run with 2 synthetic series in check 5 was read before the full runs finished | To start writing. All other settings were the same, and the script was not changed afterwards |
+| Check 5 tests single series, not pairs | The plan did not say. The intervals for pairs may behave differently |
+
+No depth, pair, method or rule was changed.
+
+### Verification
+
+- **Repeat run:** two full runs gave byte-identical files, SHA-256 `18a8448a01f0069fb958c243ccbab6023d14ec3e9a61737849915d8dc67afdf3`. A third run, after the shared helper script was edited by its owner at 23:51, gave the same file.
+- **Independent check:** monthly means, trends and 6-month HAC errors were recomputed directly from the NetCDF file with separate code. All ten estimates and errors agree within 0.000002 C/yr.
+- **Tests:** `tests/multisource/test_depth_sensitivity_experiment.py`, 12 passed. Synthetic profiles with trends of +0.05 and -0.30 C/yr are recovered through the real depth generator, and a nearby sensor with a very different trend is not picked up.
+- **Production gate:** all seven depth slices are marked `UNSUPPORTED` for trend inference, as the plan expected. The gate was not changed.
+
+```text
+python scripts/run_depth_sensitivity_experiment.py --output docs/evidence/depth_sensitivity_rama_8s67e/results.json
+```
+
+The script reuses the error methods in `scripts/run_source_composition_experiment.py`, so both files must be kept together.
+
+### What this can and cannot support
+
+| Can be said | Cannot be said |
+|---|---|
+| At this site the fitted 2016-2020 change and its uncertainty both depend strongly on depth | That the trend differs between depths |
+| At 500 m the fitted change is small and its interval is the narrowest of the seven | That 500 m did not change |
+| The answer depends on how persistence is handled, more than on the seasonal model | That any depth warmed |
+| | Anything about the Bay of Bengal, climate trends, or representation stability |

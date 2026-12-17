@@ -1,0 +1,1716 @@
+{
+  "additivity_error_c_per_yr": 0.0,
+  "command": "python scripts/run_source_composition_experiment.py --output docs/evidence/source_experiment_2021_2025/results.json",
+  "effects": {
+    "sampling_S2_minus_S1": {
+      "delta_c_per_yr": -0.00995935,
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "ci95": [
+            -0.03093067,
+            0.01114543
+          ],
+          "se": 0.01101238
+        },
+        "bootstrap_auto_block": {
+          "ci95": [
+            -0.02951147,
+            0.00939526
+          ],
+          "se": 0.00994092
+        },
+        "hac_12_months": {
+          "ci95": [
+            -0.03153305,
+            0.01161435
+          ],
+          "lags": 12,
+          "se": 0.0107694
+        },
+        "hac_6_months": {
+          "ci95": [
+            -0.03137352,
+            0.01145482
+          ],
+          "lags": 6,
+          "se": 0.01068976
+        },
+        "hac_default": {
+          "ci95": [
+            -0.02919133,
+            0.00927263
+          ],
+          "lags": 2,
+          "se": 0.00960043
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.03153305,
+          0.01161435
+        ],
+        "error_model": "hac_12_months",
+        "excludes_zero": false
+      },
+      "tost_p_value_margin_0p010": {
+        "default_hac": 0.49831844,
+        "largest_se": 0.49853404,
+        "note": "Number only. No equivalence, stability or RSI label is assigned."
+      }
+    },
+    "source_S3_minus_S2": {
+      "delta_c_per_yr": 0.01618848,
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "ci95": [
+            0.00018016,
+            0.03277805
+          ],
+          "se": 0.0084133
+        },
+        "bootstrap_auto_block": {
+          "ci95": [
+            -0.00031831,
+            0.03201743
+          ],
+          "se": 0.00826125
+        },
+        "hac_12_months": {
+          "ci95": [
+            0.00214788,
+            0.03022908
+          ],
+          "lags": 12,
+          "se": 0.00700894
+        },
+        "hac_6_months": {
+          "ci95": [
+            -0.00058083,
+            0.03295779
+          ],
+          "lags": 6,
+          "se": 0.00837109
+        },
+        "hac_default": {
+          "ci95": [
+            -0.00309661,
+            0.03547357
+          ],
+          "lags": 2,
+          "se": 0.00962695
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.00309661,
+          0.03547357
+        ],
+        "error_model": "hac_default",
+        "excludes_zero": false
+      },
+      "tost_p_value_margin_0p010": {
+        "default_hac": 0.73852086,
+        "largest_se": 0.73852086,
+        "note": "Number only. No equivalence, stability or RSI label is assigned."
+      }
+    },
+    "total_S3_minus_S1": {
+      "delta_c_per_yr": 0.00622913,
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "ci95": [
+            -0.02723225,
+            0.03939542
+          ],
+          "se": 0.01731454
+        },
+        "bootstrap_auto_block": {
+          "ci95": [
+            -0.02218106,
+            0.03400231
+          ],
+          "se": 0.01445048
+        },
+        "hac_12_months": {
+          "ci95": [
+            -0.02606431,
+            0.03852257
+          ],
+          "lags": 12,
+          "se": 0.0161206
+        },
+        "hac_6_months": {
+          "ci95": [
+            -0.02630619,
+            0.03876445
+          ],
+          "lags": 6,
+          "se": 0.01624134
+        },
+        "hac_default": {
+          "ci95": [
+            -0.02449186,
+            0.03695012
+          ],
+          "lags": 2,
+          "se": 0.01533565
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.02723225,
+          0.03939542
+        ],
+        "error_model": "bootstrap_12_month_block",
+        "excludes_zero": false
+      },
+      "tost_p_value_margin_0p010": {
+        "default_hac": 0.4033335,
+        "largest_se": 0.4141936,
+        "note": "Number only. No equivalence, stability or RSI label is assigned."
+      }
+    }
+  },
+  "inputs": {
+    "argo": {
+      "accepted_qc_flags": [
+        "1",
+        "2"
+      ],
+      "file": "argo_bob_2021_2025_0_215dbar.nc",
+      "levels_kept_to_20_m": 33707,
+      "levels_read": 162539,
+      "levels_rejected_by_qc": 2302,
+      "levels_without_qc": 0,
+      "sha256": "e71c8d0571d5add5b40418b22e6bd6c6567e0e6cb400101d4f83f335b742e5a4"
+    },
+    "oisst": {
+      "combined_sha256": "20fb30b928b72f500bd4fbf6bb342f1ff738d8ad46549e3a9558264a6669f039",
+      "combined_sha256_rule": "SHA-256 over 'name:sha256\\n' for every daily file in date order",
+      "files": 1826
+    }
+  },
+  "interpretation_limits": [
+    "Descriptive trend comparison. No STABLE or UNSTABLE label and no RSI; the production in-situ inference gate is unchanged.",
+    "OISST v2.1 uses Argo observations in its satellite bias correction, so S2-S3 agreement is not independent validation.",
+    "OISST represents bulk temperature near 0.2 m and ARGO here is near 5 m; these are physically different temperatures.",
+    "Five years cannot separate a long-term trend from year-to-year variability."
+  ],
+  "mean_difference_c": {
+    "S2_minus_S1": 0.02025588,
+    "S3_minus_S2": 0.08218325,
+    "S3_minus_S2_monthly_sd": 0.09574049
+  },
+  "monthly_series": {
+    "S1": [
+      27.96180342,
+      27.77152478,
+      28.82099113,
+      29.84037944,
+      30.55406391,
+      29.77664194,
+      29.382447,
+      29.00569881,
+      28.90202293,
+      29.12044692,
+      28.92464933,
+      28.61178426,
+      28.14284797,
+      28.1006849,
+      28.72302099,
+      30.2948377,
+      29.80104528,
+      29.30720885,
+      29.06958433,
+      28.64150896,
+      28.93225005,
+      28.95089263,
+      28.69271665,
+      27.90212618,
+      27.54163699,
+      27.75508119,
+      28.55843117,
+      30.3479839,
+      30.04705553,
+      29.58256258,
+      28.99685094,
+      29.03196007,
+      28.85805156,
+      29.1336199,
+      29.33368511,
+      28.60996933,
+      28.22138591,
+      28.48603747,
+      29.03781501,
+      30.59367581,
+      30.83701079,
+      29.85873663,
+      29.37603352,
+      29.41179204,
+      29.21493452,
+      29.53400923,
+      29.61526946,
+      28.74228199,
+      27.99666367,
+      28.3454363,
+      29.08273652,
+      29.89949019,
+      30.22900433,
+      29.60516046,
+      29.27161527,
+      29.03879884,
+      29.00273451,
+      29.23378126,
+      29.04532216,
+      28.25027228
+    ],
+    "S2": [
+      28.13055484,
+      27.95016615,
+      28.88062161,
+      29.94595173,
+      30.6203839,
+      29.81680481,
+      29.41166604,
+      29.11924171,
+      28.93062429,
+      29.18386195,
+      28.90727205,
+      28.56824194,
+      28.04448646,
+      27.88602496,
+      28.54511821,
+      30.39156277,
+      29.7906054,
+      29.3679991,
+      29.05983254,
+      28.70116609,
+      28.91242351,
+      28.96041604,
+      28.68719352,
+      28.07255062,
+      27.58154697,
+      27.87909045,
+      28.63636317,
+      30.38286601,
+      30.20495768,
+      29.59574005,
+      29.05768453,
+      29.13685131,
+      28.85508274,
+      29.13893925,
+      29.38516591,
+      28.73499942,
+      28.14092531,
+      28.32483271,
+      28.8537692,
+      30.65325692,
+      30.81458868,
+      29.85722169,
+      29.22284238,
+      29.40365673,
+      29.04342046,
+      29.58872942,
+      29.69999925,
+      28.82870766,
+      28.13346094,
+      28.21076864,
+      29.03024635,
+      29.89863323,
+      30.34201841,
+      29.5791968,
+      29.30150584,
+      29.08083275,
+      28.99514812,
+      29.28499934,
+      29.05111038,
+      28.35948872
+    ],
+    "S3": [
+      28.24647778,
+      28.08610556,
+      28.96474111,
+      30.08904167,
+      30.62623077,
+      29.80270833,
+      29.42016667,
+      29.13608333,
+      28.92935417,
+      29.24742063,
+      29.01957576,
+      28.50782727,
+      28.00471795,
+      27.93167308,
+      28.41129365,
+      30.29055,
+      29.94278788,
+      29.49573667,
+      29.16956667,
+      28.91566667,
+      28.91277273,
+      29.00186806,
+      28.71595833,
+      28.14217564,
+      27.6446756,
+      27.96292424,
+      28.74789394,
+      30.40571667,
+      30.32962083,
+      29.89753704,
+      29.16851852,
+      29.28866667,
+      29.02264167,
+      29.26247506,
+      29.49958333,
+      28.82123413,
+      28.20456481,
+      28.35418333,
+      28.98084127,
+      30.64674242,
+      31.13625833,
+      29.89875,
+      29.32154902,
+      29.57715741,
+      29.18231579,
+      29.7095873,
+      29.6596875,
+      28.64545833,
+      28.13662821,
+      28.18532692,
+      29.22196914,
+      30.12626219,
+      30.53988462,
+      29.75687654,
+      29.48086218,
+      29.26083036,
+      29.16400893,
+      29.35229598,
+      29.06165,
+      28.43873387
+    ],
+    "month": [
+      "2021-01",
+      "2021-02",
+      "2021-03",
+      "2021-04",
+      "2021-05",
+      "2021-06",
+      "2021-07",
+      "2021-08",
+      "2021-09",
+      "2021-10",
+      "2021-11",
+      "2021-12",
+      "2022-01",
+      "2022-02",
+      "2022-03",
+      "2022-04",
+      "2022-05",
+      "2022-06",
+      "2022-07",
+      "2022-08",
+      "2022-09",
+      "2022-10",
+      "2022-11",
+      "2022-12",
+      "2023-01",
+      "2023-02",
+      "2023-03",
+      "2023-04",
+      "2023-05",
+      "2023-06",
+      "2023-07",
+      "2023-08",
+      "2023-09",
+      "2023-10",
+      "2023-11",
+      "2023-12",
+      "2024-01",
+      "2024-02",
+      "2024-03",
+      "2024-04",
+      "2024-05",
+      "2024-06",
+      "2024-07",
+      "2024-08",
+      "2024-09",
+      "2024-10",
+      "2024-11",
+      "2024-12",
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12"
+    ]
+  },
+  "plan": "docs/FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md, 'Pre-specified plan: source experiment', commit 3b3e60c",
+  "question": "How does the 2021-2025 near-surface trend in 5-15N 80-90E change from OISST to ARGO, and how much is sampling?",
+  "sampling": {
+    "floats_used": 57,
+    "mean_depth_m_by_year": {
+      "2021": 5.08316348,
+      "2022": 4.86709028,
+      "2023": 4.87077708,
+      "2024": 4.96712445,
+      "2025": 4.94885462
+    },
+    "min_floats_per_month": 8,
+    "min_profiles_per_month": 26,
+    "months_with_data": 60,
+    "night_fraction_by_year": {
+      "2021": 0.3,
+      "2022": 0.375,
+      "2023": 0.59166667,
+      "2024": 0.77466863,
+      "2025": 0.7762605
+    },
+    "profiles_by_data_mode": {
+      "A": 187,
+      "D": 2327,
+      "R": 489
+    },
+    "profiles_dropped_no_oisst": 0,
+    "profiles_used": 3003
+  },
+  "schema": "source-experiment-2021-2025-v1",
+  "sensitivity": {
+    "1_equal_weight_per_profile": {
+      "n_months": 60,
+      "sampling_S2_minus_S1": {
+        "delta_c_per_yr": -0.00555501,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.02366402,
+              0.01217339
+            ],
+            "se": 0.00933971
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.02344993,
+              0.01166392
+            ],
+            "se": 0.00898413
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.0242894,
+              0.01317937
+            ],
+            "lags": 12,
+            "se": 0.00935204
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02468067,
+              0.01357064
+            ],
+            "lags": 6,
+            "se": 0.00954736
+          },
+          "hac_default": {
+            "ci95": [
+              -0.02322936,
+              0.01211933
+            ],
+            "lags": 2,
+            "se": 0.00882288
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.02468067,
+            0.01357064
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": false
+        }
+      },
+      "source_S3_minus_S2": {
+        "delta_c_per_yr": 0.01575376,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.00058705,
+              0.03261026
+            ],
+            "se": 0.00849825
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.00071787,
+              0.03159636
+            ],
+            "se": 0.00821757
+          },
+          "hac_12_months": {
+            "ci95": [
+              0.00184866,
+              0.02965886
+            ],
+            "lags": 12,
+            "se": 0.0069413
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.00078324,
+              0.03229076
+            ],
+            "lags": 6,
+            "se": 0.00825512
+          },
+          "hac_default": {
+            "ci95": [
+              -0.0036294,
+              0.03513692
+            ],
+            "lags": 2,
+            "se": 0.0096759
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.0036294,
+            0.03513692
+          ],
+          "error_model": "hac_default",
+          "excludes_zero": false
+        }
+      },
+      "total_S3_minus_S1": {
+        "delta_c_per_yr": 0.01019874,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.0184598,
+              0.03904573
+            ],
+            "se": 0.0149517
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.01582908,
+              0.03546816
+            ],
+            "se": 0.0131837
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.01958798,
+              0.03998547
+            ],
+            "lags": 12,
+            "se": 0.01486927
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02052184,
+              0.04091933
+            ],
+            "lags": 6,
+            "se": 0.01533544
+          },
+          "hac_default": {
+            "ci95": [
+              -0.01959118,
+              0.03998867
+            ],
+            "lags": 2,
+            "se": 0.01487086
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.02052184,
+            0.04091933
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": false
+        }
+      }
+    },
+    "2_equal_weight_per_quadrant": {
+      "n_months": 60,
+      "sampling_S2_minus_S1": {
+        "delta_c_per_yr": -0.0138129,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03001272,
+              0.00247652
+            ],
+            "se": 0.00837594
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.02937299,
+              0.00102278
+            ],
+            "se": 0.00791668
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.03064458,
+              0.00301878
+            ],
+            "lags": 12,
+            "se": 0.00840223
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02985126,
+              0.00222546
+            ],
+            "lags": 6,
+            "se": 0.00800621
+          },
+          "hac_default": {
+            "ci95": [
+              -0.02830817,
+              0.00068238
+            ],
+            "lags": 2,
+            "se": 0.00723591
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.03064458,
+            0.00301878
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "source_S3_minus_S2": {
+        "delta_c_per_yr": 0.0095638,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.00836948,
+              0.02801394
+            ],
+            "se": 0.00933468
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.00825462,
+              0.02719228
+            ],
+            "se": 0.00899506
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.0061431,
+              0.0252707
+            ],
+            "lags": 12,
+            "se": 0.00784075
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.00908607,
+              0.02821368
+            ],
+            "lags": 6,
+            "se": 0.00930985
+          },
+          "hac_default": {
+            "ci95": [
+              -0.01168963,
+              0.03081723
+            ],
+            "lags": 2,
+            "se": 0.01060952
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.01168963,
+            0.03081723
+          ],
+          "error_model": "hac_default",
+          "excludes_zero": false
+        }
+      },
+      "total_S3_minus_S1": {
+        "delta_c_per_yr": -0.0042491,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03387637,
+              0.02461321
+            ],
+            "se": 0.01499816
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.02844594,
+              0.01939391
+            ],
+            "se": 0.01207435
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.02937477,
+              0.02087657
+            ],
+            "lags": 12,
+            "se": 0.01254251
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02911982,
+              0.02062162
+            ],
+            "lags": 6,
+            "se": 0.01241524
+          },
+          "hac_default": {
+            "ci95": [
+              -0.02729376,
+              0.01879556
+            ],
+            "lags": 2,
+            "se": 0.01150369
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.03387637,
+            0.02461321
+          ],
+          "error_model": "bootstrap_12_month_block",
+          "excludes_zero": false
+        }
+      }
+    },
+    "3_night_profiles_only": {
+      "floats": 51,
+      "n_months": 60,
+      "profiles": 1849,
+      "sampling_S2_minus_S1": {
+        "delta_c_per_yr": -0.03014822,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.04919139,
+              -0.01195569
+            ],
+            "se": 0.00957599
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.05159181,
+              -0.00905481
+            ],
+            "se": 0.0107181
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.05052815,
+              -0.00976829
+            ],
+            "lags": 12,
+            "se": 0.01017348
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.05338805,
+              -0.0069084
+            ],
+            "lags": 6,
+            "se": 0.01160112
+          },
+          "hac_default": {
+            "ci95": [
+              -0.05249381,
+              -0.00780263
+            ],
+            "lags": 2,
+            "se": 0.01115472
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.05338805,
+            -0.0069084
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": true
+        }
+      },
+      "source_S3_minus_S2": {
+        "delta_c_per_yr": 0.02597721,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              0.00664594,
+              0.04535546
+            ],
+            "se": 0.00994
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              0.00796173,
+              0.04297853
+            ],
+            "se": 0.00887799
+          },
+          "hac_12_months": {
+            "ci95": [
+              0.00974069,
+              0.04221372
+            ],
+            "lags": 12,
+            "se": 0.00810512
+          },
+          "hac_6_months": {
+            "ci95": [
+              0.00782292,
+              0.0441315
+            ],
+            "lags": 6,
+            "se": 0.00906246
+          },
+          "hac_default": {
+            "ci95": [
+              0.00745818,
+              0.04449623
+            ],
+            "lags": 2,
+            "se": 0.00924453
+          }
+        },
+        "headline": {
+          "ci95": [
+            0.00664594,
+            0.04535546
+          ],
+          "error_model": "bootstrap_12_month_block",
+          "excludes_zero": true
+        }
+      },
+      "total_S3_minus_S1": {
+        "delta_c_per_yr": -0.00417101,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03471536,
+              0.02557478
+            ],
+            "se": 0.01546776
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.03351403,
+              0.02391049
+            ],
+            "se": 0.01462554
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.03441986,
+              0.02607783
+            ],
+            "lags": 12,
+            "se": 0.01509996
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.03774272,
+              0.02940069
+            ],
+            "lags": 6,
+            "se": 0.0167587
+          },
+          "hac_default": {
+            "ci95": [
+              -0.03581746,
+              0.02747543
+            ],
+            "lags": 2,
+            "se": 0.01579763
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.03774272,
+            0.02940069
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": false
+        }
+      }
+    },
+    "4_adjusted_values_only": {
+      "floats": 46,
+      "n_months": 60,
+      "profiles": 2514,
+      "sampling_S2_minus_S1": {
+        "delta_c_per_yr": -0.01266803,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03341962,
+              0.00796278
+            ],
+            "se": 0.0108326
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.03183554,
+              0.00627065
+            ],
+            "se": 0.00986764
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.03010659,
+              0.00477053
+            ],
+            "lags": 12,
+            "se": 0.00870517
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.03027182,
+              0.00493577
+            ],
+            "lags": 6,
+            "se": 0.00878766
+          },
+          "hac_default": {
+            "ci95": [
+              -0.03048421,
+              0.00514815
+            ],
+            "lags": 2,
+            "se": 0.00889368
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.03341962,
+            0.00796278
+          ],
+          "error_model": "bootstrap_12_month_block",
+          "excludes_zero": false
+        }
+      },
+      "source_S3_minus_S2": {
+        "delta_c_per_yr": 0.01350262,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.00293906,
+              0.03051555
+            ],
+            "se": 0.00861623
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.0030838,
+              0.02942659
+            ],
+            "se": 0.00825247
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.00043275,
+              0.02743798
+            ],
+            "lags": 12,
+            "se": 0.00695641
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.00289143,
+              0.02989667
+            ],
+            "lags": 6,
+            "se": 0.00818376
+          },
+          "hac_default": {
+            "ci95": [
+              -0.00576127,
+              0.0327665
+            ],
+            "lags": 2,
+            "se": 0.00961636
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.00576127,
+            0.0327665
+          ],
+          "error_model": "hac_default",
+          "excludes_zero": false
+        }
+      },
+      "total_S3_minus_S1": {
+        "delta_c_per_yr": 0.00083459,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03310238,
+              0.03501021
+            ],
+            "se": 0.01751886
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.02737863,
+              0.02785362
+            ],
+            "se": 0.01415673
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.02749863,
+              0.0291678
+            ],
+            "lags": 12,
+            "se": 0.01414369
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02806249,
+              0.02973166
+            ],
+            "lags": 6,
+            "se": 0.01442516
+          },
+          "hac_default": {
+            "ci95": [
+              -0.02787449,
+              0.02954367
+            ],
+            "lags": 2,
+            "se": 0.01433132
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.03310238,
+            0.03501021
+          ],
+          "error_model": "bootstrap_12_month_block",
+          "excludes_zero": false
+        }
+      }
+    },
+    "5_depth_4_to_6_m": {
+      "floats": 57,
+      "n_months": 60,
+      "profiles": 2867,
+      "sampling_S2_minus_S1": {
+        "delta_c_per_yr": -0.01163413,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.03169047,
+              0.0079075
+            ],
+            "se": 0.01030878
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.03010002,
+              0.00664803
+            ],
+            "se": 0.00948605
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.0342642,
+              0.01099594
+            ],
+            "lags": 12,
+            "se": 0.01129673
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.03343864,
+              0.01017038
+            ],
+            "lags": 6,
+            "se": 0.01088462
+          },
+          "hac_default": {
+            "ci95": [
+              -0.03103395,
+              0.00776569
+            ],
+            "lags": 2,
+            "se": 0.00968422
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.0342642,
+            0.01099594
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "source_S3_minus_S2": {
+        "delta_c_per_yr": 0.01462594,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.00210943,
+              0.03202636
+            ],
+            "se": 0.00878175
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.00204145,
+              0.03059114
+            ],
+            "se": 0.0083361
+          },
+          "hac_12_months": {
+            "ci95": [
+              -2.354e-05,
+              0.02927542
+            ],
+            "lags": 12,
+            "se": 0.00731289
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.00256086,
+              0.03181273
+            ],
+            "lags": 6,
+            "se": 0.0085795
+          },
+          "hac_default": {
+            "ci95": [
+              -0.00440065,
+              0.03365252
+            ],
+            "lags": 2,
+            "se": 0.0094979
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.00440065,
+            0.03365252
+          ],
+          "error_model": "hac_default",
+          "excludes_zero": false
+        }
+      },
+      "total_S3_minus_S1": {
+        "delta_c_per_yr": 0.00299181,
+        "error_models": {
+          "bootstrap_12_month_block": {
+            "ci95": [
+              -0.02912904,
+              0.03520829
+            ],
+            "se": 0.01666383
+          },
+          "bootstrap_auto_block": {
+            "ci95": [
+              -0.0251908,
+              0.02983362
+            ],
+            "se": 0.01399388
+          },
+          "hac_12_months": {
+            "ci95": [
+              -0.02994057,
+              0.03592418
+            ],
+            "lags": 12,
+            "se": 0.01643955
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.030404,
+              0.03638761
+            ],
+            "lags": 6,
+            "se": 0.01667089
+          },
+          "hac_default": {
+            "ci95": [
+              -0.02820783,
+              0.03419144
+            ],
+            "lags": 2,
+            "se": 0.01557458
+          }
+        },
+        "headline": {
+          "ci95": [
+            -0.030404,
+            0.03638761
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": false
+        }
+      }
+    },
+    "6_month_of_year_effects": {
+      "S1": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              -0.02011523,
+              0.13728503
+            ],
+            "lags": 12,
+            "se": 0.03912042
+          },
+          "hac_2_months": {
+            "ci95": [
+              0.00031508,
+              0.11685472
+            ],
+            "lags": 2,
+            "se": 0.02896488
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.01360126,
+              0.13077106
+            ],
+            "lags": 6,
+            "se": 0.03588244
+          }
+        },
+        "trend_c_per_yr": 0.0585849,
+        "widest_hac": {
+          "ci95": [
+            -0.02011523,
+            0.13728503
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "S2": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              -0.02851693,
+              0.12217266
+            ],
+            "lags": 12,
+            "se": 0.03745254
+          },
+          "hac_2_months": {
+            "ci95": [
+              -0.00820879,
+              0.10186451
+            ],
+            "lags": 2,
+            "se": 0.02735773
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02180527,
+              0.11546099
+            ],
+            "lags": 6,
+            "se": 0.03411629
+          }
+        },
+        "trend_c_per_yr": 0.04682786,
+        "widest_hac": {
+          "ci95": [
+            -0.02851693,
+            0.12217266
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "S3": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              -0.00893588,
+              0.13699326
+            ],
+            "lags": 12,
+            "se": 0.03626938
+          },
+          "hac_2_months": {
+            "ci95": [
+              0.01357641,
+              0.11448098
+            ],
+            "lags": 2,
+            "se": 0.02507892
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.00104736,
+              0.12910474
+            ],
+            "lags": 6,
+            "se": 0.03234813
+          }
+        },
+        "trend_c_per_yr": 0.06402869,
+        "widest_hac": {
+          "ci95": [
+            -0.00893588,
+            0.13699326
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "sampling_S2_minus_S1": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              -0.03599799,
+              0.01248392
+            ],
+            "lags": 12,
+            "se": 0.01204974
+          },
+          "hac_2_months": {
+            "ci95": [
+              -0.03292526,
+              0.00941118
+            ],
+            "lags": 2,
+            "se": 0.01052234
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.03585888,
+              0.01234481
+            ],
+            "lags": 6,
+            "se": 0.01198059
+          }
+        },
+        "trend_c_per_yr": -0.01175704,
+        "widest_hac": {
+          "ci95": [
+            -0.03599799,
+            0.01248392
+          ],
+          "error_model": "hac_12_months",
+          "excludes_zero": false
+        }
+      },
+      "source_S3_minus_S2": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              0.00297177,
+              0.03142989
+            ],
+            "lags": 12,
+            "se": 0.00707301
+          },
+          "hac_2_months": {
+            "ci95": [
+              -0.00268403,
+              0.03708568
+            ],
+            "lags": 2,
+            "se": 0.0098844
+          },
+          "hac_6_months": {
+            "ci95": [
+              0.00051522,
+              0.03388643
+            ],
+            "lags": 6,
+            "se": 0.00829411
+          }
+        },
+        "trend_c_per_yr": 0.01720083,
+        "widest_hac": {
+          "ci95": [
+            -0.00268403,
+            0.03708568
+          ],
+          "error_model": "hac_2_months",
+          "excludes_zero": false
+        }
+      },
+      "total_S3_minus_S1": {
+        "degrees_of_freedom": 47,
+        "error_models": {
+          "hac_12_months": {
+            "ci95": [
+              -0.02947483,
+              0.04036241
+            ],
+            "lags": 12,
+            "se": 0.01735742
+          },
+          "hac_2_months": {
+            "ci95": [
+              -0.0273646,
+              0.03825218
+            ],
+            "lags": 2,
+            "se": 0.01630846
+          },
+          "hac_6_months": {
+            "ci95": [
+              -0.02969486,
+              0.04058244
+            ],
+            "lags": 6,
+            "se": 0.01746679
+          }
+        },
+        "trend_c_per_yr": 0.00544379,
+        "widest_hac": {
+          "ci95": [
+            -0.02969486,
+            0.04058244
+          ],
+          "error_model": "hac_6_months",
+          "excludes_zero": false
+        }
+      }
+    },
+    "7_leave_one_float_out": {
+      "sampling_S2_minus_S1": {
+        "floats": 57,
+        "max": {
+          "delta_c_per_yr": -0.00684771,
+          "float_removed": "2902772"
+        },
+        "min": {
+          "delta_c_per_yr": -0.01403256,
+          "float_removed": "2902283"
+        }
+      },
+      "source_S3_minus_S2": {
+        "floats": 57,
+        "max": {
+          "delta_c_per_yr": 0.01780304,
+          "float_removed": "2902680"
+        },
+        "min": {
+          "delta_c_per_yr": 0.0143658,
+          "float_removed": "2902394"
+        }
+      }
+    }
+  },
+  "settings": {
+    "bootstrap_long_block_months": 12,
+    "bootstrap_replications": 5000,
+    "box": {
+      "lat_max": 15.0,
+      "lat_min": 5.0,
+      "lon_max": 90.0,
+      "lon_min": 80.0
+    },
+    "depth_window_m": [
+      3.0,
+      7.0
+    ],
+    "hac_lags_months": [
+      "default",
+      6,
+      12
+    ],
+    "period": [
+      "2021-01-01",
+      "2025-12-31"
+    ],
+    "practical_margin_c_per_yr": 0.01,
+    "seed": 42,
+    "target_depth_m": 5.0
+  },
+  "trends": {
+    "S1": {
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "block_months": 12,
+          "ci95": [
+            -0.0126028,
+            0.17511026
+          ],
+          "se": 0.04850407
+        },
+        "bootstrap_auto_block": {
+          "block_months": 3,
+          "ci95": [
+            -0.02977915,
+            0.19807718
+          ],
+          "se": 0.05767104
+        },
+        "hac_12_months": {
+          "ci95": [
+            0.00550687,
+            0.15812893
+          ],
+          "lags": 12,
+          "se": 0.03809379
+        },
+        "hac_6_months": {
+          "ci95": [
+            0.00236376,
+            0.16127204
+          ],
+          "lags": 6,
+          "se": 0.0396628
+        },
+        "hac_default": {
+          "ci95": [
+            -0.02378116,
+            0.18741696
+          ],
+          "lags": 2,
+          "se": 0.05271411
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.02977915,
+          0.19807718
+        ],
+        "error_model": "bootstrap_auto_block",
+        "excludes_zero": false
+      },
+      "n_months": 60,
+      "trend_c_per_yr": 0.0818179
+    },
+    "S2": {
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "block_months": 12,
+          "ci95": [
+            -0.01042506,
+            0.15466496
+          ],
+          "se": 0.04249181
+        },
+        "bootstrap_auto_block": {
+          "block_months": 5,
+          "ci95": [
+            -0.00576054,
+            0.1483636
+          ],
+          "se": 0.03979828
+        },
+        "hac_12_months": {
+          "ci95": [
+            0.00144595,
+            0.14227114
+          ],
+          "lags": 12,
+          "se": 0.03514934
+        },
+        "hac_6_months": {
+          "ci95": [
+            -0.00267659,
+            0.14639369
+          ],
+          "lags": 6,
+          "se": 0.03720728
+        },
+        "hac_default": {
+          "ci95": [
+            -0.03314457,
+            0.17686166
+          ],
+          "lags": 2,
+          "se": 0.05241662
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.03314457,
+          0.17686166
+        ],
+        "error_model": "hac_default",
+        "excludes_zero": false
+      },
+      "n_months": 60,
+      "trend_c_per_yr": 0.07185855
+    },
+    "S3": {
+      "error_models": {
+        "bootstrap_12_month_block": {
+          "block_months": 12,
+          "ci95": [
+            0.00881016,
+            0.16717175
+          ],
+          "se": 0.0412647
+        },
+        "bootstrap_auto_block": {
+          "block_months": 7,
+          "ci95": [
+            0.00945511,
+            0.16774779
+          ],
+          "se": 0.04086874
+        },
+        "hac_12_months": {
+          "ci95": [
+            0.02139338,
+            0.15470068
+          ],
+          "lags": 12,
+          "se": 0.03327291
+        },
+        "hac_6_months": {
+          "ci95": [
+            0.01989768,
+            0.15619638
+          ],
+          "lags": 6,
+          "se": 0.03401955
+        },
+        "hac_default": {
+          "ci95": [
+            -0.01517614,
+            0.1912702
+          ],
+          "lags": 2,
+          "se": 0.05152809
+        }
+      },
+      "headline": {
+        "ci95": [
+          -0.01517614,
+          0.1912702
+        ],
+        "error_model": "hac_default",
+        "excludes_zero": false
+      },
+      "n_months": 60,
+      "trend_c_per_yr": 0.08804703
+    }
+  }
+}

@@ -1,7 +1,7 @@
 # Real In-Situ Data: What Works and What Can Be Run
 
 - **Author:** Agent 2 (Ocean Observation Data), 2026-12-17
-- **Scope:** Read-only audit. No source, test, data or git change was made. This file replaces the planned `AGENT_2_ARGO_RAMA.md`.
+- **Scope:** First a read-only audit of the ingestors, then the source experiment (OISST and ARGO, 2021-2025) and fixes to `rama.py`. This file replaces the planned `AGENT_2_ARGO_RAMA.md`.
 - **Governance (unchanged):** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, RSI provisional. Nothing here is a stability result.
 
 ## Task
@@ -111,7 +111,9 @@ Someone on a network that can reach coastwatch could retrieve 15N 90E. Its size 
 
 ### Defects
 
-Paths are under `oceanx/oceanx_engine/ingestion/` unless noted.
+Paths are under `oceanx/oceanx_engine/ingestion/` unless noted. Line numbers refer to the code at commit `a7328db`, before the fixes.
+
+**Status:** defects 1 to 5 are fixed in the working tree, each with tests. `argo.py` (1, 2 and its part of 3) was fixed by the depth agent; `rama.py` (its part of 3, 4 and 5) in this work. Defects 6 to 10 are open.
 
 | # | Severity | Location | Defect | Evidence |
 |---|---|---|---|---|
@@ -241,33 +243,172 @@ Equivalence within 0.010 C/yr is not expected to be demonstrable with five years
 - **Different temperatures.** Satellites sense the skin, OISST is adjusted to bulk temperature near 0.2 m, and ARGO here is near 5 m. They differ physically, so the source effect mixes depth, instrument, time of day and the difference between a point and a grid cell.
 - Five years cannot separate a long-term trend from year-to-year variability.
 
+## Results: source experiment (OISST and ARGO, 2021-2025)
+
+Computed after the plan was committed as `3b3e60c` (2026-12-17 23:17:04 IST). Units are C/yr unless stated. Intervals are 95%.
+
+**Main result: neither effect is resolved.** Sampling changes the trend by -0.010 (-0.032 to +0.012) and source by +0.016 (-0.003 to +0.035). The data cannot distinguish either from zero. This is not evidence that they are equal.
+
+**This depends on one choice.** With night profiles only, both effects exclude zero on all five intervals, with opposite signs (check 3). A fixed conclusion about source or sampling is therefore not supported.
+
+**The seasonal model matters more than the source.** Changing how the seasonal cycle is modelled moves the OISST trend by -0.023, more than either effect (check 6).
+
+### Trends
+
+The widest interval is in bold. It is the headline.
+
+| Interval | S1: OISST, whole box | S2: OISST at ARGO positions | S3: ARGO near 5 m |
+|---|---|---|---|
+| **Estimate** | **+0.082** | **+0.072** | **+0.088** |
+| HAC, 2 lags | -0.024 to +0.187 (SE 0.053) | **-0.033 to +0.177 (SE 0.052)** | **-0.015 to +0.191 (SE 0.052)** |
+| HAC, 6 lags | +0.002 to +0.161 (SE 0.040) | -0.003 to +0.146 (SE 0.037) | +0.020 to +0.156 (SE 0.034) |
+| HAC, 12 lags | +0.006 to +0.158 (SE 0.038) | +0.001 to +0.142 (SE 0.035) | +0.021 to +0.155 (SE 0.033) |
+| Bootstrap, automatic block | **-0.030 to +0.198 (SE 0.058)** | -0.006 to +0.148 (SE 0.040) | +0.009 to +0.168 (SE 0.041) |
+| Bootstrap, 12-month block | -0.013 to +0.175 (SE 0.049) | -0.010 to +0.155 (SE 0.042) | +0.009 to +0.167 (SE 0.041) |
+
+No single trend is resolved on its headline interval. Several narrower intervals exclude zero; the plan does not let them decide.
+
+### Effects on the trend
+
+| Interval | Sampling (S2 - S1) | Source (S3 - S2) | Total (S3 - S1) |
+|---|---|---|---|
+| **Estimate** | **-0.010** | **+0.016** | **+0.006** |
+| HAC, 2 lags | -0.029 to +0.009 (SE 0.010) | **-0.003 to +0.035 (SE 0.010)** | -0.024 to +0.037 (SE 0.015) |
+| HAC, 6 lags | -0.031 to +0.011 (SE 0.011) | -0.001 to +0.033 (SE 0.008) | -0.026 to +0.039 (SE 0.016) |
+| HAC, 12 lags | **-0.032 to +0.012 (SE 0.011)** | +0.002 to +0.030 (SE 0.007) | -0.026 to +0.039 (SE 0.016) |
+| Bootstrap, automatic block | -0.030 to +0.009 (SE 0.010) | -0.000 to +0.032 (SE 0.008) | -0.022 to +0.034 (SE 0.014) |
+| Bootstrap, 12-month block | -0.031 to +0.011 (SE 0.011) | +0.000 to +0.033 (SE 0.008) | **-0.027 to +0.039 (SE 0.017)** |
+
+- The source effect is close to the boundary: two of its five intervals exclude zero, the widest does not.
+- The two effects have opposite signs and partly cancel in the total. They add to it exactly.
+- TOST p-values against 0.010 C/yr (default HAC error / largest error): sampling 0.50 / 0.50, source 0.74 / 0.74, total 0.40 / 0.41. These are numbers only. No stability label or RSI is assigned.
+- Mean level: ARGO near 5 m is 0.082 C warmer than OISST at the same places and days (standard deviation of the monthly differences 0.096 C). S2 is 0.020 C warmer than S1.
+
+### Sensitivity checks
+
+Each cell is the estimate with its widest interval. Bold means it excludes zero.
+
+| Check | Sampling (S2 - S1) | Source (S3 - S2) | Total (S3 - S1) |
+|---|---|---|---|
+| Main result | -0.010 (-0.032 to +0.012) | +0.016 (-0.003 to +0.035) | +0.006 (-0.027 to +0.039) |
+| 1. Equal weight per profile | -0.006 (-0.025 to +0.014) | +0.016 (-0.004 to +0.035) | +0.010 (-0.021 to +0.041) |
+| 2. Four quadrants equal | -0.014 (-0.031 to +0.003) | +0.010 (-0.012 to +0.031) | -0.004 (-0.034 to +0.025) |
+| 3. Night profiles only | **-0.030 (-0.053 to -0.007)** | **+0.026 (+0.007 to +0.045)** | -0.004 (-0.038 to +0.029) |
+| 4. Adjusted values only | -0.013 (-0.033 to +0.008) | +0.014 (-0.006 to +0.033) | +0.001 (-0.033 to +0.035) |
+| 5. Depth 4 to 6 m | -0.012 (-0.034 to +0.011) | +0.015 (-0.004 to +0.034) | +0.003 (-0.030 to +0.036) |
+| 6. Month-of-year effects (HAC only) | -0.012 (-0.036 to +0.012) | +0.017 (-0.003 to +0.037) | +0.005 (-0.030 to +0.041) |
+| 7. Leave one float out, range of estimates | -0.014 to -0.007 | +0.014 to +0.018 | not planned |
+
+In every check the sampling estimate is negative and the source estimate positive. No single float drives either.
+
+**Check 3, night only, weakens the main result.**
+
+- It uses 1,849 of 3,003 profiles, from 51 of 57 floats. The share of profiles taken at night rises from 30% in 2021 to 78% in 2025.
+- The night sample is thin early on: 138 profiles from 8 floats in 2021, against 739 from 37 in 2025. Some months have as few as 4 profiles and 2 floats.
+- The source effect grows when daytime profiles are removed, so daytime warming in the sample is unlikely to be its cause. Hours within the night may still have shifted.
+- It changes which places are sampled as well as the hour, so it does not isolate daily warming. With seven checks, one crossing zero is also less surprising than it would be alone. It was planned, so it counts.
+
+**Check 6, month-of-year effects, shows the trend depends on the seasonal model.**
+
+| Series | Main model (one annual cycle) | Month-of-year effects | Widest interval |
+|---|---|---|---|
+| S1 | +0.082 | +0.059 | -0.020 to +0.137 |
+| S2 | +0.072 | +0.047 | -0.029 to +0.122 |
+| S3 | +0.088 | +0.064 | -0.009 to +0.137 |
+
+- All three trends fall by about 0.024. The Bay of Bengal warms twice a year, and a single annual cycle does not capture that.
+- OceanX's own `model_b` (annual plus semiannual) shows the same on the daily OISST series: 0.0575 against 0.0807 for `model_a`.
+- The sampling and source effects hardly change, because the same model change applies to both sides of each difference.
+
+### What this supports
+
+| Claim | Supported? |
+|---|---|
+| Where and when floats sample changes the 2021-2025 trend | Not resolved in the main result. Excludes zero for night profiles only |
+| Moving from OISST to ARGO changes the trend | Not resolved in the main result. Excludes zero for night profiles only |
+| OISST and ARGO give the same trend | No. Failing to find a difference is not equivalence |
+| ARGO independently confirms OISST | No. OISST v2.1 uses Argo in its bias correction |
+| The trend size depends on the seasonal model | Yes, as a description of these estimates. No interval was computed for the change |
+
+The source effect mixes depth (about 0.2 m against 5 m), instrument, time of day, and a point against a grid cell. Five years cannot separate a long-term trend from year-to-year variability. `evidence/validator.py` still blocks in-situ trend inference in production; the rule is now at lines 302-313.
+
+### Departures from the plan
+
+1. **Written time.** The plan says "Written 2026-12-17 23:20 IST". That is wrong. Use the commit time, 23:17:04. The plan text was left as committed.
+2. **More intervals for the checks, added after seeing the first results.** The first run gave checks 1 to 5 only the three HAC intervals, and check 6 only standard errors. The plan judges an effect by the widest of five, so the two bootstraps were added to checks 1 to 5 and HAC intervals to check 6. No estimate and no main result changed. The night-only finding was the same before and after.
+3. **Check 6 has no bootstrap**, because the existing bootstrap functions fit only the annual-cycle model.
+
+Not a departure, but worth recording: before any result existed, the OISST reader was changed from xarray to direct `netCDF4`, for speed. Five sample days gave identical values both ways.
+
+### Reproducing it
+
+```text
+python scripts/run_source_composition_experiment.py --output docs/evidence/source_experiment_2021_2025/results.json
+```
+
+| Item | Value |
+|---|---|
+| ARGO file | `argo_bob_2021_2025_0_215dbar.nc`, SHA-256 `e71c8d0571d5add5b40418b22e6bd6c6567e0e6cb400101d4f83f335b742e5a4` |
+| OISST input | 1,826 daily files in `data/cache/`, combined SHA-256 `20fb30b928b72f500bd4fbf6bb342f1ff738d8ad46549e3a9558264a6669f039` (over `name:sha256` lines in date order) |
+| Seed, replications | 42, 5,000 |
+| Profiles, floats | 3,003 and 57; at least 26 profiles and 8 floats in each of 60 months; none dropped for missing OISST |
+| Data mode of those profiles | 2,327 delayed, 187 adjusted, 489 real time |
+| `results.json` | SHA-256 `03823309e0d47bde2e73067e48e49e0640074bf22456e935b0efced635a28083` |
+| Repeat run | **Run twice in separate processes; the two outputs are byte-identical** |
+| Independent check | A separate script using no OceanX code rebuilt all three series from the raw files: same 3,003 profiles, monthly values within 0.000001 C, trends equal to 5 decimals |
+
+The ARGO file is git-ignored, so a fresh clone needs the download listed above. The server's data may have changed since; check the hash.
+
 ## Recommended plan
 
-1. With owner approval, copy the 621 KB file into the RAMA source folder and ingest it with `ingest_rama(feed="local")`. Ingestor code needs no change. The API path itself was not run.
-2. Label it everywhere as southwest Indian Ocean, outside the study domain.
-3. Show descriptive depth comparison first. Trend intervals per depth need owner approval, because `evidence/validator.py:287-296` blocks in-situ trend inference by design.
-4. Fix defects 1 to 3 before storing any long ARGO record. They change which values are accepted.
-5. Treat ARGO 2021-2025 as the next step, not part of this sprint.
+Done: defects 1 to 5 fixed; the source experiment planned, committed, then run.
+
+Still open, for the owner to decide:
+
+1. Whether to register the two downloaded records in the product. They sit in `data/sources/real_data_experiment/` (git-ignored) and no database was written.
+2. Whether in-situ trend inference should ever be allowed in production. This experiment runs outside that gate and is not an argument for removing it.
+3. Label RAMA 8S 67E everywhere as southwest Indian Ocean, outside the study domain.
+4. Fix defects 6 to 10 (small; item 10 affects reproducibility).
 
 ## Changes
 
-None to code, tests, data or git.
+`rama.py`:
+
+| Change | Detail |
+|---|---|
+| `accepted_qc_flags` now works | A caller can narrow the documented good flags, not widen them; anything else raises `ValueError`. Good values the caller excludes are counted as QC rejections. Provenance reports the flags applied. The default is unchanged. `argo.py` follows the same contract |
+| PMEL daily files parse in ERDDAP `.ncCF` layout | Station metadata is mapped to each row, and row counts are checked |
+| PMEL daily files use PMEL's own quality codes | 1, 2 and 3 are usable, and 3 is marked as adjusted. The source is cited in the code. Every other file keeps the Argo/OceanSITES table |
+
+New: the experiment script and its tests. The plan section is identical to commit `3b3e60c`. Its written time was briefly corrected after that commit, before any result, and then restored.
 
 ## Files affected
 
-Created: `docs/FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md`.
+| File | Change |
+|---|---|
+| `oceanx/oceanx_engine/ingestion/rama.py` | Defects 3, 4 and 5 |
+| `tests/ingestion/test_rama_adapter.py` | 10 new cases |
+| `scripts/run_source_composition_experiment.py` | New |
+| `tests/multisource/test_source_composition_experiment.py` | New, 7 tests |
+| `docs/evidence/source_experiment_2021_2025/results.json` | New, machine-readable results |
+| `docs/FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md` | This report |
+| `data/sources/real_data_experiment/` | Two original downloads and a manifest, git-ignored |
 
 ## Tests
 
 ```text
-.venv/Scripts/python.exe -m pytest tests/ingestion/test_argo_adapter.py tests/ingestion/test_rama_adapter.py tests/ingestion/test_qc_states.py tests/ingestion/test_compatibility_and_depth.py tests/multisource/test_harmonization.py -q --basetemp=<scratch>/pt -p no:cacheprovider
+.venv/Scripts/python.exe -m pytest tests/ingestion/test_rama_adapter.py tests/ingestion/test_argo_adapter.py tests/ingestion/test_qc_states.py tests/ingestion/test_compatibility_and_depth.py tests/multisource tests/api/test_phase4b_multisource.py tests/orchestration/test_netcdf_lock_coverage.py -q --basetemp=<scratch>/pt -p no:cacheprovider -o addopts=""
 ```
 
-Result: `69 passed in 77.91s`. These tests do not cover defects 1 to 4.
+Result: `165 passed, 2 warnings in 419.59s`, 2026-12-18 00:01 IST. The full suite was not run here.
+
+Nine of the new `rama.py` cases failed before the fix and pass after it. The tenth is a guard that passed both times: flag 3 is still rejected in files that use the Argo table. The experiment's seven tests use constructed data with known answers.
 
 ## Evidence
 
-Scratch folder: `C:/Users/admin/AppData/Local/Temp/claude/s/846680100305/scratchpad/agent2/`. It is temporary; copy anything worth keeping.
+The two records used are kept, with SHA-256 values, in `data/sources/real_data_experiment/`. The experiment's results are in `docs/evidence/source_experiment_2021_2025/results.json`.
+
+Audit working files are in a temporary folder, `C:/Users/admin/AppData/Local/Temp/claude/s/846680100305/scratchpad/agent2/`:
 
 | File | Content |
 |---|---|
@@ -280,13 +421,13 @@ Total downloaded: about 26 MB.
 
 ## Limitations
 
-- `NOT_ASSESSED`: 15N 90E file size and gaps; sensor-change steps at 8S 67E; ARGO trend uncertainty; ARGO before 2021; INCOIS and Copernicus holdings beyond a quick search.
+- `NOT_ASSESSED`: 15N 90E file size and gaps; sensor-change steps at 8S 67E; ARGO before 2021; INCOIS and Copernicus holdings beyond a quick search.
 - Defects 1 to 4 were shown with synthetic files built for that purpose. They are not ocean data.
 - RAMA chart dates in the Bay of Bengal are visual estimates.
 
 ## Dependencies
 
-Agent 3 can use `dl/rama8s67e/dailymean_2016_2020.nc` now.
+The depth agent uses `data/sources/real_data_experiment/rama_8s67e_dailymean_2016_2020.nc`. The ARGO results here depend on that agent's version of `argo.py`.
 
 ## Conflicts
 
@@ -294,4 +435,4 @@ Defect 1 was found independently by Agent 3 (listed there as D2). The finding ag
 
 ## Final status
 
-`COMPLETE` for the three sprint questions. `PARTIALLY_COMPLETE` for the original brief, because no in-box RAMA sample could be retrieved.
+`COMPLETE` for the three sprint questions, the `rama.py` fixes and the source experiment. `PARTIALLY_COMPLETE` for the original brief, because no in-box RAMA sample could be retrieved. Governance is unchanged.

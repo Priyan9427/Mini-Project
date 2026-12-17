@@ -1,0 +1,316 @@
+{
+  "blocked_experiments": [
+    {
+      "dimension": "depth_regime",
+      "experiment": "subsurface_trend_and_tost_inference",
+      "reasons": [
+        "NOAA OISST v2.1 is surface-only (~0.2 m); subsurface depths are never fabricated from it.",
+        "ARGO Jan 2024 spans 30.418 days (23 dates, 8.328% of annual cycle), insufficient for Model A trend identification.",
+        "Standalone in-situ gridded PMBB/TOST stability inference is UNSUPPORTED by compatibility policy.",
+        "RAMA 2021 has zero QC-accepted observations; RAMA 2024 covers 3 days outside the Bay of Bengal domain."
+      ],
+      "status": "UNSUPPORTED"
+    },
+    {
+      "dimension": "source_composition",
+      "experiment": "cross_sensor_trend_tost_stability_and_source_removal",
+      "reasons": [
+        "Cross-sensor statistical fusion and PMBB/TOST equivalence testing are UNSUPPORTED by ratified policy.",
+        "ARGO Jan 2024 spans only 30.418 days; RAMA 2021 has zero QC-accepted observations; RAMA 2024 is outside domain.",
+        "NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO-OISST agreement is not independent source validation.",
+        "Source-removal trend stability cannot be executed because no valid multisource trend support exists."
+      ],
+      "status": "UNSUPPORTED"
+    },
+    {
+      "dimension": "source_composition",
+      "experiment": "argo_standalone_annual_cycle_trend",
+      "reasons": [
+        "Observed support is 30.4 days (8.3% of the 365.25-day annual cycle required by Model A). The trend coefficient b1 is not separable from the annual harmonic."
+      ],
+      "status": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE"
+    },
+    {
+      "dimension": "depth_regime",
+      "experiment": "rama_2021_trend",
+      "reasons": [
+        "Only 0 QC-accepted measurements are available; at least 30 are required to form a time series."
+      ],
+      "status": "UNSUPPORTED_INSUFFICIENT_OBSERVATIONS"
+    },
+    {
+      "dimension": "depth_regime",
+      "experiment": "rama_2024_trend",
+      "reasons": [
+        "Observed support is 3.0 days (0.8% of the 365.25-day annual cycle required by Model A). The trend coefficient b1 is not separable from the annual harmonic."
+      ],
+      "status": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE"
+    }
+  ],
+  "calibration_and_governance": {
+    "calibration_gate_status": "CALIBRATION_NOT_ACCEPTED",
+    "operational_governance_status": "INCONCLUSIVE",
+    "scientifically_validated_count": 0,
+    "thresholds_relaxed": false
+  },
+  "materializer_guard_probes": [
+    {
+      "expected_message_fragment": "cannot change source composition",
+      "guard_triggered": true,
+      "probe_id": "GUARD_COMPOSITION_CHANGE",
+      "raised_exception_type": "ValueError",
+      "raised_message": "materialize_gridded_configuration cannot change source composition: gridded materialization supports only transformations within one fixed evidence composition.",
+      "target_config_id": "evcfg_a84a69d6dbd7b505"
+    },
+    {
+      "expected_message_fragment": "cannot change depth regime",
+      "guard_triggered": true,
+      "probe_id": "GUARD_DEPTH_CHANGE",
+      "raised_exception_type": "ValueError",
+      "raised_message": "materialize_gridded_configuration cannot change depth regime; use genuine point-profile depth tooling for in-situ observations.",
+      "target_config_id": "evcfg_ea6f7dbb01e7aca8"
+    },
+    {
+      "expected_message_fragment": "supports only surface",
+      "guard_triggered": true,
+      "probe_id": "GUARD_NON_SURFACE_ONLY",
+      "raised_exception_type": "ValueError",
+      "raised_message": "materialize_gridded_configuration supports only surface (~0.2 m) NOAA OISST configurations.",
+      "target_config_id": "evcfg_ea6f7dbb01e7aca8"
+    }
+  ],
+  "observation_and_source_exclusions": {
+    "argo_combined_depth_accounting": {
+      "accepted_deeper_than_2000m_outside_explicit_bins": 11,
+      "accepted_observations": 8152,
+      "explicit_seven_bin_sum": 8141,
+      "note": "Disclosed explicitly; no interpolation or silent bin extension."
+    },
+    "argo_combined_qc_accounting": {
+      "accepted_measurements": 8152,
+      "accepted_qc_flags": [
+        "1",
+        "2"
+      ],
+      "adjusted_measurement_count": 7184,
+      "adjusted_preferred": true,
+      "data_mode_counts": {
+        "D": 8826,
+        "R": 1333
+      },
+      "excluded_outside_depth_window": 0,
+      "qc_flag_counts": {
+        "1": 10148,
+        "3": 8,
+        "4": 3
+      },
+      "qc_standard": "Argo Reference Table 2",
+      "qc_state_counts": {
+        "ACCEPTED_DOCUMENTED": 10148,
+        "QC_METADATA_MALFORMED": 0,
+        "QC_UNAVAILABLE": 0,
+        "QC_UNKNOWN": 0,
+        "REJECTED_DOCUMENTED": 11
+      },
+      "raw_fallback_measurement_count": 968,
+      "rejected_duplicate_records": 1996,
+      "rejected_missing_or_nan": 0,
+      "rejected_physical_bounds": 0,
+      "rejected_qc_measurements": 11,
+      "rejected_qc_unavailable": 0,
+      "total_raw_measurements": 10159,
+      "valid_fraction": 0.8024
+    },
+    "duplicate_source_guard": {
+      "guard_triggered": true,
+      "raised_exception_type": "ValueError",
+      "raised_message": "Duplicate source_dataset_id 'argo_99b925edd63a' rejected: multiple transforms of the same dataset must not be treated as independent sources."
+    },
+    "non_imputation_policy": "Missing/land SST cells remain NaN and are never zero-filled; verify_no_zero_filling returned True for baseline and every accepted representation.",
+    "oisst_baseline_coverage": {
+      "data_sha256": "5774edb7191711bdbbbb1e31f78b00e8a19134ae3ecf98551a752ec82d1825d8",
+      "depth_max_m": null,
+      "depth_min_m": null,
+      "effective_ocean_area_km2": null,
+      "grid_shape": [
+        40,
+        40
+      ],
+      "mean_spatial_coverage_fraction": 1.0,
+      "missing_fraction": 0.0,
+      "missing_observations": 0,
+      "timestep_count": 1826,
+      "total_cells_or_records": 2770042,
+      "valid_observations": 2770042
+    },
+    "oisst_subsurface_depth_refusal": {
+      "raised_exception_type": "ValueError",
+      "raised_message": "Cannot manufacture depth-resolved observations from surface-only satellite dataset 'noaa_oisst_v21_bob' (~0.2 m OISST SST).",
+      "refused": true
+    },
+    "rama_2021_qc_accounting": {
+      "accepted_measurements": 0,
+      "accepted_qc_flags": [
+        "1",
+        "2"
+      ],
+      "adjusted_measurement_count": 0,
+      "adjusted_preferred": false,
+      "data_mode_counts": {},
+      "excluded_outside_depth_window": 0,
+      "qc_flag_counts": {},
+      "qc_standard": "Unavailable - PMEL BOBOA product exposes no QC variable (range/finite checks only)",
+      "qc_state_counts": {
+        "ACCEPTED_DOCUMENTED": 0,
+        "QC_METADATA_MALFORMED": 0,
+        "QC_UNAVAILABLE": 735,
+        "QC_UNKNOWN": 0,
+        "REJECTED_DOCUMENTED": 0
+      },
+      "raw_fallback_measurement_count": 0,
+      "rejected_duplicate_records": 0,
+      "rejected_missing_or_nan": 734,
+      "rejected_physical_bounds": 0,
+      "rejected_qc_measurements": 0,
+      "rejected_qc_unavailable": 1,
+      "total_raw_measurements": 735,
+      "valid_fraction": 0.0
+    },
+    "rama_2024_qc_accounting": {
+      "accepted_measurements": 1141,
+      "accepted_qc_flags": [
+        "1",
+        "2"
+      ],
+      "adjusted_measurement_count": 0,
+      "adjusted_preferred": false,
+      "data_mode_counts": {
+        "R": 1141
+      },
+      "excluded_outside_depth_window": 0,
+      "qc_flag_counts": {
+        "1": 1141
+      },
+      "qc_standard": "OceanSITES Reference Table 2",
+      "qc_state_counts": {
+        "ACCEPTED_DOCUMENTED": 1141,
+        "QC_METADATA_MALFORMED": 0,
+        "QC_UNAVAILABLE": 0,
+        "QC_UNKNOWN": 0,
+        "REJECTED_DOCUMENTED": 0
+      },
+      "raw_fallback_measurement_count": 1141,
+      "rejected_duplicate_records": 0,
+      "rejected_missing_or_nan": 0,
+      "rejected_physical_bounds": 0,
+      "rejected_qc_measurements": 0,
+      "rejected_qc_unavailable": 0,
+      "total_raw_measurements": 1141,
+      "valid_fraction": 1.0
+    }
+  },
+  "package_id": "seven_dimension_representation_evidence_v1",
+  "rejected_and_unsupported_configuration_probes": [
+    {
+      "config_id": "evcfg_b3b373573c816180",
+      "dimension": "spatial_resolution",
+      "is_executable": false,
+      "outcome": "UNSUPPORTED",
+      "primary_reason": "[spatial:UNSUPPORTED] Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0).",
+      "probe_id": "PROBE_SPATIAL_0P75",
+      "reasons": [
+        "[spatial:UNSUPPORTED] Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0)."
+      ]
+    },
+    {
+      "config_id": "evcfg_61641956e6eaea54",
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days.",
+      "probe_id": "PROBE_WINDOW_2022",
+      "reasons": [
+        "[temporal:INVALID] The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days."
+      ]
+    },
+    {
+      "config_id": "evcfg_b4df921f42339ec6",
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression.",
+      "probe_id": "PROBE_SEASON_INT_7",
+      "reasons": [
+        "[temporal:INVALID] The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression."
+      ]
+    },
+    {
+      "config_id": "evcfg_a338ec9b5842b2fa",
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON'].",
+      "probe_id": "PROBE_SEASON_STR_7",
+      "reasons": [
+        "[temporal:INVALID] Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON']."
+      ]
+    },
+    {
+      "config_id": "evcfg_ea6f7dbb01e7aca8",
+      "dimension": "depth_regime",
+      "is_executable": false,
+      "outcome": "UNSUPPORTED",
+      "primary_reason": "[depth:UNSUPPORTED] NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+      "probe_id": "PROBE_DEPTH_50_100",
+      "reasons": [
+        "[depth:UNSUPPORTED] NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+        "[comparability:NOT_COMPARABLE] Depth regime mismatch between baseline (satellite_surface, surface_only=True) and alternative (subsurface, surface_only=False)."
+      ]
+    }
+  ],
+  "retention_policy": "All rejected configurations, guard exceptions, observation exclusions, stale-text disclosures, and blocked experiments are retained in this package.",
+  "schema_version": "1.0.0",
+  "stale_or_historical_disclosures": {
+    "committed_multisource_limitations_text": {
+      "corrected_actual_values": {
+        "argo_surface_annual_cycle_coverage_fraction": 0.08328,
+        "argo_surface_observed_span_days": 30.418044,
+        "argo_surface_unique_dates": 23,
+        "rama_2024_lat_max": -8.0,
+        "rama_2024_lat_min": -8.0,
+        "rama_2024_lon_max": 65.0,
+        "rama_2024_lon_min": 65.0,
+        "rama_2024_temporal_end_utc": "2024-01-03T23:00:00Z",
+        "rama_2024_temporal_start_utc": "2024-01-01T00:00:00Z",
+        "rama_2024_unique_dates": 3
+      },
+      "disclosure": "Committed deterministic multisource payload limitations mention 31 days/8.5% ARGO support and RAMA 2024 at 8S/80.5E. Actual ingested values are 30.418043981 days (8.328% of annual cycle; 23 unique dates) and RAMA 2024 lat=-8.0, lon=65.0. The limitations text is kept as committed; this execution differs from the committed payload only by an added ARGO pressure-QC note.",
+      "preserved_deterministic_payload_sha256": "c70948b5dedba71aee49ab377597e56807d52c9d1b10b372aa440a5027e09fb3",
+      "stale_text_retained_unchanged": [
+        "ARGO support is 2024-01-01..2024-01-31 (31 days, 23 unique dates): 8.5% of one annual cycle.",
+        "RAMA 2021 (BOBOA) carries no QC variable, so every value is QC_UNAVAILABLE and none is admitted.",
+        "RAMA 2024 covers only 2024-01-01..2024-01-03 and sits at 8S/80.5E, outside the Bay of Bengal domain.",
+        "ARGO 0-5 m temperature is not the same physical quantity as OISST ~0.2 m foundation SST; diurnal warming and cool-skin effects remain.",
+        "Co-located pairs are autocorrelated and clustered; descriptive statistics are not independent.",
+        "No TOST, RSI, stability classification, or attribution is produced or implied."
+      ]
+    },
+    "legacy_synthetic_or_parameterised_depth_rows": {
+      "disclosure": "Existing legacy VERTICAL_DEPTH_TEST rows in docs/evidence/multisource_results.json include synthetic/parameterised fixtures and are not genuine observational depth evidence. This package's depth evidence uses only genuine ingested ARGO/RAMA data.",
+      "path": "docs/evidence/multisource_results.json"
+    },
+    "pre_existing_documentation_discrepancies_not_silently_edited": [
+      "Claim register/demonstration guide stale ARGO figures (+0.0729, 0.2595) and frontend demonstration stage.",
+      "KNOWN_LIMITATIONS.md references schema v3 while actual schema is v7.",
+      "RSI specification says UNAVAILABLE while code category is Unavailable.",
+      "Methodology reversal fallback text (0.002) differs from code max(0.002, 1.96 x SE).",
+      "Validation harness docstring references RUN_MANIFEST.json while tier-specific manifests are used.",
+      ".env.example admin-token implication.",
+      "Benchmark SCEN_07 narrative vs REP_3/spatial_resolution."
+    ],
+    "root_readme_frozen": {
+      "commit": "a7328db1da4cfaa78dfc37b3f7204a4bda5da9b5",
+      "disclosure": "At the recorded base commit the root README.md stated '4 of 7 executable'; the current verified capability map is 5 IMPLEMENTED_AND_EXECUTABLE, 1 PARTIALLY_IMPLEMENTED (depth_regime) and 1 SCHEMA_ONLY (source_composition). README.md was later updated to 5 of 7."
+    }
+  }
+}

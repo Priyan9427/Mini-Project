@@ -1,0 +1,281 @@
+{
+  "deterministic_serialization": {
+    "canonical_digest_rule": "SHA-256 over UTF-8 bytes of json.dumps(sanitized_payload, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False)",
+    "encoding": "UTF-8",
+    "json_format": "json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) plus a single trailing newline",
+    "line_endings": "LF",
+    "non_finite_floats": "Sanitized to JSON null; allow_nan=False prevents NaN/Infinity output.",
+    "path_policy": "Repository-relative POSIX paths only; no absolute host paths in persisted JSON.",
+    "wall_clock_timestamps": "Excluded (see excluded_wall_clock_and_random_fields)."
+  },
+  "deterministic_transformations_and_configs": {
+    "canonical_config_ids": {
+      "ALT_SAMPLING_0P50": "evcfg_40ba45bbb145447b",
+      "ALT_SPATIAL_0P50": "evcfg_47651c9bfbf6084c",
+      "ALT_SPATIAL_1P00": "evcfg_e3420f73ec8e7dc8",
+      "ALT_SUBDOMAIN_6N14N_82E88E": "evcfg_50d6c10f9d60beb2",
+      "ALT_TEMPORAL_MONTHLY": "evcfg_f8f868808304c89c",
+      "ALT_TEMPORAL_WEEKLY": "evcfg_a909b5637a8bfae5",
+      "ALT_WINDOW_2022_2023": "evcfg_6e0be980e30a145b",
+      "ALT_WINDOW_JJAS": "evcfg_60382b6da34338a1",
+      "PROBE_DEPTH_50_100": "evcfg_ea6f7dbb01e7aca8",
+      "PROBE_SEASON_INT_7": "evcfg_b4df921f42339ec6",
+      "PROBE_SEASON_STR_7": "evcfg_a338ec9b5842b2fa",
+      "PROBE_SPATIAL_0P75": "evcfg_b3b373573c816180",
+      "PROBE_WINDOW_2022": "evcfg_61641956e6eaea54",
+      "baseline": "evcfg_89d9be73e9ffeba4"
+    },
+    "config_id_rule": "config_id = evcfg_ + config_hash[:16]; config_hash excludes name and dimension_role.",
+    "depth_slice_config_ids": {
+      "BIN_0_5": "evcfg_64f3d34eebd31cb8",
+      "BIN_100_200": "evcfg_774881746c1f9fcb",
+      "BIN_200_500": "evcfg_f97ae362aef5d203",
+      "BIN_20_50": "evcfg_c274df6a2ef513bb",
+      "BIN_500_2000": "evcfg_a656c24b1efae363",
+      "BIN_50_100": "evcfg_d28dbaae9916a436",
+      "BIN_5_20": "evcfg_340fbf7f49ac4e3c"
+    },
+    "leave_one_source_out_config_ids": {
+      "loo_1": "evcfg_d55f68d4dd78de1b",
+      "loo_2": "evcfg_3331646260ba8015"
+    },
+    "materialization_pipeline_order": [
+      "temporal period slice + spatial subdomain slice",
+      "deterministic PCG64 sampling density",
+      "conservative area-weighted spatial coarsening",
+      "calendar-denominator temporal aggregation",
+      "temporal window / seasonal filtering"
+    ],
+    "model_defaults_used": {
+      "block_length_selection": "Politis-White (2004) / Patton et al. (2009)",
+      "bootstrap_method": "Circular Moving Block Bootstrap (MBB)",
+      "bootstrap_replications": 200,
+      "enforce_scientific_validity": true,
+      "evaluate_seasonal_diagnostic": true,
+      "hac_bandwidth_rule": "frequency_aware",
+      "hac_estimator": "Newey-West Bartlett",
+      "harmonic_period_days": 365.25,
+      "max_autocorrelation_phi": 0.8,
+      "max_condition_number": 1000.0,
+      "max_plausible_amplitude": 10.0,
+      "max_plausible_trend": 10.0,
+      "max_spectral_radius": 0.8,
+      "min_observations": 30,
+      "min_semiannual_amplitude": 0.05,
+      "min_temporal_span_days": null,
+      "model_name": "HarmonicRegression",
+      "model_specification": "model_a",
+      "model_version": "2.1.0",
+      "operational_phase_cutoff": 0.05,
+      "prot_threshold": 0.01,
+      "reference_time_origin": "2021-01-01T00:00:00Z",
+      "seasonal_diagnostic_alpha": 0.01,
+      "seasonal_diagnostic_bootstraps": 4999,
+      "seasonal_diagnostic_method": "sieve_bootstrap",
+      "seasonal_diagnostic_seed": 42
+    },
+    "sampling_seed": 42,
+    "source_composition_config_ids": {
+      "all_sources_descriptive": "evcfg_360dc024435ed6b7",
+      "argo_individual": "evcfg_06e7ac0e84b39f6c",
+      "oisst_argo_descriptive": "evcfg_831d173ae30b1ee1",
+      "oisst_argo_fusion": "evcfg_5b3eb7424a48ba09",
+      "oisst_argo_rama2021": "evcfg_69db21fb79e56ba9",
+      "oisst_argo_rama2024": "evcfg_97210ae4a8464d5e",
+      "rama_2021_individual": "evcfg_d9a59ce5cba0d418",
+      "rama_2024_individual": "evcfg_1846cc704fe321ed"
+    }
+  },
+  "environment": {
+    "host_import_workaround": "Local platform._syscmd_ver/win32_ver shim applied before pandas/oceanx imports to avoid a cmd.exe probe hang on the authoring host; scientific code is unmodified.",
+    "numpy_version": "2.5.5",
+    "oceanx_version": "0.5.0",
+    "pandas_version": "3.1.1",
+    "pydantic_version": "2.14.3",
+    "python_version": "3.12.16",
+    "xarray_version": "2026.9.0"
+  },
+  "excluded_wall_clock_and_random_fields": {
+    "explicitly_stripped_provenance_keys": [
+      "timestamp_utc (TransformationProvenanceRecord only)"
+    ],
+    "note": "Provenance wall-clock `timestamp_utc` is stripped only from transformation provenance records; genuine observation timestamps are preserved.",
+    "preserved_genuine_observation_timestamps": [
+      "profile_summaries[].timestamp_utc",
+      "station_summaries[].start_utc",
+      "station_summaries[].end_utc",
+      "matched_pairs_sample[].timestamp_utc",
+      "source temporal_extent start_utc/end_utc"
+    ],
+    "top_level_and_nested_keys_excluded": [
+      "assembly_timestamp",
+      "cached_at_utc",
+      "created_at",
+      "evaluated_at_utc",
+      "execution_metadata",
+      "generated_at_utc",
+      "ingested_at_utc",
+      "updated_at_utc",
+      "validated_at_utc",
+      "validation_id"
+    ]
+  },
+  "host_python_import_workaround": {
+    "applied": true,
+    "description": "On the Windows authoring host, importing pandas/oceanx can hang in platform._syscmd_ver -> subprocess cmd /c ver. The script locally replaces platform._syscmd_ver and platform.win32_ver before scientific imports.",
+    "scope": "Script-local only; no scientific code, data, or thresholds were modified."
+  },
+  "input_digests": {
+    "argo_source_cache_manifest": {
+      "actual_sha256": "3e4ca7583672576431aad163836e23b7870d00d7349cf7016158ecffb9cd9091",
+      "deterministic_projection_excluded_keys": [
+        "cached_at_utc",
+        "created_at",
+        "updated_at_utc"
+      ],
+      "deterministic_projection_sha256": "bc53b0dc407aea21f0b1d81a4cd566d9b9637e76ff33599ae88b9a26462b2cea",
+      "entry_count": 3,
+      "path": "data/sources/argo/source_cache_manifest.json"
+    },
+    "oisst_cache_manifest": {
+      "actual_sha256": "c29e54668de799363ca2650a0d22d1e3e86ae0b867ef0bfe53cb6c76f62be1a5",
+      "deterministic_projection_excluded_keys": [
+        "created_at"
+      ],
+      "deterministic_projection_sha256": "5a864207379746ac9dd7841162cc7af708aaf700d9de69e346f8f1784d85ec99",
+      "entry_count": 1826,
+      "path": "data/cache/cache_manifest.json"
+    },
+    "oisst_source_cache_subset_sha256": "92dc35b3c0a96d75509c0ac6534a347d9a69c3bb7c78974992d68fab23e1e673",
+    "rama_source_cache_manifest": {
+      "actual_sha256": "4256a65fc6e76bbf41d35f274b93fca6679c72c35c280ed27c24cd32a564ac3a",
+      "deterministic_projection_excluded_keys": [
+        "cached_at_utc",
+        "created_at",
+        "updated_at_utc"
+      ],
+      "deterministic_projection_sha256": "0f6cddc9858244d0547e4d8bc5d0f4ef455234155e82ddebd32b546a407b29b8",
+      "entry_count": 2,
+      "path": "data/sources/rama/source_cache_manifest.json"
+    },
+    "script_sha256": "a53cf1b6210e20bede2b64677f92c5034af00d98273b89cd71f7dc2aab9ce23c",
+    "source_netcdf_files": [
+      {
+        "bytes": 28968,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_0.0_5.0.nc",
+        "sha256": "7ced7c68b587e1ba0ce30ce8bfdd6f7ac6ce86a0a1409a840d2237775e6e51eb"
+      },
+      {
+        "bytes": 49228,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_50.0_200.0.nc",
+        "sha256": "160f7522b4c65287a251012cb558da8f4917a15d21b3750da8512776b8d07116"
+      },
+      {
+        "bytes": 210884,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_all_all.nc",
+        "sha256": "662c54970c63a61d94585544a5925fd3b0c889e0837e640c638e3732e49c7ecd"
+      },
+      {
+        "bytes": 24700,
+        "path": "data/sources/rama/boboa_2021-01-01_2021-04-04.nc",
+        "sha256": "20e558c085adf8c70e5b53abac2c0405cb6e1e5633bebb1c846ad7d854ef7623"
+      },
+      {
+        "bytes": 43644,
+        "path": "data/sources/rama/rama_hourly_2024-01-01_2024-01-03_all_sites.nc",
+        "sha256": "f3523f298b288ef3c352b763f9f9cc0e52ed462097d4d7ba900d2dd891f1a431"
+      }
+    ]
+  },
+  "input_integrity_notes": {
+    "deterministic_manifest_projections": {
+      "argo_source_cache_manifest": "Excludes cached_at_utc/updated_at_utc/created_at.",
+      "oisst_cache_manifest": "Excludes wall-clock created_at from each entry.",
+      "rama_source_cache_manifest": "Excludes cached_at_utc/updated_at_utc/created_at."
+    },
+    "deterministic_payload_reference": {
+      "committed_payload_sha256": "c70948b5dedba71aee49ab377597e56807d52c9d1b10b372aa440a5027e09fb3",
+      "deterministic_payload_sha256": "0196203173e3e5a4e189137a1ebfc1c1d5ee13439f4cea3423b7e743617a5d2c",
+      "experiment_id": "exp_multisource_argo_oisst_descriptive_202401",
+      "rule": "run_real_evidence_experiment deterministic payload excludes only top-level generated_at_utc and execution_metadata. This execution adds one ARGO pressure-QC provenance note; with that note removed, the payload was verified to reproduce the committed SHA-256."
+    }
+  },
+  "limitations": [
+    "Byte-stability is verified for identical genuine input files and software environment.",
+    "Upstream cache manifests contain wall-clock metadata; deterministic projections and actual SHA-256s are both recorded.",
+    "The committed deterministic multisource payload preserves stale limitations text; corrected actual values are recorded separately in failure_exclusion_report.json and results.json."
+  ],
+  "package_id": "seven_dimension_representation_evidence_v1",
+  "replay_verification_method": {
+    "expected_properties": [
+      "No wall-clock or random fields in any file",
+      "Byte-identical deterministic replay for identical inputs and environment",
+      "integrity_checksums.json bundle_sha256 excludes itself and covers all other files plus deterministic input digests"
+    ],
+    "steps": [
+      "Run the script sequentially into two independent temporary output directories.",
+      "Compute SHA-256 of every generated file in both directories.",
+      "Verify byte-for-byte equality of all files and bundle_sha256.",
+      "Generate the final package directory and verify it matches the temporary replays."
+    ]
+  },
+  "schema_version": "1.0.0",
+  "seeds_and_parameters": {
+    "bootstrap_replications": 200,
+    "global_seed": 42,
+    "model_defaults": {
+      "block_length_selection": "Politis-White (2004) / Patton et al. (2009)",
+      "bootstrap_method": "Circular Moving Block Bootstrap (MBB)",
+      "bootstrap_replications": 200,
+      "enforce_scientific_validity": true,
+      "evaluate_seasonal_diagnostic": true,
+      "hac_bandwidth_rule": "frequency_aware",
+      "hac_estimator": "Newey-West Bartlett",
+      "harmonic_period_days": 365.25,
+      "max_autocorrelation_phi": 0.8,
+      "max_condition_number": 1000.0,
+      "max_plausible_amplitude": 10.0,
+      "max_plausible_trend": 10.0,
+      "max_spectral_radius": 0.8,
+      "min_observations": 30,
+      "min_semiannual_amplitude": 0.05,
+      "min_temporal_span_days": null,
+      "model_name": "HarmonicRegression",
+      "model_specification": "model_a",
+      "model_version": "2.1.0",
+      "operational_phase_cutoff": 0.05,
+      "prot_threshold": 0.01,
+      "reference_time_origin": "2021-01-01T00:00:00Z",
+      "seasonal_diagnostic_alpha": 0.01,
+      "seasonal_diagnostic_bootstraps": 4999,
+      "seasonal_diagnostic_method": "sieve_bootstrap",
+      "seasonal_diagnostic_seed": 42
+    },
+    "paired_bootstrap_replications": 200,
+    "per_comparison_seeds": {
+      "REP_0_vs_ALT_SAMPLING_0P50": 1231889544,
+      "REP_0_vs_ALT_SPATIAL_0P50": 1187156806,
+      "REP_0_vs_ALT_SPATIAL_1P00": 758956279,
+      "REP_0_vs_ALT_SUBDOMAIN_6N14N_82E88E": 1562219371,
+      "REP_0_vs_ALT_TEMPORAL_MONTHLY": 1159345738,
+      "REP_0_vs_ALT_TEMPORAL_WEEKLY": 1671324506,
+      "REP_0_vs_ALT_WINDOW_2022_2023": 721745135,
+      "REP_0_vs_ALT_WINDOW_JJAS": 937932951
+    },
+    "per_representation_seeds": {
+      "ALT_SAMPLING_0P50": 449903701,
+      "ALT_SPATIAL_0P50": 1431100517,
+      "ALT_SPATIAL_1P00": 1967261161,
+      "ALT_SUBDOMAIN_6N14N_82E88E": 2056076845,
+      "ALT_TEMPORAL_MONTHLY": 1941760620,
+      "ALT_TEMPORAL_WEEKLY": 183361744,
+      "ALT_WINDOW_2022_2023": 624566493,
+      "ALT_WINDOW_JJAS": 162461887,
+      "REP_0": 641830771
+    },
+    "prot_threshold_degc_per_year": 0.01,
+    "seasonal_diagnostic_bootstraps": 4999,
+    "seasonal_diagnostic_seed": 42,
+    "seed_derivation": "derive_deterministic_seed(global_seed, identifier): first 4 bytes of SHA-256(f'{global_seed}:{identifier}') big-endian mod 2147483647"
+  }
+}

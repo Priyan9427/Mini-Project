@@ -1,0 +1,2907 @@
+{
+  "accepted_representations": [
+    {
+      "canonical_dimension": "spatial_resolution",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "47651c9bfbf6084ca54695c9c4f5b162c94d2fa915c07085f7b1b9bd3abfd4ea",
+        "config_id": "evcfg_47651c9bfbf6084c",
+        "description": null,
+        "dimension_role": "spatial_resolution",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.5,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "coarsen_conservative",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "f9049307322f8decfe308452f36c26efcee4c3ae6c0f9ab90fd8a5698a965f57",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "coarsen_spatial_representation",
+      "representation_id": "ALT_SPATIAL_0P50"
+    },
+    {
+      "canonical_dimension": "spatial_resolution",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "e3420f73ec8e7dc8650cd7d621a6102f38fe9b39e9aa6224bb4b4d014f01b284",
+        "config_id": "evcfg_e3420f73ec8e7dc8",
+        "description": null,
+        "dimension_role": "spatial_resolution",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 1.0,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "coarsen_conservative",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "73183799bbca0214ce61017e57022c281b648adec6ffd40948a8ce00097eb52c",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "coarsen_spatial_representation",
+      "representation_id": "ALT_SPATIAL_1P00"
+    },
+    {
+      "canonical_dimension": "temporal_resolution",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "a909b5637a8bfae5ac8ec5726270c5d6710dba2cc675614e4e9c28232d078f57",
+        "config_id": "evcfg_a909b5637a8bfae5",
+        "description": null,
+        "dimension_role": "temporal_resolution",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "weekly",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "weekly",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "0d56cc4ce08cf143a7876e214d707df504f3f31cb15e520a11512d10b7e437e2",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "aggregate_temporal_resolution",
+      "representation_id": "ALT_TEMPORAL_WEEKLY"
+    },
+    {
+      "canonical_dimension": "temporal_resolution",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "f8f868808304c89c2eb0f38a9b094fab7a87e368cc8cb2fc307c80aa7b4e0d49",
+        "config_id": "evcfg_f8f868808304c89c",
+        "description": null,
+        "dimension_role": "temporal_resolution",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "monthly",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "monthly",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "faea5990d0e89510cc5b9f31a4fed35925b9d998cd73e2d912ad6e31e8520e9d",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "aggregate_temporal_resolution",
+      "representation_id": "ALT_TEMPORAL_MONTHLY"
+    },
+    {
+      "canonical_dimension": "sampling_density",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "40ba45bbb145447bd5e37942679fc2a6a143313476e9e66ce18a3e26ddd333d4",
+        "config_id": "evcfg_40ba45bbb145447b",
+        "description": null,
+        "dimension_role": "sampling_density",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "controlled_subsample",
+            "observation_subsets": {},
+            "sampling_density": 0.5,
+            "sampling_seed": 42,
+            "sampling_strategy": "stratified_observation"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "7670dfe14966c73007c4d07f627dd52b735c8b075384f42c38fe25fbf28f9caf",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "apply_sampling_density",
+      "representation_id": "ALT_SAMPLING_0P50"
+    },
+    {
+      "canonical_dimension": "spatial_subdomain",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "50d6c10f9d60beb2949bc583ba1207424027695c4510898a389d0e114c8374f7",
+        "config_id": "evcfg_50d6c10f9d60beb2",
+        "description": null,
+        "dimension_role": "spatial_subdomain",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.0,
+              "lat_min": 6.0,
+              "lon_max": 88.0,
+              "lon_min": 82.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "125cccf367f87bf38cf8478bff18b7701fba11347e453ae4192c9d3601841325",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "slice_spatial_subdomain",
+      "representation_id": "ALT_SUBDOMAIN_6N14N_82E88E"
+    },
+    {
+      "canonical_dimension": "temporal_window",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "60382b6da34338a13a91d002cb6ed1b10b482aa4d953d50d0f39374a9c567c64",
+        "config_id": "evcfg_60382b6da34338a1",
+        "description": null,
+        "dimension_role": "temporal_window",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [
+              "JJAS"
+            ],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "50cf29e35baed0cefb616806493dd3a904a2d66eb6af969a2eac3c2a88bbbba5",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "filter_seasonal_and_windows",
+      "representation_id": "ALT_WINDOW_JJAS"
+    },
+    {
+      "canonical_dimension": "temporal_window",
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "6e0be980e30a145b2bab1753b6e77bbb4e41848a1bcaa338e51a9cfb89c11303",
+        "config_id": "evcfg_6e0be980e30a145b",
+        "description": null,
+        "dimension_role": "temporal_window",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": [
+              {
+                "end_date": "2023-12-31",
+                "label": "2022-2023",
+                "start_date": "2022-01-01"
+              }
+            ]
+          }
+        },
+        "representation_hash": "c6eaa8bbea5d1e5d34b5cf6e6d6cdca6a339b9568ae974783f7dc61b36a45478",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "lineage_transformation": "filter_seasonal_and_windows",
+      "representation_id": "ALT_WINDOW_2022_2023"
+    }
+  ],
+  "analysis_specification": {
+    "bootstrap_replications": 200,
+    "global_seed": 42,
+    "model_defaults": {
+      "block_length_selection": "Politis-White (2004) / Patton et al. (2009)",
+      "bootstrap_method": "Circular Moving Block Bootstrap (MBB)",
+      "bootstrap_replications": 200,
+      "enforce_scientific_validity": true,
+      "evaluate_seasonal_diagnostic": true,
+      "hac_bandwidth_rule": "frequency_aware",
+      "hac_estimator": "Newey-West Bartlett",
+      "harmonic_period_days": 365.25,
+      "max_autocorrelation_phi": 0.8,
+      "max_condition_number": 1000.0,
+      "max_plausible_amplitude": 10.0,
+      "max_plausible_trend": 10.0,
+      "max_spectral_radius": 0.8,
+      "min_observations": 30,
+      "min_semiannual_amplitude": 0.05,
+      "min_temporal_span_days": null,
+      "model_name": "HarmonicRegression",
+      "model_specification": "model_a",
+      "model_version": "2.1.0",
+      "operational_phase_cutoff": 0.05,
+      "prot_threshold": 0.01,
+      "reference_time_origin": "2021-01-01T00:00:00Z",
+      "seasonal_diagnostic_alpha": 0.01,
+      "seasonal_diagnostic_bootstraps": 4999,
+      "seasonal_diagnostic_method": "sieve_bootstrap",
+      "seasonal_diagnostic_seed": 42
+    },
+    "paired_bootstrap_replications": 200,
+    "per_comparison_seeds": {
+      "REP_0_vs_ALT_SAMPLING_0P50": 1231889544,
+      "REP_0_vs_ALT_SPATIAL_0P50": 1187156806,
+      "REP_0_vs_ALT_SPATIAL_1P00": 758956279,
+      "REP_0_vs_ALT_SUBDOMAIN_6N14N_82E88E": 1562219371,
+      "REP_0_vs_ALT_TEMPORAL_MONTHLY": 1159345738,
+      "REP_0_vs_ALT_TEMPORAL_WEEKLY": 1671324506,
+      "REP_0_vs_ALT_WINDOW_2022_2023": 721745135,
+      "REP_0_vs_ALT_WINDOW_JJAS": 937932951
+    },
+    "per_representation_seeds": {
+      "ALT_SAMPLING_0P50": 449903701,
+      "ALT_SPATIAL_0P50": 1431100517,
+      "ALT_SPATIAL_1P00": 1967261161,
+      "ALT_SUBDOMAIN_6N14N_82E88E": 2056076845,
+      "ALT_TEMPORAL_MONTHLY": 1941760620,
+      "ALT_TEMPORAL_WEEKLY": 183361744,
+      "ALT_WINDOW_2022_2023": 624566493,
+      "ALT_WINDOW_JJAS": 162461887,
+      "REP_0": 641830771
+    },
+    "prot_threshold_degc_per_year": 0.01,
+    "seasonal_diagnostic_bootstraps": 4999,
+    "seasonal_diagnostic_seed": 42,
+    "seed_derivation": "derive_deterministic_seed(global_seed, identifier): first 4 bytes of SHA-256(f'{global_seed}:{identifier}') big-endian mod 2147483647"
+  },
+  "baseline_config": {
+    "composition": {
+      "combination_mode": "single_source",
+      "excluded_sources": [],
+      "primary_variable": "sst",
+      "sources": [
+        {
+          "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+          "included": true,
+          "observation_subsets": {},
+          "product_type": "AVHRR-only",
+          "source_dataset_id": "noaa_oisst_v21_bob",
+          "source_system": "noaa_oisst",
+          "source_version": "v02r01",
+          "variables": [
+            "sst"
+          ]
+        }
+      ]
+    },
+    "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+    "config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+    "config_id": "evcfg_89d9be73e9ffeba4",
+    "description": null,
+    "dimension_role": "baseline",
+    "name": "BoB Baseline 0.25° Daily",
+    "representation": {
+      "depth": {
+        "depth_scope": "satellite_surface",
+        "max_depth_m": 0.2,
+        "min_depth_m": 0.2,
+        "require_depth_compatibility": true,
+        "surface_only": true,
+        "vertical_layers": [
+          "SURFACE_0_2M"
+        ]
+      },
+      "sampling": {
+        "missing_data_policy": "preserve_nan_non_imputation",
+        "mode": "full",
+        "observation_subsets": {},
+        "sampling_density": 1.0,
+        "sampling_seed": null,
+        "sampling_strategy": "full"
+      },
+      "spatial": {
+        "bounding_box": {
+          "lat_max": 15.0,
+          "lat_min": 5.0,
+          "lon_max": 90.0,
+          "lon_min": 80.0
+        },
+        "geographic_mask": "NOAA official landsea mask",
+        "grid_resolution_deg": 0.25,
+        "min_valid_fraction": 0.5,
+        "spatial_aggregation": "native_grid",
+        "spatial_domain_name": "Bay of Bengal"
+      },
+      "temporal": {
+        "aggregation": "daily",
+        "end_date": "2025-12-31",
+        "sampling_frequency": "daily",
+        "seasonal_selections": [],
+        "start_date": "2021-01-01",
+        "temporal_windows": []
+      }
+    },
+    "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+    "research_question": "Does BoB warming persist across representations?",
+    "schema_version": "1.0.0"
+  },
+  "baseline_representation_id": "REP_0",
+  "depth_slice_configs": {
+    "BIN_0_5": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "64f3d34eebd31cb8e59e8a8893cb41f4650ae0ff4aba436dedbccb87b579430c",
+        "config_id": "evcfg_64f3d34eebd31cb8",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Near-Surface (0–5 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "near_surface",
+            "max_depth_m": 5.0,
+            "min_depth_m": 0.0,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "BIN_0_5"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "98f3f02414fde9b4d6573d66a6d248a28c717c1599c6bedc060225693b265a3c",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 294,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_100_200": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "774881746c1f9fcb2d8c5470c99a4cd51041e4c8264ebb691ab1aa38b488840e",
+        "config_id": "evcfg_774881746c1f9fcb",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Main Thermocline (100–200 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 200.0,
+            "min_depth_m": 100.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_100_200"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "3caf715be99fc2329b36d4857958b282eaaf73ca5a1c97559ddf74ae8850e0df",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 854,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_200_500": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "f97ae362aef5d203fc43cd3a83f78483763219cb94cd98a9cd4f77ffc8df1c0e",
+        "config_id": "evcfg_f97ae362aef5d203",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Upper Intermediate (200–500 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 500.0,
+            "min_depth_m": 200.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_200_500"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "c7b23e61b46e40b8445e5ad2ac8aa9a4a97b5c889b1fc84cb2c5fdf5e0e689b8",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 1329,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_20_50": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "c274df6a2ef513bb9dac32b8258512b1baa2f912e659a0432f6066bfb667c36a",
+        "config_id": "evcfg_c274df6a2ef513bb",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Mixed Layer Base (20–50 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 50.0,
+            "min_depth_m": 20.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_20_50"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "ab2f6ddb77e8e1b2fed1c170dac73e393b545dcffdf5681737192e007a85117c",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 254,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_500_2000": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "a656c24b1efae363ab57a75e94c7fcb73312797738b2aaedce6e0524dd556ab9",
+        "config_id": "evcfg_a656c24b1efae363",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Intermediate / Deep (500–2000 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 2000.0,
+            "min_depth_m": 500.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_500_2000"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "b95f118bd976368d30d5796b2606688d569251c2c3dde297bb599be176a19250",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 4613,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_50_100": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "d28dbaae9916a436b5e26555de255d95d99b290afbef15541a84c2e280c16d9b",
+        "config_id": "evcfg_d28dbaae9916a436",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Upper Thermocline (50–100 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 100.0,
+            "min_depth_m": 50.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_50_100"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "1852bfc104edd8155e967785624d8cd3b4659f595581b85598805b546a3f5bdc",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 425,
+      "validation_outcome": "UNSUPPORTED"
+    },
+    "BIN_5_20": {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "temp_adjusted",
+          "sources": [
+            {
+              "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "ArgoFloats Core Temperature & Salinity Profiles",
+              "source_dataset_id": "argo_99b925edd63a",
+              "source_system": "argo",
+              "source_version": null,
+              "variables": [
+                "temp_adjusted"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "d57920f9013e109d274b5f9996b32b1ed65bc39c34e9cbca62cd64e0a0030f54",
+        "config_hash": "340fbf7f49ac4e3c73565ea76f78a874d131b393d7b313d934952c8290ee1fc8",
+        "config_id": "evcfg_340fbf7f49ac4e3c",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "Depth Upper Mixed Layer (5–20 m)",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 20.0,
+            "min_depth_m": 5.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_5_20"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 14.45,
+              "lat_min": 7.4,
+              "lon_max": 89.98333,
+              "lon_min": 83.395
+            },
+            "geographic_mask": "none (in-situ point observations)",
+            "grid_resolution_deg": null,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "point_colocation",
+            "spatial_domain_name": "Observed extent of argo_99b925edd63a"
+          },
+          "temporal": {
+            "aggregation": "raw",
+            "end_date": "2024-01-31",
+            "sampling_frequency": "irregular (~10-day profiling cycle per float)",
+            "seasonal_selections": [],
+            "start_date": "2024-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "c0f146021f7a8387e8da7cec20585af79cc80fb4cfeda2e10e1ad916f9c8c193",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "retained_observation_count": 372,
+      "validation_outcome": "UNSUPPORTED"
+    }
+  },
+  "domain_bbox": {
+    "lat_max": 15.0,
+    "lat_min": 5.0,
+    "lon_max": 90.0,
+    "lon_min": 80.0
+  },
+  "genuine_observational_inputs": {
+    "argo": {
+      "accepted_observations": 8152,
+      "files": [
+        "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_0.0_5.0.nc",
+        "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_50.0_200.0.nc",
+        "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_all_all.nc"
+      ],
+      "period": "2024-01-01..2024-01-31"
+    },
+    "input_checksums_reference": "integrity_checksums.json",
+    "noaa_oisst_v21": {
+      "argo_bias_correction_dependency": "NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO-OISST agreement is not independent source validation.",
+      "cache_dir": "data/cache",
+      "daily_cache_files": 1826,
+      "is_surface_only": true,
+      "is_synthetic": 0,
+      "nominal_depth_m": 0.2,
+      "period": "2021-01-01..2025-12-31",
+      "source_cache_subset_sha256": "92dc35b3c0a96d75509c0ac6534a347d9a69c3bb7c78974992d68fab23e1e673"
+    },
+    "rama": {
+      "accepted_observations": {
+        "rama_2021": 0,
+        "rama_2024": 1141
+      },
+      "files": [
+        "data/sources/rama/boboa_2021-01-01_2021-04-04.nc",
+        "data/sources/rama/rama_hourly_2024-01-01_2024-01-03_all_sites.nc"
+      ],
+      "periods": [
+        "2021-01-01..2021-04-04",
+        "2024-01-01..2024-01-03"
+      ]
+    }
+  },
+  "leave_one_source_out_configs": {
+    "loo_1": {
+      "composition": {
+        "combination_mode": "single_source",
+        "excluded_sources": [
+          "noaa_oisst_v21_bob"
+        ],
+        "primary_variable": "temp_adjusted",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": false,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "d705ebc4e390c30459479b21fc356c618ce8f47afc0ef4ac2be6090956a5fc6c",
+      "config_hash": "d55f68d4dd78de1b9e2f263ba838448f0d3265a49f3428359d7b8cf9f5230152",
+      "config_id": "evcfg_d55f68d4dd78de1b",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "LOO (exclude noaa_oisst_v21_bob)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "loo_2": {
+      "composition": {
+        "combination_mode": "single_source",
+        "excluded_sources": [
+          "argo_99b925edd63a"
+        ],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": false,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "f1f8661d6248c773e7b02019977a354fe10ad92153326f6a506e6b6720232b52",
+      "config_hash": "3331646260ba801514d4a4540be7e1752089c78baff84d84ca49ce1bd3015946",
+      "config_id": "evcfg_3331646260ba8015",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "LOO (exclude argo_99b925edd63a)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    }
+  },
+  "package_id": "seven_dimension_representation_evidence_v1",
+  "rejected_and_unsupported_probes": [
+    {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "b3b373573c816180ab835ebd2f342f6d18ec3585c70c0f7730033fe2710c73f6",
+        "config_id": "evcfg_b3b373573c816180",
+        "description": null,
+        "dimension_role": "spatial_resolution",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.75,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "coarsen_conservative",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "9e396c391d056c4078a6c9eddf5c304c6d79235cc86501fbd747363c375934db",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "dimension": "spatial_resolution",
+      "is_executable": false,
+      "outcome": "UNSUPPORTED",
+      "primary_reason": "[spatial:UNSUPPORTED] Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0).",
+      "probe_id": "PROBE_SPATIAL_0P75",
+      "validation": {
+        "baseline_config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+        "baseline_config_id": "evcfg_89d9be73e9ffeba4",
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "b3b373573c816180ab835ebd2f342f6d18ec3585c70c0f7730033fe2710c73f6",
+        "config_id": "evcfg_b3b373573c816180",
+        "findings": [
+          {
+            "details": {},
+            "dimension": "composition",
+            "outcome": "VALID",
+            "reason": "Source composition and measurement characteristics are scientifically valid.",
+            "rule_id": "SRC_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "spatial",
+            "outcome": "UNSUPPORTED",
+            "reason": "Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0).",
+            "rule_id": "SPATIAL_RESOLUTION_UNSUPPORTED"
+          },
+          {
+            "details": {},
+            "dimension": "temporal",
+            "outcome": "VALID",
+            "reason": "Temporal domain (2021-01-01..2025-12-31, 1826 days, daily) is valid.",
+            "rule_id": "TEMP_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "depth",
+            "outcome": "VALID",
+            "reason": "Depth configuration (satellite_surface, surface_only=True) matches source vertical capabilities.",
+            "rule_id": "DEPTH_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "sampling",
+            "outcome": "VALID",
+            "reason": "Sampling representation and missing-data policy comply with non-imputation constraints.",
+            "rule_id": "SAMP_VALID"
+          },
+          {
+            "details": {
+              "changed_axes": [
+                "spatial"
+              ]
+            },
+            "dimension": "comparability",
+            "outcome": "VALID",
+            "reason": "Alternative configuration preserves evidence composition and research question while testing a valid representation transformation (['spatial']).",
+            "rule_id": "COMP_VALID"
+          }
+        ],
+        "is_comparable_to_baseline": true,
+        "is_executable": false,
+        "overall_outcome": "UNSUPPORTED",
+        "primary_reason": "[spatial:UNSUPPORTED] Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0).",
+        "reasons": [
+          "[spatial:UNSUPPORTED] Grid resolution 0.75° is not in supported conservative coarsening resolutions (0.25, 0.5, 1.0)."
+        ],
+        "representation_hash": "9e396c391d056c4078a6c9eddf5c304c6d79235cc86501fbd747363c375934db",
+        "same_evidence_composition": true
+      }
+    },
+    {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "61641956e6eaea54b770ed19fc62bb5570c488b01548fb20a4443f2fa6b4a3bb",
+        "config_id": "evcfg_61641956e6eaea54",
+        "description": null,
+        "dimension_role": "temporal_window",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": [
+              {
+                "end_date": "2022-12-31",
+                "label": "2022",
+                "start_date": "2022-01-01"
+              }
+            ]
+          }
+        },
+        "representation_hash": "939a7f76729bcb4b4e7964196fd3c28eb5a2c0e5cbdb47a95c8c0d4f33871498",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days.",
+      "probe_id": "PROBE_WINDOW_2022",
+      "validation": {
+        "baseline_config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+        "baseline_config_id": "evcfg_89d9be73e9ffeba4",
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "61641956e6eaea54b770ed19fc62bb5570c488b01548fb20a4443f2fa6b4a3bb",
+        "config_id": "evcfg_61641956e6eaea54",
+        "findings": [
+          {
+            "details": {},
+            "dimension": "composition",
+            "outcome": "VALID",
+            "reason": "Source composition and measurement characteristics are scientifically valid.",
+            "rule_id": "SRC_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "spatial",
+            "outcome": "VALID",
+            "reason": "Spatial bounding box, grid resolution, aggregation, and mask satisfy compatibility rules.",
+            "rule_id": "SPATIAL_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "temporal",
+            "outcome": "INVALID",
+            "reason": "The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days.",
+            "rule_id": "TEMP_SELECTION_SPAN_TOO_SHORT"
+          },
+          {
+            "details": {},
+            "dimension": "depth",
+            "outcome": "VALID",
+            "reason": "Depth configuration (satellite_surface, surface_only=True) matches source vertical capabilities.",
+            "rule_id": "DEPTH_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "sampling",
+            "outcome": "VALID",
+            "reason": "Sampling representation and missing-data policy comply with non-imputation constraints.",
+            "rule_id": "SAMP_VALID"
+          },
+          {
+            "details": {
+              "changed_axes": [
+                "temporal_window"
+              ]
+            },
+            "dimension": "comparability",
+            "outcome": "VALID",
+            "reason": "Alternative configuration preserves evidence composition and research question while testing a valid representation transformation (['temporal_window']).",
+            "rule_id": "COMP_VALID"
+          }
+        ],
+        "is_comparable_to_baseline": true,
+        "is_executable": false,
+        "overall_outcome": "INVALID",
+        "primary_reason": "[temporal:INVALID] The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days.",
+        "reasons": [
+          "[temporal:INVALID] The temporal window/season selection spans 364 days from 2022-01-01 to 2022-12-31; an observational trend needs at least 365.25 days."
+        ],
+        "representation_hash": "939a7f76729bcb4b4e7964196fd3c28eb5a2c0e5cbdb47a95c8c0d4f33871498",
+        "same_evidence_composition": true
+      }
+    },
+    {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "b4df921f42339ec661ffb07faf53ea4d1363a761387caaf4196a3db404e761ea",
+        "config_id": "evcfg_b4df921f42339ec6",
+        "description": null,
+        "dimension_role": "temporal_window",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [
+              7
+            ],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "08302681e33d3395e9c1a48bd8705d558257cea9cfa182f8c8b40b679f783496",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression.",
+      "probe_id": "PROBE_SEASON_INT_7",
+      "validation": {
+        "baseline_config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+        "baseline_config_id": "evcfg_89d9be73e9ffeba4",
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "b4df921f42339ec661ffb07faf53ea4d1363a761387caaf4196a3db404e761ea",
+        "config_id": "evcfg_b4df921f42339ec6",
+        "findings": [
+          {
+            "details": {},
+            "dimension": "composition",
+            "outcome": "VALID",
+            "reason": "Source composition and measurement characteristics are scientifically valid.",
+            "rule_id": "SRC_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "spatial",
+            "outcome": "VALID",
+            "reason": "Spatial bounding box, grid resolution, aggregation, and mask satisfy compatibility rules.",
+            "rule_id": "SPATIAL_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "temporal",
+            "outcome": "INVALID",
+            "reason": "The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression.",
+            "rule_id": "TEMP_SINGLE_MONTH_SEASON_COLLAPSE"
+          },
+          {
+            "details": {},
+            "dimension": "depth",
+            "outcome": "VALID",
+            "reason": "Depth configuration (satellite_surface, surface_only=True) matches source vertical capabilities.",
+            "rule_id": "DEPTH_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "sampling",
+            "outcome": "VALID",
+            "reason": "Sampling representation and missing-data policy comply with non-imputation constraints.",
+            "rule_id": "SAMP_VALID"
+          },
+          {
+            "details": {
+              "changed_axes": [
+                "temporal_window"
+              ]
+            },
+            "dimension": "comparability",
+            "outcome": "VALID",
+            "reason": "Alternative configuration preserves evidence composition and research question while testing a valid representation transformation (['temporal_window']).",
+            "rule_id": "COMP_VALID"
+          }
+        ],
+        "is_comparable_to_baseline": true,
+        "is_executable": false,
+        "overall_outcome": "INVALID",
+        "primary_reason": "[temporal:INVALID] The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression.",
+        "reasons": [
+          "[temporal:INVALID] The temporal window/season selection keeps a single calendar month (month 7), which eliminates the annual cycle needed for Model A harmonic regression."
+        ],
+        "representation_hash": "08302681e33d3395e9c1a48bd8705d558257cea9cfa182f8c8b40b679f783496",
+        "same_evidence_composition": true
+      }
+    },
+    {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "a338ec9b5842b2faa6da5edfd63a670c537187d1f093862ae1c03e5c51a446c9",
+        "config_id": "evcfg_a338ec9b5842b2fa",
+        "description": null,
+        "dimension_role": "temporal_window",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "satellite_surface",
+            "max_depth_m": 0.2,
+            "min_depth_m": 0.2,
+            "require_depth_compatibility": true,
+            "surface_only": true,
+            "vertical_layers": [
+              "SURFACE_0_2M"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [
+              "7"
+            ],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "4ec3036add5a7db76b527accb97f204f1cc8a751067902233dbbee1cec796a7f",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "dimension": "temporal_window",
+      "is_executable": false,
+      "outcome": "INVALID",
+      "primary_reason": "[temporal:INVALID] Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON'].",
+      "probe_id": "PROBE_SEASON_STR_7",
+      "validation": {
+        "baseline_config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+        "baseline_config_id": "evcfg_89d9be73e9ffeba4",
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "a338ec9b5842b2faa6da5edfd63a670c537187d1f093862ae1c03e5c51a446c9",
+        "config_id": "evcfg_a338ec9b5842b2fa",
+        "findings": [
+          {
+            "details": {},
+            "dimension": "composition",
+            "outcome": "VALID",
+            "reason": "Source composition and measurement characteristics are scientifically valid.",
+            "rule_id": "SRC_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "spatial",
+            "outcome": "VALID",
+            "reason": "Spatial bounding box, grid resolution, aggregation, and mask satisfy compatibility rules.",
+            "rule_id": "SPATIAL_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "temporal",
+            "outcome": "INVALID",
+            "reason": "Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON'].",
+            "rule_id": "TEMP_INVALID_SEASON_CODE"
+          },
+          {
+            "details": {},
+            "dimension": "depth",
+            "outcome": "VALID",
+            "reason": "Depth configuration (satellite_surface, surface_only=True) matches source vertical capabilities.",
+            "rule_id": "DEPTH_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "sampling",
+            "outcome": "VALID",
+            "reason": "Sampling representation and missing-data policy comply with non-imputation constraints.",
+            "rule_id": "SAMP_VALID"
+          },
+          {
+            "details": {
+              "changed_axes": [
+                "temporal_window"
+              ]
+            },
+            "dimension": "comparability",
+            "outcome": "VALID",
+            "reason": "Alternative configuration preserves evidence composition and research question while testing a valid representation transformation (['temporal_window']).",
+            "rule_id": "COMP_VALID"
+          }
+        ],
+        "is_comparable_to_baseline": true,
+        "is_executable": false,
+        "overall_outcome": "INVALID",
+        "primary_reason": "[temporal:INVALID] Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON'].",
+        "reasons": [
+          "[temporal:INVALID] Unknown seasonal_selections code '7'. Expected months 1..12 or ['DJF', 'JF', 'JJA', 'JJAS', 'MAM', 'NDJ', 'ON', 'OND', 'SON']."
+        ],
+        "representation_hash": "4ec3036add5a7db76b527accb97f204f1cc8a751067902233dbbee1cec796a7f",
+        "same_evidence_composition": true
+      }
+    },
+    {
+      "config": {
+        "composition": {
+          "combination_mode": "single_source",
+          "excluded_sources": [],
+          "primary_variable": "sst",
+          "sources": [
+            {
+              "dataset_label": "NOAA Daily Optimum Interpolation SST (OISST) v2.1",
+              "included": true,
+              "observation_subsets": {},
+              "product_type": "AVHRR-only",
+              "source_dataset_id": "noaa_oisst_v21_bob",
+              "source_system": "noaa_oisst",
+              "source_version": "v02r01",
+              "variables": [
+                "sst"
+              ]
+            }
+          ]
+        },
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "ea6f7dbb01e7aca87a523f2687ab30356a96bb766e4fc0828d07f074b15b563f",
+        "config_id": "evcfg_ea6f7dbb01e7aca8",
+        "description": null,
+        "dimension_role": "depth_layer",
+        "name": "BoB Baseline 0.25° Daily",
+        "representation": {
+          "depth": {
+            "depth_scope": "subsurface",
+            "max_depth_m": 100.0,
+            "min_depth_m": 50.0,
+            "require_depth_compatibility": true,
+            "surface_only": false,
+            "vertical_layers": [
+              "BIN_50_100"
+            ]
+          },
+          "sampling": {
+            "missing_data_policy": "preserve_nan_non_imputation",
+            "mode": "full",
+            "observation_subsets": {},
+            "sampling_density": 1.0,
+            "sampling_seed": null,
+            "sampling_strategy": "full"
+          },
+          "spatial": {
+            "bounding_box": {
+              "lat_max": 15.0,
+              "lat_min": 5.0,
+              "lon_max": 90.0,
+              "lon_min": 80.0
+            },
+            "geographic_mask": "NOAA official landsea mask",
+            "grid_resolution_deg": 0.25,
+            "min_valid_fraction": 0.5,
+            "spatial_aggregation": "native_grid",
+            "spatial_domain_name": "Bay of Bengal"
+          },
+          "temporal": {
+            "aggregation": "daily",
+            "end_date": "2025-12-31",
+            "sampling_frequency": "daily",
+            "seasonal_selections": [],
+            "start_date": "2021-01-01",
+            "temporal_windows": []
+          }
+        },
+        "representation_hash": "66c0f7b4471e83226fea138b25ba88672c7eb35e67a7e4f8aa1e708b120ec67e",
+        "research_question": "Does BoB warming persist across representations?",
+        "schema_version": "1.0.0"
+      },
+      "dimension": "depth_regime",
+      "is_executable": false,
+      "outcome": "UNSUPPORTED",
+      "primary_reason": "[depth:UNSUPPORTED] NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+      "probe_id": "PROBE_DEPTH_50_100",
+      "validation": {
+        "baseline_config_hash": "89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744",
+        "baseline_config_id": "evcfg_89d9be73e9ffeba4",
+        "composition_hash": "c6cc45deaaf70af7cf3985102c8ca83f9f07d701e2664b07c8bcb0c99ca8bcbb",
+        "config_hash": "ea6f7dbb01e7aca87a523f2687ab30356a96bb766e4fc0828d07f074b15b563f",
+        "config_id": "evcfg_ea6f7dbb01e7aca8",
+        "findings": [
+          {
+            "details": {},
+            "dimension": "composition",
+            "outcome": "VALID",
+            "reason": "Source composition and measurement characteristics are scientifically valid.",
+            "rule_id": "SRC_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "spatial",
+            "outcome": "VALID",
+            "reason": "Spatial bounding box, grid resolution, aggregation, and mask satisfy compatibility rules.",
+            "rule_id": "SPATIAL_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "temporal",
+            "outcome": "VALID",
+            "reason": "Temporal domain (2021-01-01..2025-12-31, 1826 days, daily) is valid.",
+            "rule_id": "TEMP_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "depth",
+            "outcome": "UNSUPPORTED",
+            "reason": "NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+            "rule_id": "DEPTH_OISST_SUBSURFACE_UNSUPPORTED"
+          },
+          {
+            "details": {},
+            "dimension": "sampling",
+            "outcome": "VALID",
+            "reason": "Sampling representation and missing-data policy comply with non-imputation constraints.",
+            "rule_id": "SAMP_VALID"
+          },
+          {
+            "details": {},
+            "dimension": "comparability",
+            "outcome": "NOT_COMPARABLE",
+            "reason": "Depth regime mismatch between baseline (satellite_surface, surface_only=True) and alternative (subsurface, surface_only=False).",
+            "rule_id": "COMP_DEPTH_REGIME_MISMATCH"
+          }
+        ],
+        "is_comparable_to_baseline": false,
+        "is_executable": false,
+        "overall_outcome": "UNSUPPORTED",
+        "primary_reason": "[depth:UNSUPPORTED] NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+        "reasons": [
+          "[depth:UNSUPPORTED] NOAA OISST v2.1 represents surface/foundation SST (~0.2 m) only; subsurface depth intervals [50.0, 100.0] m and vertical profiles are UNSUPPORTED on OISST.",
+          "[comparability:NOT_COMPARABLE] Depth regime mismatch between baseline (satellite_surface, surface_only=True) and alternative (subsurface, surface_only=False)."
+        ],
+        "representation_hash": "66c0f7b4471e83226fea138b25ba88672c7eb35e67a7e4f8aa1e708b120ec67e",
+        "same_evidence_composition": true
+      }
+    }
+  ],
+  "replay_command": ".venv/Scripts/python.exe scripts/execute_seven_dimension_representation_evidence.py --output-dir docs/evidence/seven_dimension_representation_evidence",
+  "repo_base_commit": "a7328db1da4cfaa78dfc37b3f7204a4bda5da9b5",
+  "research_question": "Does BoB warming persist across representations?",
+  "schema_version": "1.0.0",
+  "software_environment": {
+    "host_import_workaround": "Local platform._syscmd_ver/win32_ver shim applied before pandas/oceanx imports to avoid a cmd.exe probe hang on the authoring host; scientific code is unmodified.",
+    "numpy_version": "2.5.5",
+    "oceanx_version": "0.5.0",
+    "pandas_version": "3.1.1",
+    "pydantic_version": "2.14.3",
+    "python_version": "3.12.16",
+    "xarray_version": "2026.9.0"
+  },
+  "source_composition_configs": {
+    "all_sources_descriptive": {
+      "composition": {
+        "combination_mode": "multi_source_descriptive",
+        "excluded_sources": [],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          },
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_d8316ed2aa34",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          },
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_492a38ce44cd",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "e0b04410463f660783e9a59d71df3d4eeecb6f9130f146e8a35ef49d3d0d6abf",
+      "config_hash": "360dc024435ed6b7c5af3fcb797fc4d9ec8d079a2e339b3ad3bfe4c20b488ea1",
+      "config_id": "evcfg_360dc024435ed6b7",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Combined Sources (4)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "argo_individual": {
+      "composition": {
+        "combination_mode": "single_source",
+        "excluded_sources": [],
+        "primary_variable": "temp_adjusted",
+        "sources": [
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "635c53ed765e8633f69e4e899c5ed102dd49b59631b76523d6a89ec97b6a50f2",
+      "config_hash": "06e7ac0e84b39f6cf453d7cec95ee0c05a2283d836f8fda26b49008778459edc",
+      "config_id": "evcfg_06e7ac0e84b39f6c",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Single Source: argo_99b925edd63a",
+      "representation": {
+        "depth": {
+          "depth_scope": "depth_resolved",
+          "max_depth_m": 2014.696,
+          "min_depth_m": 0.0,
+          "require_depth_compatibility": true,
+          "surface_only": false,
+          "vertical_layers": [
+            "DEPTH_RESOLVED"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "bf199c18defbb17ca1d9b78133c065690067e3c2720369174335b37b7b1c7121",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "oisst_argo_descriptive": {
+      "composition": {
+        "combination_mode": "multi_source_descriptive",
+        "excluded_sources": [],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "fece42b1eb2cd936398170681c42291f9cb06746eb0b02c942058fc4e90fe7df",
+      "config_hash": "831d173ae30b1ee1eae36c12ac68f4fea0f270f657a1d0ea8eaa085e470987ba",
+      "config_id": "evcfg_831d173ae30b1ee1",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Combined Sources (2)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "oisst_argo_fusion": {
+      "composition": {
+        "combination_mode": "multi_source_fusion",
+        "excluded_sources": [],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "77ac26191b3a7f1a8e382aec765da87e746b339120cd6d09f049e340aafd9ca0",
+      "config_hash": "5b3eb7424a48ba095d50c05ed55214174d627be1922fe2ba3548134f7b2307b2",
+      "config_id": "evcfg_5b3eb7424a48ba09",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Combined Sources (2)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "oisst_argo_rama2021": {
+      "composition": {
+        "combination_mode": "multi_source_descriptive",
+        "excluded_sources": [],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          },
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_d8316ed2aa34",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "a7096539367b351b863d018c95b6ef9140d9105c09543d9950fe89fc3f61262c",
+      "config_hash": "69db21fb79e56ba97eb4aef1914a63329e712d5ec3bd3ab8b8a13bba656c2d66",
+      "config_id": "evcfg_69db21fb79e56ba9",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Combined Sources (3)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "oisst_argo_rama2024": {
+      "composition": {
+        "combination_mode": "multi_source_descriptive",
+        "excluded_sources": [],
+        "primary_variable": "sst",
+        "sources": [
+          {
+            "dataset_label": "NOAA OISST v2.1 AVHRR-only Daily (2021-01-01..2025-12-31)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "noaa_oisst_v21_bob",
+            "source_system": "noaa_oisst",
+            "source_version": "v02r01",
+            "variables": [
+              "sst"
+            ]
+          },
+          {
+            "dataset_label": "BoB Genuine ARGO Combined Profile Observations (Jan 2024)",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "argo_99b925edd63a",
+            "source_system": "argo",
+            "source_version": "v02r01",
+            "variables": [
+              "temp_adjusted"
+            ]
+          },
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_492a38ce44cd",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "95caebd99b328792281206f1dc9f8d81f20b8814fc4358b4308de70c93fd7fce",
+      "config_hash": "97210ae4a8464d5e7d17b8619a7a1bc0d5edd6a5dcc1fa003d57ca80ae9100f4",
+      "config_id": "evcfg_97210ae4a8464d5e",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Combined Sources (3)",
+      "representation": {
+        "depth": {
+          "depth_scope": "satellite_surface",
+          "max_depth_m": 0.2,
+          "min_depth_m": 0.2,
+          "require_depth_compatibility": true,
+          "surface_only": true,
+          "vertical_layers": [
+            "SURFACE_0_2M"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "ce1b51a30c4bb59744e294e98deeacff4a25fe8aa01f708d2d15e1d3a0f326fa",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "rama_2021_individual": {
+      "composition": {
+        "combination_mode": "single_source",
+        "excluded_sources": [],
+        "primary_variable": "TEMP",
+        "sources": [
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_d8316ed2aa34",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "527f46cfa0bee9ad9be8df5a375d4fe7e2a350ca253f7f83077135bd4586083b",
+      "config_hash": "d9a59ce5cba0d418beeb872d64e0e14234be561555e51998db4c01fc11d758d2",
+      "config_id": "evcfg_d9a59ce5cba0d418",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Single Source: rama_d8316ed2aa34",
+      "representation": {
+        "depth": {
+          "depth_scope": "unknown",
+          "max_depth_m": null,
+          "min_depth_m": null,
+          "require_depth_compatibility": true,
+          "surface_only": false,
+          "vertical_layers": [
+            "UNKNOWN"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "495da5c21ec76cc37a0619737634d97b163cf274f97bff32716904280eebf0a6",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    },
+    "rama_2024_individual": {
+      "composition": {
+        "combination_mode": "single_source",
+        "excluded_sources": [],
+        "primary_variable": "TEMP",
+        "sources": [
+          {
+            "dataset_label": "RAMA Moored Buoy Observations",
+            "included": true,
+            "observation_subsets": {},
+            "product_type": "AVHRR-only",
+            "source_dataset_id": "rama_492a38ce44cd",
+            "source_system": "rama",
+            "source_version": "v02r01",
+            "variables": [
+              "TEMP"
+            ]
+          }
+        ]
+      },
+      "composition_hash": "aeff646b66d105529f28774c3a0583096d1d4f5f30c4c2a9c534eaaa91953377",
+      "config_hash": "1846cc704fe321ed4627c6871d2ae25322ecaa31219991bead0163b60765fa50",
+      "config_id": "evcfg_1846cc704fe321ed",
+      "description": null,
+      "dimension_role": "source_composition",
+      "name": "Single Source: rama_492a38ce44cd",
+      "representation": {
+        "depth": {
+          "depth_scope": "depth_resolved",
+          "max_depth_m": 500.0,
+          "min_depth_m": 1.0,
+          "require_depth_compatibility": true,
+          "surface_only": false,
+          "vertical_layers": [
+            "DEPTH_RESOLVED"
+          ]
+        },
+        "sampling": {
+          "missing_data_policy": "preserve_nan_non_imputation",
+          "mode": "full",
+          "observation_subsets": {},
+          "sampling_density": 1.0,
+          "sampling_seed": null,
+          "sampling_strategy": "full"
+        },
+        "spatial": {
+          "bounding_box": {
+            "lat_max": 15.0,
+            "lat_min": 5.0,
+            "lon_max": 90.0,
+            "lon_min": 80.0
+          },
+          "geographic_mask": "NOAA official landsea mask",
+          "grid_resolution_deg": 0.25,
+          "min_valid_fraction": 0.5,
+          "spatial_aggregation": "native_grid",
+          "spatial_domain_name": "Bay of Bengal"
+        },
+        "temporal": {
+          "aggregation": "daily",
+          "end_date": "2025-12-31",
+          "sampling_frequency": "daily",
+          "seasonal_selections": [],
+          "start_date": "2021-01-01",
+          "temporal_windows": []
+        }
+      },
+      "representation_hash": "2931f07edd9b41d67ddb82f6ee15e06c89f3d03d92e360e97c50cb2312ef7f50",
+      "research_question": "Does BoB warming persist across representations?",
+      "schema_version": "1.0.0"
+    }
+  },
+  "study_period": {
+    "days": 1826,
+    "end_date": "2025-12-31",
+    "start_date": "2021-01-01"
+  }
+}

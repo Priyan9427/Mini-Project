@@ -1,0 +1,193 @@
+{
+  "capability_report": {
+    "depth_regime": "PARTIALLY_IMPLEMENTED",
+    "sampling_density": "IMPLEMENTED_AND_EXECUTABLE",
+    "source_composition": "SCHEMA_ONLY",
+    "spatial_resolution": "IMPLEMENTED_AND_EXECUTABLE",
+    "spatial_subdomain": "IMPLEMENTED_AND_EXECUTABLE",
+    "temporal_resolution": "IMPLEMENTED_AND_EXECUTABLE",
+    "temporal_window": "IMPLEMENTED_AND_EXECUTABLE"
+  },
+  "capability_summary_counts": {
+    "dimensions_total": 7,
+    "implemented_and_executable": 5,
+    "partially_implemented": 1,
+    "schema_only": 1,
+    "statistical_inference_blocked_dimensions": 2,
+    "unsupported": 0
+  },
+  "dimensions": {
+    "depth_regime": {
+      "blocker_reasons": [
+        "NOAA OISST v2.1 is surface-only (~0.2 m); subsurface depths are never fabricated from it.",
+        "ARGO Jan 2024 spans 30.418 days (23 dates, 8.328% of annual cycle), insufficient for Model A trend identification.",
+        "Standalone in-situ gridded PMBB/TOST stability inference is UNSUPPORTED by compatibility policy.",
+        "RAMA 2021 has zero QC-accepted observations; RAMA 2024 covers 3 days outside the Bay of Bengal domain."
+      ],
+      "dimension": "depth_regime",
+      "evidence_artifact": "results.json + genuine source records",
+      "evidence_references": [
+        "results.json#/depth_regime_evidence",
+        "experiment_manifest.json#/depth_slice_configs"
+      ],
+      "evidence_scope": "descriptive_ingestion_qc_validation_and_blocked_statistical_inference",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "PARTIALLY_IMPLEMENTED",
+      "label": "depth_regime",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "YES"
+    },
+    "sampling_density": {
+      "blocker_reasons": [],
+      "dimension": "sampling_density",
+      "evidence_artifact": "results.json",
+      "evidence_references": [
+        "results.json#/representations",
+        "results.json#/comparisons"
+      ],
+      "evidence_scope": "end_to_end_statistical_inference_and_descriptive_execution",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [
+        "ALT_SAMPLING_0P50"
+      ],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "IMPLEMENTED_AND_EXECUTABLE",
+      "label": "sampling_density",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "NO"
+    },
+    "source_composition": {
+      "blocker_reasons": [
+        "Cross-sensor statistical fusion and PMBB/TOST equivalence testing are UNSUPPORTED by ratified policy.",
+        "ARGO Jan 2024 spans only 30.418 days; RAMA 2021 has zero QC-accepted observations; RAMA 2024 is outside domain.",
+        "NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO-OISST agreement is not independent source validation.",
+        "Source-removal trend stability cannot be executed because no valid multisource trend support exists."
+      ],
+      "dimension": "source_composition",
+      "evidence_artifact": "results.json + genuine source records",
+      "evidence_references": [
+        "results.json#/source_composition_evidence",
+        "experiment_manifest.json#/source_composition_configs"
+      ],
+      "evidence_scope": "descriptive_ingestion_qc_validation_and_blocked_statistical_inference",
+      "execution_proved": "NO",
+      "experiment_representation_ids": [],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "NO",
+      "implementation_status": "SCHEMA_ONLY",
+      "label": "source_composition",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "YES"
+    },
+    "spatial_resolution": {
+      "blocker_reasons": [],
+      "dimension": "spatial_resolution",
+      "evidence_artifact": "results.json",
+      "evidence_references": [
+        "results.json#/representations",
+        "results.json#/comparisons"
+      ],
+      "evidence_scope": "end_to_end_statistical_inference_and_descriptive_execution",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [
+        "ALT_SPATIAL_0P50",
+        "ALT_SPATIAL_1P00"
+      ],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "IMPLEMENTED_AND_EXECUTABLE",
+      "label": "spatial_resolution",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "NO"
+    },
+    "spatial_subdomain": {
+      "blocker_reasons": [],
+      "dimension": "spatial_subdomain",
+      "evidence_artifact": "results.json",
+      "evidence_references": [
+        "results.json#/representations",
+        "results.json#/comparisons"
+      ],
+      "evidence_scope": "end_to_end_statistical_inference_and_descriptive_execution",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [
+        "ALT_SUBDOMAIN_6N14N_82E88E"
+      ],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "IMPLEMENTED_AND_EXECUTABLE",
+      "label": "spatial_subdomain",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "NO"
+    },
+    "temporal_resolution": {
+      "blocker_reasons": [],
+      "dimension": "temporal_resolution",
+      "evidence_artifact": "results.json",
+      "evidence_references": [
+        "results.json#/representations",
+        "results.json#/comparisons"
+      ],
+      "evidence_scope": "end_to_end_statistical_inference_and_descriptive_execution",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [
+        "ALT_TEMPORAL_WEEKLY",
+        "ALT_TEMPORAL_MONTHLY"
+      ],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "IMPLEMENTED_AND_EXECUTABLE",
+      "label": "temporal_resolution",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "NO"
+    },
+    "temporal_window": {
+      "blocker_reasons": [],
+      "dimension": "temporal_window",
+      "evidence_artifact": "results.json",
+      "evidence_references": [
+        "results.json#/representations",
+        "results.json#/comparisons"
+      ],
+      "evidence_scope": "end_to_end_statistical_inference_and_descriptive_execution",
+      "execution_proved": "YES",
+      "experiment_representation_ids": [
+        "ALT_WINDOW_JJAS",
+        "ALT_WINDOW_2022_2023"
+      ],
+      "genuine_evidence_proved": "YES",
+      "implementation_proved": "YES",
+      "implementation_status": "IMPLEMENTED_AND_EXECUTABLE",
+      "label": "temporal_window",
+      "reproducibility_proved": "YES",
+      "statistical_inference_blocked": "NO"
+    }
+  },
+  "evidence_scope": "Genuine observational evidence: five dimensions execute end-to-end statistical representation sweeps on NOAA OISST v2.1; depth_regime and source_composition execute genuine in-situ ingestion/QC/validation/descriptive transformations with statistical inference explicitly blocked/unsupported.",
+  "framework": "OceanX seven-dimensional representation framework",
+  "generated_by": "scripts/execute_seven_dimension_representation_evidence.py",
+  "governance_and_statistical_controls_preserved": {
+    "calibration_gate_status": "CALIBRATION_NOT_ACCEPTED",
+    "operational_governance_status": "INCONCLUSIVE",
+    "prot_threshold_degc_per_year": 0.01,
+    "scientifically_validated_count": 0,
+    "selection_status_overclaimed": false,
+    "thresholds_relaxed": false
+  },
+  "legacy_api_keys_preserved": {
+    "depth_representation": "UNSUPPORTED",
+    "in_situ_argo": "UNSUPPORTED",
+    "multi_sensor_satellite": "UNSUPPORTED"
+  },
+  "matrix_notes": [
+    "implementation_proved/execution_proved/genuine_evidence_proved/reproducibility_proved are YES only where executed and verified in this package.",
+    "For depth_regime and source_composition, the four YES fields refer strictly to the declared descriptive evidence_scope; statistical inference remains blocked.",
+    "Capability statuses are not upgraded to full SUPPORTED/IMPLEMENTED_AND_EXECUTABLE for depth_regime or source_composition."
+  ],
+  "package_id": "seven_dimension_representation_evidence_v1",
+  "schema_version": "1.0.0"
+}

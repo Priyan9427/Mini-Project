@@ -131,11 +131,15 @@ def evaluate_comparison(
     is_cross_cadence: bool = False,
     prot_threshold: float = DEFAULT_PROT_THRESHOLD,
     random_seed: int = 42,
+    alternative_cadence: str = "daily",
 ) -> Dict[str, Any]:
-    """Execute rigorous paired inference, HAC estimation, and Schuirmann TOST classification."""
+    """Execute rigorous paired inference, HAC estimation, and Schuirmann TOST classification.
+
+    ``alternative_cadence`` selects the HAC bandwidth rule for the alternative series. It is
+    stated by the caller because identifiers such as ``REP_2`` do not say "monthly".
+    """
     hac_base = fit_harmonic_regression_with_hac(y_base, timestamps=t_base, cadence="daily")
-    cadence_alt = "monthly" if "month" in alt_rep_id.lower() else ("weekly" if "week" in alt_rep_id.lower() else "daily")
-    hac_alt = fit_harmonic_regression_with_hac(y_alt, timestamps=t_alt, cadence=cadence_alt)
+    hac_alt = fit_harmonic_regression_with_hac(y_alt, timestamps=t_alt, cadence=alternative_cadence)
 
     paired = compute_paired_trend_inference(
         y_base,
@@ -394,6 +398,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
             y_alt=y_weekly,
             t_alt=t_weekly,
             alt_rep_id="REP_1",
+            alternative_cadence="weekly",
             justification="ISO 7-day aggregation; tests intra-seasonal aliasing and cadence sensitivity.",
             is_cross_cadence=True,
         )
@@ -413,6 +418,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
             y_alt=y_monthly,
             t_alt=t_monthly,
             alt_rep_id="REP_2",
+            alternative_cadence="monthly",
             justification="Calendar monthly binning; standard in CMIP/IPCC multi-model climate reporting.",
             is_cross_cadence=True,
         )
@@ -432,6 +438,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
             y_alt=y_fortnight,
             t_alt=t_fortnight,
             alt_rep_id="REP_14D",
+            alternative_cadence="weekly",
             justification="14-day biweekly binning bridging weekly and monthly observational cadences.",
             is_cross_cadence=True,
         )
@@ -786,6 +793,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
             y_alt=df_100_monthly["sst"].values,
             t_alt=df_100_monthly.index,
             alt_rep_id="INT_1DEG_MONTHLY",
+            alternative_cadence="monthly",
             justification="Simultaneous 4x4 spatial coarsening and monthly binning matching coarse climate models.",
             is_cross_cadence=True,
         )

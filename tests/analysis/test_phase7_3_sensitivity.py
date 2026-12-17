@@ -86,3 +86,36 @@ def test_visualization_files_exist():
     assert RADAR_SVG_PATH.exists(), f"Radar chart SVG missing at {RADAR_SVG_PATH}"
     assert FOREST_SVG_PATH.stat().st_size > 1000
     assert RADAR_SVG_PATH.stat().st_size > 1000
+
+
+@pytest.mark.parametrize(
+    "alt_rep_id, cadence, freq",
+    [("REP_1", "weekly", "W-MON"), ("REP_2", "monthly", "MS")],
+)
+def test_alternative_standard_error_uses_the_stated_cadence(alt_rep_id, cadence, freq):
+    """Identifiers such as REP_2 do not say "monthly", so the cadence must be passed explicitly."""
+    import numpy as np
+    import pandas as pd
+
+    from oceanx.oceanx_engine.analysis.hac import fit_harmonic_regression_with_hac
+    from scripts.run_phase7_3_multidimensional_evaluation import evaluate_comparison
+
+    times = pd.date_range("2021-01-01", "2025-12-31", freq="D")
+    rng = np.random.default_rng(7)
+    noise = np.zeros(len(times))
+    for i in range(1, len(times)):
+        noise[i] = 0.9 * noise[i - 1] + rng.normal(0, 0.2)
+    years = np.arange(len(times)) / 365.25
+    daily = pd.Series(28 + 0.05 * years + 0.7 * np.cos(2 * np.pi * years) + noise, index=times)
+    alt = daily.resample(freq).mean()
+
+    result = evaluate_comparison(
+        exp_id="T", name="t", dimension="temporal_resolution",
+        y_base=daily.values, t_base=times, y_alt=alt.values, t_alt=alt.index,
+        alt_rep_id=alt_rep_id, alternative_cadence=cadence, justification="t", is_cross_cadence=True,
+    )
+
+    expected = fit_harmonic_regression_with_hac(alt.values, timestamps=alt.index, cadence=cadence)
+    wrong = fit_harmonic_regression_with_hac(alt.values, timestamps=alt.index, cadence="daily")
+    assert result["hac_se_alternative"] == pytest.approx(expected.hac_se)
+    assert expected.hac_se != pytest.approx(wrong.hac_se)

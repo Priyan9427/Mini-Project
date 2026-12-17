@@ -18,10 +18,10 @@ OceanX adds an explicit **Representation-Stability Testing** stage after an init
 3. Re-run the relevant analysis under each valid representation.
 4. Compare each result with the reference finding.
 5. Detect stability, weakening, disappearance, reversal or another material change.
-6. Attribute observed changes to the representation dimension(s) varied.
+6. Report the share of observed differences associated with each dimension varied.
 7. Produce a researcher-readable stability profile and replayable evidence trail.
 
-The contribution is the integration and evaluation of this stage in an ocean-investigation workflow. It is not the invention of data fusion, multiscale analysis, sensitivity analysis, robustness testing, causal inference, hypothesis testing or scientific AI.
+The contribution is the integration and evaluation of this stage in an ocean-investigation workflow. It is not the invention of data fusion, multiscale analysis, sensitivity analysis, robustness testing, causal inference, hypothesis testing or scientific AI. The system uses no AI method: every result comes from fixed statistical procedures. Boyer et al. (2016) is a close precedent; they tested how ocean heat content trends change with mapping method, bias correction and baseline climatology.
 
 ## 3. Evidence configuration
 An evidence configuration has two broad parts:
@@ -74,10 +74,10 @@ The current project governance must remain explicit:
 - `SCIENTIFICALLY_VALIDATED = 0`.
 - Canonical provisional RSI: `0.5959143907173985`.
 - Four-score mean: `0.5995581764290283`.
-- Four of seven representation dimensions fully executable; temporal window partial; depth unsupported; source composition schema-only.
-- Do not claim empirical ARGO/RAMA/BOBOA ingestion without verified ingestion.
-- Surface-only OISST does not establish depth stability.
-- ARGO 0–5m temperature is not identical to OISST foundation SST.
+- Five of seven representation dimensions fully executable; `depth_regime` is partial (descriptive slices only) and `source_composition` is `SCHEMA_ONLY`. Cross-depth and cross-sensor statistical inference is blocked. Temporal windows have limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days.
+- Genuine ARGO/RAMA ingestion is verified for the seven-dimension evidence package (ARGO: 8,152 QC-accepted observations; RAMA 2021: 0; RAMA 2024: 1,141 outside the domain). Catalogue presence alone is not ingestion, and BOBOA 2021 has 735 rows, 1 finite value and 0 accepted. The application shows one cross-source result: a descriptive ARGO–OISST comparison for January 2024.
+- Surface-only OISST does not establish depth stability. Descriptive ARGO/RAMA depth ingestion, QC and vertical binning execute, but depth trend/stability inference is `UNSUPPORTED`.
+- ARGO 0–5m temperature is not identical to OISST foundation SST, and OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
 ## 10. One-minute explanation
 OceanX studies whether a scientific finding changes when the same ocean observations are examined in different reasonable ways. Instead of trusting one analysis result, it repeats the analysis under controlled changes—such as different spatial or time groupings—and compares the conclusions. It then shows where the result stayed consistent or changed, and what representation choice was associated with that change. The result is limited to the configurations actually tested; it is not proof that the finding is universally true.

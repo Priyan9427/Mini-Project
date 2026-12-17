@@ -30,27 +30,53 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 
 1. **Surface-only observations.** NOAA OISST v2.1 is a bulk sea-surface
    temperature product (~0.2 m). No depth-resolved stability claim is made, and
-   cross-depth TOST is `UNSUPPORTED`.
-2. **No new multisource ingestion in this work.** The acceptance run did not
-   ingest new ARGO, RAMA, or BOBOA observations. The multisource tab shows
-   committed/previously ingested descriptive evidence only.
+   cross-depth TOST is `UNSUPPORTED`. Depth-resolved OISST values are never
+   fabricated; the materializer refuses them explicitly.
+2. **Genuine in-situ observations are short and geographically limited.** The
+   ARGO source cache covers January 2024 only: 8,152 accepted observations over
+   23 unique dates, a span of 30.418 days (8.328% of one annual cycle), with
+   11 accepted observations deeper than 2000 m disclosed outside the seven
+   explicit bins. RAMA 2021 (BOBOA) retains 0 QC-accepted observations (735 rows,
+   1 finite value, QC unavailable/missing); RAMA 2024 retains 1,141 observations at 8.0°S,
+   65.0°E, outside the Bay of Bengal domain. Trend-estimand feasibility is
+   therefore `UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE` for ARGO and RAMA 2024,
+   and `UNSUPPORTED_INSUFFICIENT_OBSERVATIONS` for RAMA 2021. No non-OISST
+   trend/TOST/stability inference is possible from these sources.
 3. **Cross-sensor TOST is unsupported.** ARGO/RAMA/BOBOA versus OISST
-   colocation diagnostics are descriptive; they are not equivalence tests.
-4. **Domain.** The pilot is the Bay of Bengal box 5.0°N–15.0°N, 80.0°E–90.0°E
+   colocation diagnostics are descriptive (294 pairs, 23 dates, mean delta
+   `+0.070436 °C`); they are not equivalence tests, sensor fusion, or stability
+   inference. The separate 2021-2025 source experiment ran outside the application
+   and resolved no effect; its night-only check gave a different answer (see
+   `SCIENTIFIC_VALIDATION.md` §7.1).
+4. **OISST assimilates in-situ data including ARGO.** NOAA OISST v2.1 bias
+   correction incorporates in-situ observations including ARGO. ARGO–OISST
+   agreement is therefore not independent source validation.
+5. **Committed multisource text is partly historical.** The deterministic
+   multisource payload retains stale limitations text (31 days / 8.5%, RAMA at
+   8°S, 80.5°E) unchanged to preserve its deterministic SHA-256; corrected
+   values are recorded separately in the seven-dimension evidence package.
+   `docs/evidence/multisource_results.json` remains an analytical
+   parameterisation, not empirical ingestion.
+6. **Domain.** The pilot is the Bay of Bengal box 5.0°N–15.0°N, 80.0°E–90.0°E
    over 2021-01-01 to 2025-12-31. Results do not generalize to other regions or
    periods without a separate study.
-5. **One dataset family.** Conclusions are conditional on the OISST product and
+7. **One dataset family.** Conclusions are conditional on the OISST product and
    its processing; they are not a multi-product robustness claim.
 
 ## 3. Statistical and representation limits
 
-1. **Four of seven dimensions are fully executable.** `temporal_window` is
-   partial, `depth_regime` is unsupported for inference, and
-   `source_composition` is schema-only. See
-   `REPRESENTATION_DIMENSION_VALIDATION.md`.
-2. **Cross-cadence comparisons use the conservative independent SE.** Temporal
-   aggregation alternatives are therefore `INCONCLUSIVE` rather than `STABLE`.
-   This is a power/conservatism limitation, not evidence of instability.
+1. **Five of seven dimensions are fully executable.** `depth_regime` is
+   `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and descriptive slices only).
+   `source_composition` is `SCHEMA_ONLY`: compositions are validated, but no path
+   runs a composition change. Cross-depth and cross-sensor statistical inference
+   remains `UNSUPPORTED`. Temporal windows are limited to daily cadence, more than
+   one calendar month and a span of at least 365.25 days.
+   See `REPRESENTATION_DIMENSION_VALIDATION.md`.
+2. **Weekly and monthly equivalence is not testable with five years of data.**
+   Cross-cadence comparisons use the independent SE (about `0.08 °C/year`), while
+   `STABLE` at the `±0.010 °C/year` margin needs an SE below about `0.006`. These
+   alternatives are therefore `INCONCLUSIVE`. That is a limit of the record length
+   and method. It is not evidence of stability, of instability or of a small effect.
 3. **Nested subdomains are a different estimand.** O3 makes them eligible, but a
    nested result is an area-weighted regional mean over restricted support. It
    must never be reported as same-estimand stability.
@@ -65,12 +91,22 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 6. **`UNSUPPORTED` is not inconclusiveness.** O6 keeps unsupported runs out of
    stability, instability, and RSI evidence. It is also not evidence of
    stability or instability.
-7. **Attribution is associational.** The OAT decomposition attributes
-   sensitivity to varied dimensions; it does not establish causation.
+7. **Attribution is a share of observed differences.** It compares the
+   differences seen when one dimension is varied at a time; it does not establish
+   causation, and it is not meaningful for differences below the margin. In synthetic
+   Case C it gave one dimension 100% although the instability needed two changes
+   together, so Case C fails its registered pass rule.
 8. **Single-seed sensitivity.** Bootstrap results are seed-controlled; the
    committed evidence uses the recorded seeds. Different seeds may move
    borderline classifications, which is why the calibration gate remains
    `CALIBRATION_NOT_ACCEPTED`.
+9. **Testing one change at a time can miss a joint effect.** If two changes
+   are only tested one at a time, a joint instability is missed. In Case C the summary
+   score still read "Robustly Stable". The attribution statement now says when joint
+   changes were not tested.
+10. **Five-year intervals are too narrow.** In a synthetic check of the rule used for
+   the source and depth experiments, nominal 95% intervals contained the true value
+   69% to 87% of the time, depending on persistence.
 
 ## 4. Operational and environment limits
 
@@ -97,7 +133,13 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 5. **Acceptance used the original artifact tree read-only.** No artifact repair
    (`--apply`) was run. If an operator repairs artifacts later, that is a
    separate, approved operation.
-6. **Branch published without merge.** `reconcile/local-improvements` was pushed
+6. **Windows authoring-host Python import shim.** Importing pandas/oceanx on the
+   authoring host can hang in `platform._syscmd_ver -> subprocess cmd /c ver`.
+   The evidence generator locally replaces `platform._syscmd_ver` and
+   `platform.win32_ver` before scientific imports; no scientific code, data,
+   threshold or statistical engine was modified. This is disclosed in the
+   package reproducibility report.
+7. **Branch published without merge.** `reconcile/local-improvements` was pushed
    to `origin` without force under explicit user authorization. No merge, PR, or
    history rewrite was performed.
 

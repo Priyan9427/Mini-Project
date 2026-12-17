@@ -18,7 +18,7 @@ dataset, or result.
 | Seasonal calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
 | Count of fully validated scientific claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
 | Core statistical machinery | Implemented and covered by tests |
-| Representation dimensions fully executable | **4 of 7** |
+| Representation dimensions fully executable | **5 of 7** (`depth_regime` is `PARTIALLY_IMPLEMENTED`, descriptive slices only; `source_composition` is `SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED`) |
 | Full NOAA archive in CI | **No** — CI uses an 11-day subset |
 | CI success treated as scientific validation | **No** |
 
@@ -121,9 +121,13 @@ Bay of Bengal (5°N–15°N, 80°E–90°E), 2021-01-01 through 2025-12-31.
 | R² | `0.4406` |
 | RMSE | `0.5832 °C` |
 
-The trend is positive and statistically distinguishable from zero under the
-declared HAC model. This is a statement about the baseline representation only;
-it is not a claim that the finding is stable across representations.
+The trend is positive. Its p value of `0.0015` holds only at the default 8-day
+HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 days. Adding a
+semiannual cycle lowers the trend to `+0.0575 °C/year`, which stays
+distinguishable from zero at every bandwidth tested. The full table is in
+[README §8.1](../README.md). This is a statement about the baseline
+representation only; it is not a claim that the finding is stable across
+representations.
 
 ---
 
@@ -154,24 +158,47 @@ representation scores used by the legacy RSI path are:
 | `REP_4` 1.00° coarsening | `0.9996024506467712` |
 
 Their arithmetic mean is `0.5995581764290283`; the canonical governance value is
-`0.5959143907173985` (see §2.2). Dimension-level attribution is `98.17%`
-temporal and `1.83%` spatial. The RSI is **provisional descriptive guidance** and
+`0.5959143907173985` (see §2.2). The mean observed trend difference is
+`0.001188 °C/year` for temporal averaging and `0.000022 °C/year` for spatial
+coarsening. Both are below the `±0.010 °C/year` margin, so their ratio supports
+no conclusion. The split quoted here earlier (98.17% temporal, 1.83% spatial) is
+withdrawn for that reason. The RSI is **provisional descriptive guidance** and
 is not approved for decision use.
 
 The seven declared representation dimensions have the following capability map:
 
 | Dimension | Capability |
 |---|---|
-| `spatial_resolution` | Fully executable |
-| `temporal_resolution` | Fully executable |
-| `sampling_density` | Fully executable |
-| `spatial_subdomain` | Fully executable |
-| `temporal_window` | Partially implemented |
-| `source_composition` | Schema-only in the production path |
-| `depth_regime` | Unsupported (OISST is surface-only) |
+| `spatial_resolution` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`) |
+| `temporal_resolution` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`) |
+| `sampling_density` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`) |
+| `temporal_window` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`; limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days; other windows are refused) |
+| `spatial_subdomain` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`; nested-subdomain estimand qualification preserved) |
+| `source_composition` | `SCHEMA_ONLY` — compositions are described and validated, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference is `UNSUPPORTED` |
+| `depth_regime` | `PARTIALLY_IMPLEMENTED` — genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive slices execute; cross-depth inference against surface-only OISST is `UNSUPPORTED` and OISST subsurface values are never fabricated |
 
-Only four of the seven dimensions are fully executable end to end. This is a
-capability limitation, not a numerical failure.
+Five of the seven dimensions are fully executable end to end, one is partial and
+one is schema only. Statistical inference is blocked for the last two. This is a capability statement,
+not a scientific validation claim. Legacy API keys `in_situ_argo`,
+`depth_representation`, and `multi_sensor_satellite` remain `UNSUPPORTED`.
+
+The genuine observational seven-dimension evidence package
+(`docs/evidence/seven_dimension_representation_evidence/`, deterministic bundle
+SHA-256 `9830d145a01770877f9bfd53a75d460994c457f6b012fb9ede0cc5feaa7ffcd5`)
+records the executed sweep: baseline 40×40×1,826 trend `+0.080738 °C/year`;
+spatial 0.50°/1.00°, sampling 0.50 and the 6–14°N/82–88°E subdomain comparisons
+are `STABLE`; weekly, monthly, JJAS and 2022-window comparisons are
+`INCONCLUSIVE` (weekly and monthly equivalence at this margin is not testable
+with five years of data); RSI final/raw is `0.5802624429625265`. Genuine ARGO/RAMA
+ingestion, QC accounting, pressure→depth conversion, seven explicit vertical
+bins (8,141 binned accepted observations plus 11 accepted observations deeper
+than 2,000 m disclosed outside the bins) and source-composition validation
+execute descriptively, while non-OISST trend/stability inference is blocked
+because ARGO Jan 2024 spans only 30.418 days (23 unique dates, 8.328% of an
+annual cycle), RAMA 2021 retains zero QC-accepted observations, and RAMA 2024
+lies outside the Bay of Bengal domain. See
+[REPRESENTATION_DIMENSION_VALIDATION.md](validation/REPRESENTATION_DIMENSION_VALIDATION.md)
+and [KNOWN_LIMITATIONS.md](validation/KNOWN_LIMITATIONS.md).
 
 ---
 
@@ -195,9 +222,9 @@ Evidence: [calibration_holdout_results.json](evidence/calibration_holdout_result
 
 ---
 
-## 7. Multisource evidence
+## 7. Cross-source evidence
 
-The only committed cross-source empirical comparison is a descriptive ARGO
+The cross-source comparison shown in the application is a descriptive ARGO
 surface (0–5 m) versus NOAA OISST comparison for January 2024:
 
 | Quantity | Value |
@@ -206,22 +233,69 @@ surface (0–5 m) versus NOAA OISST comparison for January 2024:
 | Unique OISST days | 23 |
 | Mean temperature difference | `+0.070436 °C` |
 | Cluster mean difference | `+0.073837 °C` |
-| Mean absolute error | `0.166129 °C` |
-| Maximum co-location distance | 25 km |
+| RMSE / MAE | `0.257068 °C` / `0.166129 °C` |
+| Co-location distance | mean `9.87 km`; maximum `18.31 km` (within the `<= 25 km` matching tolerance) |
+| Platform-day clusters / platforms | 57 / 18 |
 
-ARGO support spans 30.4 days across 23 unique dates, about 8.3% of one annual
-cycle. The comparison is descriptive only: no TOST, no RSI, no stability
+ARGO support spans 30.418 days across 23 unique dates, `8.328%` of one annual
+cycle; the deterministic payload SHA-256
+`c70948b5dedba71aee49ab377597e56807d52c9d1b10b372aa440a5027e09fb3` was
+re-verified. The comparison is descriptive only: no TOST, no RSI, no stability
 classification, and no attribution. ARGO 0–5 m temperature is not the same
 physical quantity as OISST foundation SST.
+
+**Source-independence limitation.** NOAA OISST v2.1 bias correction incorporates
+in-situ observations including ARGO profiles. ARGO–OISST agreement is therefore
+**not independent source validation** and must not be presented as sensor
+equivalence or independent corroboration.
+
+The committed deterministic multisource payload retains historical limitations
+text (31 days / 8.5%; RAMA 2024 at 8°S, 80.5°E) byte-for-byte to preserve its
+deterministic hash; corrected ingested values (30.418 days / 8.328%; RAMA 2024
+at 8.0°S, 65.0°E) are recorded separately in the seven-dimension evidence
+package and disclosed in [KNOWN_LIMITATIONS.md](validation/KNOWN_LIMITATIONS.md).
+
+Genuine in-situ ingestion executed for the seven-dimension package: ARGO
+combined `argo_99b925edd63a` has 8,152 QC-accepted observations (10,159 raw, 11
+rejected, 1,996 duplicate, 7,184 adjusted + 968 raw fallback; 18 platforms, 57
+profiles); RAMA 2021 (BOBOA) has 735 rows, 1 finite value and 0 accepted (QC unavailable/missing) and RAMA
+2024 retains 1,141 observations at 8.0°S, 65.0°E outside the domain. Non-OISST
+trend/stability inference is blocked (`UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE` /
+`UNSUPPORTED_INSUFFICIENT_OBSERVATIONS`), not `INCONCLUSIVE`.
 
 The broader multisource stress evaluation (`multisource_results.json`) is an
 **analytical parameterization**, not empirical in-situ ingestion. Its own
 metadata records `empirical_in_situ_ingestion_status =
 BLOCKED_PENDING_PHYSICAL_ARGO_AND_RAMA_CACHE`. It must not be presented as
-observed ARGO, RAMA, or buoy evidence.
+observed ARGO, RAMA, or buoy evidence; legacy synthetic/parameterised depth rows
+remain disclosed as non-observational.
 
 Evidence: [multisource_evidence/](evidence/multisource_evidence/) and
 [multisource_results.json](evidence/multisource_results.json).
+
+### 7.1 Second comparison: OISST and ARGO trends, 2021-2025
+
+A research script compared trends from OISST and ARGO outside the application and
+its inference gate. **Neither effect is resolved.**
+
+| Effect on the trend | Estimate (°C/year) | Widest 95% interval | Night profiles only |
+|---|---|---|---|
+| Sampling (OISST at ARGO positions minus whole box) | `-0.010` | `-0.032` to `+0.012` | `-0.030` (`-0.053` to `-0.007`) |
+| Source (ARGO near 5 m minus OISST at the same places) | `+0.016` | `-0.003` to `+0.035` | `+0.026` (`+0.007` to `+0.045`) |
+
+With night profiles only, both effects exclude zero, with opposite signs. A fixed
+conclusion about source or sampling is therefore not supported. An unresolved effect
+is not evidence that the sources agree, and OISST uses Argo in its bias correction.
+No stability label or RSI is assigned. Report:
+[REAL_DATA_EXPERIMENT_REPORT.md](FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md).
+
+### 7.2 Depth sensitivity at one mooring, 2016-2020
+
+At the RAMA mooring at 8°S, 67°E, **no trend at seven depths and no difference between
+depths is resolved**. The site is outside the Bay of Bengal study box. This is depth
+sensitivity, not representation stability, because different depths are different
+quantities. Report:
+[DEPTH_SENSITIVITY_EXPERIMENT.md](FINAL_SPRINT/DEPTH_SENSITIVITY_EXPERIMENT.md).
 
 ---
 
@@ -238,6 +312,7 @@ Evidence: [multisource_evidence/](evidence/multisource_evidence/) and
 | `docs/evidence/reproducibility/` | Tier-1 and Tier-2 benchmark results and run manifests |
 | `docs/evidence/figures/` | Stability forest plot, representation radar, multisource forest plot |
 | `docs/evidence/multisource_evidence/` | Descriptive ARGO–OISST evidence and its limitations |
+| `docs/evidence/seven_dimension_representation_evidence/` | Deterministic genuine-observational seven-dimension package: implementation matrix, manifest, results, reproducibility report, failure/exclusion report, checksums and README |
 
 The raw development calibration records are intentionally not published. The
 holdout raw records are published because the Tier-2 calibration-gate benchmark
@@ -270,14 +345,22 @@ subset and is not a substitute for multi-year scientific validation.
    `INCONCLUSIVE` and `SCIENTIFICALLY_VALIDATED = 0`.
 2. **Calibration is not accepted.** The holdout rate exceeds the predeclared
    ceiling; do not describe the seasonal diagnostic as calibrated or approved.
-3. **Only four of seven representation dimensions are fully executable.**
-   Depth is unsupported; composition is schema-only in the production path;
-   temporal window is partial.
+3. **Five of seven representation dimensions are fully executable.**
+   `depth_regime` is `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and
+   descriptive slices only). `source_composition` is `SCHEMA_ONLY`: it is validated
+   but never run. Cross-depth and cross-sensor statistical inference remains
+   `UNSUPPORTED`. Temporal windows are limited to daily cadence, more than one
+   calendar month and a span of at least 365.25 days. OISST is surface-only (~0.2 m) and subsurface OISST
+   values are never fabricated.
 4. **CI is not validation.** The 11-day NOAA subset verifies integration wiring,
    not a five-year scientific result.
-5. **Multisource evidence is descriptive and limited.** The empirical ARGO
-   comparison covers one month; the broader multisource evaluation is
-   analytical, not observational.
+5. **Multisource evidence is limited.** The 2021-2025 source experiment resolved
+   no effect (§7.1). The descriptive ARGO comparison covers January 2024 only (23 dates, 30.418 days, 8.328% of an
+   annual cycle); RAMA 2021 retains zero QC-accepted observations and RAMA 2024
+   is outside the Bay of Bengal domain. The broader multisource evaluation is
+   analytical, not observational. ARGO–OISST agreement is not independent
+   source validation because OISST bias correction incorporates in-situ
+   observations including ARGO.
 6. **RSI is provisional.** Do not use it as an approved decision instrument.
 7. **The RSI canonical value is unresolved.** The governance value and the
    committed-evidence value differ; see §2.2.

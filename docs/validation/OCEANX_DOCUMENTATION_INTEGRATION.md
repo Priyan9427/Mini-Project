@@ -8,6 +8,15 @@
 - **Scope:** integrate the supplied OceanX Project Document Pack into the
   repository, index it, and verify that it does not contradict the verified
   implementation or the frozen scientific governance.
+
+> **Update 2026-12-17.** Since this 2026-12-14 audit, the capability map has
+> changed to **5 of 7 fully executable**; `depth_regime` is
+> `PARTIALLY_IMPLEMENTED` (descriptive slices only) and `source_composition` is
+> `SCHEMA_ONLY`, with cross-depth/cross-sensor inference `UNSUPPORTED`. Genuine ARGO/RAMA ingestion and descriptive depth/source
+> experiments are verified in the seven-dimension evidence package. The
+> 2026-12-14 snapshot rows below that say "4 executable / 1 unsupported /
+> 1 schema-only" are retained as historical audit evidence; current statements
+> have been corrected in §6.2, §6.4 and §7.
 - **Out of scope:** code changes, database changes, migrations, experiment
   records, scientific re-analysis, Phase 2/3/4 completion, commit or push.
 
@@ -160,18 +169,19 @@ No document calls the four-score mean the RSI, and no document renders
 Verified against `frontend/src/utils/scientificGovernance.ts`
 (`DOCUMENTED_CAPABILITY_PROFILE`, fallback for the backend capability matrix):
 
-| Dimension | Capability |
-|---|---|
-| Spatial resolution | Fully executable |
-| Temporal resolution | Fully executable |
-| Sampling density | Fully executable |
-| Spatial subdomain | Fully executable |
-| Temporal window | Partially executable |
-| Depth regime | `UNSUPPORTED` |
-| Source composition | `SCHEMA_ONLY` |
+| Dimension | Capability (2026-12-14 snapshot) | Current (2026-12-17) |
+|---|---|---|
+| Spatial resolution | Fully executable | `IMPLEMENTED_AND_EXECUTABLE` |
+| Temporal resolution | Fully executable | `IMPLEMENTED_AND_EXECUTABLE` |
+| Sampling density | Fully executable | `IMPLEMENTED_AND_EXECUTABLE` |
+| Spatial subdomain | Fully executable | `IMPLEMENTED_AND_EXECUTABLE` |
+| Temporal window | Partially executable | `IMPLEMENTED_AND_EXECUTABLE` |
+| Depth regime | `UNSUPPORTED` | `PARTIALLY_IMPLEMENTED` (descriptive ingestion/QC/binning; cross-depth inference `UNSUPPORTED`) |
+| Source composition | `SCHEMA_ONLY` | `SCHEMA_ONLY` (validated, never run; cross-sensor inference `UNSUPPORTED`) |
 
-This is exactly the claim used in the education material: four of seven fully
-executable, one partial, one unsupported, one schema-only.
+The 2026-12-14 education material stated four of seven fully executable. The
+current claim is five of seven fully executable, one partial, zero unsupported,
+one schema-only; see `docs/validation/REPRESENTATION_DIMENSION_VALIDATION.md`.
 
 ### 6.3 Workflow
 
@@ -187,8 +197,12 @@ This is recorded as a presentation caveat, not corrected.
 A scan for `ARGO`, `depth stability`, `empirical`, and `scientifically validated`
 across the numbered guides found only cautions, negations or scope statements:
 
-- No claim of empirical ARGO/RAMA/BOBOA ingestion.
-- No depth-stability claim from surface-only OISST; depth remains `UNSUPPORTED`.
+- Genuine ARGO/RAMA ingestion is verified in the seven-dimension evidence package
+  with QC accounting and provenance; BOBOA retains `0` QC-accepted observations
+  and catalogue presence alone is not ingestion.
+- No depth-stability claim from surface-only OISST; cross-depth inference
+  remains `UNSUPPORTED`, while descriptive ARGO/RAMA depth ingestion, QC,
+  pressure→depth conversion and vertical bins execute.
 - No claim that catalogue availability, schema support or a successful API
   response constitutes ingestion or validation.
 - `UNSUPPORTED`, `INCONCLUSIVE` and "not evidence" remain distinct.
@@ -213,7 +227,7 @@ scientific status.
 | Internal links | regex over `docs/education/*.md`, root `README.md`, `FINAL_EVIDENCE_INDEX.md`, this report | 9 links checked, 0 missing |
 | README layout rendering | `read` tool on lines 138–167 | `education/` entry and pointer present; console mojibake was a terminal encoding artefact only |
 | Governance token scan | `Select-String` across education Markdown | values present only with correct, distinct wording |
-| Capability alignment | read `scientificGovernance.ts` lines 108–120 | 4 executable / 1 partial / 1 unsupported / 1 schema-only |
+| Capability alignment | read `scientificGovernance.ts` lines 108–120 | 2026-12-14: 4 executable / 1 partial / 1 unsupported / 1 schema-only; current 2026-12-18: 5 executable / 1 partial / 0 unsupported / 1 schema-only |
 | Workflow alignment | read `demonstrationStages.ts` step list | 13 canonical steps; guide 04 caveat confirmed |
 | Phase 0/1 evidence | file counts under `docs/validation/*-assets` | phase0 22, phase1 11, phase2 18, phase3 16, phase4 11, beginner 25, nav 18 — intact |
 | Release database | size + SHA-256 + `schema_version` table | 21,360,640 B; `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461`; versions 1–7 (v7); mtime `2026-12-14T06:05:15Z`, before this task |

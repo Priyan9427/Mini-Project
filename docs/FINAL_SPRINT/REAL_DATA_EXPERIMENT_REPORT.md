@@ -421,7 +421,7 @@ Nine of the new `rama.py` cases failed before the fix and pass after it. The ten
 
 The two records used are kept, with SHA-256 values, in `data/sources/real_data_experiment/`. The experiment's results are in `docs/evidence/source_experiment_2021_2025/results.json`.
 
-Audit working files are in a temporary folder, `C:/Users/admin/AppData/Local/Temp/claude/s/846680100305/scratchpad/agent2/`:
+Audit working files were in a temporary folder and are not part of the repository:
 
 | File | Content |
 |---|---|

@@ -77,10 +77,10 @@ Role-specific routes:
 | Scientific validation | `SCIENTIFICALLY_VALIDATED = 0` |
 | Canonical provisional RSI | `0.5959143907173985` |
 | Reproducible four-score mean | `0.5995581764290283` |
-| Fully executable representation dimensions | 4 of 7 |
-| Temporal window | Partial |
-| Depth regime | Unsupported |
-| Source composition | Schema-only |
+| Fully executable representation dimensions | 5 of 7 |
+| Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days |
+| Depth regime | Partial; descriptive ingestion/QC/binning, inference unsupported |
+| Source composition | Schema only; described and validated, no path runs a composition change |
 
 Distinctions that must survive every explanation: `UNSUPPORTED` is not
 `INCONCLUSIVE`; `INCONCLUSIVE` is not stability; a failed or ineligible run is not

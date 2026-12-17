@@ -10,6 +10,16 @@
 - **Scope:** Research Workbench, controlled investigation
   `inv_21594d304d98`, with backup `inv_37d68b4bb6f3`, against a scratch database.
 
+> **Update 2026-12-17.** Current canonical capability is **5 of 7 fully
+> executable**; `depth_regime` is partial (descriptive slices only) and
+> `source_composition` is `SCHEMA_ONLY`, with cross-depth/cross-sensor inference
+> `UNSUPPORTED`. This runbook's persisted
+> investigation (`inv_21594d304d98`) was generated under the 2026-12-12
+> capability map; where steps below describe persisted capability metadata as
+> "temporal window partial / depth unsupported / source schema only", treat that
+> as the historical persisted snapshot and use the current capability guide in
+> the app plus `REPRESENTATION_DIMENSION_VALIDATION.md` for current status.
+
 > **Data safety.** Every command in this runbook points at
 > `scratch/final_audit/ui_runtime/ui_inspect.db` (schema v7, 24 persisted
 > investigations). The real database (`data/oceanx_experiments.db`, schema v3)
@@ -216,11 +226,13 @@ the demonstration script, screenshots, report, or notes.
 - **Expected result:**
   - `REAL NOAA OISST v2.1 EMPIRICAL`
   - Baseline configuration `evcfg_84f6dcbfb0209e97`
-  - Spatial resolution, temporal resolution, sampling density, and spatial
-    subdomain marked `EXECUTABLE` (this investigation exercises the first
-    three; subdomain is executable but not exercised here)
-  - Temporal window marked `PARTIALLY SUPPORTED`
-  - Depth regime `UNSUPPORTED`; source composition `SCHEMA ONLY`
+  - Spatial resolution, temporal resolution, sampling density, temporal window
+    and spatial subdomain marked `EXECUTABLE` (this persisted investigation
+    exercises the first three; subdomain is executable but not exercised here)
+  - Depth regime `PARTIALLY SUPPORTED` and source composition `SCHEMA ONLY` in the
+    current canonical map (the persisted 2026-12-12 investigation recorded
+    `UNSUPPORTED` / `SCHEMA ONLY`; cross-depth/cross-sensor inference remains
+    `UNSUPPORTED`)
   - Banner states the seasonal calibration gate is unresolved.
 - **Supporting evidence:** capability contract tests
   (`tests/representation/test_capability_map_contract.py`); persisted
@@ -343,10 +355,12 @@ the demonstration script, screenshots, report, or notes.
   transformation hashes; `runtime_verification.json`.
 - **Say:** “The baseline configuration and the analysis procedure stay fixed;
   only the declared representation dimensions move.”
-- **Disclose:** Temporal window/season is only partially supported, spatial
-  subdomain is supported elsewhere, depth is unsupported for this surface-only
-  product, and source composition is schema-only. None of those dimensions is
-  being claimed here.
+- **Disclose:** Temporal window now executes (daily cadence, more than one month, span of
+  at least 365.25 days),
+  spatial subdomain is supported elsewhere, depth and source composition are
+  partial (descriptive ingestion/validation only), and cross-depth/cross-sensor
+  statistical inference is `UNSUPPORTED`. None of those dimensions is being
+  claimed here.
 
 ### Step 8 — Inspect the repeated analysis results
 
@@ -664,8 +678,8 @@ the demonstration script, screenshots, report, or notes.
 | 5 | How does it distinguish stability from inconclusiveness? | `STABLE` requires the 90% TOST interval for the difference to lie inside `±PROT`. `INCONCLUSIVE` means the interval overlaps the boundary or is too wide; it is not evidence of stability. | Demo Step 9; Section 6 explanation; `RP-*` tests |
 | 6 | How does it attribute instability? | Dimension profiles summarize comparisons by changed axis; attribution reports associations between axes and movement. Here the mode is `none_observed` because no instability was established. | Section 6; stability-profile API `attribution` |
 | 7 | What makes the investigation reproducible? | Persisted configs, transformation hashes, dataset SHA-256, locked analysis parameters, seeds, lineage hashes, and an exact replay (`max_abs_diff=0`). | Step 4; Step 13; `REPRODUCIBILITY_PROTOCOL.md` |
-| 8 | Which dimensions are currently executable? | Four of seven are executable end to end: spatial resolution, temporal resolution, sampling density, and spatial subdomain. This investigation exercises the first three. Temporal window is partially supported; depth regime is unsupported for surface-only OISST; source composition is schema-only. | Section 2 capability guide; `tests/representation/test_capability_map_contract.py` |
-| 9 | Which dimensions remain unsupported? | Depth-regime cross-TOST is unsupported for surface-only OISST; source composition is schema-only; observation subset and temporal window are not assessed in this investigation. | Section 2; Section 6 `NOT_ASSESSED` tiles; `KNOWN_LIMITATIONS.md` |
+| 8 | Which dimensions are currently executable? | Five of seven are fully executable: spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain. This persisted investigation exercises the first three. Depth regime is partial (descriptive slices only) and source composition is schema only (validated, never run); cross-depth/cross-sensor statistical inference is `UNSUPPORTED`. | Section 2 capability guide; `REPRESENTATION_DIMENSION_VALIDATION.md`; `tests/representation/test_capability_map_contract.py` |
+| 9 | Which dimensions remain unsupported? | Cross-depth and cross-sensor trend/TOST/stability inference is `UNSUPPORTED` (OISST is surface-only; ARGO Jan 2024 spans 30.418 days; RAMA 2021 has 0 QC-accepted observations; RAMA 2024 is outside the domain). OISST subsurface values are never fabricated. Observation subset and temporal window are not assessed in this persisted investigation. | Section 2; Section 6 `NOT_ASSESSED` tiles; `REPRESENTATION_DIMENSION_VALIDATION.md`; `KNOWN_LIMITATIONS.md` |
 | 10 | Why is the current scientific status inconclusive? | Three of six valid comparisons are statistically inconclusive, the temporal axis is inconclusive, and the seasonal calibration gate is not accepted. The baseline interval includes zero. | Steps 9, 11, 12; report §7; `CALIBRATION_NOT_ACCEPTED` |
 | 11 | What does the current prototype demonstrate? | An end-to-end, persisted representation stress test: baseline, alternatives, repeated analysis, equivalence classification, multidimensional profile, attribution, exact replay, and multi-format report. | Demo Steps 3–14 |
 | 12 | What does it not demonstrate? | It does not establish scientific validity across ocean datasets, depth stability, empirical multisource ingestion, causal attribution, or generalization beyond this product/region/period. | Section 11; `KNOWN_LIMITATIONS.md`; `OCEANX_CLAIM_EVIDENCE_REGISTER.md` |

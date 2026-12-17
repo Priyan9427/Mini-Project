@@ -25,7 +25,7 @@
 | API key | `key-tenant-alpha` |
 | Tenant override | **Leave blank** (server assigns `tenant_alpha`) |
 | Empirical experiment | `exp_noaa_oisst_20210101_20251231` |
-| Headline finding | `+0.08074 °C/yr` (HAC SE `0.02540`, p `0.0015`) |
+| Headline finding | `+0.08074 °C/yr` (HAC SE `0.02540`; p `0.0015` at the default 8-day bandwidth only, see [README §8.1](../README.md)) |
 | Stability result | 2 `STABLE` (spatial), 2 `INCONCLUSIVE` (temporal), 0 reversals |
 | RSI | `0.600` at 3 dp; `0.5996` at 4 dp; **provisional** |
 | Overall classification | `INCONCLUSIVE` |
@@ -48,11 +48,12 @@ five-year NOAA OISST archive:
    monthly, 0.50°, 1.00°).
 3. Four TOST equivalence comparisons against a practical relevance threshold
    of `±0.010 °C/yr`.
-4. A Representation Sensitivity Index, a dimensional attribution, a multisource
-   compatibility assessment, a researcher interpretation, provenance, and
+4. A Representation Sensitivity Index, the share of observed differences by dimension, one
+   descriptive ARGO–OISST comparison (January 2024), a researcher interpretation, provenance, and
    report exports.
-5. An honest scientific result: the warming trend is **spatially stable**,
-   **temporally inconclusive**, and the overall verdict is `INCONCLUSIVE`.
+5. An honest scientific result: the trend is `STABLE` under coarser grids,
+   weekly and monthly equivalence is **not testable with five years of data**,
+   and the overall verdict is `INCONCLUSIVE`.
 
 The point of the demonstration is not that the hypothesis was confirmed. The
 point is that the platform executes the full study, preserves the evidence, and
@@ -70,16 +71,22 @@ Say these things. Do not go beyond them.
 | The spatial alternatives are `STABLE`; the temporal alternatives are `INCONCLUSIVE`. | The warming trend is "robust" or "proven" across all representations. |
 | The point estimates are close: span `+0.07944` to `+0.08182 °C/yr`. | Close point estimates prove equivalence; the TOST result decides that. |
 | The RSI is a provisional descriptive index (`0.5996` at 4 dp). | The RSI is a calibrated, ratified decision metric. |
-| Multisource colocation is descriptive (`294` pairs, `+0.0729 °C` mean bias). | The cross-sensor comparison is a TOST equivalence test; it is `UNSUPPORTED`. |
+| Multisource colocation is descriptive (`294` pairs, `+0.070436 °C` mean bias; RMSE `0.257068 °C`). | The cross-sensor comparison is a TOST equivalence test; it is `UNSUPPORTED`. |
 | Provenance digests and artifact checksums bind the inputs, code, and outputs. | Replay reproducibility has been demonstrated in this demo; replay is `NOT_RUN`. |
 | The system fails closed: a bad run is persisted as `FAILED` with a diagnostic. | Every experiment in the workspace is a valid empirical result. |
+| ARGO–OISST agreement is descriptive and not independent source validation. | ARGO–OISST agreement proves sensor equivalence or independent corroboration. |
 
 **Governance values that must remain unchanged in the narrative:**
 `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`.
 
+**Source-independence limitation:** NOAA OISST v2.1 bias correction incorporates
+in-situ observations including ARGO profiles. ARGO–OISST agreement is therefore
+**not independent source validation**.
+
 **Scope limitations:** surface-only OISST (nominal ~0.2 m), one region, one
-five-year period, four of seven representation dimensions executable,
-cross-sensor TOST unsupported, Docker unavailable on this host.
+five-year period, five of seven representation dimensions fully executable
+(`depth_regime` is partial, with descriptive slices only; `source_composition` is
+`SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED`), Docker unavailable on this host.
 
 ---
 
@@ -317,9 +324,10 @@ directly; the script below names the exact tab for each step.
 - **Tab:** Representations.
 - **Point at:** `REP_0` (`0.25°`, daily), the `BASELINE` card.
 - **Show:** trend `+0.08074 °C/yr`; HAC SE `0.02540`; p `0.0015`.
-- **Say:** "The baseline is a positive warming trend that is statistically
-  distinguishable from zero. The uncertainty is HAC-adjusted for
-  autocorrelation."
+- **Say:** "The baseline estimate is a positive trend over five years. Its p value
+  of 0.0015 holds only at the default 8-day HAC bandwidth; at 30 days it is
+  0.064. Adding a semiannual cycle lowers the trend to 0.0575 °C per year."
+  The full table is in [README §8.1](../README.md).
 - **Do not:** confuse this with the synthetic experiments in the workspace
   summary; the active experiment is the empirical pilot.
 
@@ -348,9 +356,10 @@ directly; the script below names the exact tab for each step.
 - **Detailed values:** the temporal comparisons use an independent
   cross-cadence SE and return TOST p-values near `0.46` (`0.4563` for weekly,
   `0.4574` for monthly).
-- **Say:** "Spatial aggregation is stable. Temporal aggregation is inconclusive
-  because the conservative cross-cadence uncertainty is wide, not because the
-  trend reversed or disappeared."
+- **Say:** "Spatial aggregation is stable. Weekly and monthly equivalence at this
+  margin is not testable with five years of data, because the cross-cadence
+  uncertainty is too wide. It does not show that the effect is small, reversed
+  or gone."
 
 ### Step 8 - Representation Sensitivity Index
 
@@ -370,12 +379,14 @@ directly; the script below names the exact tab for each step.
 ### Step 9 - Multidimensional attribution
 
 - **Tab:** Attribution.
-- **Show:** temporal impact `0.001188` (`98.2%`) versus spatial impact
-  `0.000022` (`1.8%`); dominant dimension `temporal_aggregation`; largest
-  deviation in `REP_1` (`|Δ| = 0.001296 °C/yr`).
-- **Say:** "This identifies which representation axis moves the point estimate.
-  It is associational. Interactions are not modeled, and it does not explain
-  why the ocean is warming."
+- **Show:** mean observed difference `0.001188 °C/yr` for temporal averaging and
+  `0.000022 °C/yr` for spatial coarsening; largest difference in `REP_1`
+  (`|Δ| = 0.001296 °C/yr`).
+- **Do not quote** the percentages on screen. Both differences are below the
+  `±0.010 °C/yr` margin.
+- **Say:** "These are shares of observed differences, not causes. Both
+  differences are below our margin, so the split supports no conclusion.
+  Interactions are not modeled."
 
 ### Step 10 - Multisource catalogue and inventory
 
@@ -384,11 +395,13 @@ directly; the script below names the exact tab for each step.
   tenant's six source datasets.
 - **Key inventory:**
   - ARGO Full (`argo_b12b502e0dbd`): `18` floats, `57` profiles, `8,152`
-    QC-valid measurements, `7` depth bins from surface to `2,014.7 m`.
-  - RAMA 8s65e (`rama_492a38ce44cd`): `1,141` QC-valid measurements across
+    QC-accepted measurements, `7` explicit vertical bins from `0` to `2,000 m`;
+    `11` accepted observations deeper than `2,000 m` (observed maximum
+    `2,014.696 m`) are disclosed outside the bins.
+  - RAMA 8s65e (`rama_492a38ce44cd`): `1,141` QC-accepted measurements across
     `3` profiles, station at `8°S, 65°E` (outside the Bay of Bengal box).
-  - BOBOA (`rama_d8316ed2aa34`): `735` raw measurements, `1` QC-valid
-    near-surface value (Jan 2021).
+  - BOBOA (`rama_d8316ed2aa34`): `735` raw measurements, **`0` QC-accepted**
+    values (Jan 2021); only `1` value is finite, and it has no QC flag; `734` are missing/NaN.
 - **Say:** "These are previously ingested, descriptive inventories. This demo
   does not ingest new observations."
 - **If asked why the default overlay is `NOT_COMPATIBLE`:** RAMA 8s65e is
@@ -402,11 +415,19 @@ directly; the script below names the exact tab for each step.
   **BoB Genuine ARGO Surface 0-5m (Jan 2024)** (`argo_b404b0150aa7`).
 - **Show:** overall `COMPATIBLE_WITH_LIMITATIONS`; diagnostic status
   `DESCRIPTIVE_ONLY`; `294` colocated pairs; `23` matched NOAA dates; mean bias
-  `+0.0729 °C` (in-situ minus NOAA); RMSE `0.2595 °C`; near-surface cutoff
+  `+0.070436 °C` (in-situ minus NOAA); RMSE `0.257068 °C`; near-surface cutoff
   `≤ 5.0 m`.
+- **Disclosure if the UI still shows older values:** the 2026-12-15 demo
+  payload displayed `+0.0729 °C` / `0.2595 °C`. The genuine re-execution in
+  `docs/evidence/seven_dimension_representation_evidence/` records
+  `+0.070436 °C` / `0.257068 °C` (cluster mean `+0.073837 °C`, MAE `0.166129 °C`,
+  `57` platform-day clusters, `18` platforms). The deterministic payload is
+  preserved byte-for-byte, so its historical limitations text is not rewritten.
 - **Say:** "This is nearest-cell, point-to-grid colocation. It is descriptive.
   Cross-sensor TOST is `UNSUPPORTED`, because the sampling geometries and depth
-  semantics do not support an equivalence claim."
+  semantics do not support an equivalence claim. ARGO–OISST agreement is also
+  not independent source validation, because OISST bias correction uses in-situ
+  observations including ARGO."
 
 ### Step 12 - Researcher interpretation
 
@@ -466,9 +487,11 @@ No new screen is required. State:
 4. Docker is unavailable on this host and is not required for the demo.
 5. Replay is `NOT_RUN`; real-fixture Playwright E2E is opt-in and was not run
    for this demo.
-6. Claim boundary: surface-only OISST, one region and period, four of seven
-   representation dimensions executable, cross-sensor TOST unsupported, RSI
-   provisional.
+6. Claim boundary: surface-only OISST, one region and period, five of seven
+   representation dimensions fully executable, `depth_regime` partial
+   (descriptive slices only), `source_composition` `SCHEMA_ONLY`,
+   cross-depth/cross-sensor statistical inference `UNSUPPORTED`, RSI provisional. ARGO–OISST agreement is not independent
+   source validation.
 
 ---
 
@@ -496,7 +519,7 @@ link before any further discussion.
 
 | Question | Answer |
 |---|---|
-| Why is the overall result `INCONCLUSIVE`? | The spatial comparisons are stable, but the two temporal comparisons have wide cross-cadence uncertainty. The evidence cannot rule out a discrepancy larger than `±0.010 °C/yr`. |
+| Why is the overall result `INCONCLUSIVE`? | The spatial comparisons are stable, but weekly and monthly equivalence at `±0.010 °C/yr` is not testable with five years of data: the cross-cadence uncertainty is too wide. |
 | Why not call the trend robust? | Point estimates are close, but TOST equivalence is not established for the temporal alternatives. `STABLE` requires the equivalence interval to fit inside the margin. |
 | Are the 99 failed experiments a problem? | They are persisted synthetic/development runs. The empirical pilot is a separate `full_archive` experiment. The failure path is visible by design. |
 | What is the difference between `INCONCLUSIVE` and `UNSUPPORTED`? | `INCONCLUSIVE` means the comparison was valid but uncertainty is too wide. `UNSUPPORTED` means the analysis cannot legitimately be performed with this data product. |
@@ -506,7 +529,7 @@ link before any further discussion.
 | Can we run replay now? | No. There is no replay record (`NOT_RUN`), and starting one would write new verification data. The demo relies on provenance digests and artifact checksums instead. |
 | Why is the Research Workbench empty? | The release database has `0` controlled investigations. This demo uses the experiment workflow. The Workbench is a separate evidence path and is intentionally not populated for this release. |
 | Is Docker required? | No. Docker is not installed on this host; the API and compiled SPA run directly. Docker readiness remains `BLOCKED - DOCKER UNAVAILABLE`. |
-| Is the multisource comparison a validation? | No. It is a descriptive nearest-cell diagnostic (`294` pairs, `+0.0729 °C`). Cross-sensor TOST is `UNSUPPORTED`. |
+| Is the multisource comparison a validation? | No. It is a descriptive nearest-cell diagnostic (`294` pairs, `+0.070436 °C`, RMSE `0.257068 °C`). Cross-sensor TOST is `UNSUPPORTED`, and ARGO–OISST agreement is not independent source validation because OISST bias correction incorporates in-situ observations including ARGO. |
 | Why does the "latest scientific" card show a synthetic run? | The workspace summary reports the latest persisted record across development runs. The active empirical experiment is selected explicitly in §6. |
 
 ---
@@ -605,7 +628,7 @@ All checks below were executed on 2026-12-15 against the demo server on
 | Artifacts | `15` (`5` reps × `3` types) |
 | Artifact download | `99,430,132` bytes; SHA-256 matches metadata |
 | Report exports | Markdown `17,611` B; JSON `286,018` B; CSV `895` B |
-| Multisource (ARGO surface) | `294` pairs; `23` dates; `+0.0729 °C`; RMSE `0.2595 °C`; `DESCRIPTIVE_ONLY` |
+| Multisource (ARGO surface) | 2026-12-15 demo payload: `294` pairs; `23` dates; `+0.0729 °C`; RMSE `0.2595 °C`; `DESCRIPTIVE_ONLY`. Genuine re-execution: `+0.070436 °C`; RMSE `0.257068 °C` (historical demo value retained; see evidence package) |
 | Evaluation benchmark | `6/6` synthetic scenarios; accuracy `1.0`; false stable/instability rates `0.0` |
 | Failed-run example | `FAILED`, `SYNTHETIC`, diagnostic persisted |
 | Release DB | `21,360,640` bytes; SHA-256 unchanged |

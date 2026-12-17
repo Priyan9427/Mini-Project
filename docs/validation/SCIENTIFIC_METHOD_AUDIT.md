@@ -38,7 +38,7 @@ scientific hypothesis, the calibration corridor, or the RSI decision value.
 | Unsupported separation (O6) | Approved decision | `normalizer.py`, `comparator.py`, `profile.py`, `reporting.py`, `investigation_engine.py` | Implemented: `UNSUPPORTED` is distinct from `INCONCLUSIVE` and is excluded from stability/instability evidence |
 | RSI Option A | `docs/RSI_SPECIFICATION.md` | `analysis/rsi.py` | Implemented; canonical governance value remains unreproducible (see §5) |
 | Seasonal calibration gate | `docs/SCIENTIFIC_VALIDATION.md` §6 | calibration evidence + gate | `CALIBRATION_NOT_ACCEPTED`; not altered |
-| Dimension attribution | OAT decomposition | `analysis/attribution.py` | Implemented; 98.17% temporal / 1.83% spatial in committed sensitivity evidence |
+| Dimension attribution | OAT decomposition | `analysis/attribution.py` | Implemented as a share of observed differences. The pilot differences (about `0.001` and `0.00002 °C/yr`) are below the margin, so no percentage split is claimed |
 
 ---
 

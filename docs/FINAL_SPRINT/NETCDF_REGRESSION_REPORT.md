@@ -45,7 +45,7 @@ It did not cover ARGO, RAMA or the API services, which were checked by reading o
 
 ## 3. Stress results before the fixes
 
-Scripts are in `C:/Users/admin/AppData/Local/Temp/claude/s/846680100305/scratchpad/agent4/`. They use copies of 19 real daily files and a mocked remote. Run from that folder with the worktree's `.venv/Scripts/python.exe`. The machine was shared with other agents.
+The scripts were kept in a temporary folder and are not part of the repository. They use copies of 19 real daily files and a mocked remote. The machine was shared with other agents.
 
 | Workload (8 threads) | With lock | Lock replaced by a no-op |
 |---|---|---|

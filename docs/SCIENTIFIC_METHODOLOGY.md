@@ -223,13 +223,13 @@ A comparison exhibits a `DIRECTIONAL_REVERSAL` if and only if **all five** condi
 
 ## 7. Single-Dimension Representation Attribution
 
-To determine whether instability is driven by spatial coarsening or temporal aggregation, OceanX decomposes representation effects along orthogonal dimensions:
+OceanX reports the share of observed trend differences by dimension, changing one dimension at a time. The shares are descriptive: they do not identify a cause, and they are not meaningful when the differences are below the $\pm 0.010^\circ\text{C/year}$ margin.
 
 - **Temporal Impact ($I_{\text{temporal}}$):** Mean absolute trend deviation across temporal aggregations (REP_1, REP_2):
   $$I_{\text{temporal}} = \frac{1}{2} \left( |\Delta\beta_{\text{REP\_1}}| + |\Delta\beta_{\text{REP\_2}}| \right)$$
 - **Spatial Impact ($I_{\text{spatial}}$):** Mean absolute trend deviation across spatial coarsenings (REP_3, REP_4):
   $$I_{\text{spatial}} = \frac{1}{2} \left( |\Delta\beta_{\text{REP\_3}}| + |\Delta\beta_{\text{REP\_4}}| \right)$$
-- **Relative Dimension Contribution:**
+- **Share of Observed Differences:**
   $$W_{\text{temporal}} = \frac{I_{\text{temporal}}}{I_{\text{temporal}} + I_{\text{spatial}}}, \quad W_{\text{spatial}} = \frac{I_{\text{spatial}}}{I_{\text{temporal}} + I_{\text{spatial}}}$$
 
 ### 7.1 Canonical Representation-Dimension Taxonomy
@@ -244,10 +244,17 @@ dimensions, as are a cadence change and a study-window change.
 | `spatial_resolution` | Spatial grid resolution / aggregation | `IMPLEMENTED_AND_EXECUTABLE` |
 | `temporal_resolution` | Temporal sampling cadence / aggregation | `IMPLEMENTED_AND_EXECUTABLE` |
 | `sampling_density` | Observation/sample density | `IMPLEMENTED_AND_EXECUTABLE` |
-| `temporal_window` | Selected time interval or analysis window | `PARTIALLY_IMPLEMENTED` |
+| `temporal_window` | Selected time interval or analysis window | `IMPLEMENTED_AND_EXECUTABLE` (daily cadence only, more than one calendar month, and a span of at least 365.25 days) |
 | `spatial_subdomain` | Geographic area or spatial subset | `IMPLEMENTED_AND_EXECUTABLE` |
-| `depth_regime` | Depth or vertical representation | `UNSUPPORTED` (OISST is surface-only) |
-| `source_composition` | Included/excluded/combined data sources | `SCHEMA_ONLY` |
+| `depth_regime` | Depth or vertical representation | `PARTIALLY_IMPLEMENTED` (genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices; cross-depth inference `UNSUPPORTED` because OISST is surface-only ~0.2 m) |
+| `source_composition` | Included/excluded/combined data sources | `SCHEMA_ONLY` (compositions are described and validated, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference `UNSUPPORTED`) |
+
+Five dimensions are `IMPLEMENTED_AND_EXECUTABLE`, `depth_regime` is partial
+(descriptive slices only) and `source_composition` is schema only. Statistical
+inference is blocked for both. OISST subsurface temperatures are never fabricated, and blocked
+statistical experiments are retained with reasons rather than hidden or
+relabelled as `INCONCLUSIVE`. The capability map is authoritative in
+`representation/dimensions.py`.
 
 RSI Option A defines sub-indices only for `temporal_resolution`,
 `spatial_resolution`, and `sampling_density`. The remaining dimensions
@@ -269,14 +276,33 @@ The following methodological questions remain open:
 
 ## 9. Multisource Validation Status
 
-The only committed cross-source empirical comparison is the descriptive ARGO
-surface (0-5 m) versus NOAA OISST comparison for January 2024 documented in
+The cross-source comparison shown in the application is the descriptive ARGO surface
+(0-5 m) versus NOAA OISST comparison for January 2024 documented in
 [SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) §7. It is descriptive only:
-no TOST, RSI, stability classification, or attribution is reported from it.
+no TOST, RSI, stability classification, or attribution is reported from it. A second
+comparison, the 2021-2025 source experiment, was run by a research script outside the
+application and its inference gate; see
+[SCIENTIFIC_VALIDATION.md](SCIENTIFIC_VALIDATION.md) §7.1.
 
-No depth-stratified in-situ validation, RAMA comparison, or multi-sensor
-attribution has been completed. Those remain limitations of the current
-revision, not validated capabilities.
+**Source-independence disclosure:** NOAA OISST v2.1 bias correction incorporates
+in-situ observations including ARGO profiles; ARGO–OISST agreement is therefore
+not independent source validation.
+
+Genuine in-situ ingestion, QC accounting, pressure→depth conversion, explicit
+vertical bins and descriptive depth slices execute for `depth_regime`, and
+ARGO and OISST can be colocated descriptively. For `source_composition`,
+configurations are validated but none is run. Statistical inference
+from these sources is blocked: ARGO Jan 2024 spans 30.418 days over 23 unique
+dates (`8.328%` of an annual cycle; 8,152 accepted observations), RAMA 2021
+retains zero QC-accepted observations (735 rows, 1 finite value, QC unavailable/missing), and
+RAMA 2024 covers three days at 8.0°S, 65.0°E outside the Bay of Bengal domain.
+Compatibility reports classify ARGO as `COMPATIBLE_WITH_LIMITATIONS` (inference
+unsupported) and RAMA 2021/2024 as `NOT_COMPATIBLE`; trend feasibility is
+`UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE` or
+`UNSUPPORTED_INSUFFICIENT_OBSERVATIONS`. No cross-depth/cross-sensor trend,
+TOST, stability, RSI or attribution result is produced. The deterministic
+evidence package is in
+`docs/evidence/seven_dimension_representation_evidence/`.
 
 ---
 

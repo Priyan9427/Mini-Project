@@ -4,6 +4,8 @@
 **Version:** 1.0.0
 **Date:** 2026-12-14
 **Status:** AUDIENCE GUIDE (describes implemented behaviour; changes no science)
+**Content sync:** 2026-12-17 — capability and multisource wording aligned with
+`scientificGovernance.ts` and the seven-dimension evidence package.
 **Audience:** readers who are new to oceanography, statistics or this codebase
 **Companion documents:** `OCEANX_SCREEN_EXPLANATION_MAP.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
@@ -163,7 +165,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 
 **Simple:** This analysis cannot be run with the available data. The system has no valid way to test this, for example depth stability from a surface-only satellite product. It is shown so the gap is visible.
 
-**Research:** Execution capability UNSUPPORTED for the dimension (principally depth_regime). Excluded from stability and instability evidence rather than reported as a null result.
+**Research:** An analysis capability that is UNSUPPORTED, for example cross-depth or cross-sensor trend, TOST or stability inference against surface-only OISST. Excluded from stability and instability evidence rather than reported as a null result.
 
 **It does not mean:**
 
@@ -231,14 +233,14 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Where you see it:** Dataset Explorer, Multisource, Stability Analysis
 - **Implementation status:** Unsupported (`UNSUPPORTED`)
 - **Source:** frontend/src/utils/scientificGovernance.ts DEPTH_CAPABILITY; docs/SCIENTIFIC_METHODOLOGY.md §9
-- **Boundary:** Depth regime is UNSUPPORTED for representation-stability inference. Depth observations shown anywhere are descriptive inspection only.
+- **Boundary:** Depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only); cross-depth representation-stability inference is UNSUPPORTED. Depth observations shown anywhere are descriptive inspection only.
 
 #### ARGO profiling float
 *Simple label: "A drifting robot that measures the deep ocean" · id: `argo_float`*
 
 - **Simple:** An autonomous float that sinks, drifts and rises through the water, recording temperature and salinity at many depths as it climbs.
 - **Research:** An autonomous Lagrangian profiling platform providing temperature/salinity profiles over roughly 0-2,000 m, with quality-control flags per level. Profiles are irregular in space and time, unlike a satellite grid.
-- **Why it matters:** ARGO is the in-situ source used for the descriptive multisource comparison, which is the only cross-source check the project committed.
+- **Why it matters:** ARGO is the in-situ source in the cross-source comparison the application shows: one descriptive ARGO-OISST comparison for January 2024.
 - **Example:** The reference pilot records 57 ARGO profiles and 8,152 accepted quality-controlled levels across the Bay of Bengal domain.
 - **Where you see it:** Multisource, Interpretation, Reports
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
@@ -304,12 +306,12 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "How deep in the water" · id: `depth`*
 
 - **Simple:** The vertical position in the ocean, measured downwards from the surface.
-- **Research:** The vertical coordinate or depth band of an observation. Treating depth as a representation dimension would require depth-resolved evidence, which the OISST pipeline does not have.
-- **Why it matters:** The project explicitly separates a surface finding from a depth claim, so the UI shows the depth dimension as unsupported rather than silently absent.
+- **Research:** The vertical coordinate or depth band of an observation. Genuine ARGO/RAMA profiles support QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices; OISST itself is surface-only, so subsurface OISST values are never fabricated.
+- **Why it matters:** The project explicitly separates a surface finding from a depth claim, so the UI shows the depth dimension as partial rather than implying depth stability.
 - **Where you see it:** Multisource, Stability Analysis, Configure Experiment
-- **Implementation status:** Unsupported (`UNSUPPORTED`)
+- **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** oceanx/oceanx_engine/representation/dimensions.py; DEPTH_CAPABILITY
-- **Boundary:** Surface-only OISST does not establish depth stability under any configuration.
+- **Boundary:** Descriptive depth ingestion and binning are not depth-stability inference. Surface-only OISST does not establish depth stability under any configuration.
 
 #### Sampling
 *Simple label: "Which measurements we actually use" · id: `sampling`*
@@ -372,7 +374,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540 and p = 0.0015.
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year.
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1
@@ -404,7 +406,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining fine map cells into larger boxes so the data are smoother but less detailed.
 - **Research:** Area-weighted block averaging over nested fine cells, with a 50% valid-ocean-area retention rule and no zero filling. Coarsening reduces noise but can smooth real gradients.
 - **Why it matters:** Coarser grids are cheaper and smoother, so the project must show the finding does not depend on that convenience.
-- **Example:** The reference pilot's spatial sensitivity contribution is about 1.8% of total attribution impact.
+- **Example:** In the reference pilot, coarser grids moved the fitted trend by less than 0.0001 °C/yr, far below the 0.010 °C/yr margin.
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2.1, §7
@@ -415,7 +417,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining daily readings into weekly or monthly values.
 - **Research:** Deterministic linear temporal smoothing into ISO weeks or calendar months with minimum-valid-day rules. It reduces N, changes the autocorrelation structure and interacts with the annual harmonic.
 - **Why it matters:** It is often used to reduce noise, so its effect on the trend must be measured rather than assumed harmless.
-- **Example:** The reference pilot attributes 98.2% of OAT sensitivity to temporal aggregation.
+- **Example:** In the reference pilot, weekly averaging moved the fitted trend by about 0.0013 °C/yr, well below the 0.010 °C/yr margin.
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2, §6.2, §7
@@ -424,11 +426,11 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Time period being studied" · id: `temporal_window`*
 
 - **Simple:** The start and end dates that define which measurements count.
-- **Research:** The analysis interval, a separate canonical dimension (`temporal_window`, PARTIALLY_IMPLEMENTED). Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.
+- **Research:** The analysis interval or seasonal selection, a separate canonical dimension (`temporal_window`, IMPLEMENTED_AND_EXECUTABLE). A selection is refused if it removes no days, keeps no days, keeps a single calendar month, spans less than 365.25 days, or is combined with weekly or monthly aggregation. Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.
 - **Why it matters:** A different window is different evidence, so it must never be silently folded into a resolution comparison.
-- **Example:** The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days).
+- **Example:** The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days). A single-year window such as 2022 is refused because it spans less than 365.25 days.
 - **Where you see it:** Overview, Configure Experiment, Representations
-- **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
+- **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7.1; dimension `temporal_window`
 
 #### Sampling density
@@ -455,24 +457,24 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Which data sources are combined" · id: `source_composition`*
 
 - **Simple:** The mix of satellites, floats and moorings that feed the analysis.
-- **Research:** The set of included or combined physical sources. In the current schema it is `SCHEMA_ONLY`: the structure exists, but empirical multi-source integration into stability inference is not executed.
-- **Why it matters:** Combining sources is the natural next step, and the interface must not imply it already happens.
+- **Research:** The set of included or combined physical sources (`source_composition`, SCHEMA_ONLY). Compositions can be described, validated and checked for compatibility, and sources can be colocated descriptively. No execution path runs a composition change. Cross-sensor trend/TOST/stability inference is `UNSUPPORTED`.
+- **Why it matters:** Combining sources is the natural next step, and the interface must not imply that statistical cross-sensor integration already happens.
 - **Where you see it:** Multisource, Configure Experiment
-- **Implementation status:** Unsupported (`UNSUPPORTED`)
+- **Implementation status:** Documented only (`DOCUMENTED_ONLY`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7.1; frontend/src/utils/scientificGovernance.ts
-- **Boundary:** Schema support is not empirical multisource integration. Stability inference remains single-source (OISST).
+- **Boundary:** Validating a composition is not running one. Source validation and descriptive colocation are not cross-sensor fusion, equivalence or stability inference. OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
 #### Multisource evidence
 *Simple label: "Evidence from more than one instrument" · id: `multisource_evidence`*
 
 - **Simple:** Comparing what different instruments say about the same patch of ocean, to see whether they broadly agree.
 - **Research:** Cross-platform comparison (satellite vs ARGO vs mooring) requiring colocation, matching rules and an inferential design. OceanX currently reports only a descriptive ARGO-versus-OISST comparison; formal cross-sensor TOST is UNSUPPORTED.
-- **Why it matters:** Agreement across independent instruments would strengthen the finding; the project must show how far it actually got.
-- **Example:** Reference pilot: ARGO minus NOAA mean bias +0.0729 °C over 294 matched pairs on 23 dates.
+- **Why it matters:** The application shows one descriptive comparison, ARGO against OISST for January 2024. It shows no multisource trend or stability result.
+- **Example:** Genuine re-execution: ARGO minus NOAA mean bias +0.070436 °C (RMSE 0.257068 °C) over 294 matched pairs on 23 dates, 57 platform-day clusters and 18 platforms. The older demo payload displayed +0.0729 °C / 0.2595 °C and is disclosed as historical.
 - **Where you see it:** Multisource, Interpretation, Reports
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §9; docs/SCIENTIFIC_VALIDATION.md §7
-- **Boundary:** Geographic colocation is not sensor fusion, and a descriptive bias is not a validated inter-sensor agreement.
+- **Boundary:** Geographic colocation is not sensor fusion, and a descriptive bias is not a validated inter-sensor agreement. OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
 #### Representation stability
 *Simple label: "Does the finding stay consistent?" · id: `representation_stability`*
@@ -488,9 +490,9 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 #### Representation sensitivity
 *Simple label: "How much the answer moves when grouping changes" · id: `representation_sensitivity`*
 
-- **Simple:** The size of the change in the trend estimate caused by changing the time step or the map-square size.
+- **Simple:** How much the trend estimate differs when the time step or the map-square size is changed.
 - **Research:** The magnitude of Δβ_k = β_k − β_0 across controlled representations, summarised per dimension and in total by the Representation Sensitivity Index.
-- **Why it matters:** Sensitivity is the mechanism behind instability, so it is measured before any stability verdict is claimed.
+- **Why it matters:** The size of the difference is measured before any stability verdict is claimed.
 - **Example:** Reference pilot: trend estimates span +0.07944 to +0.08182 °C/year, max |Δtrend| = 0.00130 °C/yr.
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -517,13 +519,13 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3; docs/RSI_SPECIFICATION.md §3
 
-#### Attribution (descriptive OAT decomposition)
-*Simple label: "What may explain the change?" · id: `attribution`*
+#### Attribution (share of observed differences)
+*Simple label: "Which change went with the larger difference?" · id: `attribution`*
 
-- **Simple:** A breakdown showing whether time grouping or area grouping is responsible for most of the movement in the estimate.
+- **Simple:** A comparison of how much the estimate differed when the time grouping changed and when the area grouping changed.
 - **Research:** One-factor-at-a-time decomposition into temporal impact I_temporal and spatial impact I_spatial with relative shares W_d. It is descriptive sensitivity accounting, not causal inference or variance decomposition from a fitted model.
-- **Why it matters:** Knowing which knob matters helps decide what to fix first, and it bounds how the finding may be described.
-- **Example:** Reference pilot: 98.2% temporal (I_temp = 0.001188) and 1.8% spatial (I_spat = 0.000022).
+- **Why it matters:** It shows where the larger differences were observed, and it bounds how the finding may be described.
+- **Example:** Reference pilot: mean difference 0.001188 °C/year for time grouping and 0.000022 °C/year for area grouping. Both are below the ±0.010 °C/year margin, so a percentage split is not meaningful.
 - **Where you see it:** Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7
@@ -812,7 +814,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The evidence was not strong enough to show the finding is the same, and not strong enough to show it is different. It is an honest "don't know yet".
 - **Research:** The 90% CI extends beyond ±PROT while |Δβ| fails to establish both practical breach and 95% significance, so neither equivalence nor non-equivalence is demonstrated. It is a scientific outcome, not an execution failure.
 - **Why it matters:** Reporting an honest non-result prevents the project from overstating what it has shown.
-- **Example:** In the reference pilot the two cross-cadence comparisons are INCONCLUSIVE while both spatial coarsenings are STABLE.
+- **Example:** In the reference pilot the weekly and monthly comparisons are INCONCLUSIVE because equivalence within ±0.010 °C/year is not testable with five years of data. Both spatial coarsenings are STABLE.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3
@@ -837,7 +839,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Whether a kind of change can really be run today, can only be partly run, cannot be run at all, or exists only as a data structure.
 - **Research:** The engine capability matrix entry per canonical dimension: IMPLEMENTED_AND_EXECUTABLE, PARTIALLY_IMPLEMENTED, UNSUPPORTED or SCHEMA_ONLY, read from canonical API metadata rather than inferred from visible controls.
 - **Why it matters:** A control that exists is not a capability that works; the project states the difference explicitly.
-- **Example:** Spatial resolution, temporal resolution, sampling density and spatial subdomain are executable; temporal window is partial; depth is unsupported; source composition is schema-only.
+- **Example:** Spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain are fully executable; depth is partially implemented because only descriptive slices run; source composition is SCHEMA_ONLY because no path runs a composition change.
 - **Where you see it:** Configure Experiment, Overview, Representations, Multisource
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** frontend/src/utils/scientificGovernance.ts; ScientificScopeDisclosure
@@ -899,7 +901,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Something the system honestly cannot do" · id: `unsupported_dimension`*
 
 - **Simple:** A kind of analysis the current data or engine cannot perform, shown as unsupported instead of hidden.
-- **Research:** A canonical dimension whose execution capability is UNSUPPORTED, principally `depth_regime` because OISST is surface-only. It is excluded from evidence rather than reported as a null result.
+- **Research:** An analysis or dimension capability that cannot be executed. No canonical dimension is currently UNSUPPORTED: `depth_regime` is PARTIALLY_IMPLEMENTED and `source_composition` is SCHEMA_ONLY. Cross-depth and cross-sensor trend/TOST/stability inference is UNSUPPORTED. It is excluded from evidence rather than reported as a null result.
 - **Why it matters:** A silent gap looks like a passed test; an explicit gap is honest.
 - **Where you see it:** Configure Experiment, Multisource, Stability Analysis, Overview
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -1068,7 +1070,7 @@ recorded; until then their content is simply unknown.
 | Statistical significance vs practical significance | Inside a tolerance is a different question from detectable difference |
 | Reproducibility (replay) vs scientific validation | A replay that matches proves repeatability, not correctness |
 | Surface SST vs subsurface temperature | The product is surface-only; depth stability is UNSUPPORTED |
-| Descriptive multisource comparison vs formal cross-sensor equivalence | The project completed only the descriptive comparison |
+| Descriptive multisource comparison vs formal cross-sensor equivalence | The application shows only the descriptive comparison |
 
 ## 10. Maintenance rules
 

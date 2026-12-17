@@ -11,10 +11,10 @@ This describes the intended research direction. It is not proof every feature is
 
 ### B. Implemented prototype capability
 Current project governance records:
-- Four of seven representation dimensions fully executable.
-- Temporal window: partial.
-- Depth regime: unsupported.
-- Source composition: schema-only.
+- Five of seven representation dimensions fully executable.
+- Temporal window: fully executable within limits (daily cadence only, more than one calendar month, and a span of at least 365.25 days).
+- Depth regime: partial (descriptive ingestion/QC/binning executes; cross-depth inference unsupported).
+- Source composition: schema only (described and validated; no path runs a composition change).
 
 Use backend capability metadata and the current code as the authority for exact executable behavior.
 
@@ -27,13 +27,13 @@ Do not infer ingestion from a catalogue, a schema, a user-interface control or a
 
 | Claim | Safe wording | Do not say |
 |---|---|---|
-| Research novelty | Integration of representation-stability testing into an ocean investigation workflow | Invented robustness or sensitivity analysis |
-| Multisource | Designed for heterogeneous ocean evidence; describe actual sources only when verified | ARGO/RAMA/BOBOA empirically integrated without evidence |
-| Depth | Depth is a proposed dimension but unsupported in the current prototype | Depth stability demonstrated |
-| Temporal window | Partial capability | Fully supported temporal stability |
-| Source composition | Schema-only | Source-removal testing completed empirically |
+| Research contribution | Domain-specific integration of known methods into an ocean investigation workflow; Boyer et al. (2016) is a close precedent | Invented robustness or sensitivity analysis; "first" or "novel" |
+| Multisource | Designed for heterogeneous ocean evidence; the application shows one cross-source result, a descriptive ARGO–OISST comparison for January 2024. A separate 2021–2025 research script found no resolved source or sampling effect; with night profiles only, both effects exclude zero with opposite signs | ARGO/RAMA/BOBOA empirically integrated without evidence |
+| Depth | Descriptive depth ingestion/QC/binning executes; cross-depth stability inference is unsupported. A separate script tested depth sensitivity at one RAMA mooring outside the study box; nothing was resolved | Depth stability demonstrated |
+| Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days | Fully supported temporal stability without tested configurations |
+| Source composition | Schema only: described and validated, but no path in the application runs a composition change | Source-removal testing or cross-sensor TOST completed empirically |
 | Stability | Consistency across the tested eligible configurations | Universally robust or proven true |
-| Attribution | Dimension associated with observed change | Proven physical cause |
+| Attribution | Share of observed differences by dimension; no percentages below the `0.010 °C/yr` margin | "Driven by", "caused by", "explains", or a proven physical cause |
 | Inconclusive | Evidence does not establish stable or unstable | Stable, no change, or failed |
 | Unsupported | System cannot execute that test | Inconclusive scientific result |
 | Software tests | Software behavior and integration passed specified tests | Scientific validation passed |

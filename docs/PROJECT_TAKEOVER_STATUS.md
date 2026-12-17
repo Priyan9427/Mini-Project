@@ -1,7 +1,31 @@
 # OceanX — Project Takeover Status
 
 Persistent engineering handover log. Update it as work proceeds so a later
-session can resume without repeating the audit. Last updated: 2026-12-09.
+session can resume without repeating the audit. Last updated: 2026-12-17.
+
+## 0. Current status update (2026-12-17)
+
+This section supersedes the 2026-12-09 status where they differ. Sections 1–9
+below are retained as the historical handover record; their findings were true
+at that date and are not rewritten.
+
+| Item | Current state |
+|---|---|
+| Branch / HEAD | `reconcile/local-improvements` at `a7328db1da4cfaa78dfc37b3f7204a4bda5da9b5` (root `README.md` frozen at this commit) |
+| Representation dimensions | **5 of 7** fully executable (`spatial_resolution`, `temporal_resolution`, `sampling_density`, `temporal_window`, `spatial_subdomain`); `depth_regime` is `PARTIALLY_IMPLEMENTED` (descriptive slices only); `source_composition` is `SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED` |
+| `temporal_window` execution | **Superseded F4:** registered experiments now apply `temporal_windows`/`seasonal_selections` through `ExperimentRunner`; invalid/empty windows still fail closed. Limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days. The historical 422 guard is no longer the only behaviour |
+| Depth evidence | Genuine ARGO/RAMA ingestion, QC, pressure→depth conversion (`saunders_fofonoff_1976`), seven explicit vertical bins and descriptive depth slices execute; OISST subsurface fabrication is refused with `ValueError` |
+| Source-composition evidence | `SCHEMA_ONLY`: configurations are described and validated, and ARGO–OISST colocation is descriptive, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference is `UNSUPPORTED` |
+| Genuine evidence package | `docs/evidence/seven_dimension_representation_evidence/` — 7 deterministic files, bundle SHA-256 `9830d145a01770877f9bfd53a75d460994c457f6b012fb9ede0cc5feaa7ffcd5`, byte-identical across two replays and the final run |
+| Blockers | ARGO Jan 2024 spans `30.418` days / `23` dates (`8.328%` of an annual cycle); RAMA 2021 has `0` QC-accepted observations; RAMA 2024 is outside the Bay of Bengal domain; OISST is surface-only (~`0.2 m`) |
+| Historical O4/O11 | O4 and O11 described the 2026-12-09 capability gap. The capability map is now authoritative in `representation/dimensions.py`; see `docs/validation/REPRESENTATION_DIMENSION_VALIDATION.md` |
+| Production DB / Docker | Unchanged: production DB on disk remains schema v3 (code now requires v7); Docker unavailable on this host |
+
+The genuine sweep records baseline `40×40×1,826` trend `+0.08073837867954167
+°C/yr`; spatial 0.50°/1.00°, sampling 0.50 and the nested 6–14°N/82–88°E
+subdomain are `STABLE`; weekly, monthly, JJAS and 2022-window comparisons are
+`INCONCLUSIVE`; RSI final/raw `0.5802624429625265`. Governance remains
+`INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`.
 
 ## 1. Repository state (verified 2026-12-09)
 

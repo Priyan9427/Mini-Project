@@ -7,6 +7,14 @@
   and distinguish every required outcome: **Stable, Weakened, Disappeared,
   Reversed, Different explanation, Inconclusive, Unsupported**.
 
+> **Update 2026-12-17.** Current capability is **5 of 7 fully executable**;
+> `depth_regime` is partial (descriptive slices only) and `source_composition` is
+> `SCHEMA_ONLY`, with cross-depth and cross-sensor inference `UNSUPPORTED`. The genuine re-execution records
+> ARGO−NOAA mean bias `+0.070436 °C` (RMSE `0.257068 °C`); the 2026-12-11
+> acceptance snapshot below displayed `+0.0729 °C` / `0.2595 °C` and is retained
+> as historical. ARGO–OISST agreement is not independent source validation
+> because OISST bias correction incorporates in-situ observations including ARGO.
+
 > **Data safety.** Every command below points at
 > `scratch/acceptance_e1/oceanx_experiments.db` (v7 copy). The original artifact
 > tree and NetCDF cache under `C:\Users\admin\Desktop\Mini-Project\data` are
@@ -128,6 +136,9 @@ The verified demonstration used the built `frontend/dist` at
   experiments, so it is **not** in the default recent selector.
 - **Show:** REP_0 (0.25° daily) trend `+0.08074 °C/yr`, HAC SE `0.02540`,
   p `0.0015`.
+- **Say with it:** that p value holds only at the default 8-day HAC bandwidth
+  (`0.064` at 30 days), and a semiannual cycle lowers the trend to
+  `+0.0575 °C/yr`. See [README §8.1](../../README.md).
 - **Note:** this acceptance copy has no persisted replay record
   (`Replay Status: NOT_RUN`). Do not launch replay during the demonstration.
 - **Evidence:** persisted `tenant_alpha` pilot experiment
@@ -150,8 +161,9 @@ The verified demonstration used the built `frontend/dist` at
 - **Tab:** Stability Analysis.
 - **Show:** 2 `STABLE` (spatial grids, paired SE), 2 `INCONCLUSIVE` (temporal
   aggregation, independent SE), 0 reversals, PROT ±0.010 °C/yr.
-- **Say:** temporal alternatives are inconclusive because the conservative
-  cross-cadence SE is wide — not because the trend reversed or disappeared.
+- **Say:** weekly and monthly equivalence at this margin is not testable with five
+  years of data, because the cross-cadence SE is too wide. It does not show that
+  the effect is small, reversed or gone.
 
 ### Step 8 — Representation Sensitivity Index
 - **Tab:** Stability Analysis (RSI panel below the TOST table), not Attribution.
@@ -166,26 +178,28 @@ The verified demonstration used the built `frontend/dist` at
 
 ### Step 9 — Multidimensional attribution
 - **Tab:** Attribution.
-- **Show:** `TEMPORAL IMPACT` 98.2% (`I_temp=0.001188`) vs `SPATIAL IMPACT`
-  1.8% (`I_spat=0.000022`); dominant dimension `TEMPORAL_AGGREGATION`;
-  associational, not causal.
-- **Say:** this identifies which representation axis moves the finding, not why
-  the ocean is warming.
+- **Show:** mean observed differences `I_temp=0.001188` and `I_spat=0.000022`
+  °C/yr. Do not quote the percentages on screen: both differences are below the
+  `±0.010 °C/yr` margin.
+- **Say:** these are shares of observed differences, not causes, and at this size
+  the split supports no conclusion.
 
 ### Step 10 — Multisource catalogue
 - **Tab:** Multisource.
 - **Show:** the banner correctly states that the source catalogue and NOAA
   overlay require tenant authentication.
-- **Show:** ARGO 18 floats / 57 profiles / 8,152 QC levels; BOBOA 1/735; RAMA
-  8s65e 1,141 profiles / 16 depths.
+- **Show:** ARGO 18 floats / 57 profiles / 8,152 QC levels; BOBOA 2021
+  735 rows, 1 finite value, 0 accepted; RAMA 8s65e 1,141 measurements / 16 depths.
 - **Say:** these are previously ingested, descriptive inventories; this work did
   not ingest new observations.
 
 ### Step 11 — Descriptive colocation diagnostic
 - **Tab:** Multisource.
-- **Show:** ARGO − NOAA mean bias `+0.0729 °C` (294 pairs, 23 dates).
+- **Show:** ARGO − NOAA mean bias `+0.070436 °C` (RMSE `0.257068 °C`; 294 pairs, 23 dates). The 2026-12-11 snapshot displayed `+0.0729 °C` / `0.2595 °C`; the genuine re-execution supersedes it and the historical payload is disclosed.
 - **Say:** cross-sensor TOST is **`UNSUPPORTED`**; colocation is descriptive and
-  does not establish equivalence.
+  does not establish equivalence. ARGO–OISST agreement is not independent source
+  validation because OISST bias correction incorporates in-situ observations
+  including ARGO.
 
 ### Step 12 — Researcher interpretation
 - **Tab:** Interpretation.
@@ -216,8 +230,9 @@ The verified demonstration used the built `frontend/dist` at
 - **State:** the implementation is demonstrable, but the scientific hypothesis
   remains `INCONCLUSIVE`, calibration is `CALIBRATION_NOT_ACCEPTED`, and
   `SCIENTIFICALLY_VALIDATED = 0`.
-- **State the claim boundary:** surface-only OISST, single region/period, 4/7
-  dimensions executable, cross-sensor TOST unsupported, RSI provisional.
+- **State the claim boundary:** surface-only OISST, single region/period, 5/7
+  dimensions fully executable, depth partial (descriptive slices only), source
+  composition schema only, cross-depth/cross-sensor inference unsupported, RSI provisional.
 
 ---
 

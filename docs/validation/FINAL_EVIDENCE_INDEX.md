@@ -6,6 +6,17 @@
 - **Purpose:** One map of every artifact, document, test, and command that
   supports the OceanX MVP validation. Start here, then follow the links.
 
+> **Update 2026-12-17.** The representation capability map now records **5 of 7
+> dimensions `IMPLEMENTED_AND_EXECUTABLE`** (adding `temporal_window`);
+> `depth_regime` is `PARTIALLY_IMPLEMENTED` (descriptive slices only) and
+> `source_composition` is `SCHEMA_ONLY`, with cross-depth/cross-sensor
+> statistical inference `UNSUPPORTED`. Genuine
+> observational evidence is persisted in
+> `docs/evidence/seven_dimension_representation_evidence/` (bundle SHA-256
+> `9830d145a01770877f9bfd53a75d460994c457f6b012fb9ede0cc5feaa7ffcd5`). The
+> 2026-12-11 sections below are retained as the historical acceptance snapshot;
+> documents dated before 2026-12-17 that state "4 of 7" are historical.
+
 ---
 
 ## 1. Start here
@@ -109,10 +120,14 @@ modified; replay rows added during repeated audits live only in the copy.
 | Frontend gates | `npm run test` **99/99** (11 files); `tsc -b` 0; `oxlint` 0; `vite build` 0 |
 | Readiness classification | **`DEMONSTRABLE WITH LIMITATIONS`** — software readiness only; scientific validity is not established (`INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`) |
 
-The capability guide is authoritative at **7 canonical dimensions, 4 executable**
-(spatial resolution, temporal resolution, sampling density, spatial subdomain),
-with temporal window partially supported, depth regime `UNSUPPORTED`, and source
-composition `SCHEMA ONLY`.
+The capability guide is authoritative at **7 canonical dimensions, 5 executable**
+(spatial resolution, temporal resolution, sampling density, temporal window,
+spatial subdomain), with `depth_regime` partially implemented (descriptive slices
+only) and `source_composition` schema only (validated, never run). Cross-depth and
+cross-sensor statistical inference is `UNSUPPORTED`. The 2026-12-11 acceptance
+snapshot recorded 4 executable, 1 partial, 1 unsupported, 1 schema-only; that
+record is superseded by the current map in `representation/dimensions.py` and
+`docs/validation/REPRESENTATION_DIMENSION_VALIDATION.md`.
 
 
 ## 3. Committed scientific evidence
@@ -126,6 +141,7 @@ composition `SCHEMA ONLY`.
 | Sensitivity radar | `docs/evidence/figures/sensitivity_representation_radar.svg` |
 | Benchmark results summary | `docs/evidence/benchmark_results.json`, `docs/BENCHMARK_RESULTS.json` |
 | Scientific governance | `docs/SCIENTIFIC_VALIDATION.md` |
+| Seven-dimension genuine evidence package | `docs/evidence/seven_dimension_representation_evidence/` (`README.md`, manifest, results, implementation matrix, reproducibility report, failure/exclusion report, checksums) |
 | Methodology | `docs/SCIENTIFIC_METHODOLOGY.md` |
 | RSI specification | `docs/RSI_SPECIFICATION.md` |
 | Project handover/test log | `docs/PROJECT_TAKEOVER_STATUS.md` |

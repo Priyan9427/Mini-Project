@@ -4,6 +4,8 @@
 **Version:** 1.0.0
 **Date:** 2026-12-14
 **Status:** CONTRACT DOCUMENT (mirrors the rendered page explanations)
+**Content sync:** 2026-12-17 — capability and multisource wording aligned with
+`scientificGovernance.ts` and the seven-dimension evidence package.
 **Companion documents:** `OCEANX_BEGINNER_GUIDE.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
 
@@ -45,10 +47,10 @@ time so an unknown term fails the build/test rather than rendering silently.
 | 5 | Representations | Baseline, Controlled Alternatives & Re-estimation Matrix | Controlled Alternative Representations | 5 Representations (SDR-003) |
 | 6 | Sensitivity | Baseline, Controlled Alternatives & Re-estimation Matrix | Re-estimation Matrix Across Representations | Max |Δtrend| = 0.00130 °C/yr (Ref) |
 | 7 | Inference | TOST Equivalence Testing & Representation Stability Index | TOST Stability Analysis (Equivalence) | 2 STABLE • 2 INCONCLUSIVE • 0 REVERSALS |
-| 8 | Metric | Representation Sensitivity Index & OAT Variance Attribution | Representation Sensitivity Index (Option A) | Canonical RSI 0.595914 • Four-score mean 0.599558 |
-| 9 | Attribution | Representation Sensitivity Index & OAT Variance Attribution | Multidimensional Variance Attribution | Temporal 98.2% • Spatial 1.8% (OAT Ref) |
-| 10 | Multisource | Empirical Multisource Integration & Descriptive Colocation | Empirical Multisource Integration | 57 ARGO Profiles • 8,152 QC Levels |
-| 11 | Diagnostic | Empirical Multisource Integration & Descriptive Colocation | Descriptive Colocation Diagnostic | ARGO − NOAA: +0.0729 °C (UNSUPPORTED TOST) |
+| 8 | Metric | Representation Sensitivity Index & Share of Observed Differences | Representation Sensitivity Index (Option A) | Canonical RSI 0.595914 • Four-score mean 0.599558 |
+| 9 | Attribution | Representation Sensitivity Index & Share of Observed Differences | Share of Observed Differences by Dimension | Both differences below ±0.010 °C/yr (Ref) |
+| 10 | Multisource | In-Situ Source Inventory & Descriptive ARGO-OISST Colocation (January 2024) | In-Situ Source Inventory (Descriptive) | 57 ARGO Profiles • 8,152 QC Levels |
+| 11 | Diagnostic | In-Situ Source Inventory & Descriptive ARGO-OISST Colocation (January 2024) | Descriptive Colocation Diagnostic | ARGO − NOAA: +0.070436 °C (UNSUPPORTED TOST) |
 | 12 | Synthesis | In-Depth Researcher Interpretation (Sections A-H) | In-Depth Researcher Interpretation | Sections A to H Synthesized |
 | 13 | Reproducibility | Cryptographic Provenance Audit & Replay Verification | Provenance Audit & Replay Verification | Replay Ledger Audited (< 1e-12 Target) |
 
@@ -169,7 +171,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Section:** Representations: the same data, grouped five ways
 **Category:** Baseline
-**Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540, p = 0.0015).
+**Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.
 **Stage metric:** Ref Baseline: +0.08074 °C/yr (SE 0.02540)
 **Shared section:** this section covers steps 4, 5, 6; the description below applies to all of them.
 
@@ -178,9 +180,9 @@ time so an unknown term fails the build/test rather than rendering silently.
 3. **What should I do here?** Start with the baseline row, then compare each alternative. Look at the trend and its uncertainty, not just the trend. Use the step banner to move between steps 4, 5 and 6 on this same screen.
 4. **What do the displayed values mean?**
 
-   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year.
+   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.
@@ -217,9 +219,9 @@ time so an unknown term fails the build/test rather than rendering silently.
 3. **What should I do here?** Start with the baseline row, then compare each alternative. Look at the trend and its uncertainty, not just the trend. Use the step banner to move between steps 4, 5 and 6 on this same screen.
 4. **What do the displayed values mean?**
 
-   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year.
+   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.
@@ -256,9 +258,9 @@ time so an unknown term fails the build/test rather than rendering silently.
 3. **What should I do here?** Start with the baseline row, then compare each alternative. Look at the trend and its uncertainty, not just the trend. Use the step banner to move between steps 4, 5 and 6 on this same screen.
 4. **What do the displayed values mean?**
 
-   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year.
+   - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.
@@ -286,7 +288,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Section:** Stability Analysis: is each difference small enough?
 **Category:** Inference
-**Stage summary:** TOST against PROT = ±0.010 °C/yr: Spatial grids (paired SE) are STABLE; temporal aggregations (Method A independent SE) are INCONCLUSIVE. 0 reversals.
+**Stage summary:** TOST against PROT = ±0.010 °C/yr: Spatial grids (paired SE) are STABLE; weekly and monthly aggregations (Method A independent SE) are INCONCLUSIVE because equivalence at this margin is not testable with five years of data. 0 reversals.
 **Stage metric:** 2 STABLE • 2 INCONCLUSIVE • 0 REVERSALS
 
 
@@ -302,12 +304,12 @@ time so an unknown term fails the build/test rather than rendering silently.
    - **UNSUPPORTED / MISSING_OR_INELIGIBLE:** Categories kept separate from scientific findings. They are not counted as stable, unstable or inconclusive.
    - **RSI and source label:** The 0-1 summary score, always tagged with which of the five RSI identities it is. The canonical value is 0.5959143907173985.
 
-5. **What should I understand before moving on?** In the reference pilot the two spatial coarsenings are STABLE and the two temporal aggregations are INCONCLUSIVE, with zero directional reversals. Overall scientific status is still INCONCLUSIVE.
+5. **What should I understand before moving on?** In the reference pilot the two spatial coarsenings are STABLE. The weekly and monthly comparisons are INCONCLUSIVE because equivalence at this margin is not testable with five years of data. There are zero directional reversals. Overall scientific status is still INCONCLUSIVE.
 6. **What does this screen NOT establish?**
 
    - INCONCLUSIVE is not stability, not instability, not "no change", and not a failed execution.
    - A STABLE verdict is equivalence within ±0.010 °C/year for this design, not proof of physical truth.
-   - Depth regime is UNSUPPORTED: surface results never establish subsurface stability.
+   - Depth regime statistical inference is UNSUPPORTED: surface results never establish subsurface stability.
    - RSI is not a probability of correctness nor a measure of sensor accuracy.
 
 7. **Research View details (method and evidence)**
@@ -318,34 +320,34 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Key terms:** `tost`, `equivalence_margin`, `confidence_interval`, `statistical_significance`, `stability_classification`, `inconclusive`, `directional_reversal`, `unsupported_dimension`, `rsi`, `rsi_source`, `calibration`
 
-**Next step:** See what drives the sensitivity
+**Next step:** See the share of observed differences by dimension
 
 **Implementation source:** StabilityAnalysisView; demonstrationStages.ts step 7
 
 ### Step 8 of 13 — Representation Sensitivity Index (Option A)
 
-**Section:** Attribution: what drives the movement
+**Section:** Attribution: share of observed differences
 **Category:** Metric
 **Stage summary:** SDR-008 Option A yields the canonical provisional RSI 0.5959143907173985; the four-score arithmetic mean is 0.5995581764290283. These are distinct descriptive values, not interchangeable, and neither establishes calibration acceptance (5Y pilot: 1.00 coverage, 0 reversals).
 **Stage metric:** Canonical RSI 0.595914 • Four-score mean 0.599558
 **Shared section:** this section covers steps 8, 9; the description below applies to all of them.
 
-1. **What am I looking at?** A breakdown showing how much of the change in the estimate comes from changing the time step versus changing the map-square size.
-2. **Why does this screen exist?** It tells you which choice matters. That is useful for reporting caveats and for deciding what to investigate next.
+1. **What am I looking at?** A comparison of how much the estimate differed when the time step changed and when the map-square size changed.
+2. **Why does this screen exist?** It shows where the larger differences were observed. That is useful for reporting caveats and for deciding what to investigate next.
 3. **What should I do here?** Read the two impact values and their shares. Note that the decomposition is descriptive and one factor at a time.
 4. **What do the displayed values mean?**
 
-   - **I_temporal / I_spatial:** Mean absolute trend deviation caused by temporal (REP_1, REP_2) and spatial (REP_3, REP_4) changes, in °C/year. Reference pilot: 0.001188 and 0.000022.
-   - **W_d (relative share):** Each impact divided by their sum. Reference pilot: 98.2% temporal, 1.8% spatial.
+   - **I_temporal / I_spatial:** Mean absolute trend difference observed for the temporal (REP_1, REP_2) and spatial (REP_3, REP_4) alternatives, in °C/year. Reference pilot: 0.001188 and 0.000022, both below the ±0.010 margin.
+   - **W_d (relative share):** Each value divided by their sum: a share of observed differences. It is not meaningful when the differences are below the ±0.010 °C/year margin, as in the reference pilot.
    - **Per-representation score S_k:** The 0-1 score each alternative contributes to the RSI, determined by its classification and discrepancy ratio.
    - **RSI and source label:** The same index shown on Stability Analysis, with the same requirement to state which RSI identity it is.
 
-5. **What should I understand before moving on?** In the reference pilot the movement is almost entirely a time-grouping effect, which tells you the temporal design matters far more than grid size here.
+5. **What should I understand before moving on?** In the reference pilot both differences are below the ±0.010 °C/year margin, so the split between them supports no conclusion about which choice matters more.
 6. **What does this screen NOT establish?**
 
    - This is not causal attribution: it cannot show that temporal aggregation physically causes anything.
    - It is not a variance decomposition from a fitted model, and the shares are not probabilities.
-   - It does not explain why temporal aggregation matters - only how much of the movement it accounts for.
+   - It does not test whether the differences are larger than chance, and it does not say why they occur.
 
 7. **Research View details (method and evidence)**
 
@@ -359,30 +361,30 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Implementation source:** AttributionView; demonstrationStages.ts steps 8-9
 
-### Step 9 of 13 — Multidimensional Variance Attribution
+### Step 9 of 13 — Share of Observed Differences by Dimension
 
-**Section:** Attribution: what drives the movement
+**Section:** Attribution: share of observed differences
 **Category:** Attribution
-**Stage summary:** 5Y OAT decomposition attributes sensitivity to 98.2% temporal aggregation (I_temp=0.001188) and 1.8% spatial aggregation (I_spat=0.000022).
-**Stage metric:** Temporal 98.2% • Spatial 1.8% (OAT Ref)
+**Stage summary:** Mean observed trend difference: 0.001188 °C/yr for weekly and monthly averaging, 0.000022 °C/yr for coarser grids. Both are below the ±0.010 °C/yr margin, so no percentage split is quoted.
+**Stage metric:** Both differences below ±0.010 °C/yr (Ref)
 **Shared section:** this section covers steps 8, 9; the description below applies to all of them.
 
-1. **What am I looking at?** A breakdown showing how much of the change in the estimate comes from changing the time step versus changing the map-square size.
-2. **Why does this screen exist?** It tells you which choice matters. That is useful for reporting caveats and for deciding what to investigate next.
+1. **What am I looking at?** A comparison of how much the estimate differed when the time step changed and when the map-square size changed.
+2. **Why does this screen exist?** It shows where the larger differences were observed. That is useful for reporting caveats and for deciding what to investigate next.
 3. **What should I do here?** Read the two impact values and their shares. Note that the decomposition is descriptive and one factor at a time.
 4. **What do the displayed values mean?**
 
-   - **I_temporal / I_spatial:** Mean absolute trend deviation caused by temporal (REP_1, REP_2) and spatial (REP_3, REP_4) changes, in °C/year. Reference pilot: 0.001188 and 0.000022.
-   - **W_d (relative share):** Each impact divided by their sum. Reference pilot: 98.2% temporal, 1.8% spatial.
+   - **I_temporal / I_spatial:** Mean absolute trend difference observed for the temporal (REP_1, REP_2) and spatial (REP_3, REP_4) alternatives, in °C/year. Reference pilot: 0.001188 and 0.000022, both below the ±0.010 margin.
+   - **W_d (relative share):** Each value divided by their sum: a share of observed differences. It is not meaningful when the differences are below the ±0.010 °C/year margin, as in the reference pilot.
    - **Per-representation score S_k:** The 0-1 score each alternative contributes to the RSI, determined by its classification and discrepancy ratio.
    - **RSI and source label:** The same index shown on Stability Analysis, with the same requirement to state which RSI identity it is.
 
-5. **What should I understand before moving on?** In the reference pilot the movement is almost entirely a time-grouping effect, which tells you the temporal design matters far more than grid size here.
+5. **What should I understand before moving on?** In the reference pilot both differences are below the ±0.010 °C/year margin, so the split between them supports no conclusion about which choice matters more.
 6. **What does this screen NOT establish?**
 
    - This is not causal attribution: it cannot show that temporal aggregation physically causes anything.
    - It is not a variance decomposition from a fitted model, and the shares are not probabilities.
-   - It does not explain why temporal aggregation matters - only how much of the movement it accounts for.
+   - It does not test whether the differences are larger than chance, and it does not say why they occur.
 
 7. **Research View details (method and evidence)**
 
@@ -396,37 +398,38 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Implementation source:** AttributionView; demonstrationStages.ts steps 8-9
 
-### Step 10 of 13 — Empirical Multisource Integration
+### Step 10 of 13 — In-Situ Source Inventory (Descriptive)
 
 **Section:** Multisource: what other instruments say
 **Category:** Multisource
-**Stage summary:** ARGO floats (18 floats, 57 profiles, 8,141 in 7 bins [0,5)..[500,2000] + 11 >2000m = 8,152 accepted), BOBOA (1/735), and RAMA 8s65e (1,141, 16 depths).
+**Stage summary:** ARGO floats (18 floats, 57 profiles, 8,141 in 7 bins [0,5)..[500,2000] + 11 >2000m = 8,152 accepted), BOBOA 2021 (735 rows, 1 finite value, 0 accepted), and RAMA 8s65e (1,141, 16 depths). No trend or stability result in this application uses these records.
 **Stage metric:** 57 ARGO Profiles • 8,152 QC Levels
 **Shared section:** this section covers steps 10, 11; the description below applies to all of them.
 
 1. **What am I looking at?** The list of datasets available to this tenant, plus a descriptive comparison between satellite and in-situ measurements at matching places and dates.
-2. **Why does this screen exist?** A trend from one product is stronger if an independent instrument broadly agrees - or at least if the disagreement is measured rather than assumed.
+2. **Why does this screen exist?** It shows what in-situ data exist and how ARGO and OISST differed in January 2024. That comparison is descriptive, and OISST already uses ARGO data, so it cannot confirm the trend.
 3. **What should I do here?** Separate the two ideas: what the catalogue lists, and what was actually compared. Only the second can support a statement about agreement.
 4. **What do the displayed values mean?**
 
    - **Catalogue entries:** Datasets the system knows about for this tenant, with metadata and access state. Availability is not ingestion.
    - **ARGO profiles / QC levels:** Counts of quality-accepted profiles and depth levels. Reference pilot: 57 profiles, 8,152 accepted levels.
-   - **Mean bias (ARGO − NOAA):** Average difference between in-situ and satellite values at colocated points. Reference pilot: +0.0729 °C over 294 pairs on 23 dates.
+   - **Mean bias (ARGO − NOAA):** Average difference between in-situ and satellite values at colocated points. Genuine re-execution: +0.070436 °C (RMSE 0.257068 °C) over 294 pairs on 23 dates; the older demo payload displayed +0.0729 °C / 0.2595 °C and is disclosed as historical.
    - **UNSUPPORTED markers:** Cross-sensor TOST and depth-stability inference are explicitly unsupported, not merely uncomputed.
 
 5. **What should I understand before moving on?** The project can describe how satellite and float values differ in this pilot, and it must say plainly that no formal cross-sensor equivalence test and no depth integration have been completed.
 6. **What does this screen NOT establish?**
 
    - Catalogue availability is not ingestion; a listed dataset may have no empirical records.
-   - Geographic colocation is not sensor fusion, and schema support is not empirical multisource integration.
+   - Geographic colocation is not sensor fusion; descriptive source validation is not cross-sensor equivalence or stability inference.
    - ARGO 0-5 m temperature is not identical to OISST foundation SST.
-   - A descriptive bias is not a validated agreement, and depth stability remains UNSUPPORTED.
+   - OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
+   - A descriptive bias is not a validated agreement, and depth stability statistical inference remains UNSUPPORTED.
 
 7. **Research View details (method and evidence)**
 
-   - Only committed cross-source comparison: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
+   - Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
    - Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.
-   - `source_composition` is SCHEMA_ONLY; `depth_regime` is UNSUPPORTED in the capability matrix.
+   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (descriptive slices only) and `source_composition` is SCHEMA_ONLY (validated but never executed).
 
 **Key terms:** `multisource_evidence`, `argo_float`, `marine_sensor`, `dataset_catalog`, `ingested_records`, `source_composition`, `schema_only_capability`, `subsurface_temperature`
 
@@ -438,33 +441,34 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Section:** Multisource: what other instruments say
 **Category:** Diagnostic
-**Stage summary:** Point-to-grid nearest cell matching shows ARGO − NOAA mean bias +0.0729 °C (294 pairs, 23 dates). Cross-sensor TOST is strictly UNSUPPORTED.
-**Stage metric:** ARGO − NOAA: +0.0729 °C (UNSUPPORTED TOST)
+**Stage summary:** Point-to-grid nearest cell matching shows ARGO − NOAA mean bias +0.070436 °C (294 pairs, 23 dates; RMSE 0.257068 °C). Cross-sensor TOST is strictly UNSUPPORTED.
+**Stage metric:** ARGO − NOAA: +0.070436 °C (UNSUPPORTED TOST)
 **Shared section:** this section covers steps 10, 11; the description below applies to all of them.
 
 1. **What am I looking at?** The list of datasets available to this tenant, plus a descriptive comparison between satellite and in-situ measurements at matching places and dates.
-2. **Why does this screen exist?** A trend from one product is stronger if an independent instrument broadly agrees - or at least if the disagreement is measured rather than assumed.
+2. **Why does this screen exist?** It shows what in-situ data exist and how ARGO and OISST differed in January 2024. That comparison is descriptive, and OISST already uses ARGO data, so it cannot confirm the trend.
 3. **What should I do here?** Separate the two ideas: what the catalogue lists, and what was actually compared. Only the second can support a statement about agreement.
 4. **What do the displayed values mean?**
 
    - **Catalogue entries:** Datasets the system knows about for this tenant, with metadata and access state. Availability is not ingestion.
    - **ARGO profiles / QC levels:** Counts of quality-accepted profiles and depth levels. Reference pilot: 57 profiles, 8,152 accepted levels.
-   - **Mean bias (ARGO − NOAA):** Average difference between in-situ and satellite values at colocated points. Reference pilot: +0.0729 °C over 294 pairs on 23 dates.
+   - **Mean bias (ARGO − NOAA):** Average difference between in-situ and satellite values at colocated points. Genuine re-execution: +0.070436 °C (RMSE 0.257068 °C) over 294 pairs on 23 dates; the older demo payload displayed +0.0729 °C / 0.2595 °C and is disclosed as historical.
    - **UNSUPPORTED markers:** Cross-sensor TOST and depth-stability inference are explicitly unsupported, not merely uncomputed.
 
 5. **What should I understand before moving on?** The project can describe how satellite and float values differ in this pilot, and it must say plainly that no formal cross-sensor equivalence test and no depth integration have been completed.
 6. **What does this screen NOT establish?**
 
    - Catalogue availability is not ingestion; a listed dataset may have no empirical records.
-   - Geographic colocation is not sensor fusion, and schema support is not empirical multisource integration.
+   - Geographic colocation is not sensor fusion; descriptive source validation is not cross-sensor equivalence or stability inference.
    - ARGO 0-5 m temperature is not identical to OISST foundation SST.
-   - A descriptive bias is not a validated agreement, and depth stability remains UNSUPPORTED.
+   - OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
+   - A descriptive bias is not a validated agreement, and depth stability statistical inference remains UNSUPPORTED.
 
 7. **Research View details (method and evidence)**
 
-   - Only committed cross-source comparison: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
+   - Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
    - Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.
-   - `source_composition` is SCHEMA_ONLY; `depth_regime` is UNSUPPORTED in the capability matrix.
+   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (descriptive slices only) and `source_composition` is SCHEMA_ONLY (validated but never executed).
 
 **Key terms:** `multisource_evidence`, `argo_float`, `marine_sensor`, `dataset_catalog`, `ingested_records`, `source_composition`, `schema_only_capability`, `subsurface_temperature`
 
@@ -480,7 +484,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 **Stage metric:** Sections A to H Synthesized
 
 
-1. **What am I looking at?** A structured synthesis of the selected experiment: what the trend is, how stable it is, what drives sensitivity, what is unsupported, and how it reproduces.
+1. **What am I looking at?** A structured synthesis of the selected experiment: what the trend is, how stable it is, which dimension shows the largest observed difference, what is unsupported, and how it reproduces.
 2. **Why does this screen exist?** Individual screens show pieces. This one states what may be concluded when the pieces are read together, and what may not.
 3. **What should I do here?** Read the stability and RSI sections first, then the limitations, then provenance. Treat anything marked reference as background rather than a result.
 4. **What do the displayed values mean?**
@@ -611,7 +615,7 @@ Each still carries the same seven-question panel.
 
    - Defaults: PROT ±0.010 °C/yr, 200 bootstrap replications, 4,999 sieve bootstraps, min 30 observations, diagnostic α = 0.01, seed 42, PCG64, replace = False.
    - Method B requires: identical source provenance, identical daily observations, deterministic linear temporal aggregation only, zero independent sensor noise, sufficient calendar overlap, compatible missing-data rules, valid bootstrap support.
-   - Depth regime is UNSUPPORTED and source composition is SCHEMA_ONLY in the capability matrix.
+   - In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is SCHEMA_ONLY (validated but never executed).
 
 **Key terms:** `execution_capability`, `equivalence_margin`, `bootstrap_replications`, `random_seed`, `moving_block_bootstrap`, `unsupported_dimension`, `schema_only_capability`, `temporal_window`, `sampling_without_replacement`
 
@@ -770,13 +774,13 @@ Each still carries the same seven-question panel.
 
 ### Configure Experiment
 
-- `depth` — Depth / depth regime (Unsupported)
+- `depth` — Depth / depth regime (Partially implemented)
 - `sampling` — Sampling (Implemented)
 - `temporal_resolution` — Temporal resolution / cadence (Implemented)
-- `temporal_window` — Temporal window (Partially implemented)
+- `temporal_window` — Temporal window (Implemented)
 - `sampling_density` — Sampling density (Implemented)
 - `observation_subset` — Observation subset (Partially implemented)
-- `source_composition` — Source composition (Unsupported)
+- `source_composition` — Source composition (Documented only)
 - `experiment` — Experiment (Implemented)
 - `equivalence_margin` — Equivalence margin (PROT) (Implemented)
 - `bootstrap_replications` — Bootstrap replications (Implemented)
@@ -870,9 +874,9 @@ Each still carries the same seven-question panel.
 - `subsurface_temperature` — Subsurface temperature (Unsupported)
 - `argo_float` — ARGO profiling float (Partially implemented)
 - `marine_sensor` — Marine sensor / in-situ platform (Partially implemented)
-- `depth` — Depth / depth regime (Unsupported)
+- `depth` — Depth / depth regime (Partially implemented)
 - `observation_subset` — Observation subset (Partially implemented)
-- `source_composition` — Source composition (Unsupported)
+- `source_composition` — Source composition (Documented only)
 - `multisource_evidence` — Multisource evidence (Partially implemented)
 - `evidence` — Evidence (Implemented)
 - `execution_capability` — Execution capability (Implemented)
@@ -889,7 +893,7 @@ Each still carries the same seven-question panel.
 - `spatial_coverage` — Spatial coverage (Implemented)
 - `study_domain` — Study domain (Implemented)
 - `research_question` — Research question (Implemented)
-- `temporal_window` — Temporal window (Partially implemented)
+- `temporal_window` — Temporal window (Implemented)
 - `representation_stability` — Representation stability (Implemented)
 - `robustness` — Robustness (Implemented)
 - `experiment` — Experiment (Implemented)
@@ -970,7 +974,7 @@ Each still carries the same seven-question panel.
 - `alternative_representation` — Alternative (controlled OAT) representation (Implemented)
 - `spatial_aggregation` — Spatial aggregation / coarsening (Implemented)
 - `temporal_aggregation` — Temporal aggregation (Implemented)
-- `temporal_window` — Temporal window (Partially implemented)
+- `temporal_window` — Temporal window (Implemented)
 - `sampling_density` — Sampling density (Implemented)
 - `representation_sensitivity` — Representation sensitivity (Implemented)
 - `hac_standard_error` — HAC (Newey-West) standard error (Implemented)
@@ -995,7 +999,7 @@ Each still carries the same seven-question panel.
 - `sea_surface_temperature` — Sea surface temperature (SST) (Implemented)
 - `subsurface_temperature` — Subsurface temperature (Unsupported)
 - `temporal_coverage` — Temporal coverage (Implemented)
-- `depth` — Depth / depth regime (Unsupported)
+- `depth` — Depth / depth regime (Partially implemented)
 - `spatial_resolution` — Spatial resolution (Implemented)
 - `temporal_resolution` — Temporal resolution / cadence (Implemented)
 - `baseline` — Baseline representation (REP_0) (Implemented)

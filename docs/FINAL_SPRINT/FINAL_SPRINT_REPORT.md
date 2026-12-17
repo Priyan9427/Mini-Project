@@ -144,11 +144,11 @@ The project owner asked the lead to make these decisions. Each can be reversed.
 |---|---|---|
 | Commit | `a7328db` | The commit that adds this report. The code is as tested at `3d85357`; only documents changed after it |
 | Uncommitted files | 45 modified and 9 new, from earlier work | None |
-| Pushed | `origin/main` at `4bf9d3e` | See the note below |
+| Pushed | `origin/main` at `4bf9d3e` | `origin/reconcile/local-improvements`; `origin/main` is still `4bf9d3e` |
 
 - The earlier uncommitted work was reviewed and committed with this sprint's changes. A snapshot of it as found is in the local ref `refs/backup/wip-20261217`.
 - `main` was not touched, and nothing was force-pushed.
-- The branch is pushed after this report is committed. Run `git fetch` and then `git status -sb` to confirm that it matches the remote.
+- The branch was pushed to `origin/reconcile/local-improvements` at 03:07 on 2026-12-18, without force. To check, compare `git rev-parse HEAD` with `git rev-parse origin/reconcile/local-improvements` after `git fetch`.
 - One git stash, "E2E run screenshots 2026-12-18", holds screenshots that the browser test overwrote. It can be dropped.
 
 **Commits before this report**

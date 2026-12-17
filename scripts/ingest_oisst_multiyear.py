@@ -23,7 +23,6 @@ import json
 import logging
 import os
 from pathlib import Path
-import shutil
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -42,6 +41,7 @@ from oceanx.oceanx_engine.config.settings import (
     get_cache_dir,
     is_test_isolation_enforced,
 )
+from oceanx.oceanx_engine.ingestion.cache import NetCDFCache
 from oceanx.oceanx_engine.ingestion.netcdf_lock import NETCDF_IO_LOCK
 
 # Configure logging
@@ -326,6 +326,16 @@ class MultiYearIngestionEngine:
                 "sha256": compute_sha256(nc_path),
             }
 
+    def _validation_is_recorded(self, date_str: str, sha256: str) -> bool:
+        """
+        True if the ledger shows that exactly these bytes passed validate_netcdf_file.
+
+        ``status == "VALIDATED"`` alone is not enough: older versions could record it
+        for a rejected file from its name, size or manifest entry.
+        """
+        entry = self.state.get("dates", {}).get(date_str, {})
+        return entry.get("status") == "VALIDATED" and entry.get("validated_sha256") == sha256
+
     def check_existing_valid_file(self, date_str: str) -> Optional[Dict[str, Any]]:
         """
         Check if date is already validly present in production cache or verified staging.
@@ -333,12 +343,14 @@ class MultiYearIngestionEngine:
         """
         ymd = date_str.replace("-", "")
         bob_filename = f"oisst_bob_{ymd}.nc"
+        failed_before = self.state.get("dates", {}).get(date_str, {}).get("status") == "FAILED"
 
-        # Check production cache first
+        # Check production cache first. A day recorded as FAILED is always revalidated,
+        # whatever the manifest says about it.
         cache_path = self.cache_dir / bob_filename
         if cache_path.exists() and cache_path.stat().st_size > 0:
             manifest_entry = self.cache_manifest.get(bob_filename)
-            if manifest_entry and manifest_entry.get("checksum_verified") and cache_path.stat().st_size == manifest_entry.get("size_bytes"):
+            if not failed_before and manifest_entry and manifest_entry.get("checksum_verified") and cache_path.stat().st_size == manifest_entry.get("size_bytes"):
                 return {
                     "valid": True,
                     "date": date_str,
@@ -358,7 +370,7 @@ class MultiYearIngestionEngine:
         staging_path = self.verified_staging_dir / bob_filename
         if staging_path.exists() and staging_path.stat().st_size > 0:
             state_entry = self.state.get("dates", {}).get(date_str)
-            if state_entry and state_entry.get("status") == "VALIDATED" and staging_path.stat().st_size == state_entry.get("file_size"):
+            if state_entry and self._validation_is_recorded(date_str, compute_sha256(staging_path)):
                 return {
                     "valid": True,
                     "date": date_str,
@@ -433,15 +445,16 @@ class MultiYearIngestionEngine:
 
                 ds_bob.to_netcdf(subset_tmp_path, encoding=encoding)
 
-            # Atomic rename to verified path
-            subset_tmp_path.replace(verified_path)
-
             # 4. Remove raw global file to preserve disk space
             if raw_final_path.exists():
                 raw_final_path.unlink()
 
-            # 5. Scientific Validation of Extracted Subset
-            diag = self.validate_netcdf_file(verified_path, date_str)
+            # 5. Scientific validation of the extracted subset, before it can be seen
+            # in verified/. On failure the handler below deletes the temporary file.
+            diag = self.validate_netcdf_file(subset_tmp_path, date_str)
+
+            # Atomic rename to verified path
+            subset_tmp_path.replace(verified_path)
             diag["source_url"] = url
             diag["location"] = "verified_staging"
             diag["ingested_at_utc"] = datetime.now(timezone.utc).isoformat()
@@ -479,12 +492,16 @@ class MultiYearIngestionEngine:
             existing = self.check_existing_valid_file(d_str)
             if existing:
                 already_valid += 1
+                # min_sst_c is present only when the file was validated just now.
+                validated = "min_sst_c" in existing or self._validation_is_recorded(d_str, existing["sha256"])
                 self.state["dates"][d_str] = {
                     "status": "VALIDATED",
                     "file_size": existing["file_size_bytes"],
                     "sha256": existing["sha256"],
                     "location": existing["location"],
                 }
+                if validated:
+                    self.state["dates"][d_str]["validated_sha256"] = existing["sha256"]
             else:
                 pending_dates.append(d)
 
@@ -514,6 +531,7 @@ class MultiYearIngestionEngine:
                                 "status": "VALIDATED",
                                 "file_size": diag["file_size_bytes"],
                                 "sha256": diag["sha256"],
+                                "validated_sha256": diag["sha256"],
                                 "min_sst": diag["min_sst_c"],
                                 "max_sst": diag["max_sst_c"],
                                 "location": diag["location"],
@@ -553,61 +571,83 @@ class MultiYearIngestionEngine:
 
     def import_staged_to_production_cache(self) -> int:
         """
-        Atomically copy/move all verified staging files into cache_dir
-        and register complete verified metadata entries in cache_manifest.json.
+        Import verified staging files into cache_dir and cache_manifest.json.
+
+        A file is imported because its bytes passed validation, not because it is in
+        verified/: anything the ledger does not confirm is revalidated first. Copying and
+        manifest updates go through NetCDFCache, so they share its locks, atomic replace
+        and recovery of a damaged manifest.
         """
         self._ensure_writable()
         staged_files = sorted(self.verified_staging_dir.glob("oisst_bob_*.nc"))
-        logger.info(f"Importing {len(staged_files)} verified files from staging to production cache...")
+        logger.info(f"Importing {len(staged_files)} staged files to production cache...")
 
-        manifest_file = self.cache_dir / "cache_manifest.json"
-        cache_manifest: Dict[str, Any] = {}
-        if manifest_file.exists():
-            try:
-                with open(manifest_file, "r", encoding="utf-8") as f:
-                    cache_manifest = json.load(f)
-            except Exception as e:
-                logger.warning(f"Could not load existing cache manifest: {e}")
-
-        imported_count = 0
+        dates: Dict[str, Any] = self.state.setdefault("dates", {})
+        files: Dict[str, Dict[str, Any]] = {}
+        day_of: Dict[str, str] = {}
+        state_changed = False
         for src in staged_files:
-            dst = self.cache_dir / src.name
-            if not dst.exists() or dst.stat().st_size == 0:
-                shutil.copy2(src, dst)
-                imported_count += 1
-
             # Extract date from filename: oisst_bob_YYYYMMDD.nc
             ymd = src.name.replace("oisst_bob_", "").replace(".nc", "")
             d_str = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}"
+            sha256 = compute_sha256(src)
+            if not self._validation_is_recorded(d_str, sha256):
+                state_changed = True
+                try:
+                    diag = self.validate_netcdf_file(src, d_str)
+                except Exception as exc:
+                    logger.error(f"Not importing {src.name}: staged file failed validation: {exc}")
+                    dates[d_str] = {"status": "FAILED", "error": str(exc)}
+                    self._set_aside_rejected(src)
+                    continue
+                dates[d_str] = {
+                    "status": "VALIDATED",
+                    "file_size": diag["file_size_bytes"],
+                    "sha256": sha256,
+                    "validated_sha256": sha256,
+                    "min_sst": diag["min_sst_c"],
+                    "max_sst": diag["max_sst_c"],
+                    "location": "verified_staging",
+                }
+
             url, _ = get_noaa_url_for_date(pd.to_datetime(d_str))
-
-            state_info = self.state.get("dates", {}).get(d_str, {})
-            sha256 = state_info.get("sha256") or compute_sha256(dst if dst.exists() else src)
-            size_bytes = (dst if dst.exists() else src).stat().st_size
-
-            cache_manifest[src.name] = {
-                "key": src.name,
-                "filename": src.name,
-                "size_bytes": size_bytes,
+            day_of[src.name] = d_str
+            files[src.name] = {
+                "source": src,
                 "sha256": sha256,
-                "source_url": url,
-                "created_at": datetime.now(timezone.utc).isoformat(),
-                "date": d_str,
-                "bbox": {"lat_min": LAT_MIN, "lat_max": LAT_MAX, "lon_min": LON_MIN, "lon_max": LON_MAX},
-                "spatial_res": 0.25,
-                "verified": True,
-                "netcdf_readable": True,
-                "checksum_verified": True,
+                "metadata": {
+                    "source_url": url,
+                    "date": d_str,
+                    "bbox": {"lat_min": LAT_MIN, "lat_max": LAT_MAX, "lon_min": LON_MIN, "lon_max": LON_MAX},
+                    "spatial_res": 0.25,
+                    "verified": True,
+                    "netcdf_readable": True,
+                    "checksum_verified": True,
+                },
             }
 
-        # Atomically write updated cache_manifest.json
-        tmp_manifest = self.cache_dir / f"cache_manifest.tmp.{int(time.time())}.json"
-        with open(tmp_manifest, "w", encoding="utf-8") as f:
-            json.dump(cache_manifest, f, indent=2)
-        tmp_manifest.replace(manifest_file)
+        if state_changed:
+            self._save_state()
 
-        logger.info(f"Successfully imported {imported_count} files into {self.cache_dir} and updated manifest with {len(cache_manifest)} entries.")
-        return imported_count
+        def _cached_day_is_valid(key: str, path: Path) -> bool:
+            try:
+                self.validate_netcdf_file(path, day_of[key])
+                return True
+            except Exception as exc:
+                logger.warning(f"Replacing cached {key}: it failed validation: {exc}")
+                return False
+
+        written = NetCDFCache(self.cache_dir).import_files(files, keep_existing=_cached_day_is_valid)
+        logger.info(f"Imported {len(written)} files into {self.cache_dir}.")
+        return len(written)
+
+    @staticmethod
+    def _set_aside_rejected(path: Path) -> None:
+        """Rename a rejected file so it no longer counts as staged; keep it for inspection."""
+        try:
+            path.replace(path.with_name(path.name + ".rejected"))
+        except OSError as exc:
+            logger.warning(f"Could not set aside rejected file {path.name}: {exc}")
 
     def audit_archive_completeness(
         self,

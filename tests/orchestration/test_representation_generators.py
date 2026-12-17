@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 import time
 
 from fastapi.testclient import TestClient
@@ -22,6 +23,12 @@ from oceanx.oceanx_engine.evidence import (
     DatasetCapabilityContext,
     EvidenceConfigSpec,
     EvidenceConfigurationRegistry,
+    ValidationOutcome,
+)
+from oceanx.oceanx_engine.evidence.schemas import (
+    DepthRepresentationSpec,
+    SourceCompositionSpec,
+    SourceSelectionSpec,
 )
 from oceanx.oceanx_engine.config.settings import OceanXSettings
 from oceanx.oceanx_engine.ingestion.compatibility import describe_noaa_oisst_source_record
@@ -176,7 +183,14 @@ def test_spatial_temporal_sampling_generators_preserve_baseline_immutability():
     assert r_weekly.dataset is not None
     assert 50 <= r_weekly.dataset.sizes["time"] <= 54
 
-    r_jjas = tm_gen.apply(ds, base_cfg, aggregation="daily", seasonal_selections=["JJAS"])
+    # One synthetic year: only the synthetic demonstration context may go below 365.25 days.
+    r_jjas = tm_gen.apply(
+        ds,
+        base_cfg,
+        aggregation="daily",
+        seasonal_selections=["JJAS"],
+        context=DatasetCapabilityContext(is_synthetic=True),
+    )
     assert r_jjas.dataset is not None
     months = set(int(np.datetime64(t, "M").astype(str).split("-")[1]) for t in r_jjas.dataset["time"].values)
     assert months == {6, 7, 8, 9}
@@ -411,3 +425,111 @@ def test_real_cached_noaa_oisst_generation_and_api_replay(tmp_path: Path, monkey
 
     exp_routes.reset_orchestration_service()
     assert _snapshot_hashes() == before_hashes
+
+
+class _AlwaysExecutableValidator:
+    """Stub validator that returns VALID so protocol guards are exercised directly."""
+
+    def validate(self, config, *, baseline=None, context=None, research_question=None):
+        from oceanx.oceanx_engine.evidence.validator import EvidenceValidationResult
+
+        return EvidenceValidationResult(
+            config_id=config.config_id or f"evcfg_{config.config_hash()[:16]}",
+            config_hash=config.config_hash(),
+            representation_hash=config.representation_hash(),
+            composition_hash=config.composition_hash(),
+            baseline_config_id=baseline.config_id if baseline else None,
+            baseline_config_hash=baseline.config_hash() if baseline else None,
+            overall_outcome=ValidationOutcome.VALID,
+            is_executable=True,
+            is_comparable_to_baseline=True,
+            same_evidence_composition=True,
+            primary_reason="stub acceptable for guard test",
+            reasons=[],
+        )
+
+
+def test_gridded_materializer_guards_reject_composition_and_depth_changes():
+    """Gridded materialization must never silently ignore composition or depth changes."""
+    ds = create_synthetic_oisst_dataset(start_date="2021-01-01", num_days=30)
+    base_cfg = _make_baseline_config("2021-01-01", "2021-01-30")
+    stub = _AlwaysExecutableValidator()
+
+    # 1. Composition change (adding an in-situ source) is rejected.
+    comp_target = base_cfg.model_copy(
+        update={
+            "name": "Composition-changed target",
+            "config_id": "cfg_guard_comp",
+            "dimension_role": "source_composition",
+            "composition": SourceCompositionSpec(
+                sources=[
+                    SourceSelectionSpec(),
+                    SourceSelectionSpec(
+                        source_system=SourceSystem.ARGO,
+                        source_dataset_id="argo_bob_2024",
+                        dataset_label="ARGO Profiles BoB",
+                        product_type=None,
+                        source_version=None,
+                        variables=["temp_adjusted"],
+                    ),
+                ],
+                combination_mode="multi_source_descriptive",
+                primary_variable="sst",
+            ),
+        }
+    )
+    assert comp_target.composition_hash() != base_cfg.composition_hash()
+    with pytest.raises(ValueError, match="cannot change source composition"):
+        materialize_gridded_configuration(ds, base_cfg, comp_target, validator=stub)
+
+    # 2. Depth regime change is rejected.
+    depth_spec = DepthRepresentationSpec(
+        depth_scope=DepthScope.DEPTH_BIN,
+        surface_only=False,
+        min_depth_m=50.0,
+        max_depth_m=100.0,
+        vertical_layers=["BIN_50_100"],
+    )
+    depth_target = base_cfg.model_copy(
+        update={
+            "name": "Depth-changed target",
+            "config_id": "cfg_guard_depth",
+            "dimension_role": "depth_layer",
+            "representation": base_cfg.representation.model_copy(
+                update={"depth": depth_spec}
+            ),
+        }
+    )
+    with pytest.raises(ValueError, match="cannot change depth regime"):
+        materialize_gridded_configuration(ds, base_cfg, depth_target, validator=stub)
+
+    # 3. Even matched baseline/target non-surface configs are rejected: the
+    # gridded materializer only supports surface NOAA OISST configurations.
+    non_surface_base = base_cfg.model_copy(
+        update={
+            "name": "Subsurface baseline",
+            "config_id": "cfg_guard_non_surface_base",
+            "representation": base_cfg.representation.model_copy(
+                update={"depth": depth_spec}
+            ),
+        }
+    )
+    non_surface_target = non_surface_base.model_copy(
+        update={
+            "name": "Subsurface target",
+            "config_id": "cfg_guard_non_surface_target",
+            "representation": non_surface_base.representation.model_copy(
+                update={
+                    "temporal": non_surface_base.representation.temporal.model_copy(
+                        update={"seasonal_selections": ["JJAS"]}
+                    )
+                }
+            ),
+        }
+    )
+    assert non_surface_target.representation.depth == non_surface_base.representation.depth
+    assert non_surface_target.composition_hash() == non_surface_base.composition_hash()
+    with pytest.raises(ValueError, match="supports only surface"):
+        materialize_gridded_configuration(
+            ds, non_surface_base, non_surface_target, validator=stub
+        )

@@ -190,6 +190,8 @@ class AlternativeRunRecord(BaseModel):
     paired_ci_95: Optional[List[float]] = None
     tost_p_value: Optional[float] = None
     sample_size: Optional[int] = None
+    #: What was compared: calendar/spatial relationship, shared timesteps, paired SE or not.
+    paired_support_summary: Optional[Dict[str, Any]] = None
     attempt_count: int = 1
     duration_ms: float = 0.0
     worker_id: str = "main"

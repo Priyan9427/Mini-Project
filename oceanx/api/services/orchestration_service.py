@@ -299,12 +299,11 @@ def _drain_result_queue_nonblocking(result_queue: Any, current: Any) -> Any:
 
 
 class UnsupportedOnExperimentPathError(ValueError):
-    """A registered configuration uses a representation the experiment runner cannot apply.
+    """Legacy exception type retained for import compatibility.
 
-    ``ExperimentRunner`` applies resolution, bounding box, and sampling only. It
-    does not apply temporal windows or seasonal selections, so accepting them
-    would compute the "alternative" on the full baseline record and report a
-    false STABLE. Controlled investigations apply them and are the supported path.
+    The registered experiment path now applies temporal windows and seasonal
+    selections through ``ExperimentRunner``; it no longer raises this error for
+    those configurations.
     """
 
 
@@ -3859,6 +3858,10 @@ class OrchestrationService:
             and not bboxes_equal(alt_bbox, baseline_bbox)
         ):
             return format_spatial_subdomain_rep_id(alt_bbox)
+        # The frozen identities below name full-period representations. A window or
+        # season is a different representation, so it must not borrow their IDs.
+        if spec.representation.temporal.temporal_windows or spec.representation.temporal.seasonal_selections:
+            return f"REP_ALT_{idx}"
         if t == "weekly" and abs(s - 0.25) < 1e-6 and d >= 1.0 - 1e-9:
             return "REP_1"
         if t == "monthly" and abs(s - 0.25) < 1e-6 and d >= 1.0 - 1e-9:
@@ -3884,16 +3887,6 @@ class OrchestrationService:
         val_results: List[EvidenceValidationResult],
     ) -> Tuple[ExperimentManifestModel, List[Dict[str, Any]]]:
         """Construct an RFC 8785 verified `ExperimentManifestModel` from registered configs."""
-        for reg in [baseline_reg, *alternative_regs]:
-            tm = reg.config.representation.temporal
-            if tm.temporal_windows or tm.seasonal_selections:
-                raise UnsupportedOnExperimentPathError(
-                    f"Configuration '{reg.config_id}' declares temporal windows or seasonal "
-                    "selections, which the registered experiment runner does not apply; "
-                    "running it would compare the full record against itself. Run windowed "
-                    "or seasonal representations through a controlled investigation "
-                    "(POST /api/v1/investigations) instead."
-                )
         legacy_configs: Dict[str, EvidenceConfiguration] = {
             "REP_0": baseline_reg.config.to_legacy_evidence_configuration(),
         }

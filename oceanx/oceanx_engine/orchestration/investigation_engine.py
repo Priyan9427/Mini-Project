@@ -39,7 +39,6 @@ if TYPE_CHECKING:
 
 from oceanx.oceanx_engine.analysis import (
     compute_paired_trend_inference,
-    compare_parameter_maps,
     classify_finding_stability,
     compute_regional_sst_series,
     compute_regional_trend_from_pixel_trends,
@@ -87,6 +86,11 @@ from oceanx.oceanx_engine.preprocessing.temporal import StudyPeriod, extract_tem
 from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 from oceanx.oceanx_engine.representation.canonicalization import compute_canonical_sha256
 from oceanx.oceanx_engine.representation.builder import attach_baseline_area_accounting
+from oceanx.oceanx_engine.representation.subdomain import bboxes_equal
+from oceanx.oceanx_engine.representation.temporal_selection import (
+    build_paired_support_summary,
+    sampling_identity,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +153,38 @@ def _changed_dimensions(base_cfg: EvidenceConfigSpec, alt_cfg: EvidenceConfigSpe
         dims.append(RepresentationDimension.SOURCE_COMPOSITION.value)
 
     return dims or ["representation"]
+
+
+def _temporal_selection_record(temporal: Any) -> Dict[str, Any]:
+    """State a restricted calendar explicitly. Empty when the full period is used."""
+    record: Dict[str, Any] = {}
+    if temporal.seasonal_selections:
+        record["seasonal_selections"] = list(temporal.seasonal_selections)
+    if temporal.temporal_windows:
+        record["temporal_windows"] = [w.model_dump() for w in temporal.temporal_windows]
+    return record
+
+
+def _investigation_support_summary(
+    base_cfg: EvidenceConfigSpec,
+    alt_cfg: EvidenceConfigSpec,
+    times_baseline: pd.DatetimeIndex,
+    times_alternative: pd.DatetimeIndex,
+    effective_paired_sample_size: Optional[int],
+    se_method: Optional[str],
+) -> Dict[str, Any]:
+    """Describe what was compared, in the same terms as a registered experiment."""
+    b_rep, a_rep = base_cfg.representation, alt_cfg.representation
+    return build_paired_support_summary(
+        times_baseline,
+        times_alternative,
+        is_same_cadence=b_rep.temporal.aggregation == a_rep.temporal.aggregation,
+        is_same_sampling=sampling_identity(b_rep.sampling) == sampling_identity(a_rep.sampling),
+        is_same_domain=bboxes_equal(b_rep.spatial.bounding_box, a_rep.spatial.bounding_box),
+        is_nested_subdomain=alt_cfg.dimension_role == RepresentationDimension.SPATIAL_SUBDOMAIN.value,
+        effective_paired_sample_size=effective_paired_sample_size,
+        se_method=se_method,
+    )
 
 
 def build_analysis_procedure_lock(analysis_spec: AnalysisSpecification) -> AnalysisProcedureLock:
@@ -352,6 +388,7 @@ class BaselineInvestigationExecutor:
             TRANSFORMATION_ENGINE_VERSION,
             compute_gridded_data_sha256,
         )
+        from oceanx.oceanx_engine.representation.generators.protocol import materialize_gridded_configuration
         from oceanx.oceanx_engine.representation.generators.spatial import _slice_spatial_subdomain
 
         base_cfg = baseline_reg.config
@@ -370,7 +407,16 @@ class BaselineInvestigationExecutor:
         work = _slice_spatial_subdomain(work, base_cfg.representation.spatial.bounding_box)
         tm = base_cfg.representation.temporal
         work = extract_temporal_subset(work, study_period=StudyPeriod(start_date=tm.start_date, end_date=tm.end_date))
-        work_sha = compute_gridded_data_sha256(work)
+
+        # `work` is the daily native-grid source every alternative is derived from.
+        # The baseline itself is analysed at its own season, window, cadence, grid
+        # and sampling, through the same materializer as the alternatives.
+        prepared = materialize_gridded_configuration(
+            work, base_cfg, base_cfg, validator=self.validator, context=context
+        ).dataset
+        if prepared is None:
+            raise RuntimeError("Baseline materialization yielded no gridded dataset.")
+        work_sha = compute_gridded_data_sha256(prepared)
 
         is_synthetic_run = bool(work.attrs.get("is_synthetic", 0) in (1, "1", "true", "True", True))
         (
@@ -384,7 +430,7 @@ class BaselineInvestigationExecutor:
             sci_val,
             warnings,
         ) = _analyze_gridded_dataset(
-            work,
+            prepared,
             rep_id="REP_0",
             temporal_resolution=tm.aggregation,
             analysis_spec=analysis_spec,
@@ -404,7 +450,7 @@ class BaselineInvestigationExecutor:
             else float(hac_res.trend)
         )
         direction = _direction_label(best_trend)
-        valid_obs_count = int(np.sum(np.isfinite(work["sst"].values)))
+        valid_obs_count = int(np.sum(np.isfinite(prepared["sst"].values)))
         dataset_ids = [s.source_dataset_id for s in base_cfg.composition.sources if s.included] or ["noaa_oisst_v21_bob"]
 
         finding = BaselineFindingRecord(
@@ -433,6 +479,7 @@ class BaselineInvestigationExecutor:
                 "spatial_resolution_deg": base_cfg.representation.spatial.grid_resolution_deg,
                 "temporal_aggregation": tm.aggregation,
                 "bounding_box": base_cfg.representation.spatial.bounding_box,
+                **_temporal_selection_record(tm),
             },
             analysis_method=analysis_lock.analysis_method,
             statistical_parameters=analysis_lock.statistical_parameters,
@@ -616,6 +663,7 @@ class RepeatedAnalysisRunner:
             val_outcome_str: Optional[str] = None,
             warnings_list: Optional[List[str]] = None,
             err_msg: Optional[str] = None,
+            support_summary: Optional[Dict[str, Any]] = None,
         ) -> AlternativeRunRecord:
             lineage = ReproducibilityLineage(
                 baseline_config_id=baseline_reg.config_id,
@@ -669,6 +717,7 @@ class RepeatedAnalysisRunner:
                 paired_ci_95=paired_ci_95_vals,
                 tost_p_value=_opt_finite(tost_p),
                 sample_size=sample_sz,
+                paired_support_summary=support_summary,
                 attempt_count=attempt_count,
                 duration_ms=round((time.perf_counter() - t0) * 1000.0, 3),
                 worker_id=worker_id,
@@ -772,7 +821,7 @@ class RepeatedAnalysisRunner:
                 alt_trend_res,
                 alt_hac,
                 alt_boot,
-                alt_maps,
+                _,
                 sci_val,
                 warnings_list,
             ) = _analyze_gridded_dataset(
@@ -812,15 +861,6 @@ class RepeatedAnalysisRunner:
                 n_replications=analysis_spec.bootstrap_replications,
                 random_seed=paired_seed,
                 min_observations=analysis_spec.min_observations,
-            )
-
-            _ = compare_parameter_maps(
-                map_baseline=baseline_maps["trend"],
-                map_alternative=alt_maps["trend"],
-                parameter_name="trend",
-                baseline_id="REP_0",
-                alternative_id=rep_id,
-                is_circular=False,
             )
 
             times_b = pd.to_datetime(baseline_regional_da["time"].values)
@@ -889,6 +929,9 @@ class RepeatedAnalysisRunner:
                 else None
             )
             sel_se_method = getattr(stability_res, "uncertainty_method_selected", None)
+            support_summary = _investigation_support_summary(
+                base_cfg, alt_cfg, times_b, times_a, paired_inf.effective_paired_sample_size, sel_se_method
+            )
             ci90_pair = getattr(stability_res, "paired_ci_90", None)
             ci95_pair = getattr(stability_res, "paired_ci_95", None)
             ci90_vals = (
@@ -928,6 +971,7 @@ class RepeatedAnalysisRunner:
                         val_outcome_str=val_res.overall_outcome.value,
                         warnings_list=warnings_list,
                         err_msg=stability_res.justification,
+                        support_summary=support_summary,
                     ),
                     None,
                 )
@@ -960,6 +1004,7 @@ class RepeatedAnalysisRunner:
                     paired_seed=paired_seed,
                     val_outcome_str=val_res.overall_outcome.value,
                     warnings_list=warnings_list,
+                    support_summary=support_summary,
                 ),
                 stability_res,
             )
@@ -1250,6 +1295,15 @@ def _compare_alternative_runs(
     numbers = [check.number(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_NUMERIC_FIELDS]
     numbers += [check.interval(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_INTERVAL_FIELDS]
     labels = [check.same(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_LABEL_FIELDS]
+    # Runs stored before this record existed have nothing to compare.
+    if original.paired_support_summary is not None:
+        labels.append(
+            check.same(
+                f"{cid}.paired_support_summary",
+                original.paired_support_summary,
+                replayed.paired_support_summary,
+            )
+        )
     return all(numbers), all(labels)
 
 

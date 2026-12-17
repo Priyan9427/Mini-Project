@@ -215,14 +215,16 @@ def test_capability_values_match_the_verified_engine_state():
     ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     assert capability_of(
         RepresentationDimension.TEMPORAL_WINDOW
-    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
+    ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     assert capability_of(
         RepresentationDimension.SPATIAL_SUBDOMAIN
     ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
-    # OISST v2.1 is surface-only (~0.2 m); subsurface depth is not supported.
+    # Genuine ARGO/RAMA depth slices execute descriptively, so depth is partial.
+    # Composition changes are validated but no path materializes one, so source
+    # composition is schema only.
     assert capability_of(
         RepresentationDimension.DEPTH_REGIME
-    ) is DimensionExecutionCapability.UNSUPPORTED
+    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
     assert capability_of(
         RepresentationDimension.SOURCE_COMPOSITION
     ) is DimensionExecutionCapability.SCHEMA_ONLY
@@ -237,7 +239,10 @@ def test_capability_report_is_complete_and_json_safe():
         "SCHEMA_ONLY",
         "UNSUPPORTED",
     }
-    assert sum(1 for v in report.values() if v == "IMPLEMENTED_AND_EXECUTABLE") == 4
+    assert sum(1 for v in report.values() if v == "IMPLEMENTED_AND_EXECUTABLE") == 5
+    assert sum(1 for v in report.values() if v == "PARTIALLY_IMPLEMENTED") == 1
+    assert sum(1 for v in report.values() if v == "SCHEMA_ONLY") == 1
+    assert sum(1 for v in report.values() if v == "UNSUPPORTED") == 0
 
 
 # ---------------------------------------------------------------------------

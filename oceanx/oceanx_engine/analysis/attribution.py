@@ -23,6 +23,7 @@ from oceanx.oceanx_engine.analysis.contracts import (
     StabilityClassificationResult,
     StabilityStatus,
 )
+from oceanx.oceanx_engine.analysis.stability import DEFAULT_PROT_THRESHOLD
 from oceanx.oceanx_engine.representation.dimensions import try_resolve_dimension
 
 logger = logging.getLogger(__name__)
@@ -327,11 +328,18 @@ def compute_multidimensional_attribution(
     point_est_note = (
         " Point-estimate attribution reflects mean |Delta_trend| magnitudes across representations and "
         "is independent of inference SE width, Method A conservatism, or TOST INCONCLUSIVE status."
+        " Shares cover only temporal, spatial-resolution and sampling changes. They do not show a cause, and the "
+        "effect of combined changes is not assessed."
     )
+    if dim_entries and all(value < DEFAULT_PROT_THRESHOLD for _, value in dim_entries):
+        point_est_note += (
+            f" Every dimension mean is below the {DEFAULT_PROT_THRESHOLD:.3f} °C/yr margin, so these shares "
+            "divide differences too small to matter in practice."
+        )
     if not has_samp:
         if dom == "temporal_aggregation":
             stmt = (
-                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by TEMPORAL AGGREGATION "
+                f"The largest share of the observed point-estimate trend difference (|Delta_trend|) is associated with TEMPORAL AGGREGATION "
                 f"(I_temporal = {i_temp:.4f} °C/yr, W_temporal = {w_temp * 100:.1f}%), "
                 f"exceeding spatial coarsening impact (I_spatial = {f'{i_spat:.4f}' if i_spat is not None else 'N/A'} °C/yr). "
                 f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
@@ -339,7 +347,7 @@ def compute_multidimensional_attribution(
             )
         elif dom == "spatial_coarsening":
             stmt = (
-                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by SPATIAL COARSENING "
+                f"The largest share of the observed point-estimate trend difference (|Delta_trend|) is associated with SPATIAL COARSENING "
                 f"(I_spatial = {i_spat:.4f} °C/yr, W_spatial = {w_spat * 100:.1f}%), "
                 f"exceeding temporal aggregation impact (I_temporal = {f'{i_temp:.4f}' if i_temp is not None else 'N/A'} °C/yr). "
                 f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
@@ -347,7 +355,7 @@ def compute_multidimensional_attribution(
             )
         elif dom == "co_equal":
             stmt = (
-                f"Both temporal aggregation and spatial coarsening exert comparable influence on point-estimate trend shift "
+                f"Both temporal aggregation and spatial coarsening show observed point-estimate trend differences of similar size "
                 f"(I_temporal = {i_temp:.4f} °C/yr, I_spatial = {i_spat:.4f} °C/yr; co-equal weights ~50%). "
                 f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
                 f"{point_est_note}"
@@ -370,13 +378,13 @@ def compute_multidimensional_attribution(
         }
         if dom in label_map:
             stmt = (
-                f"Point-estimate trend discrepancy (|Delta_trend|) is primarily driven by {label_map[dom]} ({breakdown}). "
+                f"The largest share of the observed point-estimate trend difference (|Delta_trend|) is associated with {label_map[dom]} ({breakdown}). "
                 f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
                 f"{point_est_note}"
             )
         elif dom == "co_equal":
             stmt = (
-                f"Evaluated representation dimensions exert comparable influence on point-estimate trend shift ({breakdown}). "
+                f"Evaluated representation dimensions show observed point-estimate trend differences of similar size ({breakdown}). "
                 f"Largest deviation observed in {max_rep} (|Delta| = {max_delta:.4f} °C/yr)."
                 f"{point_est_note}"
             )

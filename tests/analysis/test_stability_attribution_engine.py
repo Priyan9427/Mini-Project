@@ -403,3 +403,31 @@ def test_real_cached_noaa_oisst_stability_profile_api(tmp_path: Path, monkeypatc
 
     exp_routes.reset_orchestration_service()
     assert _snapshot_hashes() == before_hashes
+
+
+def test_one_at_a_time_changes_disclose_that_joint_changes_were_not_tested():
+    """Synthetic Case C: stable single changes do not rule out a joint effect."""
+    eng = FindingComparisonEngine(prot_threshold=0.010)
+    base = _nf("REP_0", "baseline", 0.050, 0.002)
+    cfg = base.evidence_configuration
+    alternatives = {
+        "REP_SP": _nf("REP_SP", "alternative", 0.051, 0.002, cfg={**cfg, "spatial_resolution_deg": 0.50}),
+        "REP_SA": _nf("REP_SA", "alternative", 0.049, 0.002, cfg={**cfg, "sampling_density": 0.5}),
+        "REP_BOTH": _nf(
+            "REP_BOTH", "alternative", 0.050, 0.002,
+            cfg={**cfg, "spatial_resolution_deg": 0.50, "sampling_density": 0.5},
+        ),
+    }
+
+    def statement(rep_ids):
+        chosen = {r: alternatives[r] for r in rep_ids}
+        return InstabilityAttributionEngine().attribute(
+            baseline=base,
+            alternatives_by_rep=chosen,
+            comparisons=[eng.compare(base, a, paired_se_override=0.002) for a in chosen.values()],
+        ).overall_statement
+
+    disclosure = "changing them together cannot be ruled out"
+    assert disclosure in statement(["REP_SP", "REP_SA"])
+    assert disclosure not in statement(["REP_SP"])
+    assert disclosure not in statement(["REP_SP", "REP_SA", "REP_BOTH"])

@@ -451,6 +451,10 @@ class InstabilityAttributionEngine:
             if interactions:
                 stmt += " Additional non-additive interaction detected in " + ", ".join(i.rep_id for i in interactions) + "."
 
+        joint_tested = any(c.is_valid_comparison and len(comp_dims.get(c.rep_id, [])) > 1 for c in comparisons)
+        if len(dim_evidence) > 1 and not joint_tested:
+            stmt += " Dimensions were changed one at a time, so an effect of changing them together cannot be ruled out."
+
         return InstabilityAttributionReport(
             attribution_mode=mode,
             primary_associated_dimensions=primary_dims,

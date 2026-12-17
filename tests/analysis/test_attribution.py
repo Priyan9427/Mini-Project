@@ -175,3 +175,20 @@ def test_attribution_determinism():
     assert a1.spatial_impact == a2.spatial_impact
     assert a1.weight_temporal == a2.weight_temporal
     assert a1.attribution_statement == a2.attribution_statement
+
+
+def test_statement_is_associational_and_flags_differences_below_the_margin():
+    """Synthetic Case C: a 100% share of a negligible difference must not read as a cause."""
+    attr = compute_multidimensional_attribution({"REP_3": mock_res("REP_3", -0.0012)})
+    text = attr.attribution_statement
+    assert "driven by" not in text
+    assert "do not show a cause" in text
+    assert "combined changes is not assessed" in text
+    assert "below the 0.010 °C/yr margin" in text
+
+
+def test_statement_omits_the_margin_warning_when_a_difference_exceeds_it():
+    attr = compute_multidimensional_attribution(
+        {"REP_1": mock_res("REP_1", 0.020, StabilityStatus.UNSTABLE), "REP_3": mock_res("REP_3", 0.002)}
+    )
+    assert "below the 0.010" not in attr.attribution_statement

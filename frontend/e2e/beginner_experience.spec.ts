@@ -167,18 +167,18 @@ test('unsupported capabilities stay unsupported in both views', async ({ page })
     await expect(page.getByTestId('screen-guide')).toHaveAttribute('data-view-mode', mode);
 
     const depth = page.getByTestId('scientific-scope-capability-depth_regime');
-    await expect(depth).toHaveAttribute('data-capability', 'UNSUPPORTED');
-    await expect(depth).toContainText('Unsupported');
+    await expect(depth).toHaveAttribute('data-capability', 'PARTIALLY_IMPLEMENTED');
+    await expect(depth).toContainText('Partially executable');
 
     const composition = page.getByTestId('scientific-scope-capability-source_composition');
     await expect(composition).toHaveAttribute('data-capability', 'SCHEMA_ONLY');
     await expect(composition).toContainText('Schema only');
 
     await expect(page.getByTestId('scientific-scope-disclosure')).toContainText(
-      'Depth regime is UNSUPPORTED for representation-stability inference',
+      'Depth regime is PARTIALLY_IMPLEMENTED: genuine ARGO/RAMA ingestion',
     );
     await expect(page.getByTestId('screen-guide-result')).toContainText(
-      'depth stability remains UNSUPPORTED',
+      'depth stability statistical inference remains UNSUPPORTED',
     );
   }
 });

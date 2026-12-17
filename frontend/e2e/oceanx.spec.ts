@@ -79,7 +79,10 @@ test('OceanX Phase 4A workflow: Dataset -> Configure -> Execute -> Representatio
 
   await page.getByTestId('trigger-replay-button').click();
   await expect(page.getByTestId('replay-verification-panel')).toBeVisible({ timeout: 120_000 });
-  await expect(page.getByTestId('replay-verification-panel')).toContainText('VERIFIED');
+  // The panel's fixed text always contains VERIFIED, so read the verdict in the heading.
+  await expect(page.getByTestId('replay-verification-panel').getByRole('heading')).toHaveText(
+    /Parity Verification: VERIFIED$/,
+  );
 
   // 9. Historical Experiments Hub
   await page.getByRole('button', { name: 'Experiments', exact: true }).click();

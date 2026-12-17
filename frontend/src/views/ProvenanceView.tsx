@@ -159,6 +159,9 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
 
   const activeReplayJob = launchingNewReplay ? undefined : (polledReplayJob ?? autoSelectedJob ?? undefined);
   const replayResult = launchingNewReplay ? null : (activeReplayJob?.result ?? null);
+  // A FAILED replay without mismatches compared nothing: the run produced no finding, or
+  // the replay stopped early. Its false parity flags do not mean that values diverged.
+  const parityNotAssessed = replayResult?.replay_status === 'FAILED' && replayResult.mismatches.length === 0;
 
   useEffect(() => {
     if (!experimentId || !activeReplayJob?.is_terminal) return;
@@ -560,17 +563,42 @@ const ProvenanceViewBody: React.FC<ProvenanceViewProps> = ({
             </div>
             <div className="p-3 rounded bg-slate-950/70 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">NUMERICAL PARITY</span>
-              <span className={`font-bold ${replayResult.numerical_parity_verified ? 'text-emerald-400' : 'text-amber-300'}`}>
-                {replayResult.numerical_parity_verified ? 'MATCHED' : 'DIVERGED'}
+              <span
+                data-testid="replay-numerical-parity"
+                className={`font-bold ${
+                  parityNotAssessed
+                    ? 'text-slate-300'
+                    : replayResult.numerical_parity_verified
+                      ? 'text-emerald-400'
+                      : 'text-amber-300'
+                }`}
+              >
+                {parityNotAssessed ? 'NOT ASSESSED' : replayResult.numerical_parity_verified ? 'MATCHED' : 'DIVERGED'}
               </span>
               <span className="block text-[10px] text-slate-500 mt-0.5">
-                Max Diff: {replayResult.max_numerical_diff != null ? replayResult.max_numerical_diff.toExponential(3) : 'Not available'}
+                Max Diff:{' '}
+                {!parityNotAssessed && replayResult.max_numerical_diff != null
+                  ? replayResult.max_numerical_diff.toExponential(3)
+                  : 'Not available'}
               </span>
             </div>
             <div className="p-3 rounded bg-slate-950/70 border border-slate-800">
               <span className="text-[10px] text-slate-400 block">CLASSIFICATION PARITY</span>
-              <span className={`font-bold ${replayResult.classification_parity_verified ? 'text-emerald-400' : 'text-rose-400'}`}>
-                {replayResult.classification_parity_verified ? 'MATCHED' : 'MISMATCHED'}
+              <span
+                data-testid="replay-classification-parity"
+                className={`font-bold ${
+                  parityNotAssessed
+                    ? 'text-slate-300'
+                    : replayResult.classification_parity_verified
+                      ? 'text-emerald-400'
+                      : 'text-rose-400'
+                }`}
+              >
+                {parityNotAssessed
+                  ? 'NOT ASSESSED'
+                  : replayResult.classification_parity_verified
+                    ? 'MATCHED'
+                    : 'MISMATCHED'}
               </span>
               <span className="block text-[10px] text-slate-500 truncate mt-0.5">
                 Prov SHA: {replayResult.replay_provenance_sha256 ? `${replayResult.replay_provenance_sha256.slice(0, 16)}...` : 'Not available'}

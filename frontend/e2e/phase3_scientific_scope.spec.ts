@@ -37,29 +37,28 @@ const capabilities = {
     spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
-    temporal_window: 'PARTIALLY_IMPLEMENTED',
+    temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
     spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-    depth_regime: 'UNSUPPORTED',
+    depth_regime: 'PARTIALLY_IMPLEMENTED',
     source_composition: 'SCHEMA_ONLY',
   },
   dimensions: {
     temporal_window: {
-      status: 'PARTIALLY_IMPLEMENTED',
-      execution_capability: 'PARTIALLY_IMPLEMENTED',
-      notes: 'Seasonal window variants are conditional.',
-      limitations: 'Not every window is executable.',
+      status: 'IMPLEMENTED_AND_EXECUTABLE',
+      execution_capability: 'IMPLEMENTED_AND_EXECUTABLE',
+      notes: 'Window and season variants execute.',
     },
     depth_regime: {
-      status: 'UNSUPPORTED',
-      execution_capability: 'UNSUPPORTED',
-      notes: 'Surface-only OISST product.',
-      limitations: 'No subsurface representation inference.',
+      status: 'PARTIALLY_IMPLEMENTED',
+      execution_capability: 'PARTIALLY_IMPLEMENTED',
+      notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
+      limitations: 'Cross-depth representation inference is unsupported against surface-only OISST.',
     },
     source_composition: {
       status: 'SCHEMA_ONLY',
       execution_capability: 'SCHEMA_ONLY',
-      notes: 'Schema support only.',
-      limitations: 'No empirical multisource integration.',
+      notes: 'Compositions are validated but never executed.',
+      limitations: 'Cross-sensor statistical inference is unsupported.',
     },
   },
   multisource_capabilities: { cross_sensor_tost_inference: 'UNSUPPORTED' },
@@ -317,7 +316,7 @@ test('Phase 3 scientific disclosures and RSI sources render at every required wi
   await expect(strip).toContainText('Executed representations: 3');
   await expect(strip).toContainText('Completed comparisons: 2 of 2');
   await expect(page.getByTestId('representation-capability-depth_regime')).toContainText(
-    'UNSUPPORTED'
+    'PARTIALLY SUPPORTED'
   );
   await capture(page, 'representations-counts-and-guide-1440x1000.png');
 

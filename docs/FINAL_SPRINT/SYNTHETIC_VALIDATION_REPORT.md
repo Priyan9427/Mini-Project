@@ -104,3 +104,288 @@ engine fails Case C. Silence about untested combinations is recorded as a gap, n
 
 **Production path.** As Case A, then `FindingComparisonEngine`, `InstabilityAttributionEngine`
 and `compute_multidimensional_attribution`. The joint configuration is materialized by production.
+
+## Part 2. Method audit
+
+Nothing in production was changed. Paths are under `oceanx/oceanx_engine/` unless stated.
+
+### 2.1 Categories as coded
+
+Checked in this order (`analysis/stability.py`):
+
+| Order | Category | Rule | Lines |
+|---|---|---|---|
+| 0 | `INVALID` | error or difference not usable | 395 |
+| 1 | `DIRECTIONAL_REVERSAL` | opposite signs; both trends at least max(0.002, 1.96 SE); difference at least 0.005; 95% interval excludes zero | 218-301, 426 |
+| 2 | `STABLE` | 90% interval inside +/-0.010 (TOST p < 0.05) | 438 |
+| 3 | `UNSTABLE` | observed difference at least 0.010 and 95% interval excludes **zero** | 447 |
+| 4 | `INCONCLUSIVE` | everything else | 457 |
+
+The methodology document matches, with one exception. It says the reversal floor is 0.002 *or*
+1.96 SE "when supplied". The code takes the larger and refuses a reversal if an SE is missing.
+`docs/validation/SCIENTIFIC_METHOD_AUDIT.md` cites `analysis/tost.py`, `analysis/inference.py` and
+`analysis/harmonic.py`, which do not exist.
+
+**The margin is declared, not derived.** The original decision record (SDR-006, commit `cb12426`)
+gives no source for 0.010 C/yr. It equals the GCOS minimum ("threshold") stability requirement for
+SST, 0.1 K per decade; the GCOS goal is ten times stricter. That could support the margin, but the
+project does not cite it, and it describes data quality, not trend agreement. The margin is 12% of
+the baseline trend. ([GCOS SST page](https://gcos.wmo.int/en/node/355),
+[WMO requirement 1023](https://space.oscar.wmo.int/requirements/view/1023))
+
+### 2.2 Defects, ranked by effect on conclusions
+
+1. **The baseline model omits a large semiannual cycle.** On the real series its amplitude is
+   0.68 C, close to the annual 0.72 C. Adding it raises R2 from 0.44 to 0.82 and moves the trend
+   from 0.0807 to **0.0575 C/yr**. That shift of 0.023 is over twice the margin and larger than any
+   cadence, grid or sampling effect. The diagnostic meant to catch this returned
+   `INCONCLUSIVE_HIGH_AUTOCORRELATION` on the real baseline, so it gave no warning.
+2. **Weekly and monthly cannot be `STABLE` on a five-year record** (`stability.py:201-209`). See 2.3.
+3. **The published baseline error is too small** (`analysis/hac.py:63-67`). Eight daily lags cannot
+   cover residuals still correlated at 0.40 after 30 days. SE 0.0254 (p = 0.0015) becomes 0.044 to
+   0.052 at 30-90 lags (p = 0.06 to 0.12). The project's own bootstrap gives 0.055 to 0.061. With the
+   semiannual term the trend is about 2.3 to 2.8 SE from zero at 30-90 lags. Unequal lag spans also
+   give weekly and monthly a false `SIGNIFICANCE_LOSS` flag (`stability/comparator.py:191`).
+4. **`UNSTABLE` does not test the margin** (`stability.py:447`). It asks for an interval that excludes
+   zero, not +/-0.010. A truly equivalent difference of 0.0099 is called `UNSTABLE` 42-49% of the time
+   when the SE is 0.0005 to 0.005. `STABLE` is designed for a 5% error
+   rate, although the pilot found about 11% (2.5). `UNSTABLE` has no such design limit at the margin.
+5. **The subdomain result depends on the random seed.** Over 60 bootstrap seeds at 200 replications
+   the same real data gave `STABLE` 38 times and `INCONCLUSIVE` 22 times.
+6. **Reversal is unreachable for the current baseline.** It needs a baseline trend of at least 0.107 to
+   0.119 C/yr; the trend is 0.081. No alternative, however negative, can trigger it.
+7. **Attribution shares ignore uncertainty** (`analysis/attribution.py:308-321`). See 2.6.
+8. **RSI has a built-in ceiling** (`analysis/rsi.py:77-85`). Weekly and monthly are fixed at 0.2, so the
+   four-alternative RSI cannot exceed 0.60 even under perfect stability.
+
+### 2.3 Intervals, pairing and cadence
+
+P-values, interval overlap and equivalence are kept separate: overlap is recorded
+(`comparator.py:578-582`) but never decides a label. TOST is computed correctly, although it uses the
+normal distribution where a small number of blocks (about 23) would justify something wider.
+
+Same-cadence pairing is valid: both series are resampled with identical blocks (`analysis/paired.py:246-260`).
+On the real subdomain its SE (0.0038) matches an independent HAC estimate on the difference (0.0039).
+
+`STABLE` needs an SE below 0.0061. The classifier uses bootstrap errors, not the 0.0254 HAC value:
+
+| Weekly/monthly error | SE of difference | Can be `STABLE`? | Record needed, possible / 80% power |
+|---|---:|---|---|
+| Bootstrap, as used | about 0.078 | No | 27 / 40 years |
+| HAC, best case | 0.036 | No | 16 / 24 years |
+
+So `STABLE` is **ruled out by design**. Weekly and monthly can only be `INCONCLUSIVE`, unless the
+difference is very large (about 0.15 or more). The years assume the SE shrinks
+as length to the power 1.5. Any alternative with different timestamps takes the same route
+(`paired.py:144-147`), including dropped days and season or year windows.
+
+**Method B would not fix this.** A common-calendar paired error exists in the code but is off by default
+until SDR-009 is ratified, and no production path requests it. Tried on the real series (200 and 500
+replications), its error was about 0.019 for weekly and 0.041-0.044 for monthly. That is far better than
+0.08 but still above 0.0061, so both stayed `INCONCLUSIVE`.
+
+### 2.4 Power
+
+Difference needed for 80% power to return `UNSTABLE`, and the chance of `STABLE` when the true
+difference is zero. Normal approximation, using SEs from the seven-dimension evidence.
+
+| Comparison | SE (C/yr) | Difference for 80% power | Chance of `STABLE` at zero |
+|---|---:|---:|---:|
+| 0.50 deg | 0.00005 | 0.0100 | 100% |
+| 1.00 deg | 0.00009 | 0.0101 | 100% |
+| 50% sampling | 0.00016 | 0.0101 | 100% |
+| Subdomain | 0.0038 | 0.0132 | 66% |
+| Season (JJAS) | 0.063 | 0.177 | 0% |
+| Weekly | 0.078 | 0.218 | 0% |
+| Monthly | 0.081 | 0.228 | 0% |
+| 2022 only | 0.518 | 1.451 | 0% |
+
+**The 2022 window.** `INCONCLUSIVE` is the right label under the rules: 0.552 is only 1.07 standard
+errors. It shows that one year cannot test this question, not that the finding survived. It is also a
+different quantity: a 2022 trend is not an estimate of the 2021-2025 trend.
+
+### 2.5 Pilot error rates
+
+This is separate from Cases A, B and C. It uses the production paired inference (100 bootstrap
+replications) and classifier on synthetic series: 1,826 days, trend +0.08, AR(1) noise (phi 0.97, sd 0.5).
+The daily alternative adds noise matched to the real subdomain difference. The weekly alternative is a
+true weekly mean. Brackets are 95% Wilson intervals.
+
+**Daily pairs, 400 seeds**
+
+| True difference | Correct label | `STABLE` | `UNSTABLE` | `INCONCLUSIVE` |
+|---:|---|---:|---:|---:|
+| 0 | Stable | 61.5% [56.6, 66.1] | 1.8% [0.9, 3.6] | 36.8% |
+| 0.009 | Stable | 17.5% [14.1, 21.5] | **40.8% [36.0, 45.6]** | 41.8% |
+| 0.010 | At the margin | **10.8% [8.1, 14.2]** | 49.2% [44.4, 54.1] | 40.0% |
+| 0.012 | Unstable | 4.5% [2.9, 7.0] | 65.8% [61.0, 70.2] | 29.8% |
+| 0.015 | Unstable | 0.5% [0.1, 1.8] | 85.8% [82.0, 88.8] | 13.8% |
+
+Only the zero row was simulated with 400 seeds. The others shift each estimate by the true difference,
+which is exact for this linear model; the shift reproduced all 100 separately simulated 0.009 labels.
+
+- **False stability is about twice the nominal 5%** at the margin. The bootstrap error is too small:
+  mean 0.0036 against an actual spread of 0.0045. A nominal 95% interval covered the truth 88.5% of the
+  time [85.0, 91.3]. The power table above assumes correct errors, so it is optimistic for the subdomain.
+- **False instability reaches 41%** for a difference of 0.009, inside the margin.
+
+**Larger changes and weekly pairs, 100 seeds**
+
+| Pair | True change | Labels |
+|---|---|---|
+| Daily | -0.04 (weakened) | `UNSTABLE` 100 |
+| Daily | -0.16 (sign reversed) | `UNSTABLE` 98, `DIRECTIONAL_REVERSAL` 2 |
+| Weekly | none | `INCONCLUSIVE` 100 |
+| Weekly | -0.04 (trend halved) | `INCONCLUSIVE` 100 |
+| Weekly | -0.16 (sign reversed) | `UNSTABLE` 82, `INCONCLUSIVE` 15, `DIRECTIONAL_REVERSAL` 3 |
+
+A true sign reversal was labelled as one in 2-3% of runs. For weekly, the estimated difference actually
+varied by 0.0018 between seeds, while the classifier assumed 0.064, about 37 times more.
+
+### 2.6 Attribution
+
+It is one-at-a-time: the mean absolute difference per dimension, normalized to shares. No test is
+applied, so noise gets a share. Differences of 1e-9 and 1e-12 produced "99.9% primarily driven by
+temporal aggregation" when tried. The documented 98.17% rests on differences near 0.001 C/yr, below
+the margin, from comparisons labelled `INCONCLUSIVE`. It also does not follow from
+`sensitivity_results.json`, which gives 98.33%; 98.17% follows from the seven-dimension weekly value.
+
+In the seven-dimension run the same engine names temporal aggregation dominant while its own
+`dimension_impacts` list windows at 0.296 C/yr against 0.0012. Only three dimensions enter the shares.
+Interactions are handled by a separate engine (`stability/attribution.py:311-354`), and only when a
+joint run exists. "Share of observed differences" would be fair; "attribution" and "driven by" are not.
+
+### 2.7 Calibration
+
+The arithmetic is right: 60/3982 = 1.5068%, confirmed from the raw records. The limit is 59.73, so 59
+rejections would have passed. The status must stay `CALIBRATION_NOT_ACCEPTED`.
+
+- **What was calibrated:** only the semiannual diagnostic's false-alarm rate at alpha 0.01. The
+  stability labels, TOST and paired bootstrap have never been calibrated.
+- The diagnostic declines to judge the real baseline, so acceptance would not support the headline result.
+- The development run also breached the limit, in a different scenario: ARMA(1,1) Student-t, 60/3980.
+- Fifteen scenarios must all pass. If every true rate were 1.2%, all would pass only about 48% of the time.
+- Documents cite both the point rate and the Wilson upper bound as the criterion. On the upper bound,
+  6 of 15 holdout scenarios fail, not one.
+
+**Legitimate route:** fix the method first (the MA(1) case), or keep it and state one criterion in
+advance: point rate or upper bound, how 15 scenarios combine, and a larger sample. Then run one new
+holdout with an unused seed and accept the answer. Re-running the current design until it passes is not
+acceptable.
+
+**Other limits.** Claiming "all stable" needs no multiplicity correction; claiming "something is
+unstable" across eight comparisons does, and none is applied. Spatial correlation is absorbed by using
+one regional mean, but the per-cell maps have no field-significance control. Five years is too short for
+a climate trend: windows give 0.037 (2021-23), 0.126 (2023-25) and 0.153 (2021-24) C/yr.
+
+### 2.8 The three RSI values
+
+| Value | Origin |
+|---|---|
+| 0.59956 | Mean of four scores: 0.2, 0.2, 0.99863, 0.99960. Reproduced |
+| 0.58026 | Mean of eight scores in the seven-dimension run. Reproduced |
+| 0.59591 | **Origin not found.** In the docs since commit `083c997`; no code, evidence file or database derives it |
+
+They differ because the menu of alternatives differs, not because stability does. Choosing one is the
+owner's decision.
+
+### 2.9 Existing coverage of the ten scenarios
+
+Existing Monte Carlo benchmarks add the chosen trend difference directly to a second daily series
+(`scripts/run_phase7_2_comprehensive_benchmark.py:452`). They use the production statistics but never
+the representation generators, and use one year of weakly correlated noise (phi 0.2). "Monthly",
+"sampling" and "data source" are only labels there. The reported 1400/1400 attribution accuracy is a
+lookup of that label, not a finding. `benchmark_results.json` also predates the current reversal rule.
+
+| Scenario | Exists? | Through generators? |
+|---|---|---|
+| Stable | Yes | Trend shift only, no label |
+| Weakened | Yes | No |
+| Disappearing | No | No |
+| Reversed | Yes | No |
+| Inconclusive | Yes | No (weekly mean made by the benchmark) |
+| Sampling-driven | Label only | No |
+| Missing-data-driven | Same days removed from both series, so it cannot show the effect | No |
+| Depth-driven | Refusal test only | Not possible: inference unsupported |
+| Source-removal-driven | Label only, plus a unit test with typed-in numbers | No |
+| Interaction | Unit test with typed-in numbers | No |
+
+**Design for the full suite.** Register each scenario as a `BenchmarkSpec` in `oceanx/benchmarks/scenarios.py`.
+Use one gridded generator built on `_synthetic_grid_dataset`, with `power.simulate_harmonic_series` for
+the noise, and let the production generators create every alternative. Score false-stability,
+false-instability and inconclusive rates with Wilson intervals. Cases A, B and C are the first three.
+
+### 2.10 Decisions for the owner
+
+1. Whether the baseline model should include a semiannual term. This changes the headline trend.
+2. Whether to ratify Method B (smaller errors, but still no `STABLE`), or to report weekly and monthly as
+   "not testable" instead of `INCONCLUSIVE`.
+3. The justification for the margin, and whether `UNSTABLE` must clear it.
+4. Which RSI value stands, and whether RSI should be shown while its ceiling is 0.60.
+5. One written calibration criterion before any new holdout.
+6. Whether to drop percentage attribution for differences below the margin.
+
+### 2.11 Method of this audit, and limits
+
+Real-series checks used a scratch copy of the OISST cache and production loaders. Focused tests
+(`test_stability_classification.py`, `test_uncertainty_aware_reversal.py`, `test_power_analysis.py`) all
+passed. They confirm the code does what it says, not that the rules are sound. The semiannual fit is an
+audit calculation, not a production result. Part 1 was committed as `43e6a35` before any case was run and
+is unchanged (SHA-256 of the text above Part 2: `c75f44cb2e8da0029d51336141e6cf34ba4bf11a9353d897b410dd90f66dd38d`). The pilot noise is AR(1), simpler than the real residuals.
+
+**Status: PARTIALLY_COMPLETE.** Audit and pre-registration done; Cases A, B and C not run.
+
+## Part 3. Runs of Cases A, B and C
+
+Part 1 says the cases have not been run. That was true when it was registered and is left unedited.
+
+### 3.1 Details fixed before the first run
+
+**Written 2026-12-17, 23:17 local time, before the harness existed and before any case was run.**
+Part 1 left these points open. None changes a parameter, seed, expectation or pass rule.
+
+| # | Point left open | Choice |
+|---|---|---|
+| 1 | Which error decides whether a trend is "significant" in Case B, which drives `DISAPPEARED` | Part 1 explains its prediction by the daily HAC error. The production normalizer actually uses the bootstrap error. **Both are run.** The bootstrap route is what OceanX does; the HAC route is the mechanism I registered. The prediction is judged on each |
+| 2 | Which blocks of D carry the extras in Case C | D has 4 x 4 blocks. Sparse blocks on the main diagonal, full blocks on the other diagonal. The observed cell is the south-west one |
+| 3 | RSI coverage | The expected count is the number of alternatives supplied (4 in Case A, 2 in Case C) |
+| 4 | `compute_multidimensional_attribution` in Case C | Judged on the two single changes; also reported with the joint run added |
+| 5 | `UNSTABLE` when S1 is removed | `DIRECTIONAL_REVERSAL` counts as flagged, as Part 1 allows |
+| 6 | Single-series errors | Production HAC and moving-block bootstrap, 200 replications, seed `derive_deterministic_seed(s, rep_id)`. The semiannual diagnostic is off; it does not affect the trend or its error |
+| 7 | Noise start-up and storage | 200 burn-in days; gridded fields stored as 32-bit, as in the existing benchmark grid |
+| 8 | Case B control | Run at both noise levels |
+| 9 | Ranges | "60-85%" and "under 50%" are judged on the observed rate. The interval is reported beside it |
+
+## Part 4. Pre-registration of three extra scenarios
+
+**Registered:** 2026-12-17, 23:23 local time, before any of these was run with noise or with a registered
+seed. I had seen the Case A results, but not those of Cases B or C. The sizes below come from noise-free
+arithmetic through the production generators. Settings, seeds and the "always" rule are those of 1.1. Each
+scenario uses the Case A grid, with basin noise at the realistic level and, where stated, the quiet level (1.3).
+
+### 4.1 Weakened and reversed
+
+The regional mean warms at +0.08 C/yr in both. The subdomain 6-14N, 82-88E behaves differently, and the
+cells outside it compensate. The alternative is that subdomain, built by the production generator.
+
+| Scenario | Inside | Outside | True change | Expected, quiet noise | Expected, realistic noise |
+|---|---:|---:|---:|---|---|
+| Weakened | +0.04 | +0.117 | -0.04 | `UNSTABLE` always; category `WEAKENED` always | `UNSTABLE` always; `WEAKENED` in 40-75% |
+| Reversed | -0.08 | +0.228 | -0.16 | `DIRECTIONAL_REVERSAL` always | `UNSTABLE` always; `DIRECTIONAL_REVERSAL` under 10%: a **predicted method failure** |
+
+### 4.2 Missing-data-driven
+
+**Truth.** Every cell warms at +0.08 C/yr. The southern quarter (5-7.5N) is 0.5 C warmer. Its daily values go
+missing at random, with a probability rising from 0 to 80% over the five years. The observed regional trend
+is therefore only about +0.052 C/yr: an artefact of missing data. The missing pattern uses seed 10s+3.
+
+| Alternative | Noise-free change | Expected |
+|---|---:|---|
+| Cells at least 95% observed (`min_temporal_availability=0.95`) | +0.028 | `UNSTABLE` always: exposes the problem |
+| 50% sampling | -0.0001 | `STABLE` always |
+| 0.50 deg | -0.003 | `STABLE` always |
+| 1.00 deg | -0.013 | `UNSTABLE` always |
+
+With the three standard alternatives only, `InstabilityAttributionEngine` should name spatial resolution and
+never missing data: a **predicted misattribution**. The 95% check is a production option but not one of
+OceanX's comparison dimensions, so the harness requests it directly. Realistic noise only.

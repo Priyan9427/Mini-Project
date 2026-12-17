@@ -7,23 +7,39 @@ Strict Scientific Invariant:
 - NEVER fabricates depth levels or subsurface layers from surface-only satellite OISST.
 - Reuses `DEFAULT_DEPTH_BINS`, `classify_depth_scope`, `filter_observations_by_depth_window`,
   and `summarize_vertical_bins` from `oceanx.oceanx_engine.representation.depth`.
+- A slice describes the in-situ source it came from: its own period, extent, sampling
+  geometry, and product. Nothing is inherited from the gridded OISST baseline.
+- A window the source never measured is an error. A gap between measured depths is a
+  property of the source and is reported as an explicit empty bin.
+
+Slices are descriptive. Comparing trends across depths is a depth-sensitivity question,
+not a representation-stability test, because each depth is a different estimand.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence
-import uuid
+import math
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from oceanx.oceanx_engine.evidence.registry import compare_evidence_specs
 from oceanx.oceanx_engine.evidence.schemas import (
     DatasetCapabilityContext,
     DepthRepresentationSpec,
     EvidenceConfigSpec,
     SourceCompositionSpec,
     SourceSelectionSpec,
+    SpatialRepresentationSpec,
+    TemporalRepresentationSpec,
 )
-from oceanx.oceanx_engine.evidence.validator import ScientificEvidenceValidator, ValidationOutcome
+from oceanx.oceanx_engine.evidence.validator import (
+    EvidenceValidationResult,
+    ScientificEvidenceValidator,
+    ValidationOutcome,
+    _worst_outcome,
+)
 from oceanx.oceanx_engine.ingestion.sources_contracts import (
     DepthScope,
+    ObservationGeometry,
     PointProfileObservation,
     SourceDatasetRecord,
     SourceSystem,
@@ -44,6 +60,70 @@ from oceanx.oceanx_engine.representation.generators.base import (
 
 
 _BIN_BY_ID: Dict[str, DepthBinSpec] = {b.bin_id: b for b in DEFAULT_DEPTH_BINS}
+
+#: Validator rules about fitting a trend. A descriptive slice fits none, so a short
+#: record may still be described; the reasons stay in the provenance.
+_TREND_ONLY_RULES = frozenset({"TEMP_INSUFFICIENT_ANNUAL_SPAN", "TEMP_NONPOSITIVE_SPAN"})
+
+#: Half-width given to a zero-area extent (a fixed mooring). It equals the coordinate
+#: precision kept by the ingestors; the schema requires a box with non-zero area.
+_POINT_EXTENT_PAD_DEG = 1e-5
+
+
+def _with_stable_id(config: EvidenceConfigSpec) -> EvidenceConfigSpec:
+    """Re-validate so the content-derived `config_id` is assigned (`model_copy` skips validators)."""
+    data = config.model_dump()
+    data["config_id"] = None
+    return EvidenceConfigSpec.model_validate(data)
+
+
+def _measured_depth_range(
+    observations: Sequence[PointProfileObservation], source_record: SourceDatasetRecord
+) -> Tuple[float, float]:
+    """Shallowest and deepest finite depth actually present in `observations`."""
+    depths = [float(o.depth_m) for o in observations if o.depth_m is not None and math.isfinite(o.depth_m)]
+    if not depths:
+        raise ValueError(
+            f"Source '{source_record.source_dataset_id}' has no accepted observations with a finite depth; "
+            "no depth slice can be taken."
+        )
+    return min(depths), max(depths)
+
+
+def _source_spatial_spec(
+    observations: Sequence[PointProfileObservation], source_record: SourceDatasetRecord
+) -> SpatialRepresentationSpec:
+    """Observed extent of the in-situ source. Point data has no grid and no land mask."""
+    bbox: Dict[str, float] = {}
+    for axis, values in (
+        ("lat", [float(o.latitude) for o in observations]),
+        ("lon", [float(o.longitude) for o in observations]),
+    ):
+        lo, hi = min(values), max(values)
+        if hi <= lo:
+            lo, hi = lo - _POINT_EXTENT_PAD_DEG, hi + _POINT_EXTENT_PAD_DEG
+        bbox[f"{axis}_min"], bbox[f"{axis}_max"] = lo, hi
+    is_mooring = source_record.observation_geometry == ObservationGeometry.FIXED_MOORING
+    return SpatialRepresentationSpec(
+        bounding_box=bbox,
+        grid_resolution_deg=None,
+        spatial_aggregation="station_series" if is_mooring else "point_colocation",
+        spatial_domain_name=f"Observed extent of {source_record.source_dataset_id}",
+        geographic_mask="none (in-situ point observations)",
+    )
+
+
+def _source_temporal_spec(
+    observations: Sequence[PointProfileObservation], source_record: SourceDatasetRecord
+) -> TemporalRepresentationSpec:
+    """Observed period and native cadence of the in-situ source, with no temporal aggregation."""
+    days = sorted(o.timestamp_utc[:10] for o in observations)
+    return TemporalRepresentationSpec(
+        start_date=days[0],
+        end_date=days[-1],
+        aggregation="raw",
+        sampling_frequency=source_record.temporal_extent.expected_nominal_cadence or "irregular",
+    )
 
 
 class DepthRepresentationGenerator:
@@ -88,13 +168,14 @@ class DepthRepresentationGenerator:
             require_depth_compatibility=True,
         )
         new_rep = baseline.representation.model_copy(update={"depth": new_depth})
-        return baseline.model_copy(
-            update={
-                "config_id": None,
-                "name": label,
-                "dimension_role": "depth_layer",
-                "representation": new_rep,
-            }
+        return _with_stable_id(
+            baseline.model_copy(
+                update={
+                    "name": label,
+                    "dimension_role": "depth_layer",
+                    "representation": new_rep,
+                }
+            )
         )
 
     def apply(
@@ -112,6 +193,10 @@ class DepthRepresentationGenerator:
         """
         Slice genuine depth-resolved in-situ observations by interval or vertical layer bin.
         Explicitly refuses surface-only NOAA OISST records so depth measurements are never fabricated.
+
+        The output configuration describes the in-situ source, so against an OISST baseline the
+        provenance lists every axis that differs, not depth alone. Raises `ValueError` when the
+        window lies entirely outside the depths present in `observations`.
         """
         if (
             source_record.source_system == SourceSystem.NOAA_OISST
@@ -128,12 +213,26 @@ class DepthRepresentationGenerator:
             min_depth_m=min_depth_m,
             max_depth_m=max_depth_m,
         )
+        d0 = float(out_cfg.representation.depth.min_depth_m)  # type: ignore[arg-type]
+        d1 = float(out_cfg.representation.depth.max_depth_m)  # type: ignore[arg-type]
+
+        measured_min, measured_max = _measured_depth_range(observations, source_record)
+        above_source = d1 < measured_min or (d1 == measured_min and not inclusive_upper)
+        if above_source or d0 > measured_max:
+            closing = "]" if inclusive_upper else ")"
+            raise ValueError(
+                f"Depth window [{d0:g}, {d1:g}{closing} m is entirely outside the depths measured by "
+                f"'{source_record.source_dataset_id}' ({measured_min:g} to {measured_max:g} m)."
+            )
+
         src_comp = SourceCompositionSpec(
             sources=[
                 SourceSelectionSpec(
                     source_system=source_record.source_system,
                     source_dataset_id=source_record.source_dataset_id,
                     dataset_label=source_record.dataset_label,
+                    product_type=source_record.provenance.dataset_name,
+                    source_version=None,
                     variables=[source_record.primary_variable.name],
                     included=True,
                 )
@@ -142,26 +241,32 @@ class DepthRepresentationGenerator:
             combination_mode="single_source",
             primary_variable=source_record.primary_variable.name,
         )
-        out_cfg = out_cfg.model_copy(update={"config_id": None, "composition": src_comp})
-        avail_bbox = dict(source_record.spatial_extent.requested_bbox or {})
-        if not avail_bbox:
-            avail_bbox = {
-                "lat_min": min(float(baseline_config.representation.spatial.bounding_box["lat_min"]), float(source_record.spatial_extent.lat_min or 5.0)),
-                "lat_max": max(float(baseline_config.representation.spatial.bounding_box["lat_max"]), float(source_record.spatial_extent.lat_max or 15.0)),
-                "lon_min": min(float(baseline_config.representation.spatial.bounding_box["lon_min"]), float(source_record.spatial_extent.lon_min or 80.0)),
-                "lon_max": max(float(baseline_config.representation.spatial.bounding_box["lon_max"]), float(source_record.spatial_extent.lon_max or 90.0)),
-            }
+        spatial = _source_spatial_spec(observations, source_record)
+        temporal = _source_temporal_spec(observations, source_record)
+        out_cfg = _with_stable_id(
+            out_cfg.model_copy(
+                update={
+                    "representation": out_cfg.representation.model_copy(
+                        update={"spatial": spatial, "temporal": temporal}
+                    ),
+                    "composition": src_comp,
+                }
+            )
+        )
+
+        measured_scope = classify_depth_scope(measured_min, measured_max)
+        available_scopes = {source_record.depth_range.depth_scope, measured_scope}
+        if measured_scope == DepthScope.DEPTH_RESOLVED:
+            available_scopes |= {DepthScope.NEAR_SURFACE, DepthScope.SUBSURFACE}
         ctx = context or DatasetCapabilityContext(
-            available_bbox=avail_bbox,
-            available_depth_scopes=[source_record.depth_range.depth_scope, DepthScope.NEAR_SURFACE, DepthScope.SUBSURFACE],
+            available_bbox=dict(spatial.bounding_box),
+            native_temporal_cadence=temporal.sampling_frequency,
+            available_depth_scopes=sorted(available_scopes, key=lambda scope: scope.value),
             registered_sources={source_record.source_dataset_id: source_record},
         )
         val_res = self.validator.validate(out_cfg, context=ctx)
-        if val_res.overall_outcome == ValidationOutcome.INVALID:
-            raise ValueError(f"Invalid depth configuration: {val_res.primary_reason}")
+        outcome = self._descriptive_outcome(val_res)
 
-        d0 = float(out_cfg.representation.depth.min_depth_m or 0.0)
-        d1 = float(out_cfg.representation.depth.max_depth_m or 5.0)
         in_snap = compute_point_coverage_snapshot(observations)
 
         filtered = filter_observations_by_depth_window(
@@ -185,6 +290,15 @@ class DepthRepresentationGenerator:
             "retained_observation_count": len(copied_obs),
             "depth_coverage_fraction": round(len(copied_obs) / len(observations), 6) if observations else 0.0,
             "vertical_bin_summaries": [vb.model_dump() for vb in vertical_bins],
+            "measured_depth_range_m": [measured_min, measured_max],
+            "source_metadata": {
+                "provider": source_record.provenance.provider,
+                "dataset_name": source_record.provenance.dataset_name,
+                "combined_sha256": source_record.provenance.combined_sha256,
+                "observation_geometry": source_record.observation_geometry.value,
+                "qc_standard": source_record.qc_accounting.qc_standard,
+                "depth_derivation_method": source_record.depth_range.depth_derivation_method,
+            },
             "note": "Non-interpolated raw observations strictly within requested depth bounds.",
         }
 
@@ -192,10 +306,10 @@ class DepthRepresentationGenerator:
             transformation_id=make_transformation_id(baseline_config, out_cfg, "depth"),
             parent_config_id=baseline_config.config_id or "",
             parent_config_hash=baseline_config.config_hash(),
-            output_config_id=out_cfg.config_id or "",
+            output_config_id=out_cfg.config_id,  # type: ignore[arg-type]
             output_config_hash=out_cfg.config_hash(),
             dimension="depth",
-            changed_dimensions=["depth"],
+            changed_dimensions=compare_evidence_specs(baseline_config, out_cfg).changed_dimensions,
             original_parameters=baseline_config.representation.depth.model_dump(),
             new_parameters=out_cfg.representation.depth.model_dump(),
             source_dataset_ids=[source_record.source_dataset_id],
@@ -203,7 +317,7 @@ class DepthRepresentationGenerator:
             output_coverage=out_snap,
             input_observation_count=in_snap.valid_observations,
             output_observation_count=out_snap.valid_observations,
-            validation_outcome=val_res.overall_outcome,
+            validation_outcome=outcome,
             validation_reasons=val_res.reasons,
         ).finalize_hash()
 
@@ -213,3 +327,13 @@ class DepthRepresentationGenerator:
             observations=copied_obs,
             summary=summary,
         )
+
+    @staticmethod
+    def _descriptive_outcome(result: EvidenceValidationResult) -> ValidationOutcome:
+        """Outcome for a slice that fits no trend; raises on any other INVALID finding."""
+        relevant = [f for f in result.findings if f.rule_id not in _TREND_ONLY_RULES]
+        outcome = _worst_outcome([f.outcome for f in relevant])
+        if outcome == ValidationOutcome.INVALID:
+            reason = next(f for f in relevant if f.outcome == ValidationOutcome.INVALID)
+            raise ValueError(f"Invalid depth configuration: [{reason.dimension}] {reason.reason}")
+        return outcome

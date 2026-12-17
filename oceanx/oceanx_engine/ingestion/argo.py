@@ -12,6 +12,16 @@ Scientific & Provenance Guarantees:
 - Enforces ARGO QC Reference Table 2 (`'1'` good, `'2'` probably good by default).
 - Prefers `_ADJUSTED` variables whenever finite & QC-valid; tracks `DATA_MODE` (`D`/`A`/`R`)
   and `raw_fallback_measurement_count` explicitly.
+- Never falls back to raw when the adjusted temperature is documented bad. Argo Reference
+  Table 2 for delayed mode (NERC vocabulary RD2) defines adjusted flag 4 as "bad data, not
+  adjustable" with the adjusted value replaced by FillValue. A missing adjusted value that
+  carries flag 3 or 4 is therefore a documented rejection, not a missing adjustment. An
+  empty or no-QC adjusted flag means no adjustment decision was made, so raw is allowed.
+- Rejects levels whose pressure is documented bad, using the flag of the pressure actually
+  used. If that flag is absent for an adjusted pressure, the raw pressure flag is used.
+- Files without any pressure QC decision keep their levels, because older cached products
+  omit it, but this is never treated as good pressure: the number of such levels is
+  recorded in the provenance notes (`pressure_qc:`) and raised as a dataset warning.
 - Deduplicates `(platform_number, cycle_number, pressure_dbar)` records deterministically.
 - Applies physical plausibility bounds (`-2.5 <= temp <= 40.0 °C`, `-5 <= pres <= 12000 dbar`).
 """
@@ -20,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import math
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 from urllib.parse import quote
 import uuid
 import numpy as np
@@ -104,6 +114,126 @@ def _to_iso_utc(val: Any) -> Optional[str]:
     return s if ("T" in s or "-" in s) else None
 
 
+def _resolve_accepted_flags(accepted_qc_flags: Optional[Set[str]]) -> Set[str]:
+    """Caller flags may narrow the documented acceptable set (1, 2) but never widen it."""
+    requested = {str(f).strip() for f in (accepted_qc_flags or _ACCEPTED_QC_DEFAULT)}
+    not_acceptable = requested - _ACCEPTED_QC_DEFAULT
+    if not_acceptable:
+        raise ValueError(
+            f"accepted_qc_flags may only contain {sorted(_ACCEPTED_QC_DEFAULT)}; "
+            f"{sorted(not_acceptable)} are not documented as good data in Argo Reference Table 2."
+        )
+    return requested
+
+
+class _RawLevel(NamedTuple):
+    """One vertical level as stored in the file. A pressure flag of None means no such variable."""
+
+    temp: float
+    temp_flag: Any
+    temp_adjusted: float
+    temp_adjusted_flag: Any
+    pres: float
+    pres_flag: Any
+    pres_adjusted: float
+    pres_adjusted_flag: Any
+
+
+class _AcceptedLevel(NamedTuple):
+    """Temperature and pressure that passed QC, with the temperature flag that justified them."""
+
+    temp: float
+    pres: float
+    flag: str
+    state: QCState
+    is_adjusted: bool
+
+
+def _pressure_qc_basis(level: _RawLevel, is_adjusted: bool) -> str:
+    """Name the evidence for the pressure in use: one of the `qc_stats["pressure_qc"]` keys."""
+    bad, good = QCState.REJECTED_DOCUMENTED, QCState.ACCEPTED_DOCUMENTED
+    basis = "own_flag_good"
+    if is_adjusted:
+        adjusted_state = classify_qc_flag(level.pres_adjusted_flag)
+        if adjusted_state is bad:
+            # Also covers flag 4 with the adjusted pressure replaced by FillValue.
+            return "rejected_bad"
+        if math.isfinite(level.pres_adjusted):
+            if adjusted_state is good:
+                return "own_flag_good"
+            basis = "raw_flag_for_adjusted_pressure"
+    raw_state = classify_qc_flag(level.pres_flag)
+    if raw_state is bad:
+        return "rejected_bad"
+    if raw_state is good:
+        return basis
+    has_variable = level.pres_flag is not None or (is_adjusted and level.pres_adjusted_flag is not None)
+    return "no_decision" if has_variable else "unavailable"
+
+
+def _accept_level(
+    level: _RawLevel, *, qc_allow: Set[str], allow_raw_fallback: bool, qc_stats: Dict[str, Any]
+) -> Optional[_AcceptedLevel]:
+    """Apply temperature QC, pressure QC, and physical bounds to one level.
+
+    Returns None when the level is rejected, after recording why in `qc_stats`.
+    `qc_state_counts` and `qc_flag_counts` describe temperature flags only.
+    """
+    adj_state = classify_qc_flag(level.temp_adjusted_flag)
+    raw_state = classify_qc_flag(level.temp_flag)
+    has_adjusted, has_raw = math.isfinite(level.temp_adjusted), math.isfinite(level.temp)
+
+    if not (has_adjusted or has_raw):
+        qc_stats["qc_state_counts"][raw_state.value] += 1
+        qc_stats["rejected_nan"] += 1
+        return None
+
+    # Documented-bad adjusted data is final, whether or not a value is stored.
+    # Adjusted values with no QC decision are not an endorsement, so raw is tried.
+    use_adjusted = adj_state is QCState.REJECTED_DOCUMENTED or (has_adjusted and adj_state is QCState.ACCEPTED_DOCUMENTED)
+    if not use_adjusted and not (allow_raw_fallback and has_raw):
+        resolved = adj_state if has_adjusted else raw_state
+        qc_stats["qc_state_counts"][resolved.value] += 1
+        if resolved is QCState.REJECTED_DOCUMENTED:
+            qc_stats["rejected_qc"] += 1
+        else:
+            # A finite value exists but no documented QC decision covers it.
+            qc_stats["rejected_qc_unavailable"] += 1
+        return None
+
+    if use_adjusted:
+        temp, state, flag = level.temp_adjusted, adj_state, _normalize_qc_flag(level.temp_adjusted_flag)
+        pres = level.pres_adjusted if math.isfinite(level.pres_adjusted) else level.pres
+    else:
+        temp, state, flag = level.temp, raw_state, _normalize_qc_flag(level.temp_flag)
+        pres = level.pres
+
+    qc_stats["qc_state_counts"][state.value] += 1
+    qc_stats["qc_flag_counts"][flag] = qc_stats["qc_flag_counts"].get(flag, 0) + 1
+    if state is QCState.REJECTED_DOCUMENTED:
+        qc_stats["rejected_qc"] += 1
+        return None
+    if not (math.isfinite(temp) and math.isfinite(pres)):
+        qc_stats["rejected_nan"] += 1
+        return None
+    if not is_acceptable(state):
+        qc_stats["rejected_qc_unavailable"] += 1
+        return None
+    if flag not in qc_allow:
+        qc_stats["rejected_qc"] += 1
+        return None
+
+    basis = _pressure_qc_basis(level, use_adjusted)
+    qc_stats["pressure_qc"][basis] += 1
+    if basis == "rejected_bad":
+        qc_stats["rejected_qc"] += 1
+        return None
+    if not (_TEMP_MIN_C <= temp <= _TEMP_MAX_C and _PRES_MIN_DBAR <= pres <= _PRES_MAX_DBAR):
+        qc_stats["rejected_bounds"] += 1
+        return None
+    return _AcceptedLevel(temp, pres, flag, state, use_adjusted)
+
+
 class ArgoIngestor:
     """Ingests and validates official ARGO float profiles into OceanX multisource contracts."""
 
@@ -124,7 +254,7 @@ class ArgoIngestor:
         vars_csv = (
             "platform_number,cycle_number,time,latitude,longitude,"
             "position_qc,data_mode,pres,temp,temp_qc,pres_qc,"
-            "pres_adjusted,temp_adjusted,temp_adjusted_qc,psal_adjusted,psal_adjusted_qc"
+            "pres_adjusted,pres_adjusted_qc,temp_adjusted,temp_adjusted_qc,psal_adjusted,psal_adjusted_qc"
         )
         constraints = [
             f"latitude>={float(lat_min):.4f}",
@@ -202,11 +332,17 @@ class ArgoIngestor:
         extra_notes: Optional[List[str]] = None,
         allowed_roots: Optional[List[Path]] = None,
     ) -> Tuple[SourceDatasetRecord, List[PointProfileObservation]]:
-        """Ingest one or more official ARGO NetCDF files (ERDDAP .ncCF or GDAC format)."""
+        """Ingest one or more official ARGO NetCDF files (ERDDAP .ncCF or GDAC format).
+
+        `accepted_qc_flags` can narrow the acceptable flags to a subset of {"1", "2"}; any
+        other flag raises ValueError. Pressure rejections are part of
+        `rejected_qc_measurements`. Levels from files without pressure QC are kept and
+        disclosed, not certified as good (see the module docstring).
+        """
         if not file_paths:
             raise ValueError("At least one ARGO NetCDF file path is required.")
 
-        qc_allow = set(accepted_qc_flags or _ACCEPTED_QC_DEFAULT)
+        qc_allow = _resolve_accepted_flags(accepted_qc_flags)
         all_obs: List[PointProfileObservation] = []
         seen_keys: Set[Tuple[str, Optional[int], float]] = set()
 
@@ -224,6 +360,14 @@ class ArgoIngestor:
             "data_mode_counts": {},
             "qc_flag_counts": {},
             "qc_state_counts": {state.value: 0 for state in QCState},
+            # Evidence for the pressure of levels whose temperature passed QC.
+            "pressure_qc": {
+                "own_flag_good": 0,
+                "raw_flag_for_adjusted_pressure": 0,
+                "no_decision": 0,
+                "unavailable": 0,
+                "rejected_bad": 0,
+            },
         }
         cached_file_meta: List[Dict[str, Any]] = []
         file_hashes: List[str] = []
@@ -351,6 +495,8 @@ class ArgoIngestor:
 
             pres_raw = np.asarray(ds["pres"].values[sl], dtype=float) if "pres" in ds else np.full(count, np.nan)
             temp_raw = np.asarray(ds["temp"].values[sl], dtype=float) if "temp" in ds else np.full(count, np.nan)
+            pres_qc = ds["pres_qc"].values[sl] if "pres_qc" in ds else None
+            pres_adj_qc = ds["pres_adjusted_qc"].values[sl] if "pres_adjusted_qc" in ds else None
             temp_qc_arr = ds["temp_qc"].values[sl] if "temp_qc" in ds else np.full(count, "9")
             pres_adj = np.asarray(ds["pres_adjusted"].values[sl], dtype=float) if "pres_adjusted" in ds else np.full(count, np.nan)
             temp_adj = np.asarray(ds["temp_adjusted"].values[sl], dtype=float) if "temp_adjusted" in ds else np.full(count, np.nan)
@@ -360,51 +506,24 @@ class ArgoIngestor:
 
             for i in range(count):
                 qc_stats["total_raw"] += 1
-                adj_t = float(temp_adj[i])
-                adj_p = float(pres_adj[i])
-                adj_qc = _normalize_qc_flag(temp_adj_qc_arr[i])
-                adj_state = classify_qc_flag(temp_adj_qc_arr[i])
-                raw_t = float(temp_raw[i])
-                raw_p = float(pres_raw[i])
-                raw_qc = _normalize_qc_flag(temp_qc_arr[i])
-                raw_state = classify_qc_flag(temp_qc_arr[i])
-
-                # Adjusted values are used only when the source documents them as
-                # good. A missing adjusted flag is not an endorsement.
-                if math.isfinite(adj_t) and adj_state is QCState.ACCEPTED_DOCUMENTED:
-                    t_val = adj_t
-                    p_val = adj_p if math.isfinite(adj_p) else raw_p
-                    t_qc, t_state, is_adj = adj_qc, adj_state, True
-                elif allow_raw_fallback and math.isfinite(raw_t):
-                    t_val, p_val = raw_t, raw_p
-                    t_qc, t_state, is_adj = raw_qc, raw_state, False
-                else:
-                    resolved = adj_state if math.isfinite(adj_t) else raw_state
-                    qc_stats["qc_state_counts"][resolved.value] += 1
-                    if not (math.isfinite(adj_t) or math.isfinite(raw_t)):
-                        qc_stats["rejected_nan"] += 1
-                    elif resolved is QCState.REJECTED_DOCUMENTED:
-                        qc_stats["rejected_qc"] += 1
-                    else:
-                        # A finite value exists but no documented QC decision
-                        # covers it; it must not be treated as good data.
-                        qc_stats["rejected_qc_unavailable"] += 1
+                accepted = _accept_level(
+                    _RawLevel(
+                        temp=float(temp_raw[i]),
+                        temp_flag=temp_qc_arr[i],
+                        temp_adjusted=float(temp_adj[i]),
+                        temp_adjusted_flag=temp_adj_qc_arr[i],
+                        pres=float(pres_raw[i]),
+                        pres_flag=None if pres_qc is None else pres_qc[i],
+                        pres_adjusted=float(pres_adj[i]),
+                        pres_adjusted_flag=None if pres_adj_qc is None else pres_adj_qc[i],
+                    ),
+                    qc_allow=qc_allow,
+                    allow_raw_fallback=allow_raw_fallback,
+                    qc_stats=qc_stats,
+                )
+                if accepted is None:
                     continue
-
-                qc_stats["qc_state_counts"][t_state.value] += 1
-                qc_stats["qc_flag_counts"][t_qc] = qc_stats["qc_flag_counts"].get(t_qc, 0) + 1
-                if not (math.isfinite(t_val) and math.isfinite(p_val)):
-                    qc_stats["rejected_nan"] += 1
-                    continue
-                if t_state is QCState.REJECTED_DOCUMENTED:
-                    qc_stats["rejected_qc"] += 1
-                    continue
-                if not is_acceptable(t_state):
-                    qc_stats["rejected_qc_unavailable"] += 1
-                    continue
-                if not (_TEMP_MIN_C <= t_val <= _TEMP_MAX_C and _PRES_MIN_DBAR <= p_val <= _PRES_MAX_DBAR):
-                    qc_stats["rejected_bounds"] += 1
-                    continue
+                t_val, p_val, t_qc, t_state, is_adj = accepted
 
                 pres_dbar, depth_m, depth_method = resolve_observation_depth(p_val, None, lat)
                 if depth_m is None:
@@ -504,6 +623,8 @@ class ArgoIngestor:
 
             pres_raw = np.asarray(ds["PRES"].values[p_idx], dtype=float)
             temp_raw = np.asarray(ds["TEMP"].values[p_idx], dtype=float)
+            pres_qc = ds["PRES_QC"].values[p_idx] if "PRES_QC" in ds else None
+            pres_adj_qc = ds["PRES_ADJUSTED_QC"].values[p_idx] if "PRES_ADJUSTED_QC" in ds else None
             temp_qc = ds["TEMP_QC"].values[p_idx] if "TEMP_QC" in ds else np.full(n_levels, "9")
             pres_adj = np.asarray(ds["PRES_ADJUSTED"].values[p_idx], dtype=float) if "PRES_ADJUSTED" in ds else np.full(n_levels, np.nan)
             temp_adj = np.asarray(ds["TEMP_ADJUSTED"].values[p_idx], dtype=float) if "TEMP_ADJUSTED" in ds else np.full(n_levels, np.nan)
@@ -513,46 +634,24 @@ class ArgoIngestor:
 
             for i in range(n_levels):
                 qc_stats["total_raw"] += 1
-                adj_t, adj_p = float(temp_adj[i]), float(pres_adj[i])
-                adj_q = _normalize_qc_flag(temp_adj_qc[i])
-                adj_state = classify_qc_flag(temp_adj_qc[i])
-                raw_t, raw_p = float(temp_raw[i]), float(pres_raw[i])
-                raw_q = _normalize_qc_flag(temp_qc[i])
-                raw_state = classify_qc_flag(temp_qc[i])
-
-                # Adjusted values are used only when the source documents them as
-                # good. A missing adjusted flag is not an endorsement.
-                if math.isfinite(adj_t) and adj_state is QCState.ACCEPTED_DOCUMENTED:
-                    t_val, p_val = adj_t, (adj_p if math.isfinite(adj_p) else raw_p)
-                    t_qc, t_state, is_adj = adj_q, adj_state, True
-                elif allow_raw_fallback and math.isfinite(raw_t):
-                    t_val, p_val = raw_t, raw_p
-                    t_qc, t_state, is_adj = raw_q, raw_state, False
-                else:
-                    resolved = adj_state if math.isfinite(adj_t) else raw_state
-                    qc_stats["qc_state_counts"][resolved.value] += 1
-                    if not (math.isfinite(adj_t) or math.isfinite(raw_t)):
-                        qc_stats["rejected_nan"] += 1
-                    elif resolved is QCState.REJECTED_DOCUMENTED:
-                        qc_stats["rejected_qc"] += 1
-                    else:
-                        qc_stats["rejected_qc_unavailable"] += 1
+                accepted = _accept_level(
+                    _RawLevel(
+                        temp=float(temp_raw[i]),
+                        temp_flag=temp_qc[i],
+                        temp_adjusted=float(temp_adj[i]),
+                        temp_adjusted_flag=temp_adj_qc[i],
+                        pres=float(pres_raw[i]),
+                        pres_flag=None if pres_qc is None else pres_qc[i],
+                        pres_adjusted=float(pres_adj[i]),
+                        pres_adjusted_flag=None if pres_adj_qc is None else pres_adj_qc[i],
+                    ),
+                    qc_allow=qc_allow,
+                    allow_raw_fallback=allow_raw_fallback,
+                    qc_stats=qc_stats,
+                )
+                if accepted is None:
                     continue
-
-                qc_stats["qc_state_counts"][t_state.value] += 1
-                qc_stats["qc_flag_counts"][t_qc] = qc_stats["qc_flag_counts"].get(t_qc, 0) + 1
-                if not (math.isfinite(t_val) and math.isfinite(p_val)):
-                    qc_stats["rejected_nan"] += 1
-                    continue
-                if t_state is QCState.REJECTED_DOCUMENTED:
-                    qc_stats["rejected_qc"] += 1
-                    continue
-                if not is_acceptable(t_state):
-                    qc_stats["rejected_qc_unavailable"] += 1
-                    continue
-                if not (_TEMP_MIN_C <= t_val <= _TEMP_MAX_C and _PRES_MIN_DBAR <= p_val <= _PRES_MAX_DBAR):
-                    qc_stats["rejected_bounds"] += 1
-                    continue
+                t_val, p_val, t_qc, t_state, is_adj = accepted
 
                 pres_dbar, depth_m, depth_method = resolve_observation_depth(p_val, None, lat)
                 if depth_m is None:
@@ -721,6 +820,15 @@ class ArgoIngestor:
                 f"Includes {qc_stats['data_mode_counts']['R']} raw level(s) in real-time ('R') mode."
             )
 
+        pressure_qc = qc_stats["pressure_qc"]
+        unverified_pressure = pressure_qc["unavailable"] + pressure_qc["no_decision"]
+        if unverified_pressure > 0:
+            warnings.append(
+                f"{unverified_pressure} level(s) that passed temperature QC have no pressure QC decision; "
+                "they are kept, but their pressure and derived depth are unverified."
+            )
+        pressure_note = "pressure_qc: " + ", ".join(f"{key}={count}" for key, count in pressure_qc.items())
+
         temp_spec = SourceVariableSpec(
             name="temp_adjusted",
             standard_name="sea_water_temperature",
@@ -743,7 +851,7 @@ class ArgoIngestor:
                     canonical_quantity="pressure",
                     units="decibar",
                     is_adjusted=True,
-                    qc_variable="pres_qc",
+                    qc_variable="pres_adjusted_qc / pres_qc",
                 ),
             ],
             primary_variable=temp_spec,
@@ -802,7 +910,7 @@ class ArgoIngestor:
                 endpoint_url=endpoint_url,
                 cached_files=cached_file_meta,
                 combined_sha256=combined_sha,
-                notes=extra_notes,
+                notes=[*extra_notes, pressure_note],
             ),
             warnings=warnings,
         )

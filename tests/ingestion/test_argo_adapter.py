@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import numpy as np
+import pytest
 import xarray as xr
 
 from oceanx.oceanx_engine.ingestion.argo import ArgoIngestor
@@ -124,3 +125,183 @@ def test_erddap_argo_trajectory_index_indirection_multiple_cycles_per_float(tmp_
     assert rec.profile_count == 2
     assert rec.platform_or_station_count == 1
     assert [o.platform_or_station_id for o in obs] == ["2909001", "2909001"]
+
+
+# ---------------------------------------------------------------------------
+# Pressure QC and documented-bad adjusted values (both parsers)
+# ---------------------------------------------------------------------------
+
+_SCHEMAS = ("erddap", "gdac")
+
+
+def _write_levels(path: Path, schema: str, *, drop: tuple = (), **levels) -> Path:
+    """Write one profile in either ARGO schema. ``levels`` overrides per-level columns."""
+    n = len(levels["pres"])
+    cols = {
+        "pres": levels["pres"],
+        "pres_qc": ["1"] * n,
+        "temp": [28.0 - i for i in range(n)],
+        "temp_qc": ["1"] * n,
+        "pres_adjusted": levels["pres"],
+        "pres_adjusted_qc": ["1"] * n,
+        "temp_adjusted": [28.1 - i for i in range(n)],
+        "temp_adjusted_qc": ["1"] * n,
+    }
+    cols.update(levels)
+    cols = {k: np.array(v) for k, v in cols.items() if k not in drop}
+    if schema == "erddap":
+        data = {
+            "platform_number": (("profile",), np.array(["2909001"])),
+            "cycle_number": (("profile",), np.array([1])),
+            "time": (("profile",), np.array(["2024-01-03T00:00:00"], dtype="datetime64[s]")),
+            "latitude": (("profile",), np.array([10.0])),
+            "longitude": (("profile",), np.array([85.0])),
+            "position_qc": (("profile",), np.array(["1"])),
+            "data_mode": (("profile",), np.array(["D"])),
+            "rowSize": (("profile",), np.array([n])),
+        }
+        data.update({k: (("obs",), v) for k, v in cols.items()})
+    else:
+        data = {
+            "PLATFORM_NUMBER": (("N_PROF",), np.array(["2909001"])),
+            "CYCLE_NUMBER": (("N_PROF",), np.array([1])),
+            "JULD": (("N_PROF",), np.array([27030.0])),
+            "LATITUDE": (("N_PROF",), np.array([10.0])),
+            "LONGITUDE": (("N_PROF",), np.array([85.0])),
+            "POSITION_QC": (("N_PROF",), np.array(["1"])),
+            "DATA_MODE": (("N_PROF",), np.array(["D"])),
+        }
+        data.update({k.upper(): (("N_PROF", "N_LEVELS"), v[None, :]) for k, v in cols.items()})
+    xr.Dataset(data_vars=data).to_netcdf(path)
+    return path
+
+
+def _ingest(tmp_path: Path, schema: str, **kwargs):
+    nc = _write_levels(tmp_path / f"{schema}.nc", schema, **kwargs)
+    ingestor = ArgoIngestor(cache=MultisourceCache("argo", cache_dir=tmp_path / "cache"))
+    return ingestor.ingest_netcdf_files([nc], allowed_roots=[tmp_path])
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_bad_adjusted_pressure_flag_rejects_level_using_adjusted_pressure(tmp_path, schema):
+    record, obs = _ingest(
+        tmp_path, schema, pres=[10.0, 50.0, 100.0], pres_adjusted_qc=["1", "4", "3"]
+    )
+    assert [o.pressure_dbar for o in obs] == [10.0]
+    assert record.qc_accounting.rejected_qc_measurements == 2
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_adjusted_pressure_is_judged_by_its_own_flag_not_the_raw_flag(tmp_path, schema):
+    """A raw pressure flagged bad but corrected and re-flagged good stays usable."""
+    _, obs = _ingest(
+        tmp_path,
+        schema,
+        pres=[10.0, 50.0],
+        pres_qc=["1", "4"],
+        pres_adjusted=[10.0, 48.0],
+        pres_adjusted_qc=["1", "1"],
+    )
+    assert [o.pressure_dbar for o in obs] == [10.0, 48.0]
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_raw_fallback_is_judged_by_raw_pressure_flag(tmp_path, schema):
+    record, obs = _ingest(
+        tmp_path,
+        schema,
+        pres=[10.0, 50.0],
+        pres_qc=["1", "4"],
+        pres_adjusted=[np.nan, np.nan],
+        pres_adjusted_qc=[" ", " "],
+        temp_adjusted=[np.nan, np.nan],
+        temp_adjusted_qc=[" ", " "],
+    )
+    assert [(o.pressure_dbar, o.is_adjusted) for o in obs] == [(10.0, False)]
+    assert record.qc_accounting.rejected_qc_measurements == 1
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_adjusted_pressure_without_own_flag_uses_raw_flag_and_is_disclosed(tmp_path, schema):
+    """The cached ERDDAP files carry pres_qc but no pres_adjusted_qc."""
+    record, obs = _ingest(
+        tmp_path, schema, drop=("pres_adjusted_qc",), pres=[10.0, 50.0], pres_qc=["1", "4"]
+    )
+    assert [o.pressure_dbar for o in obs] == [10.0]
+    assert any("pressure_qc:" in n and "raw_flag_for_adjusted_pressure=1" in n for n in record.provenance.notes)
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_absent_pressure_qc_keeps_level_but_is_never_silent(tmp_path, schema):
+    record, obs = _ingest(tmp_path, schema, drop=("pres_qc", "pres_adjusted_qc"), pres=[10.0, 50.0])
+    assert len(obs) == 2
+    assert any("pressure_qc:" in n and "unavailable=2" in n for n in record.provenance.notes)
+    assert any("no pressure QC" in w for w in record.warnings)
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+@pytest.mark.parametrize("flag", ["3", "4"])
+@pytest.mark.parametrize("adjusted", [26.5, np.nan])
+def test_documented_bad_adjusted_temperature_never_falls_back_to_raw(tmp_path, schema, flag, adjusted):
+    """Argo writes FillValue with flag 4 for unadjustable data, so the missing case matters most."""
+    record, obs = _ingest(
+        tmp_path,
+        schema,
+        pres=[10.0, 50.0],
+        temp_adjusted=[28.1, adjusted],
+        temp_adjusted_qc=["1", flag],
+        temp_qc=["1", "1"],
+    )
+    assert [o.pressure_dbar for o in obs] == [10.0]
+    assert record.qc_accounting.rejected_qc_measurements == 1
+    assert record.qc_accounting.raw_fallback_measurement_count == 0
+    assert record.qc_accounting.qc_flag_counts == {"1": 1, flag: 1}
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+@pytest.mark.parametrize("adjusted,flag", [(np.nan, " "), (np.nan, "9"), (27.2, "0"), (27.2, " ")])
+def test_raw_fallback_remains_when_adjustment_has_no_qc_decision(tmp_path, schema, adjusted, flag):
+    _, obs = _ingest(
+        tmp_path, schema, pres=[10.0], temp_adjusted=[adjusted], temp_adjusted_qc=[flag]
+    )
+    assert [(o.value, o.is_adjusted) for o in obs] == [(28.0, False)]
+
+
+def test_erddap_request_includes_adjusted_pressure_flag(tmp_path):
+    ingestor = ArgoIngestor(cache=MultisourceCache("argo", cache_dir=tmp_path / "cache"))
+    url = ingestor.build_erddap_url("2024-01-01", "2024-01-31", 5.0, 15.0, 80.0, 90.0)
+    assert "pres_adjusted_qc" in url
+
+
+def test_cached_january_2024_counts_are_unchanged(tmp_path):
+    """Real cached files: stricter QC must not move the published January 2024 accounting."""
+    root = Path(__file__).resolve().parents[2] / "data" / "sources" / "argo"
+    files = sorted(root.glob("argo_2024-01-01_2024-01-31_*.nc"))
+    if len(files) != 3:
+        pytest.skip("Cached January 2024 ARGO files are not present.")
+    ingestor = ArgoIngestor(cache=MultisourceCache("argo", cache_dir=tmp_path / "cache"))
+    record, obs = ingestor.ingest_netcdf_files(files, allowed_roots=[root])
+    qc = record.qc_accounting
+    assert len(obs) == qc.accepted_measurements == 8152
+    assert qc.rejected_qc_measurements == 11
+    assert qc.rejected_duplicate_records == 1996
+    assert qc.qc_flag_counts == {"1": 10148, "3": 8, "4": 3}
+
+
+@pytest.mark.parametrize("schema", _SCHEMAS)
+def test_accepted_qc_flags_narrow_temperature_acceptance(tmp_path, schema):
+    """The flags reported in the accounting must be the flags actually applied."""
+    nc = _write_levels(tmp_path / "n.nc", schema, pres=[10.0, 50.0], temp_adjusted_qc=["1", "2"])
+    ingestor = ArgoIngestor(cache=MultisourceCache("argo", cache_dir=tmp_path / "cache"))
+    record, obs = ingestor.ingest_netcdf_files([nc], allowed_roots=[tmp_path], accepted_qc_flags={"1"})
+    assert [(o.pressure_dbar, o.qc_flag) for o in obs] == [(10.0, "1")]
+    assert record.qc_accounting.accepted_qc_flags == ["1"]
+    assert record.qc_accounting.rejected_qc_measurements == 1
+
+
+@pytest.mark.parametrize("flags", [{"1", "3"}, {"0"}, {"9"}])
+def test_accepted_qc_flags_can_never_widen_the_documented_set(tmp_path, flags):
+    nc = _write_levels(tmp_path / "w.nc", "erddap", pres=[10.0])
+    ingestor = ArgoIngestor(cache=MultisourceCache("argo", cache_dir=tmp_path / "cache"))
+    with pytest.raises(ValueError, match="accepted_qc_flags"):
+        ingestor.ingest_netcdf_files([nc], allowed_roots=[tmp_path], accepted_qc_flags=flags)

@@ -68,3 +68,83 @@ to fall short at 8 days.
 
 The test covers one region, one product and five years. It cannot separate a long-term trend from year-to-year variability.
 It does not change `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED` or the number of scientifically validated findings (0).
+
+## Part 2. Results
+
+Computed after the plan was committed. Output: `docs/evidence/seasonal_model_evaluation/results.json`.
+
+### 2.1 Decision rule
+
+| Rule | Result | Met |
+|---|---|---|
+| R1 recurs every year | Amplitude 0.68, 0.69, 0.73, 0.76 and 0.59 °C for 2021-2025. First maximum 1 May (day 122), each year within 7 days of it | Yes |
+| R2 held-out years | Error without the cycle 0.43 to 0.66 °C; with it 0.21 to 0.39 °C. Better in all five years | Yes |
+| R3 omission biases the trend | Bias without the cycle +0.020 to +0.024 °C/yr (18 to 35 Monte Carlo errors); with it, -0.0003 to +0.0010 | Yes |
+| R4 inclusion is cheap | With no cycle present, error larger by 0.2% to 0.7% | Yes |
+
+**M2 becomes the primary trend model.** The four-month cycle (M3) changes the trend by a further 0.0025 °C/yr and was not
+a candidate.
+
+### 2.2 Why the trend moves
+
+The difference between the two trends, 0.02327 °C/yr, is exactly the leakage of the semiannual terms into the trend
+when they are left out. The largest possible leakage per 1 °C of semiannual amplitude depends only on record length:
+
+| Record (years) | 3 | 5 | 10 | 20 | 40 |
+|---|---|---|---|---|---|
+| °C/yr per °C | 0.114 | 0.039 | 0.0096 | 0.0024 | 0.0006 |
+
+With an amplitude of 0.68 °C and five years, the leakage can reach 0.027 °C/yr. This is a short-record problem: over 20
+years it would be below 0.002.
+
+### 2.3 The real series
+
+| Model | Trend | R² | 8 d | 30 d | 60 d | 90 d | 180 d |
+|---|---|---|---|---|---|---|---|
+| M1 annual | +0.0807 | 0.44 | 0.0015 | 0.064 | 0.121 | 0.113 | 0.023 |
+| M2 annual + semiannual | +0.0575 | 0.82 | <0.0001 | 0.005 | 0.015 | 0.025 | 0.059 |
+| M3 + four-month | +0.0550 | 0.83 | <0.0001 | 0.005 | 0.017 | 0.030 | 0.070 |
+
+Columns from 8 d to 180 d are HAC p values at each bandwidth.
+
+Block bootstrap 95% intervals for M2: +0.010 to +0.105 (30-day blocks), -0.003 to +0.114 (79), -0.020 to +0.132 (180).
+Residual correlation at 30 days falls from 0.39 (M1) to 0.17 (M2). For M2 it rises again to 0.34 at 90 days, which points to
+year-to-year variability that no seasonal model removes.
+
+### 2.4 Intervals
+
+Coverage of nominal 95% intervals in simulation, with the fitted cycle present:
+
+| Noise memory | Model | 8 d | 30 d | 60 d | 90 d | 180 d |
+|---|---|---|---|---|---|---|
+| 15 days | M1 | 83% | 98% | 100% | 100% | 86% |
+| 15 days | M2 | 64% | 82% | 85% | 85% | 83% |
+| 30 days | M1 | 74% | 95% | 98% | 97% | 84% |
+| 30 days | M2 | 51% | 71% | 79% | 81% | 81% |
+| 60 days | M1 | 61% | 87% | 93% | 93% | 79% |
+| 60 days | M2 | 37% | 58% | 68% | 73% | 77% |
+
+No M2 interval reaches 93% at all three memories, so under the plan **significance may not be claimed with M2**. The M1
+intervals look better only because the cycle left in the residuals widens them, while the M1 estimate is biased. The
+spread of the M2 trend across simulated series was 0.030, 0.042 and 0.055 °C/yr at the three memories. Twice these values
+exceeds the estimate of 0.0575, so the trend is not established as different from zero.
+
+### 2.5 Effect on the stability comparisons (added after the plan)
+
+Not planned in Part 1. The 22 comparisons were rerun with every fit using M2
+(`scripts/run_phase7_3_multidimensional_evaluation.py --model-specification model_b`, output
+`docs/evidence/seasonal_model_evaluation/comparisons_model_b.json`). Every label is the same: 3 stable, 18 inconclusive,
+1 unsupported. The RSI changes from 0.5995581764290283 to 0.5995450086421372. Paired errors roughly halve, but no label
+changes at the ±0.010 margin.
+
+### 2.6 Decision
+
+Recorded as SDR-012 in `SCIENTIFIC_DECISIONS.md`. The reported trend is +0.0575 °C/yr from M2, with M1 beside it. The trend
+is not established as different from zero. The application default stays `model_a` until the labels under `model_b` have
+been calibrated.
+
+### 2.7 Physical basis
+
+The cycle peaks around 1 May and again around 31 October, matching the spring and autumn warm seasons between the monsoons.
+The search for a published source found harmonic analyses reporting large semiannual variability in parts of the Bay of
+Bengal, but the full text was not read, so none is cited here. The case rests on the year-by-year recurrence above.

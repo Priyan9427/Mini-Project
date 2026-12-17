@@ -1,6 +1,6 @@
 # Synthetic Validation Report
 
-Owner: Agent 6 (scientific methodology). Cases A, B and C have **not been run**.
+Owner: Agent 6 (scientific methodology). Part 1 was written before any case was run and is unchanged. The results follow it.
 
 ## Part 1. Pre-registration of Cases A, B and C
 

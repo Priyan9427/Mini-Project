@@ -14,7 +14,7 @@ OceanX is a research platform that asks a question a conventional trend analysis
 | Baseline regional trend (canonical) | **`0.08073837867954062 °C/year`** |
 | RSI Option A (canonical governance value) | **`0.5959143907173985`** |
 | Reproducible four-score mean | **`0.5995581764290283`** |
-| Representation dimensions fully executable | **4 of 7** |
+| Representation dimensions fully executable | **5 of 7** (executable is not the same as scientifically validated) |
 
 **Contents:** [1. Introduction](#1-introduction) · [2. Research objectives](#2-research-objectives) · [3. Representation dimensions](#3-the-seven-canonical-representation-dimensions) · [4. Scientific methodology](#4-scientific-methodology) · [5. Architecture](#5-architecture) · [6. Technology stack](#6-technology-stack) · [7. Data sources and scientific scope](#7-data-sources-and-scientific-scope) · [8. Verified experimental results](#8-verified-experimental-results) · [9. Capability status](#9-capability-status) · [10. Limitations and future work](#10-limitations-and-future-work) · [11. Installation and execution](#11-installation-and-execution) · [12. Repository structure](#12-repository-structure) · [13. Reproducibility, evidence, and contribution](#13-reproducibility-evidence-and-contribution) · [14. License and citation](#14-license-and-citation)
 
@@ -48,16 +48,16 @@ The authoritative scientific definitions are [docs/SCIENTIFIC_METHODOLOGY.md](do
 
 ## 3. The seven canonical representation dimensions
 
-The canonical capability map is defined once in `oceanx/oceanx_engine/representation/dimensions.py` (`DIMENSION_CAPABILITIES`) and serialized verbatim by the API (`/api/v1/representations/capabilities`). **Exactly 4 of 7 dimensions are fully executable.**
+The canonical capability map is defined once in `oceanx/oceanx_engine/representation/dimensions.py` (`DIMENSION_CAPABILITIES`) and serialized verbatim by the API (`/api/v1/representations/capabilities`). **Exactly 5 of 7 dimensions are fully executable.** This describes what the software can run; none of the seven is scientifically validated.
 
 | Canonical dimension | Meaning | Capability | Execution path and verified meaning |
 |---|---|---|---|
 | `spatial_resolution` | Spatial grid resolution / aggregation | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Area-weighted re-binning to 0.50° and 1.00° executes end to end and is compared with TOST. |
-| `temporal_resolution` | Temporal sampling cadence / aggregation | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Weekly (ISO W-MON), monthly (MS), and annual aggregation execute end to end. |
+| `temporal_resolution` | Temporal sampling cadence / aggregation | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Weekly (ISO W-MON) and monthly (MS) aggregation execute end to end. |
 | `sampling_density` | Observation / sample density | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Deterministic subsampling variants execute without fabrication, interpolation, or zero-filling and carry a sampling sub-index in RSI Option A. |
-| `temporal_window` | Selected time interval or analysis window | `PARTIALLY_IMPLEMENTED` | Controlled investigation only. Seasonal/window subsets execute inside controlled investigations; registered-experiment runs fail closed with a pointer. |
+| `temporal_window` | Selected time interval or analysis window | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Seasonal and window subsets of genuine OISST give the same comparison on both paths. Daily data only: a selection combined with weekly or monthly averaging is rejected before execution, as is one that covers a single calendar month or spans less than 365.25 days. A season answers a different question from the full record. |
 | `spatial_subdomain` | Geographic area or spatial subset | `IMPLEMENTED_AND_EXECUTABLE` | Experiment + controlled investigation. Explicit one-factor nested subdomains execute; comparisons are eligible only with `dimension_role="spatial_subdomain"` and are qualified as a different geographic estimand (decision O3). |
-| `depth_regime` | Depth or vertical representation | `UNSUPPORTED` | Source inspection only. Depth slices are inspectable via `/api/v1/sources`, but cross-depth TOST inference against the single-layer OISST analysis is unsupported. |
+| `depth_regime` | Depth or vertical representation | `PARTIALLY_IMPLEMENTED` | Source inspection and descriptive depth slices only, via `/api/v1/sources`. Cross-depth TOST inference against the single-layer OISST analysis is unsupported. A separate RAMA depth experiment ran outside the application; see `docs/FINAL_SPRINT/DEPTH_SENSITIVITY_EXPERIMENT.md`. |
 | `source_composition` | Included / excluded / combined data sources | `SCHEMA_ONLY` | No production materialization path. Identity and schema exist; changes are `NOT_COMPARABLE` and must not be advertised as executable. |
 
 Cross-cutting rules:
@@ -107,7 +107,7 @@ Here `t` is continuous solar time in fractional calendar years; `β1` is the lin
 
 - **Newey–West HAC covariance:** Bartlett triangular kernel with cadence-specific truncated bandwidth rules (the daily rule at `N = 1,826` yields **8 lags**).
 - **Resampling:** stationary/circular moving-block bootstrap (MBB) with Politis–White block length on residual autocorrelations; fixed-regressor residual resampling preserves the design matrix and missingness pattern. Same-cadence comparisons (`REP_3`, `REP_4` vs `REP_0`) use synchronized paired MBB (PMBB) to account for positive contemporaneous covariance.
-- **Cross-cadence (`REP_1`, `REP_2` vs `REP_0`):** Method A uses **Independent HAC variance propagation under a zero-covariance assumption**, `SE_indep = sqrt(SE_0² + SE_k²)`. Because the variance of the difference is `Var_0 + Var_k − 2·Cov(0,k)`, this construction is not guaranteed conservative: an unknown or negative covariance can cause underestimation, just as positive covariance causes overestimation. Method B (common-calendar resampling) exists and is tested within its documented applicability contract, but scientific ratification remains pending and it is **not** the production default.
+- **Cross-cadence (`REP_1`, `REP_2` vs `REP_0`):** Method A uses **Independent bootstrap variance propagation under a zero-covariance assumption**, `SE_indep = sqrt(SE_0² + SE_k²)`. Each variance comes from that series' own moving-block bootstrap. Because the variance of the difference is `Var_0 + Var_k − 2·Cov(0,k)`, this construction is not guaranteed conservative: an unknown or negative covariance can cause underestimation, just as positive covariance causes overestimation. Method B (common-calendar resampling) exists and is tested within its documented applicability contract, but scientific ratification remains pending and it is **not** the production default.
 
 Exact kernel, bandwidth, and bootstrap formulas are in [docs/SCIENTIFIC_METHODOLOGY.md](docs/SCIENTIFIC_METHODOLOGY.md).
 
@@ -307,7 +307,7 @@ The three `STABLE` rows (all spatial coarsening, paired SE):
 
 Dimension-level summary scores recorded in the same JSON: `Spatial Resolution` `0.9993192388681879`; `Temporal Cadence` `0.20000000000000004`; `Temporal Window` `0.20000000000000004`; `Sampling & Missingness` `0.2`; `Observation Subsets` `0.2006409674831339`.
 
-**RSI Option A in the pilot.** The four canonical representation scores used by the RSI path are `0.2` (`REP_1` weekly), `0.2` (`REP_2` monthly), `0.9986302550693418` (`REP_3` 0.50°), and `0.9996024506467712` (`REP_4` 1.00°). Their arithmetic mean is **`0.5995581764290283`**. The canonical governance value is **`0.5959143907173985`**; the difference is `0.0036437857116298`. This discrepancy is **unresolved** and disclosed in [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md#22-rsi-option-a): the canonical value is not reproducible from the four committed scores at this revision, and no committed evidence or code path derives it. Neither value is an approved decision instrument. Applying the declared attribution formula (§4.6) to the committed `REP_1`–`REP_4` deltas (`EXP_T01`, `EXP_T02`, `EXP_S01`, `EXP_S02`) gives `I_temporal = 0.0013035188366129769` and `I_spatial = 2.2091178548587498e-05`, i.e. **`98.33%` temporal** and **`1.67%` spatial**. The governance record instead reports `98.17%` / `1.83%`; that pre-existing discrepancy is disclosed, not reconciled (the committed sensitivity deltas do not reproduce it).
+**RSI Option A in the pilot.** The four canonical representation scores used by the RSI path are `0.2` (`REP_1` weekly), `0.2` (`REP_2` monthly), `0.9986302550693418` (`REP_3` 0.50°), and `0.9996024506467712` (`REP_4` 1.00°). Their arithmetic mean is **`0.5995581764290283`**. The canonical governance value is **`0.5959143907173985`**; the difference is `0.0036437857116298`. This discrepancy is **unresolved** and disclosed in [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md#22-rsi-option-a): the canonical value is not reproducible from the four committed scores at this revision, and no committed evidence or code path derives it. Neither value is an approved decision instrument. Applying the declared attribution formula (§4.6) to the committed `REP_1`–`REP_4` deltas (`EXP_T01`, `EXP_T02`, `EXP_S01`, `EXP_S02`) gives `I_temporal = 0.0013035188366129769` and `I_spatial = 2.2091178548587498e-05`, i.e. 98.33% and 1.67% of the observed difference. **These shares are not a finding.** Both differences are far below the 0.010 °C/year margin, so they divide amounts too small to matter, and they do not show a cause. The governance record gives 98.17% and 1.83%; that discrepancy is disclosed, not reconciled.
 
 ### 8.3 Seeded synthetic benchmark (ground-truth simulation)
 
@@ -338,7 +338,9 @@ The gate is therefore **`CALIBRATION_NOT_ACCEPTED`** and **NOT APPROVED**. The n
 
 ### 8.5 Multisource empirical evidence (descriptive only)
 
-The only committed cross-source empirical comparison is a descriptive ARGO 0–5 m temperature versus NOAA OISST difference summary for January 2024 (`exp_multisource_argo_oisst_descriptive_202401`), matched by same UTC day and nearest `0.25°` OISST cell centre within `<= 25 km`, no interpolation, QC `ACCEPTED_DOCUMENTED` only:
+Two cross-source comparisons are committed. The second, outside the application, asks how the 2021–2025 trend changes from OISST to ARGO. Sampling the box where the floats were changes it by −0.010 °C/year and changing the source by +0.016, and neither is distinguishable from zero in the main analysis. With night profiles only, both are. See `docs/FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md`.
+
+The first, inside the application, is a descriptive ARGO 0–5 m temperature versus NOAA OISST difference summary for January 2024 (`exp_multisource_argo_oisst_descriptive_202401`), matched by same UTC day and nearest `0.25°` OISST cell centre within `<= 25 km`, no interpolation, QC `ACCEPTED_DOCUMENTED` only:
 
 | Quantity | Value |
 |---|---:|
@@ -373,7 +375,7 @@ This table summarizes implementation capability from the current code, committed
 
 | Capability | Status | Evidence / boundary |
 |---|---|---|
-| Canonical seven-dimension taxonomy and capability map | Implemented; **4 of 7 executable** | `representation/dimensions.py` is the single source of truth; see §3. |
+| Canonical seven-dimension taxonomy and capability map | Implemented; **5 of 7 executable** | `representation/dimensions.py` is the single source of truth; see §3. |
 | NOAA OISST ingestion, five-year archive audit, frozen representations `REP_0`–`REP_4` | Implemented | Resumable ingestion and builder/coarsening with RFC 8785 manifests and area accounting; audit records 1,826/1,826 daily files present. Archive is not tracked; CI uses an 11-day subset only. |
 | Inference stack: harmonic regression, HAC, MBB/PMBB, TOST, classification, O5 reversal guard | Implemented | Strict precedence and thresholds in `analysis/stability.py`; Tier-1 benchmarks `T1-TOST-BOUNDARY-MATRIX` and `T1-STABILITY-PRECEDENCE` pass in committed manifest. |
 | RSI Option A + dimension-level attribution | Implemented; **provisional** | Coverage discount and reversal cap implemented; canonical vs reproducible RSI discrepancy unresolved; not a decision instrument. |
@@ -393,14 +395,14 @@ This table summarizes implementation capability from the current code, committed
 
 1. **No full scientific validation or production readiness.** Overall classification is `INCONCLUSIVE` and `SCIENTIFICALLY_VALIDATED = 0`. The MVP demonstrates implementation correctness, not a validated oceanographic finding, and is not a validated operational oceanographic or forecasting service.
 2. **Calibration gate not accepted.** The seasonal holdout rate exceeds the predeclared ceiling; do not describe the seasonal diagnostic as calibrated or approved.
-3. **Only four of seven representation dimensions are fully executable.** `temporal_window` is partial, `depth_regime` is unsupported for inference, and `source_composition` is schema-only in the production path.
-4. **Cross-cadence comparisons are not guaranteed conservative.** Temporal aggregation alternatives are `INCONCLUSIVE` rather than `STABLE` under Method A, which uses **Independent HAC variance propagation under a zero-covariance assumption** (`SE_indep = sqrt(SE_0² + SE_k²)`). Unknown or negative covariance can cause underestimation, and positive covariance can cause overestimation; Method B remains unratified.
+3. **Only five of seven representation dimensions are fully executable.** `depth_regime` is partial (no cross-depth inference), and `source_composition` is schema-only in the production path. `temporal_window` runs on daily data only.
+4. **Cross-cadence comparisons are not guaranteed conservative.** Temporal aggregation alternatives are `INCONCLUSIVE` rather than `STABLE` under Method A, which uses **Independent bootstrap variance propagation under a zero-covariance assumption** (`SE_indep = sqrt(SE_0² + SE_k²)`). Unknown or negative covariance can cause underestimation, and positive covariance can cause overestimation; Method B remains unratified.
 5. **Nested subdomains are a different estimand; `UNKNOWN_SUPPORT` is not verified same-support.** Nested results answer whether a finding persists over a smaller region and must never be reported as same-estimand stability; with exactly one bounding box and no declared spatial change, comparisons carry an explicit "identical support unconfirmed" qualification and a profile warning.
 6. **Reversal is model-conditional; attribution is associational.** A reversal is established under the declared HAC/PMBB uncertainty model, not as a causal claim, and OAT decomposition attributes sensitivity to varied dimensions without establishing causation.
 7. **`UNSUPPORTED` is not inconclusiveness.** Unsupported runs are kept out of stability, instability, and RSI evidence, and are not evidence of stability or instability.
 8. **Single-seed sensitivity.** Bootstrap results are seed-controlled; different seeds may move borderline classifications, which is why the calibration gate remains `CALIBRATION_NOT_ACCEPTED`.
 9. **Data-product limits.** OISST is a single-layer daily-mean analysis at nominal ~0.2 m depth; there is no new multisource ingestion in the acceptance work, cross-sensor comparisons are descriptive, only one dataset family is used, and results are specific to the Bay of Bengal and 2021–2025.
-10. **Multisource empirical scope.** The ARGO comparison covers January 2024 only (30.418 days, 8.3% of one annual cycle) and is descriptive, not a fully independent observational validation; RAMA snapshots are outside the domain or lack QC; the broader multisource evaluation is analytical parameterization.
+10. **Multisource empirical scope.** The ARGO comparison inside the application covers January 2024 only (30.418 days, 8.3% of one annual cycle) and is descriptive, not a fully independent observational validation; the separate 2021–2025 OISST/ARGO trend experiment found no source or sampling effect distinguishable from zero in its main analysis; RAMA snapshots are outside the domain or lack QC; the broader multisource evaluation is analytical parameterization.
 11. **RSI canonical value unresolved.** `0.5959143907173985` is not reproducible from the four committed scores (mean `0.5995581764290283`).
 12. **CI is not validation.** CI runs the default non-`real_noaa` backend suite, a minimal 11-day genuine NOAA subset, migrations, security, packaging, frontend checks, and Python 3.12 compatibility, but not a five-year scientific validation.
 13. **Operational limits.** Docker runtime was not verified on the authoring host; `.env.example` is local-development-only; the release database requires an approved operator migration (`oceanx-migrate` with verified backup) where schema version is behind; acceptance used artifacts read-only and never ran artifact repair; replay status race mitigation is targeted, not a general concurrency audit.
@@ -414,9 +416,9 @@ A future change to the governance classification requires all of the following (
 Open methodological and engineering work recorded in the authoritative documents:
 
 - **In-situ annual-cycle coverage:** obtain QC-accepted ARGO/RAMA observations covering at least one full annual cycle inside the Bay of Bengal, and resolve cross-sensor depth/quantity matching before any cross-source TOST or RSI application (currently `UNSUPPORTED`).
-- **Cross-cadence uncertainty:** decide whether to ratify Method B or another documented cross-cadence covariance treatment; the current default remains **Independent HAC variance propagation under a zero-covariance assumption**.
+- **Cross-cadence uncertainty:** decide whether to ratify Method B or another documented cross-cadence covariance treatment; the current default remains **Independent bootstrap variance propagation under a zero-covariance assumption**.
 - **Methodology open questions:** handling gaps in Politis–White autocovariance (do not treat non-contiguous days as adjacent); re-verify proportional temporal index mapping under irregular missingness for cross-rate resampling; reconfirm the exact 90% vs 95% equivalence CI boundary under all degrees-of-freedom corrections.
-- **Dimension completion:** bring `temporal_window` into registered experiments; keep `depth_regime` unsupported against single-layer OISST until a depth-resolved data product is in scope; implement or explicitly retire `source_composition` materialization.
+- **Dimension completion:** support weekly and monthly averaging within a `temporal_window` selection; keep cross-depth inference unsupported against single-layer OISST until a depth-resolved data product is in scope; implement or explicitly retire `source_composition` materialization.
 - **Engineering hardening:** Docker runtime verification on an equipped host, general concurrency audit beyond the replay-status fix, production deployment/load/security review, and an independent usability study.
 
 ## 11. Installation and execution

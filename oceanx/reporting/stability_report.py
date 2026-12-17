@@ -1178,14 +1178,15 @@ class StabilityReportGenerator:
         w_samp = _num(attribution.get("weight_sampling"))
         weight_notes: List[str] = []
         if w_temp is not None:
-            weight_notes.append(f"temporal resolution accounts for {w_temp * 100:.1f}%")
+            weight_notes.append(f"temporal resolution {w_temp * 100:.1f}%")
         if w_spat is not None:
-            weight_notes.append(f"spatial resolution accounts for {w_spat * 100:.1f}%")
+            weight_notes.append(f"spatial resolution {w_spat * 100:.1f}%")
         if w_samp is not None:
-            weight_notes.append(f"sampling density accounts for {w_samp * 100:.1f}%")
+            weight_notes.append(f"sampling density {w_samp * 100:.1f}%")
         if weight_notes:
             attr_text = (
-                f"Point-estimate discrepancy shares (OAT): {'; '.join(weight_notes)}. "
+                f"Shares of the observed point-estimate difference, one change at a time: {'; '.join(weight_notes)}. "
+                "Shares do not show a cause and are not meaningful when the differences are below the margin. "
                 f"RSI Option A = {rsi_str}."
             )
         else:

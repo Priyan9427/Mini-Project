@@ -505,6 +505,23 @@ def run_replay_process_worker(payload: Dict[str, Any]) -> Dict[str, Any]:
             "is_equivalent": bool(tost.is_equivalent) if tost is not None else None,
             "stability_status": st.status.value if st is not None else None,
             "is_directional_reversal": bool(st.is_directional_reversal) if st is not None else False,
+            # Served to readers alongside the values above, so replay must reproduce them too.
+            "effective_se": float(tost.se) if tost is not None else None,
+            "se_method": (
+                tost.se_method
+                if tost is not None
+                else (st.uncertainty_method_selected if st is not None else None)
+            ),
+            "independent_se_diff": (
+                float(pi.independent_se_diff) if pi is not None and pi.independent_se_diff is not None else None
+            ),
+            "paired_ci_90": [float(v) for v in st.paired_ci_90] if st is not None else None,
+            "paired_ci_95": [float(v) for v in st.paired_ci_95] if st is not None else None,
+            "attribution_dimension": (
+                comp_res.attribution.model_dump(mode="json").get("dimension")
+                if comp_res.attribution is not None
+                else None
+            ),
         }
 
     rsi_outputs: Dict[str, Any] = {}

@@ -79,6 +79,7 @@ from oceanx.oceanx_engine.orchestration.contracts import (
     LifecycleState,
     parse_stored_manifest_strict,
 )
+from oceanx.oceanx_engine.orchestration.replay_parity import ParityCheck
 from oceanx.oceanx_engine.orchestration.investigation_contracts import (
     ControlledInvestigationResult,
     InvestigationReplayVerification,
@@ -3579,6 +3580,28 @@ class OrchestrationService:
             _compare_float(comp_id, orig_comp.paired_se, comp_new.get("paired_se"), entry, "paired_se")
             _compare_float(comp_id, orig_comp.tost_p_value, comp_new.get("tost_p_value"), entry, "tost_p_value")
 
+            served = ParityCheck(REPLAY_TOLERANCE)
+            served_numbers = [
+                served.number(f"{comp_id}.{field}", getattr(orig_comp, field), comp_new.get(field))
+                for field in ("effective_se", "independent_se_diff")
+            ] + [
+                served.interval(f"{comp_id}.{field}", getattr(orig_comp, field), comp_new.get(field))
+                for field in ("paired_ci_90", "paired_ci_95")
+            ]
+            served_labels = [
+                served.same(f"{comp_id}.status", orig_comp.status, comp_new.get("status")),
+                served.same(f"{comp_id}.se_method", orig_comp.se_method, comp_new.get("se_method")),
+                served.same(
+                    f"{comp_id}.attribution.dimension",
+                    (orig_comp.attribution or {}).get("dimension"),
+                    comp_new.get("attribution_dimension"),
+                ),
+            ]
+            numerical_ok = numerical_ok and all(served_numbers)
+            classification_ok = classification_ok and all(served_labels)
+            max_diff = max(max_diff, served.max_diff)
+            mismatches.extend(served.mismatches)
+
             orig_eq = orig_comp.tost_result.is_equivalent if orig_comp.tost_result else None
             rep_eq = comp_new.get("is_equivalent")
             eq_match = orig_eq == rep_eq
@@ -3644,11 +3667,25 @@ class OrchestrationService:
                 return _cancelled_during_verification("immediately before final parity persistence")
 
             provenance_ok = scientific_ok is not False
-            final_status = (
-                "VERIFIED"
-                if (numerical_ok and classification_ok and provenance_ok)
-                else "NUMERICAL_MISMATCH"
+            # Two runs that both produced nothing agree trivially. Reporting that as
+            # VERIFIED would present a failed run as a verified finding.
+            has_finding = any(r.regional_trend is not None for r in orig_results.representations.values()) and (
+                not orig_results.comparisons
+                or any(c.stability_status for c in orig_results.comparisons.values())
             )
+            replay_error = scientific_reason if scientific_ok is False else None
+            if not (numerical_ok and classification_ok and provenance_ok):
+                final_status = "NUMERICAL_MISMATCH"
+            elif not has_finding:
+                final_status = "FAILED"
+                numerical_ok = False
+                classification_ok = False
+                replay_error = (
+                    "The original experiment produced no comparable finding, so there is nothing to verify. "
+                    "The replay reproduced the same outcome."
+                )
+            else:
+                final_status = "VERIFIED"
             resp = ReplayVerificationResponse(
                 experiment_id=safe_exp_id,
                 replay_id=replay_id,
@@ -3664,7 +3701,7 @@ class OrchestrationService:
                 comparison_diffs=comp_diffs,
                 rsi_diffs=rsi_diffs,
                 mismatches=mismatches,
-                error_message=scientific_reason if scientific_ok is False else None,
+                error_message=replay_error,
                 worker_pid=worker_out.get("worker_pid"),
                 duration_seconds=worker_out.get("duration_seconds"),
                 expected_scientific_provenance_sha256=expected_scientific_sha,

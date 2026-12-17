@@ -79,6 +79,7 @@ from oceanx.oceanx_engine.orchestration.investigation_contracts import (
     SchedulePolicy,
     ScheduleProgressSnapshot,
 )
+from oceanx.oceanx_engine.orchestration.replay_parity import ParityCheck
 from oceanx.oceanx_engine.orchestration.persistence import ExperimentDatabase
 from oceanx.oceanx_engine.orchestration.runner import _safe_nanmean, derive_deterministic_seed
 from oceanx.oceanx_engine.preprocessing.missing import verify_no_zero_filling
@@ -1185,6 +1186,73 @@ def _build_metadata_comparison(runs: List[AlternativeRunRecord]) -> List[Dict[st
     ]
 
 
+#: Uncertainty values every replay must reproduce for an alternative run.
+_RUN_NUMERIC_FIELDS = (
+    "effect_estimate",
+    "delta_trend",
+    "uncertainty_se",
+    "paired_se",
+    "effective_se",
+    "independent_se_diff",
+    "tost_p_value",
+    "sample_size",
+)
+_RUN_INTERVAL_FIELDS = ("paired_ci_90", "paired_ci_95")
+_RUN_LABEL_FIELDS = ("outcome_status", "stability_status", "finding_direction", "se_method")
+
+
+def _abs_diff(original: Optional[float], replayed: Optional[float]) -> Optional[float]:
+    if original is None or replayed is None:
+        return None
+    return abs(float(original) - float(replayed))
+
+
+def _compare_baseline_findings(
+    check: ParityCheck, original: BaselineFindingRecord, replayed: BaselineFindingRecord
+) -> bool:
+    ok = check.same("baseline.finding_direction", original.finding_direction, replayed.finding_direction)
+    for section in ("effect_estimate", "uncertainty_information"):
+        before, after = getattr(original, section), getattr(replayed, section)
+        for key in sorted(set(before) | set(after)):
+            ok = _compare_value(check, f"baseline.{section}.{key}", before.get(key), after.get(key)) and ok
+    return ok
+
+
+def _compare_value(check: ParityCheck, label: str, original: Any, replayed: Any) -> bool:
+    """Compare one baseline entry, which may be a number, an interval, a label or a nested record."""
+
+    def is_number(value: Any) -> bool:
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+    if is_number(original) or is_number(replayed):
+        if all(v is None or is_number(v) for v in (original, replayed)):
+            return check.number(label, original, replayed)
+        return check.same(label, original, replayed)
+    if isinstance(original, dict) and isinstance(replayed, dict):
+        results = [
+            _compare_value(check, f"{label}.{k}", original.get(k), replayed.get(k))
+            for k in sorted(set(original) | set(replayed))
+        ]
+        return all(results)
+    if isinstance(original, (list, tuple)) and isinstance(replayed, (list, tuple)):
+        if not check.same(f"{label}.length", len(original), len(replayed)):
+            return False
+        results = [_compare_value(check, f"{label}[{i}]", a, b) for i, (a, b) in enumerate(zip(original, replayed))]
+        return all(results)
+    return check.same(label, original, replayed)
+
+
+def _compare_alternative_runs(
+    check: ParityCheck, original: AlternativeRunRecord, replayed: AlternativeRunRecord
+) -> Tuple[bool, bool]:
+    """Return (numbers match, labels match) for one alternative configuration."""
+    cid = original.config_id
+    numbers = [check.number(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_NUMERIC_FIELDS]
+    numbers += [check.interval(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_INTERVAL_FIELDS]
+    labels = [check.same(f"{cid}.{f}", getattr(original, f), getattr(replayed, f)) for f in _RUN_LABEL_FIELDS]
+    return all(numbers), all(labels)
+
+
 class ControlledInvestigationEngine:
     """
     Persistence-backed orchestrator executing controlled investigations,
@@ -1442,8 +1510,74 @@ class ControlledInvestigationEngine:
         alt_runs = [r for r in runs if r.role == "alternative"]
         progress = _build_progress_snapshot(total_expected, runs, was_cancelled=was_cancelled)
 
+        rsi_score, term_status, overall_stab, err_summary = self._summarize_alternatives(
+            alt_runs=alt_runs,
+            stability_by_rep=stability_by_rep,
+            n_alt_expected=len(alt_regs),
+            was_cancelled=was_cancelled,
+            spec=spec,
+        )
+
+        inv_lineage_hash = compute_canonical_sha256(
+            {
+                "investigation_id": inv_id,
+                "baseline_finding_hash": baseline_finding.canonical_sha256,
+                "analysis_lock_sha256": lock.lock_sha256,
+                "run_lineage_hashes": [r.lineage.lineage_sha256 if r.lineage else None for r in runs],
+                "global_seed": int(global_seed),
+            }
+        )
+
+        final_res = ControlledInvestigationResult(
+            investigation_id=inv_id,
+            name=name,
+            research_question=baseline_reg.config.research_question,
+            tenant_id=tenant_id,
+            status=term_status,
+            execution_mode=policy.execution_mode,
+            baseline_config_id=baseline_reg.config_id,
+            alternative_config_ids=list(alternative_config_ids),
+            schedule_policy=policy,
+            progress=progress,
+            analysis_lock=lock,
+            baseline_finding=baseline_finding,
+            runs=runs,
+            overall_stability=overall_stab,
+            rsi_score=rsi_score,
+            execution_metadata_comparison=_build_metadata_comparison(runs),
+            lineage_sha256=inv_lineage_hash,
+            error_message=err_summary,
+            is_synthetic=is_synthetic,
+            global_seed=int(global_seed),
+            created_at_utc=created_at,
+            started_at_utc=started_at,
+            completed_at_utc=_utc_now(),
+            duration_seconds=round(time.perf_counter() - t0, 4),
+        )
+        self.db.save_controlled_investigation(
+            final_res,
+            baseline_config_id=baseline_reg.config_id,
+            baseline_config_hash=baseline_reg.config_hash,
+        )
+        with self._lock:
+            self._active_cancels.pop(inv_id, None)
+        return final_res
+
+    @staticmethod
+    def _summarize_alternatives(
+        *,
+        alt_runs: List[AlternativeRunRecord],
+        stability_by_rep: Dict[str, Any],
+        n_alt_expected: int,
+        was_cancelled: bool,
+        spec: AnalysisSpecification,
+    ) -> Tuple[Optional[float], str, str, Optional[str]]:
+        """Derive RSI, terminal status, overall stability and error text from alternative runs.
+
+        Shared by execution and replay so that a replay recomputes these values
+        instead of trusting the stored ones.
+        """
         # Compute overall stability & RSI strictly without masking failures (Phase 5)
-        n_alt_expected = len(alt_regs)
         n_alt_failed_or_blocked = sum(
             1
             for r in alt_runs
@@ -1559,51 +1693,7 @@ class ControlledInvestigationEngine:
                 overall_stab = "INCONCLUSIVE"
             else:
                 overall_stab = "UNAVAILABLE"
-
-        inv_lineage_hash = compute_canonical_sha256(
-            {
-                "investigation_id": inv_id,
-                "baseline_finding_hash": baseline_finding.canonical_sha256,
-                "analysis_lock_sha256": lock.lock_sha256,
-                "run_lineage_hashes": [r.lineage.lineage_sha256 if r.lineage else None for r in runs],
-                "global_seed": int(global_seed),
-            }
-        )
-
-        final_res = ControlledInvestigationResult(
-            investigation_id=inv_id,
-            name=name,
-            research_question=baseline_reg.config.research_question,
-            tenant_id=tenant_id,
-            status=term_status,
-            execution_mode=policy.execution_mode,
-            baseline_config_id=baseline_reg.config_id,
-            alternative_config_ids=list(alternative_config_ids),
-            schedule_policy=policy,
-            progress=progress,
-            analysis_lock=lock,
-            baseline_finding=baseline_finding,
-            runs=runs,
-            overall_stability=overall_stab,
-            rsi_score=rsi_score,
-            execution_metadata_comparison=_build_metadata_comparison(runs),
-            lineage_sha256=inv_lineage_hash,
-            error_message=err_summary,
-            is_synthetic=is_synthetic,
-            global_seed=int(global_seed),
-            created_at_utc=created_at,
-            started_at_utc=started_at,
-            completed_at_utc=_utc_now(),
-            duration_seconds=round(time.perf_counter() - t0, 4),
-        )
-        self.db.save_controlled_investigation(
-            final_res,
-            baseline_config_id=baseline_reg.config_id,
-            baseline_config_hash=baseline_reg.config_hash,
-        )
-        with self._lock:
-            self._active_cancels.pop(inv_id, None)
-        return final_res
+        return rsi_score, term_status, overall_stab, err_summary
 
     def get_investigation(self, investigation_id: str, *, tenant_id: str) -> ControlledInvestigationResult:
         row = self.db.get_controlled_investigation(tenant_id, investigation_id)
@@ -1801,16 +1891,10 @@ class ControlledInvestigationEngine:
                 context=context,
             )
 
-            # Compare baseline effect estimates & SE
-            max_diff = 0.0
-            for key in ("hac_trend_degC_per_yr", "effective_trend_degC_per_yr"):
-                v1 = orig.baseline_finding.effect_estimate.get(key)
-                v2 = re_base_finding.effect_estimate.get(key)
-                if v1 is not None and v2 is not None:
-                    max_diff = max(max_diff, abs(float(v1) - float(v2)))
-            base_ok = max_diff <= tolerance and orig.baseline_finding.finding_direction == re_base_finding.finding_direction
+            check = ParityCheck(tolerance)
+            base_ok = _compare_baseline_findings(check, orig.baseline_finding, re_base_finding)
 
-            re_alt_runs, _, _ = self.scheduler.execute_alternatives(
+            re_alt_runs, re_stability_by_rep, _ = self.scheduler.execute_alternatives(
                 investigation_id=exec_replay_ns,
                 items=[(f"REP_ALT_{i}", reg) for i, reg in enumerate(alt_regs, start=1)],
                 baseline_reg=baseline_reg,
@@ -1846,39 +1930,62 @@ class ControlledInvestigationEngine:
             )
 
         orig_by_cfg = {r.config_id: r for r in orig.runs if r.role == "alternative"}
-        run_parity = len(re_alt_runs) == len(orig_by_cfg)
+        re_by_cfg = {r.config_id: r for r in re_alt_runs}
+        run_parity = check.same("alternative_configs", sorted(orig_by_cfg), sorted(re_by_cfg))
         cls_parity = True
-        lineage_ok = orig.analysis_lock.lock_sha256 == build_analysis_procedure_lock(spec).lock_sha256
+        lineage_ok = check.same(
+            "analysis_lock", orig.analysis_lock.lock_sha256, build_analysis_procedure_lock(spec).lock_sha256
+        )
         per_run_diffs: Dict[str, Any] = {}
 
-        for rr in re_alt_runs:
-            o = orig_by_cfg.get(rr.config_id)
+        for cfg_id, rr in re_by_cfg.items():
+            o = orig_by_cfg.get(cfg_id)
             if o is None:
-                run_parity = False
                 continue
-            diff_eff = 0.0
-            if rr.effect_estimate is not None and o.effect_estimate is not None:
-                diff_eff = abs(float(rr.effect_estimate) - float(o.effect_estimate))
-            diff_delta = 0.0
-            if rr.delta_trend is not None and o.delta_trend is not None:
-                diff_delta = abs(float(rr.delta_trend) - float(o.delta_trend))
-            max_diff = max(max_diff, diff_eff, diff_delta)
-            if max(diff_eff, diff_delta) > tolerance:
-                run_parity = False
-            if rr.outcome_status != o.outcome_status or rr.stability_status != o.stability_status:
-                cls_parity = False
-            if rr.lineage and o.lineage and rr.lineage.lineage_sha256 != o.lineage.lineage_sha256:
-                lineage_ok = False
-            per_run_diffs[rr.config_id] = {
-                "effect_diff": diff_eff,
-                "delta_trend_diff": diff_delta,
+            numbers_ok, labels_ok = _compare_alternative_runs(check, o, rr)
+            run_parity = run_parity and numbers_ok
+            cls_parity = cls_parity and labels_ok
+            lineage_match = check.same(
+                f"{cfg_id}.lineage_sha256",
+                o.lineage.lineage_sha256 if o.lineage else None,
+                rr.lineage.lineage_sha256 if rr.lineage else None,
+            )
+            lineage_ok = lineage_ok and lineage_match
+            per_run_diffs[cfg_id] = {
+                "effect_diff": _abs_diff(o.effect_estimate, rr.effect_estimate),
+                "delta_trend_diff": _abs_diff(o.delta_trend, rr.delta_trend),
                 "outcome_match": rr.outcome_status == o.outcome_status,
                 "stability_match": rr.stability_status == o.stability_status,
-                "lineage_hash_match": bool(rr.lineage and o.lineage and rr.lineage.lineage_sha256 == o.lineage.lineage_sha256),
+                "lineage_hash_match": lineage_match,
             }
 
-        exact_ok = bool(base_ok and run_parity and cls_parity and lineage_ok and max_diff <= tolerance)
-        compat_ok = bool(cls_parity and max_diff <= compatible_tolerance)
+        # RSI and overall stability are what a reader sees first, so recompute them
+        # rather than trusting the stored values. A run that was cancelled part-way
+        # has no complete result to compare with.
+        re_rsi, _, re_overall, _ = self._summarize_alternatives(
+            alt_runs=list(re_alt_runs),
+            stability_by_rep=dict(re_stability_by_rep),
+            n_alt_expected=len(alt_regs),
+            was_cancelled=False,
+            spec=spec,
+        )
+        rsi_ok = check.number("rsi_score", orig.rsi_score, re_rsi)
+        run_parity = run_parity and rsi_ok
+        overall_ok = check.same("overall_stability", orig.overall_stability, re_overall)
+        cls_parity = cls_parity and overall_ok
+
+        max_diff = check.max_diff
+        exact_ok = bool(base_ok and run_parity and cls_parity and lineage_ok)
+        # Compatible replay tolerates small numerical drift and nothing else: same
+        # runs, same labels, same lineage, and no value missing on either side.
+        compat_ok = bool(
+            sorted(orig_by_cfg) == sorted(re_by_cfg)
+            and cls_parity
+            and lineage_ok
+            and orig.baseline_finding.finding_direction == re_base_finding.finding_direction
+            and not check.has_missing_value
+            and max_diff <= compatible_tolerance
+        )
         replay_tier: Literal["EXACT_REPLAY", "COMPATIBLE_REPLAY", "FAILED_MISMATCH", "UNAVAILABLE"] = (
             "EXACT_REPLAY"
             if exact_ok
@@ -1898,7 +2005,7 @@ class ControlledInvestigationEngine:
                 classification_parity_verified=bool(cls_parity),
                 lineage_hash_verified=bool(lineage_ok),
                 max_abs_diff=float(max_diff),
-                details={"runs": per_run_diffs},
+                details={"runs": per_run_diffs, "mismatches": check.mismatches},
                 verified_at_utc=_utc_now(),
             )
         )

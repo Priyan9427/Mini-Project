@@ -17,7 +17,7 @@ export const STATISTICS_TERMS: GlossaryEntry[] = [
     simple:
       'The biggest change in the warming rate we are willing to call practically unimportant - here ±0.010 °C per year.',
     research:
-      'A pre-specified practical tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. It is fixed before looking at the results and is never learned from them; changing it changes every classification.',
+      'An exploratory tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. No derivation supports its size (SDR-011). It equals the GCOS threshold for the stability of a sea surface temperature record, which concerns data-record drift, not agreement between analyses. The 22 pilot comparisons get the same labels for any tolerance from 0.001 to 0.020 °C/year.',
     why:
       'Without a fixed margin, "stable" would just mean "the numbers look close", which is not a scientific statement.',
     example:
@@ -240,10 +240,10 @@ export const STATISTICS_TERMS: GlossaryEntry[] = [
     research:
       'A normalized index in [0,1]: per-representation scores S_k mapped by classification and discrepancy ratio, averaged, multiplied by a coverage factor C = K_valid/4, then capped at 0.30 if any directional reversal occurs.',
     why: 'A single index makes experiments comparable, provided its limitations are stated every time it is shown.',
-    example: 'Reference pilot canonical provisional RSI = 0.5959143907173985 (Option A governance value).',
+    example: 'Reference pilot reported provisional RSI = 0.5995581764290283 (mean of the four specified scores, SDR-010).',
     where: ['Stability Analysis', 'Overview', 'Interpretation', 'References'],
     status: 'IMPLEMENTED',
-    source: 'docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.canonicalRsi',
+    source: 'docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.reportedRsi',
     caveat:
       'RSI is not a probability of truth, nor a measure of sensor accuracy, nor a causal claim. Several distinct RSI values exist and must not be substituted for one another.',
   },
@@ -254,12 +254,12 @@ export const STATISTICS_TERMS: GlossaryEntry[] = [
     simple:
       'A tag that says where a particular score came from, because OceanX shows several different RSI numbers that look similar but are not the same.',
     research:
-      'Five distinguishable identities: canonical governance RSI (0.5959143907173985), four-score arithmetic mean (0.5995581764290283, descriptive), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment\'s persisted comparisons.',
+      'Distinguishable identities: the reported provisional RSI (0.5995581764290283, the mean of the four specified scores; the four-score mean label names the same value), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment\'s persisted comparisons. The earlier value 0.5959143907173985 has no traceable origin and is withdrawn (SDR-010).',
     why: 'Mixing these would silently change the project\'s headline number.',
     where: ['Overview', 'Stability Analysis', 'Interpretation', 'Research Workbench', 'Reports'],
     status: 'IMPLEMENTED',
     source: 'frontend/src/components/RsiSourceLabel.tsx; utils/rsiPresentation.ts',
-    caveat: 'A value is never relabelled to a different source, and the canonical value is never rounded to 4 decimals.',
+    caveat: 'A value is never relabelled to a different source, and the reported value is never rounded to 4 decimals.',
   },
   {
     id: 'stability_classification',

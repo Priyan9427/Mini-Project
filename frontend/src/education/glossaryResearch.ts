@@ -33,7 +33,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     research:
       'REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).',
     why: 'A comparison needs a fixed reference; without it, "stability" would have no meaning.',
-    example: 'Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year.',
+    example: 'Reference pilot, annual-cycle run: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days). The primary estimate, with the semiannual cycle, is +0.0575 °C/year, and the trend is not established as different from zero (SDR-012).',
     where: ['Representations', 'Stability Analysis', 'Attribution', 'Interpretation', 'Reports'],
     status: 'IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1',
@@ -167,9 +167,9 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     formal: 'Representation stability',
     simpleLabel: 'Does the finding stay consistent?',
     simple:
-      'Whether the warming estimate stays within the agreed practical tolerance when the data are grouped differently.',
+      'Whether the warming estimate stays within the exploratory tolerance when the data are grouped differently.',
     research:
-      'Equivalence of alternative representation trends to the baseline within the predefined corridor PROT = ±0.010 °C/year, established by two one-sided tests at α = 0.05 and reported as STABLE only when both null hypotheses are rejected.',
+      'Equivalence of alternative representation trends to the baseline within the exploratory corridor PROT = ±0.010 °C/year (SDR-011), established by two one-sided tests at α = 0.05 and reported as STABLE only when both null hypotheses are rejected.',
     why: 'It is the project\'s central claim, so it needs a stated tolerance and a stated test rather than a visual impression.',
     where: ['Stability Analysis', 'Overview', 'Interpretation', 'Reports'],
     status: 'IMPLEMENTED',

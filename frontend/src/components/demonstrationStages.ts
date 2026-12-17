@@ -43,7 +43,7 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'representations',
     category: 'Baseline',
     shortSummary:
-      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.',
+      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. This is the annual-cycle run. The primary estimate adds a semiannual cycle: +0.0575 °C/year, not established as different from zero (SDR-012).',
     keyMetric: 'Ref Baseline: +0.08074 °C/yr (SE 0.02540)',
   },
   {
@@ -79,8 +79,8 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'attribution',
     category: 'Metric',
     shortSummary:
-      'SDR-008 Option A yields the canonical provisional RSI 0.5959143907173985; the four-score arithmetic mean is 0.5995581764290283. These are distinct descriptive values, not interchangeable, and neither establishes calibration acceptance (5Y pilot: 1.00 coverage, 0 reversals).',
-    keyMetric: 'Canonical RSI 0.595914 • Four-score mean 0.599558',
+      'The reported provisional RSI is 0.5995581764290283, the mean of the four specified scores (SDR-010; 5Y pilot: 1.00 coverage, 0 reversals). It is close to the ceiling of about 0.60 for these alternatives and does not establish calibration acceptance. The earlier value 0.5959143907173985 is withdrawn.',
+    keyMetric: 'Reported provisional RSI 0.5996',
   },
   {
     step: 9,

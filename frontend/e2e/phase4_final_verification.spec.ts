@@ -408,8 +408,8 @@ test('nested subdomain is validated in the UI, executed, and matches its exports
   await page.goto(`/?tab=reports&exp=${experimentId}`);
   const reportNote = page.getByTestId('report-reference-live-note');
   await expect(reportNote).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByTestId('scientific-scope-canonical-rsi')).toHaveText(
-    '0.5959143907173985'
+  await expect(page.getByTestId('scientific-scope-reported-rsi')).toHaveText(
+    '0.5995581764290283'
   );
   // The report is bound to the same experiment, is labelled synthetic, and
   // states that exports record provisional findings without scientific validation.

@@ -15,19 +15,22 @@ export const SCIENTIFIC_GOVERNANCE = Object.freeze({
   overallStatus: 'INCONCLUSIVE',
   calibrationStatus: 'CALIBRATION_NOT_ACCEPTED',
   scientificallyValidated: 0,
-  canonicalRsi: 0.5959143907173985,
-  fourScoreMeanRsi: 0.5995581764290283,
-  canonicalRsiLabel: 'Canonical provisional RSI (SDR-008 Option A governance value)',
-  fourScoreMeanLabel: 'Four-score arithmetic mean (descriptive; not the canonical value)',
+  /** SDR-010: mean of the four scores defined in docs/RSI_SPECIFICATION.md. */
+  reportedRsi: 0.5995581764290283,
+  /** SDR-010: withdrawn. No committed computation produces this value. */
+  withdrawnRsi: 0.5959143907173985,
+  reportedRsiLabel:
+    'Reported provisional RSI (mean of the four specified alternatives, SDR-010)',
+  withdrawnRsiLabel: 'Withdrawn value: no traceable origin (SDR-010)',
   methodA: 'Method A (independent standard errors)',
   methodB: 'Method B (common-calendar Moving Block Bootstrap)',
 });
 
 export const RSI_GOVERNANCE = Object.freeze({
-  canonical: SCIENTIFIC_GOVERNANCE.canonicalRsi,
-  fourScoreMean: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi,
-  canonicalText: SCIENTIFIC_GOVERNANCE.canonicalRsi.toFixed(16),
-  fourScoreMeanText: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi.toFixed(16),
+  reported: SCIENTIFIC_GOVERNANCE.reportedRsi,
+  withdrawn: SCIENTIFIC_GOVERNANCE.withdrawnRsi,
+  reportedText: SCIENTIFIC_GOVERNANCE.reportedRsi.toFixed(16),
+  withdrawnText: SCIENTIFIC_GOVERNANCE.withdrawnRsi.toFixed(16),
 });
 
 /**
@@ -70,7 +73,7 @@ export const INFORMATION_CLASSES = Object.freeze([
 export type InformationClassId = (typeof INFORMATION_CLASSES)[number]['id'];
 
 export const RSI_DISTINCTION =
-  'The canonical provisional RSI is the SDR-008 Option A governance value. The four-score mean is the arithmetic mean of the four committed representation scores (REP_1–REP_4) and is descriptive only. The canonical value is not reproducible from that arithmetic; the difference is a disclosed limitation. Neither value establishes calibration acceptance or scientific validation.';
+  'The reported RSI is the mean of the four scores defined in the RSI specification (REP_1–REP_4). It is provisional. For these four alternatives the RSI cannot exceed about 0.60 with five years of data, because weekly and monthly averaging cannot be labelled stable. 0.5996 is therefore near the ceiling and is not evidence of moderate stability. The value 0.5959143907173985 was used earlier, but no computation produces it, so it is withdrawn (SDR-010). The reported RSI does not establish calibration acceptance or scientific validation.';
 
 export const METHOD_PURPOSE = Object.freeze({
   methodA:
@@ -242,8 +245,8 @@ export function documentedCapabilitySummary(): CapabilitySummary {
   return buildSummary('documented_profile', DOCUMENTED_CAPABILITY_PROFILE);
 }
 
-export function isCanonicalRsiDisplayed(value: number | null | undefined): boolean {
-  return value != null && Math.abs(value - SCIENTIFIC_GOVERNANCE.canonicalRsi) < 1e-15;
+export function isReportedRsiDisplayed(value: number | null | undefined): boolean {
+  return value != null && Math.abs(value - SCIENTIFIC_GOVERNANCE.reportedRsi) < 1e-15;
 }
 
 export function formatProvisionalRsi(value: number): string {

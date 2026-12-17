@@ -72,7 +72,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Representation Stability Index (RSI)',
         meaning:
-          'A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: canonical, four-score mean, persisted investigation, recomputed profile, or recomputed from this experiment.',
+          'A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: reported provisional RSI, persisted investigation, recomputed profile, or recomputed from this experiment.',
       },
       {
         label: 'Scientific status chips',
@@ -89,7 +89,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     ],
     research: [
       'Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).',
-      'Canonical provisional RSI 0.5959143907173985 (SDR-008 Option A) and four-score mean 0.5995581764290283 are distinct descriptive values and are never interchangeable.',
+      'Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.',
       'Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.',
     ],
     terms: [
@@ -173,7 +173,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Trend (°C/year)',
         meaning:
-          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.',
+          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot: +0.08074 °C/year with an annual cycle (the default run). The primary estimate adds a semiannual cycle: +0.0575 °C/year, not established as different from zero (SDR-012).',
       },
       {
         label: 'HAC standard error',
@@ -183,7 +183,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'p value',
         meaning:
-          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.',
+          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Do not quote it as evidence of warming.',
       },
       {
         label: 'N / sample count',
@@ -268,7 +268,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'RSI and source label',
         meaning:
-          'The 0-1 summary score, always tagged with which of the five RSI identities it is. The canonical value is 0.5959143907173985.',
+          'The 0-1 summary score, always tagged with which RSI identity it is. The reported provisional value is 0.5995581764290283.',
       },
     ],
     takeaway:
@@ -442,7 +442,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'RSI and source',
         meaning:
-          'The overall score with its source identity: experiment-derived, investigation-persisted, recomputed profile, canonical or four-score mean.',
+          'The overall score with its source identity: experiment-derived, investigation-persisted, recomputed profile, or the reported provisional RSI.',
       },
       {
         label: 'Limitations and unsupported items',
@@ -595,7 +595,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Equivalence margin (PROT)',
         meaning:
-          'The practical tolerance in °C/year that later decides STABLE versus UNSTABLE. It is fixed in advance.',
+          'The tolerance in °C/year that later decides STABLE versus UNSTABLE. It is exploratory: no derivation supports its size (SDR-011).',
       },
       {
         label: 'Bootstrap replications, seed, generator',

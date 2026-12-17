@@ -147,27 +147,30 @@ export const ScientificScopeDisclosure: React.FC<ScientificScopeDisclosureProps>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
         <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 space-y-1">
           <div className="font-mono text-[10px] uppercase text-slate-400">
-            Canonical provisional RSI
+            Reported provisional RSI
           </div>
           <div
-            data-testid="scientific-scope-canonical-rsi"
+            data-testid="scientific-scope-reported-rsi"
             className="font-mono font-bold text-cyan-300 break-all"
           >
-            {RSI_GOVERNANCE.canonicalText}
+            {RSI_GOVERNANCE.reportedText}
           </div>
-          <div className="text-[10px] text-slate-500">{SCIENTIFIC_GOVERNANCE.canonicalRsiLabel}</div>
+          <div className="text-[10px] text-slate-500">{SCIENTIFIC_GOVERNANCE.reportedRsiLabel}</div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 space-y-1">
+        <div
+          data-testid="scientific-scope-withdrawn-rsi-box"
+          className="rounded-lg border border-slate-800 bg-slate-900/40 p-2.5 space-y-1"
+        >
           <div className="font-mono text-[10px] uppercase text-slate-400">
-            Four-score mean (separate)
+            Withdrawn value (not reported)
           </div>
           <div
-            data-testid="scientific-scope-four-score-rsi"
-            className="font-mono font-bold text-slate-200 break-all"
+            data-testid="scientific-scope-withdrawn-rsi"
+            className="font-mono text-slate-500 line-through break-all"
           >
-            {RSI_GOVERNANCE.fourScoreMeanText}
+            {RSI_GOVERNANCE.withdrawnText}
           </div>
-          <div className="text-[10px] text-slate-500">{SCIENTIFIC_GOVERNANCE.fourScoreMeanLabel}</div>
+          <div className="text-[10px] text-slate-500">{SCIENTIFIC_GOVERNANCE.withdrawnRsiLabel}</div>
         </div>
       </div>
 

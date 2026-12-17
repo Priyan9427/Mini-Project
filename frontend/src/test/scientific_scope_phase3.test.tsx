@@ -26,7 +26,7 @@ import {
   RSI_GOVERNANCE,
   SCIENTIFIC_GOVERNANCE,
   documentedCapabilitySummary,
-  isCanonicalRsiDisplayed,
+  isReportedRsiDisplayed,
   summarizeCapabilities,
 } from '../utils/scientificGovernance';
 import { RepresentationsView } from '../views/RepresentationsView';
@@ -95,7 +95,7 @@ const EXPERIMENT_RESULTS = {
     manifest_hash: 'a'.repeat(64),
     global_seed: 42,
     overall_stability: 'INCONCLUSIVE',
-    rsi_score: 0.5959,
+    rsi_score: 0.5996,
   },
   representations: {
     REP_0: {
@@ -261,12 +261,18 @@ afterEach(() => {
 });
 
 describe('Phase 3 governance constants and capability metadata', () => {
-  it('keeps canonical and four-score RSI distinct and exact', () => {
-    expect(RSI_GOVERNANCE.canonicalText).toBe('0.5959143907173985');
-    expect(RSI_GOVERNANCE.fourScoreMeanText).toBe('0.5995581764290283');
-    expect(RSI_GOVERNANCE.canonicalText).not.toBe(RSI_GOVERNANCE.fourScoreMeanText);
-    expect(isCanonicalRsiDisplayed(0.5959143907173985)).toBe(true);
-    expect(isCanonicalRsiDisplayed(0.5995581764290283)).toBe(false);
+  it('reports the four-score mean as the provisional RSI and keeps the withdrawn value separate (SDR-010)', () => {
+    expect(RSI_GOVERNANCE.reportedText).toBe('0.5995581764290283');
+    expect(RSI_GOVERNANCE.withdrawnText).toBe('0.5959143907173985');
+    expect(RSI_GOVERNANCE.reportedText).not.toBe(RSI_GOVERNANCE.withdrawnText);
+    // The reported value is the mean of the four committed REP_1–REP_4 scores.
+    const fourScoreMean = (0.2 + 0.2 + 0.9986302550693418 + 0.9996024506467712) / 4;
+    expect(Math.abs(fourScoreMean - RSI_GOVERNANCE.reported)).toBeLessThan(1e-15);
+    expect(isReportedRsiDisplayed(0.5995581764290283)).toBe(true);
+    expect(isReportedRsiDisplayed(0.5959143907173985)).toBe(false);
+    expect(isReportedRsiDisplayed(null)).toBe(false);
+    expect(SCIENTIFIC_GOVERNANCE.reportedRsiLabel).toContain('Reported provisional RSI');
+    expect(SCIENTIFIC_GOVERNANCE.withdrawnRsiLabel).toContain('Withdrawn');
     expect(SCIENTIFIC_GOVERNANCE.overallStatus).toBe('INCONCLUSIVE');
     expect(SCIENTIFIC_GOVERNANCE.calibrationStatus).toBe('CALIBRATION_NOT_ACCEPTED');
     expect(SCIENTIFIC_GOVERNANCE.scientificallyValidated).toBe(0);
@@ -288,9 +294,14 @@ describe('Phase 3 governance constants and capability metadata', () => {
       'Record-level verification is not scientific validation',
     );
     expect(RSI_DISTINCTION).toContain('REP_1–REP_4');
-    expect(RSI_DISTINCTION).toContain('not reproducible from that arithmetic');
+    expect(RSI_DISTINCTION).toContain('provisional');
+    expect(RSI_DISTINCTION).toContain('cannot exceed about 0.60 with five years of data');
+    expect(RSI_DISTINCTION).toContain('not evidence of moderate stability');
+    expect(RSI_DISTINCTION).toContain('0.5959143907173985 was used earlier');
+    expect(RSI_DISTINCTION).toContain('withdrawn (SDR-010)');
+    expect(RSI_DISTINCTION).not.toMatch(/canonical/i);
     expect(RSI_DISTINCTION).toContain(
-      'Neither value establishes calibration acceptance or scientific validation',
+      'does not establish calibration acceptance or scientific validation',
     );
     expect(MULTISOURCE_DISCLOSURE.argoFoundationSst).toContain('ARGO 0–5 m');
     expect(MULTISOURCE_DISCLOSURE.argoFoundationSst).toContain('OISST foundation SST');
@@ -419,12 +430,19 @@ describe('Phase 3 shared scientific scope disclosure', () => {
 
     const disclosure = screen.getByTestId('scientific-scope-disclosure');
     expect(disclosure).toHaveAttribute('data-capability-source', 'canonical_api');
-    expect(screen.getByTestId('scientific-scope-canonical-rsi')).toHaveTextContent(
-      '0.5959143907173985',
-    );
-    expect(screen.getByTestId('scientific-scope-four-score-rsi')).toHaveTextContent(
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).toHaveTextContent(
       '0.5995581764290283',
     );
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).not.toHaveTextContent(
+      '0.5959143907173985',
+    );
+    expect(screen.getByTestId('scientific-scope-withdrawn-rsi')).toHaveTextContent(
+      '0.5959143907173985',
+    );
+    expect(screen.getByTestId('scientific-scope-withdrawn-rsi-box')).toHaveTextContent(
+      'Withdrawn value: no traceable origin (SDR-010)',
+    );
+    expect(disclosure).not.toHaveTextContent(/canonical provisional RSI/i);
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
       '5/7 fully executable',
     );
@@ -466,7 +484,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       screen.getByTestId('scientific-scope-information-class-synthetic_analytical'),
     ).toHaveTextContent('Synthetic / analytical');
     expect(screen.getByTestId('scientific-scope-rsi-distinction')).toHaveTextContent(
-      'not reproducible from that arithmetic',
+      'no computation produces it, so it is withdrawn (SDR-010)',
     );
   });
 
@@ -549,8 +567,8 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       'Capability metadata loading…',
     );
     expect(screen.getByText('Loading canonical capability metadata…')).toBeInTheDocument();
-    expect(screen.getByTestId('scientific-scope-canonical-rsi')).toHaveTextContent(
-      '0.5959143907173985',
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).toHaveTextContent(
+      '0.5995581764290283',
     );
     expect(screen.getByTestId('scientific-scope-disclosure')).toHaveTextContent(
       'CALIBRATION_NOT_ACCEPTED',
@@ -564,10 +582,10 @@ describe('Phase 3 shared scientific scope disclosure', () => {
 });
 
 describe('Phase 3 RSI source labelling', () => {
-  it('keeps canonical, four-score, persisted and experiment-compared RSI labels distinct', () => {
+  it('keeps reported, four-score, persisted and experiment-compared RSI labels distinct', () => {
     render(
       <div>
-        <RsiSourceLabel value={0.5959143907173985} source="canonical_governance" />
+        <RsiSourceLabel value={0.5995581764290283} source="canonical_governance" />
         <RsiSourceLabel value={0.5995581764290283} source="four_score_mean" />
         <RsiSourceLabel value={0.9} source="persisted_investigation" />
         <RsiSourceLabel value={0.5123} source="experiment_comparisons" />
@@ -581,7 +599,10 @@ describe('Phase 3 RSI source labelling', () => {
       'persisted_investigation',
       'experiment_comparisons',
     ]);
-    expect(labels[0]).toHaveTextContent('0.5959143907173985');
+    expect(labels[0]).toHaveTextContent('Reported provisional RSI (SDR-010)');
+    expect(labels[0]).toHaveTextContent('0.5995581764290283');
+    expect(labels[0]).not.toHaveTextContent(/canonical/i);
+    expect(labels[1]).toHaveTextContent('Four-score mean (same value as the reported RSI)');
     expect(labels[1]).toHaveTextContent('0.5996');
     expect(labels[2]).toHaveTextContent('Persisted investigation RSI');
     expect(labels[3]).toHaveTextContent(

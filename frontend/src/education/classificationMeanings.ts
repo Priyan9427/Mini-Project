@@ -29,7 +29,7 @@ export const CLASSIFICATION_MEANINGS: Record<string, ClassificationMeaning> = {
     tone: 'positive',
     headline: 'The alternative analysis agrees with the baseline closely enough.',
     detail:
-      'The difference stays inside the agreed practical tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.',
+      'The difference stays inside the exploratory tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.',
     research:
       'Both TOST nulls rejected at α = 0.05 (p_TOST < 0.05); equivalently the 90% CI for Δβ lies entirely within ±PROT. Individual score S_k ∈ (0.60, 1.00].',
     doesNotMean: [

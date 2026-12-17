@@ -283,11 +283,14 @@ test('Phase 3 scientific disclosures and RSI sources render at every required wi
   await page.goto(`/?tab=dashboard&exp=${EXP_ID}`);
   await expect(page.getByTestId('auth-session-button')).toContainText('Session');
   await expect(page.getByTestId('scientific-scope-disclosure')).toBeVisible();
-  await expect(page.getByTestId('scientific-scope-canonical-rsi')).toHaveText(
+  await expect(page.getByTestId('scientific-scope-reported-rsi')).toHaveText(
+    '0.5995581764290283'
+  );
+  await expect(page.getByTestId('scientific-scope-withdrawn-rsi')).toHaveText(
     '0.5959143907173985'
   );
-  await expect(page.getByTestId('scientific-scope-four-score-rsi')).toHaveText(
-    '0.5995581764290283'
+  await expect(page.getByTestId('scientific-scope-withdrawn-rsi-box')).toContainText(
+    'Withdrawn value: no traceable origin (SDR-010)'
   );
   await expect(page.getByTestId('scientific-scope-disclosure')).toContainText(
     'Canonical API metadata'
@@ -299,7 +302,7 @@ test('Phase 3 scientific disclosures and RSI sources render at every required wi
     'Catalogue availability is not proof that records were ingested'
   );
   await expect(page.getByTestId('scientific-scope-rsi-distinction')).toContainText(
-    'not reproducible from that arithmetic'
+    'no computation produces it, so it is withdrawn (SDR-010)'
   );
   await expect(page.getByTestId('dashboard-reference-grid-badge')).toBeVisible();
   await expect(page.getByTestId('demonstration-stepper')).toContainText(

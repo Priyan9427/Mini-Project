@@ -2206,7 +2206,11 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     await waitFor(() => expect(screen.getByText(/Temporal 98\.2%/)).toBeInTheDocument());
     expect(screen.getByText(/Spatial 1\.8%/)).toBeInTheDocument();
     expect(screen.getByText(/Weekly \(W-MON\) · 0\.25°/)).toBeInTheDocument();
-    expect(screen.getByText(/0\.5996/)).toBeInTheDocument();
+    // The live RSI is shown in its source-labelled value; the governance
+    // disclosure also mentions 0.5996 in prose, so scope the query.
+    expect(
+      screen.getAllByTestId('rsi-source-value').some((node) => /0\.5996/.test(node.textContent ?? '')),
+    ).toBe(true);
     expect(screen.getByText(/Representation-Sensitive \(Provisional guidance\)/)).toBeInTheDocument();
   });
 

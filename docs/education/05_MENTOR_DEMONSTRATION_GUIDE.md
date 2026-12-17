@@ -55,7 +55,7 @@ A: No. It assesses consistency across the tested configurations. It does not est
 A: It identifies the representation dimension associated with a change under controlled comparisons. That is not automatically proof of a physical cause.
 
 **Q: Does it use AI?**  
-A: No. The system has no AI method. It computes harmonic regression trends, HAC and block-bootstrap uncertainty, and equivalence tests against a fixed margin, using defined procedures that can be inspected.
+A: No. The system has no AI method. It computes harmonic regression trends, HAC and block-bootstrap uncertainty, and equivalence tests against a fixed margin (exploratory; no source justifies its size, SDR-011), using defined procedures that can be inspected.
 
 ## 7. Non-negotiable demonstration language
 Say “tested configurations,” not “all possible configurations.”

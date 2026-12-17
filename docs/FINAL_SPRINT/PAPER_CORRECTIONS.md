@@ -1,6 +1,10 @@
 # Paper Corrections
 
 Written 2026-12-18. The original files were not changed. Each entry gives the old text, the new text and the reason.
+
+Updated later on 2026-12-18 after decisions SDR-010 to SDR-014 (`SCIENTIFIC_DECISIONS.md`): the main trend now includes
+the semiannual cycle and is not established as different from zero; the tolerance is exploratory; the RSI is 0.5996.
+Attribution claims stay withdrawn: no cause, and no percentage shares.
 Evidence for each point is in `CLAIM_TO_EVIDENCE_MATRIX.md`.
 
 **Documents covered**
@@ -202,16 +206,22 @@ The quoted passages (lines starting with `>`) and the two tables are ready to pa
 > **Data.** Daily sea surface temperature came from NOAA OISST v2.1 on a 0.25° grid over 5-15°N, 80-90°E, from 1 January 2021
 > to 31 December 2025 (1,826 days, 1,517 ocean cells). Each day was reduced to one area-weighted regional mean.
 >
-> **Trend model.** We fitted a linear trend and an annual cycle by least squares. Standard errors used the Newey-West (HAC)
-> method, which allows for correlation between nearby days up to a chosen lag, the bandwidth. The default is 8 days. As a
-> later check, we repeated the fit with bandwidths of 30, 60 and 90 days and with an added semiannual cycle.
+> **Trend model.** We fitted a linear trend, an annual cycle and a semiannual cycle by least squares. Standard errors used
+> the Newey-West (HAC) method, which allows for correlation between nearby days up to a chosen lag, the bandwidth. We
+> report bandwidths of 8 (the software default), 30, 60, 90 and 180 days, and a moving-block bootstrap with blocks of 30,
+> 79 and 180 days. The software's default model has the annual cycle only. A planned comparison decided whether to add
+> the semiannual cycle. Its rule, written before the comparison was computed but after both trends had been seen, required
+> the cycle to recur in every year, to improve the prediction of each held-out year, to remove a bias in simulated series
+> with a known trend, and to cost little accuracy when absent. All four conditions held. We also checked, in simulation,
+> how often nominal 95% intervals contain the true trend.
 >
 > **Comparing configurations.** Each alternative was analysed with the same procedure, and its trend was compared with the
 > baseline trend. Most alternatives change one aspect of the evidence; three change two. Uncertainty came from a
 > moving-block bootstrap with 200 replications, which resamples blocks of consecutive residuals. Where two series share the
 > same days, the same blocks were used for both.
 >
-> **Labels.** The tolerance was fixed in advance at ±0.010 °C per year. A comparison is *stable* if the 90% interval of the
+> **Labels.** The tolerance is ±0.010 °C per year. It was declared without a derivation, so we treat it as exploratory
+> and report how the labels change with it. A comparison is *stable* if the 90% interval of the
 > trend difference lies inside the tolerance. It is *unstable* if the difference is at least 0.010 and its 95% interval
 > excludes zero. It is a *directional reversal* if the trends have opposite signs and both the trends and their difference
 > are clear of zero. Otherwise it is *inconclusive*. It is *unsupported* if the data cannot answer the question.
@@ -237,20 +247,26 @@ Source: `REAL_DATA_EXPERIMENT_REPORT.md`, `DEPTH_SENSITIVITY_EXPERIMENT.md`, `SY
 
 ### 5.4 Results
 
-> **Baseline trend.** The fitted trend depends on the bandwidth and on the seasonal model (Table 1). With the annual cycle
-> alone, it is distinguishable from zero only at the default bandwidth. With a semiannual cycle it is about 29% smaller, and
-> it is distinguishable from zero at every bandwidth tested.
+> **Baseline trend.** With annual and semiannual cycles the trend is +0.058 °C per year (Table 1). The semiannual cycle
+> has an amplitude of 0.6 to 0.8 °C in every year, with maxima around 1 May and 31 October. Leaving it out raises the
+> five-year trend to +0.081, and in simulation that omission produced a bias of +0.020 to +0.024 °C per year. The p values
+> with the semiannual cycle are small, but the intervals behind them are too narrow: in simulation, nominal 95% intervals
+> contained the true trend in only 37% to 85% of series. The simulated standard error of the trend was 0.030 to
+> 0.055 °C per year, so the trend is not established as different from zero.
 
 Table 1. Trend, and its p value at each bandwidth
 
-| Seasonal model | Trend (°C per year) | 8 days | 30 days | 60 days | 90 days |
-|---|---|---|---|---|---|
-| Annual cycle (main model) | +0.0807 | 0.0015 | 0.064 | 0.121 | 0.113 |
-| Annual and semiannual cycles | +0.0575 | <0.0001 | 0.005 | 0.015 | 0.025 |
+| Seasonal model | Trend (°C per year) | 8 days | 30 days | 60 days | 90 days | 180 days |
+|---|---|---|---|---|---|---|
+| Annual and semiannual cycles (main model) | +0.0575 | <0.0001 | 0.005 | 0.015 | 0.025 | 0.059 |
+| Annual cycle only | +0.0807 | 0.0015 | 0.064 | 0.121 | 0.113 | 0.023 |
+
+The p values are nominal. In simulation they are too small (see text).
 
 > **Alternative configurations.** Of 22 experiments, 3 were stable, 18 were inconclusive and 1 was unsupported. None was
 > unstable or reversed. The three stable results are coarser grids (0.5°, 1° and 2°), whose trends were within 0.0001 °C per
-> year of the baseline. This is mainly a consistency check, because an area-weighted regional mean changes little when the
+> year of the baseline. The labels are the same for any tolerance from 0.001 to 0.020 °C per year, and the same
+> with or without the semiannual cycle. This is mainly a consistency check, because an area-weighted regional mean changes little when the
 > grid is first averaged with the same weights. The standard errors of the 18 inconclusive results were too large for a
 > stable label to be possible.
 >
@@ -287,21 +303,25 @@ Table 2. Effects on the 2021-2025 trend (°C per year, widest 95% interval)
 >
 > **Overall.** The overall result is inconclusive.
 
-Source: README section 8.1; `docs/evidence/sensitivity_results.json`; the three reports above. The January 2024 ARGO-OISST
+Source: README section 8.1; `SEASONAL_MODEL_EVALUATION.md`; `docs/evidence/sensitivity_results.json`;
+`docs/evidence/margin_sensitivity/results.json`; the three reports above. The January 2024 ARGO-OISST
 comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) is descriptive and can be left out.
 
 ### 5.5 Limitations
 
 > 1. **Scope.** The main result covers one variable, one product, one region and five years. Five years cannot separate a
 >    long-term trend from year-to-year variability.
-> 2. **Seasonal model.** The main model omits the semiannual cycle, which is large in this region. Our diagnostic for this
->    omission was itself inconclusive.
+> 2. **Seasonal model.** The semiannual cycle was added after the first trend had been seen, under a rule written before
+>    the comparison was computed. The software still runs the annual model by default, and its built-in diagnostic for
+>    the omission was inconclusive on these data.
 > 3. **Short bandwidth.** Residuals are still strongly correlated after the default 8 days (0.87). In the depth experiment,
 >    the default would have made seven of ten intervals exclude zero; with 180 and 365 days, none did.
 > 4. **Narrow intervals.** In a synthetic check of the interval rule used for the source and depth experiments, nominal 95%
 >    intervals contained the true value only 69% to 87% of the time. This calls for caution, including about the night-only
 >    result.
-> 5. **Tolerance.** The tolerance was declared, not derived from a published requirement. The unstable label tests the
+> 5. **Tolerance.** The tolerance was declared, not derived from a published requirement. It equals the GCOS threshold for
+>    the stability of a sea surface temperature record (0.1 K per decade), but that requirement concerns the drift of a data
+>    record, not agreement between analyses. The unstable label tests the
 >    difference against zero, not against the tolerance, so a true difference inside the tolerance can be called unstable.
 > 6. **What can be tested.** Five of the seven dimensions can be run. Time windows need daily data, more than one calendar
 >    month and a span of at least 365.25 days. Depth is limited to description, and source composition is defined but not run.
@@ -310,7 +330,8 @@ comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) 
 > 8. **Single changes.** Shares of observed differences come from changes made one at a time. They do not show a cause and
 >    can miss combined effects, as Case C shows.
 > 9. **Summary score.** The Representation Stability Index (RSI) averages the comparison scores. It is provisional. For the
->    main four alternatives it cannot exceed about 0.60 with five years of data, even if the finding is perfectly stable.
+>    main four alternatives it is 0.5996, and it cannot exceed about 0.60 with five years of data, even if the finding is
+>    perfectly stable.
 > 10. **Calibration.** Calibration of the seasonal diagnostic was not accepted: its false-positive rate was 1.507% against a
 >     limit of 1.5%. The stability labels themselves have not been calibrated.
 > 11. **Synthetic data.** The synthetic cases have no coastlines, spatially correlated noise or semiannual cycle, so they are
@@ -318,9 +339,9 @@ comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) 
 
 ### 5.6 Conclusion
 
-> OceanX shows how a finding depends on the way its evidence is configured. For the Bay of Bengal trend, the size and
-> significance of the estimate depend on the seasonal model and the bandwidth, and most configuration comparisons are too
-> imprecise to decide. The result is inconclusive.
+> OceanX shows how a finding depends on the way its evidence is configured. For the Bay of Bengal trend, the estimate
+> depends on the seasonal model, the five-year trend is not established as different from zero, and most configuration
+> comparisons are too imprecise to decide. The result is inconclusive.
 
 ## 6. Reproducibility paragraph
 

@@ -17,6 +17,14 @@
 > 2026-12-11 sections below are retained as the historical acceptance snapshot;
 > documents dated before 2026-12-17 that state "4 of 7" are historical.
 
+> **Update 2026-12-18.** `docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md` records
+> SDR-010 to SDR-012. The reported provisional RSI is `0.5995581764290283`, the
+> mean of the four specified scores; `0.5959143907173985` is withdrawn because no
+> computation produces it. The `±0.010 °C/yr` margin is exploratory. The primary
+> trend estimate is `+0.0575 °C/yr` with the semiannual cycle, and the trend is
+> not established as different from zero. The RSI values in the rows below were
+> updated to match; the other dated content is unchanged.
+
 ---
 
 ## 1. Start here
@@ -90,7 +98,7 @@ acceptance copy.
 | New demo replay | `creplay_inv_21594d304d98_0c8c7a46` — `EXACT_REPLAY`, `max_abs_diff=0`, all parity true |
 | Exports | `scratch/final_audit/prompt5/exports/oceanx_investigation_inv_21594d304d98.{json,csv,md}` — JSON 73,466 B / 11 sections; CSV 5,526 B / 7 rows / 30 columns; Markdown 6,254 B |
 | Export validation | `scratch/final_audit/prompt5/verify_exports.py`; headers in `exports/headers_*.txt` |
-| Preserved outcomes | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, canonical RSI `0.5959143907173985`, four-score mean `0.5995581764290283`; investigation RSIs are Option A values, not canonical |
+| Preserved outcomes | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, reported provisional RSI `0.5995581764290283` (SDR-010; `0.5959143907173985` withdrawn); investigation RSIs are Option A values, not the reported governance value |
 | Console/runtime errors | 0 after reload and section scroll |
 
 Caveat: the runtime DB is a git-ignored scratch copy, not committed evidence.
@@ -403,7 +411,7 @@ was touched.
 | Tests | typecheck exit 0; lint exit 0 (4 pre-existing warnings); build exit 0; navigation unit tests 22/22; Playwright `workflow_navigation` 9/9, `responsive_layout` 1/1, `phase2_data_states` 7/7, combined re-run 17/17 |
 | Runtime | production bundle on `127.0.0.1:8022`; Playwright used the disposable `scratch/e2e_pw.db` |
 | Release DB | unchanged: schema v7, 21,360,640 B, SHA-256 `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461` |
-| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5959143907173985`, four-score mean `0.5995581764290283` |
+| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; no commit or push |
 
 The navigation contract test that asserted the left scroll control is always
@@ -434,14 +442,14 @@ API request.
 | Copy fix | `Baseline β: Not available °C/yr` corrected to emit the unit only with a value |
 | Tests | typecheck exit 0; lint exit 0 (4 pre-existing warnings); build exit 0; vitest 17 files, 167/167 (14 beginner); Playwright beginner 9/9; full synthetic suite 37/37. Phase-time figures; current totals in §9: 39/39 synthetic E2E, 185/185 Vitest. |
 | Missing inputs | the five named research documents do not exist on this machine; nothing in the phase is attributed to them |
-| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5959143907173985`, four-score mean `0.5995581764290283` |
+| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Release DB | unchanged: schema v7, 21,360,640 B, SHA-256 `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461` |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; no commit or push |
 
 The beginner contract suite holds the claims that matter most: `INCONCLUSIVE` is
 never rendered as stability, instability or a failed execution; unsupported
-capabilities stay `UNSUPPORTED`; the canonical RSI and the four-score mean remain
-distinct values; and a missing value is shown as `Not available`, never as `0`.
+capabilities stay `UNSUPPORTED`; the RSI is shown with its source label (since
+SDR-010 the reported value is `0.5995581764290283`); and a missing value is shown as `Not available`, never as `0`.
 
 ## 15. Post-audit release remediation (2026-12-15)
 
@@ -469,7 +477,7 @@ current-state record; this section indexes its evidence.
 | Frontend | Typecheck exit 0; lint exit 0 (4 pre-existing warnings); 18 files / 200 tests passed; build exit 0 |
 | Backend | 1,384 passed, 6 skipped, 0 failed, 1,390 selected, exit 0, 32m21s; 6 host-policy skips |
 | Docker | **`BLOCKED — DOCKER UNAVAILABLE`** |
-| Scientific governance | Unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5959143907173985`, four-score mean `0.5995581764290283` |
+| Scientific governance | Unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; 0 staged; no commit, push or reset |
 | Final classification | **`DEMONSTRABLE WITH LIMITATIONS`** |
 

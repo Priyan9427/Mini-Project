@@ -35,7 +35,7 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Unsupported | The system cannot perform that test. | Capability limitation, distinct from a scientific conclusion. |
 | Directional reversal | The direction of a relationship changes. | Sign/direction change relative to the reference finding. |
 | Effect attenuation | The observed relationship becomes weaker. | Reduction in effect magnitude under the defined comparison. |
-| Equivalence margin | The largest difference considered practically small for a specified comparison. | Predefined practical-equivalence threshold; not a value learned from the result. Confirm the exact configured parameter and units in the application. |
+| Equivalence margin | The largest difference considered practically small for a specified comparison. | Predefined practical-equivalence threshold; not a value learned from the result. OceanX's `±0.010 °C/yr` is exploratory: no source justifies it (SDR-011). Confirm the exact configured parameter and units in the application. |
 | Statistical significance | A result meets a specified statistical decision rule. | Depends on the test, assumptions and alpha level; does not by itself measure practical importance. |
 | Bootstrap | Repeatedly resampling observed data to study uncertainty. | Resampling-based inference; exact procedure must be read from implementation. |
 | Bootstrap replications | How many resampling repeats are performed. | Number of bootstrap resamples. |
@@ -53,7 +53,7 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Investigation | A broader research context organizing evidence and analyses. | Controlled research unit; distinguish from an individual execution. |
 | Reference guide | General explanatory information. | Documentation or reference content, not a live result for the selected investigation. |
 | Live result | An output from the selected execution/investigation. | Persisted or computed result tied to actual execution context. |
-| RSI | OceanX's reported stability-related index. | Interpret only with its source and definition; do not conflate canonical provisional RSI with the four-score mean or persisted/recomputed variants. |
+| RSI | OceanX's reported stability-related index. | Interpret only with its source and definition; the reported provisional RSI is `0.5995581764290283` (SDR-010); do not conflate it with persisted or recomputed variants. `0.5959143907173985` is withdrawn. |
 
 ## Project-specific capability status
 - Five of seven representation dimensions: fully executable.

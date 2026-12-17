@@ -6,10 +6,21 @@
 **Status:** CONTRACT DOCUMENT (mirrors the rendered page explanations)
 **Content sync:** 2026-12-17 — capability and multisource wording aligned with
 `scientificGovernance.ts` and the seven-dimension evidence package.
+**Content sync:** 2026-12-18 — RSI wording aligned with SDR-010 in
+`../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`.
 **Companion documents:** `OCEANX_BEGINNER_GUIDE.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
 
 ---
+
+> Note (18 December 2026, SDR-010 to SDR-012 in
+> `../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`): the reported provisional RSI is
+> 0.5995581764290283; 0.5959143907173985 is withdrawn. The ±0.010 °C/yr margin
+> shown on several screens is exploratory; no source justifies it. The trend,
+> HAC SE and p value on steps 4-6 come from the app's default annual-only run
+> (`model_a`). The primary trend estimate is +0.0575 °C/yr with the semiannual
+> cycle, and the trend is not established as different from zero. The p values
+> are not evidence of warming.
 
 ## 1. Purpose and contract
 
@@ -47,7 +58,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 | 5 | Representations | Baseline, Controlled Alternatives & Re-estimation Matrix | Controlled Alternative Representations | 5 Representations (SDR-003) |
 | 6 | Sensitivity | Baseline, Controlled Alternatives & Re-estimation Matrix | Re-estimation Matrix Across Representations | Max |Δtrend| = 0.00130 °C/yr (Ref) |
 | 7 | Inference | TOST Equivalence Testing & Representation Stability Index | TOST Stability Analysis (Equivalence) | 2 STABLE • 2 INCONCLUSIVE • 0 REVERSALS |
-| 8 | Metric | Representation Sensitivity Index & Share of Observed Differences | Representation Sensitivity Index (Option A) | Canonical RSI 0.595914 • Four-score mean 0.599558 |
+| 8 | Metric | Representation Sensitivity Index & Share of Observed Differences | Representation Sensitivity Index (Option A) | Reported provisional RSI 0.5996 |
 | 9 | Attribution | Representation Sensitivity Index & Share of Observed Differences | Share of Observed Differences by Dimension | Both differences below ±0.010 °C/yr (Ref) |
 | 10 | Multisource | In-Situ Source Inventory & Descriptive ARGO-OISST Colocation (January 2024) | In-Situ Source Inventory (Descriptive) | 57 ARGO Profiles • 8,152 QC Levels |
 | 11 | Diagnostic | In-Situ Source Inventory & Descriptive ARGO-OISST Colocation (January 2024) | Descriptive Colocation Diagnostic | ARGO − NOAA: +0.070436 °C (UNSUPPORTED TOST) |
@@ -71,7 +82,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Study domain:** The latitude/longitude box being studied: 5.0-15.0°N, 80.0-90.0°E, with 1,517 of 1,600 grid cells admitted as ocean after land masking.
    - **Reference period:** The documented 5-year pilot window (2021-01-01 to 2025-12-31, 1,826 days). Labelled as reference unless a live experiment supplies its own window.
-   - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: canonical, four-score mean, persisted investigation, recomputed profile, or recomputed from this experiment.
+   - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: reported provisional RSI, persisted investigation, recomputed profile, or recomputed from this experiment.
    - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
 
 5. **What should I understand before moving on?** OceanX is testing whether a warming estimate depends on how the data are grouped. It is not trying to prove that the ocean is warming, and it has not validated its own method.
@@ -84,7 +95,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 7. **Research View details (method and evidence)**
 
    - Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).
-   - Canonical provisional RSI 0.5959143907173985 (SDR-008 Option A) and four-score mean 0.5995581764290283 are distinct descriptive values and are never interchangeable.
+   - Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.
    - Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
 
 **Key terms:** `research_question`, `study_domain`, `rsi`, `rsi_source`, `reference_guide`, `live_result`, `calibration`, `inconclusive`
@@ -108,7 +119,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Study domain:** The latitude/longitude box being studied: 5.0-15.0°N, 80.0-90.0°E, with 1,517 of 1,600 grid cells admitted as ocean after land masking.
    - **Reference period:** The documented 5-year pilot window (2021-01-01 to 2025-12-31, 1,826 days). Labelled as reference unless a live experiment supplies its own window.
-   - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: canonical, four-score mean, persisted investigation, recomputed profile, or recomputed from this experiment.
+   - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: reported provisional RSI, persisted investigation, recomputed profile, or recomputed from this experiment.
    - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
 
 5. **What should I understand before moving on?** OceanX is testing whether a warming estimate depends on how the data are grouped. It is not trying to prove that the ocean is warming, and it has not validated its own method.
@@ -121,7 +132,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 7. **Research View details (method and evidence)**
 
    - Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).
-   - Canonical provisional RSI 0.5959143907173985 (SDR-008 Option A) and four-score mean 0.5995581764290283 are distinct descriptive values and are never interchangeable.
+   - Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.
    - Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
 
 **Key terms:** `research_question`, `study_domain`, `rsi`, `rsi_source`, `reference_guide`, `live_result`, `calibration`, `inconclusive`
@@ -173,6 +184,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 **Category:** Baseline
 **Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.
 **Stage metric:** Ref Baseline: +0.08074 °C/yr (SE 0.02540)
+**Note (SDR-012):** this metric is the annual-only run. The primary estimate is +0.0575 °C/yr with the semiannual cycle; the trend is not established as different from zero.
 **Shared section:** this section covers steps 4, 5, 6; the description below applies to all of them.
 
 1. **What am I looking at?** Five versions of the same satellite record, differing only in time step or map-square size, each with its own warming estimate.
@@ -302,7 +314,7 @@ time so an unknown term fails the build/test rather than rendering silently.
    - **p_TOST:** The larger of the two one-sided p-values. Below 0.05 means both equivalence hypotheses were rejected.
    - **STABLE / UNSTABLE / INCONCLUSIVE / DIRECTIONAL_REVERSAL:** Mutually exclusive verdicts evaluated in that fixed precedence. INCONCLUSIVE means neither equivalence nor a significant breach was demonstrated.
    - **UNSUPPORTED / MISSING_OR_INELIGIBLE:** Categories kept separate from scientific findings. They are not counted as stable, unstable or inconclusive.
-   - **RSI and source label:** The 0-1 summary score, always tagged with which of the five RSI identities it is. The canonical value is 0.5959143907173985.
+   - **RSI and source label:** The 0-1 summary score, always tagged with which RSI identity it is. The reported provisional value is 0.5995581764290283.
 
 5. **What should I understand before moving on?** In the reference pilot the two spatial coarsenings are STABLE. The weekly and monthly comparisons are INCONCLUSIVE because equivalence at this margin is not testable with five years of data. There are zero directional reversals. Overall scientific status is still INCONCLUSIVE.
 6. **What does this screen NOT establish?**
@@ -328,8 +340,8 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Section:** Attribution: share of observed differences
 **Category:** Metric
-**Stage summary:** SDR-008 Option A yields the canonical provisional RSI 0.5959143907173985; the four-score arithmetic mean is 0.5995581764290283. These are distinct descriptive values, not interchangeable, and neither establishes calibration acceptance (5Y pilot: 1.00 coverage, 0 reversals).
-**Stage metric:** Canonical RSI 0.595914 • Four-score mean 0.599558
+**Stage summary:** The reported provisional RSI is 0.5995581764290283, the mean of the four specified scores (SDR-010; 5Y pilot: 1.00 coverage, 0 reversals). It is near the about 0.60 ceiling for these alternatives and does not establish calibration acceptance. The earlier value 0.5959143907173985 is withdrawn.
+**Stage metric:** Reported provisional RSI 0.5996
 **Shared section:** this section covers steps 8, 9; the description below applies to all of them.
 
 1. **What am I looking at?** A comparison of how much the estimate differed when the time step changed and when the map-square size changed.
@@ -491,7 +503,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Persisted trend and interval:** The baseline estimate and its uncertainty for the selected experiment, read from stored results.
    - **Stability verdicts:** The same four-way classification as Stability Analysis, including INCONCLUSIVE where equivalence was not demonstrated.
-   - **RSI and source:** The overall score with its source identity: experiment-derived, investigation-persisted, recomputed profile, canonical or four-score mean.
+   - **RSI and source:** The overall score with its source identity: experiment-derived, investigation-persisted, recomputed profile, or the reported provisional RSI.
    - **Limitations and unsupported items:** Depth, cross-sensor inference and multisource composition are listed as unsupported rather than omitted.
    - **Replay status:** Whether the persisted records reproduce numerically within the stated tolerance.
 
@@ -600,7 +612,7 @@ Each still carries the same seven-question panel.
 4. **What do the displayed values mean?**
 
    - **Domain and period:** The latitude/longitude box and date range. Changing either changes the question, not just the settings.
-   - **Equivalence margin (PROT):** The practical tolerance in °C/year that later decides STABLE versus UNSTABLE. It is fixed in advance.
+   - **Equivalence margin (PROT):** The practical tolerance in °C/year that later decides STABLE versus UNSTABLE. It is fixed in advance. Its size is exploratory; no source justifies it (SDR-011).
    - **Bootstrap replications, seed, generator:** 200 replications, seed 42, PCG64, sampling without replacement - the reproducibility settings for resampling.
    - **Capability chips:** Canonical execution capability per dimension: fully executable, partial, unsupported or schema-only.
 

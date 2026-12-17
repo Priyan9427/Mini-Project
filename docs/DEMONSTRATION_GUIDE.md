@@ -25,9 +25,9 @@
 | API key | `key-tenant-alpha` |
 | Tenant override | **Leave blank** (server assigns `tenant_alpha`) |
 | Empirical experiment | `exp_noaa_oisst_20210101_20251231` |
-| Headline finding | `+0.08074 °C/yr` (HAC SE `0.02540`; p `0.0015` at the default 8-day bandwidth only, see [README §8.1](../README.md)) |
+| Headline finding | Screen shows `+0.08074 °C/yr` (HAC SE `0.02540`; p `0.0015` at the default 8-day bandwidth only, see [README §8.1](../README.md)). This is the annual-only run. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle, and the trend is not established as different from zero (SDR-012). |
 | Stability result | 2 `STABLE` (spatial), 2 `INCONCLUSIVE` (temporal), 0 reversals |
-| RSI | `0.600` at 3 dp; `0.5996` at 4 dp; **provisional** |
+| RSI | `0.600` at 3 dp; `0.5996` at 4 dp; **provisional**; near its ceiling of about 0.60 for this design (SDR-010) |
 | Overall classification | `INCONCLUSIVE` |
 | Governance | `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` |
 | Do **not** | Launch replay, point at the release DB, repair artifacts, or claim causality |
@@ -47,7 +47,8 @@ five-year NOAA OISST archive:
 2. One baseline representation and four controlled alternatives (weekly,
    monthly, 0.50°, 1.00°).
 3. Four TOST equivalence comparisons against a practical relevance threshold
-   of `±0.010 °C/yr`.
+   of `±0.010 °C/yr`. The threshold is exploratory: no source justifies it
+   (SDR-011).
 4. A Representation Sensitivity Index, the share of observed differences by dimension, one
    descriptive ARGO–OISST comparison (January 2024), a researcher interpretation, provenance, and
    report exports.
@@ -70,7 +71,9 @@ Say these things. Do not go beyond them.
 | The platform executes a full representation-sensitivity workflow on real NOAA OISST data. | The platform has validated the scientific hypothesis. |
 | The spatial alternatives are `STABLE`; the temporal alternatives are `INCONCLUSIVE`. | The warming trend is "robust" or "proven" across all representations. |
 | The point estimates are close: span `+0.07944` to `+0.08182 °C/yr`. | Close point estimates prove equivalence; the TOST result decides that. |
-| The RSI is a provisional descriptive index (`0.5996` at 4 dp). | The RSI is a calibrated, ratified decision metric. |
+| The RSI is a provisional descriptive index (`0.5996` at 4 dp), near its ceiling of about 0.60 for this design. | The RSI is a calibrated, ratified decision metric, or evidence of moderate stability. |
+| The primary trend estimate is `+0.0575 °C/yr`; it is not established as different from zero. | The p value shows the ocean is warming. |
+| The `±0.010 °C/yr` margin is exploratory. | The margin is a justified or standard threshold. |
 | Multisource colocation is descriptive (`294` pairs, `+0.070436 °C` mean bias; RMSE `0.257068 °C`). | The cross-sensor comparison is a TOST equivalence test; it is `UNSUPPORTED`. |
 | Provenance digests and artifact checksums bind the inputs, code, and outputs. | Replay reproducibility has been demonstrated in this demo; replay is `NOT_RUN`. |
 | The system fails closed: a bad run is persisted as `FAILED` with a diagnostic. | Every experiment in the workspace is a valid empirical result. |
@@ -326,7 +329,10 @@ directly; the script below names the exact tab for each step.
 - **Show:** trend `+0.08074 °C/yr`; HAC SE `0.02540`; p `0.0015`.
 - **Say:** "The baseline estimate is a positive trend over five years. Its p value
   of 0.0015 holds only at the default 8-day HAC bandwidth; at 30 days it is
-  0.064. Adding a semiannual cycle lowers the trend to 0.0575 °C per year."
+  0.064. Adding a semiannual cycle lowers the trend to 0.0575 °C per year.
+  That is the primary estimate. The screen shows the annual-only run. The trend
+  is not established as different from zero, so the p value is not evidence of
+  warming."
   The full table is in [README §8.1](../README.md).
 - **Do not:** confuse this with the synthetic experiments in the workspace
   summary; the active experiment is the empirical pilot.
@@ -351,7 +357,7 @@ directly; the script below names the exact tab for each step.
 ### Step 7 - TOST stability analysis
 
 - **Tab:** Stability Analysis.
-- **Show:** configured margin `PROT = ±0.010 °C/yr`; `2 STABLE` (`REP_3`,
+- **Show:** configured margin `PROT = ±0.010 °C/yr` (exploratory, SDR-011); `2 STABLE` (`REP_3`,
   `REP_4`), `2 INCONCLUSIVE` (`REP_1`, `REP_2`), `0` directional reversals.
 - **Detailed values:** the temporal comparisons use an independent
   cross-cadence SE and return TOST p-values near `0.46` (`0.4563` for weekly,
@@ -373,8 +379,9 @@ directly; the script below names the exact tab for each step.
   RSI weights and source label are shown. Click **Stability Analysis** for the
   full panel.
 - **Say:** "This is a provisional descriptive index, not a calibrated decision
-  metric. The value reflects the two temporal inconclusives. It does not
-  establish scientific validation."
+  metric. The value reflects the two temporal inconclusives. With five years of
+  data it cannot exceed about 0.60 for these four alternatives, so 0.5996 is not
+  evidence of moderate stability. It does not establish scientific validation."
 
 ### Step 9 - Multidimensional attribution
 
@@ -524,7 +531,9 @@ link before any further discussion.
 | Are the 99 failed experiments a problem? | They are persisted synthetic/development runs. The empirical pilot is a separate `full_archive` experiment. The failure path is visible by design. |
 | What is the difference between `INCONCLUSIVE` and `UNSUPPORTED`? | `INCONCLUSIVE` means the comparison was valid but uncertainty is too wide. `UNSUPPORTED` means the analysis cannot legitimately be performed with this data product. |
 | Why does the RSI show `0.600` and `0.5996`? | The Stability panel rounds to 3 dp; the Interpretation/report card prints 4 dp. Both come from the same persisted score `0.5995581764290283`. |
-| Is there a separate canonical governance RSI? | Yes, `0.5959143907173985` is documented in `docs/SCIENTIFIC_VALIDATION.md` §2.2 and `docs/validation/KNOWN_LIMITATIONS.md`. It is a different estimator, not reproducible from the four committed scores, and must not be presented as interchangeable with `0.5996`. The discrepancy is disclosed, not edited away. |
+| Is there a separate canonical governance RSI? | No. The reported provisional RSI is `0.5995581764290283`, the mean of the four specified scores (SDR-010). An earlier value, `0.5959143907173985`, is withdrawn: no computation produces it. |
+| Is the `±0.010 °C/yr` margin justified? | No. It is exploratory (SDR-011). It equals the GCOS threshold for the stability of an SST data record, but that concerns drift of a record, not agreement between analyses. In the 22 committed sensitivity comparisons the labels are the same for every margin from 0.001 to 0.020 °C/yr. |
+| Is the ocean warming? | The study does not establish that. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle; it is not established as different from zero (SDR-012). |
 | Why 3 invalid files and 1 duplicate in the cache? | They are excluded from the valid-date count. `1,826` unique valid dates remain, matching the five-year calendar. The cache manifest records `1,826` checksums. |
 | Can we run replay now? | No. There is no replay record (`NOT_RUN`), and starting one would write new verification data. The demo relies on provenance digests and artifact checksums instead. |
 | Why is the Research Workbench empty? | The release database has `0` controlled investigations. This demo uses the experiment workflow. The Workbench is a separate evidence path and is intentionally not populated for this release. |
@@ -623,7 +632,7 @@ All checks below were executed on 2026-12-15 against the demo server on
 | Health | `200`, status `healthy`, version `0.5.0` |
 | UI root | `200`, compiled SPA served |
 | Workspace summary (tenant) | `247` experiments: `148` completed, `99` failed; `1,826` days; `100%` coverage |
-| Flagship result | trend `+0.08074 °C/yr`; HAC SE `0.02540`; RSI `0.5995581764290283`; temporal `0.200`; spatial `0.999`; coverage `4/4` |
+| Flagship result | trend `+0.08074 °C/yr` (annual-only run as shown; primary estimate `+0.0575`, SDR-012); HAC SE `0.02540`; RSI `0.5995581764290283`; temporal `0.200`; spatial `0.999`; coverage `4/4` |
 | Comparisons | `2 STABLE`, `2 INCONCLUSIVE`, `0` reversals |
 | Artifacts | `15` (`5` reps × `3` types) |
 | Artifact download | `99,430,132` bytes; SHA-256 matches metadata |
@@ -648,7 +657,7 @@ checks are the rows above them.
 |---|---|
 | Release readiness and current limitations | `docs/validation/POST_PHASE5A_RELEASE_READINESS_AUDIT.md` §15 |
 | Evidence index | `docs/validation/FINAL_EVIDENCE_INDEX.md` §15 |
-| RSI specification and canonical governance value | `docs/RSI_SPECIFICATION.md` |
+| RSI specification and reported value | `docs/RSI_SPECIFICATION.md`; `docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md` (SDR-010 to SDR-012) |
 | Scientific methodology | `docs/SCIENTIFIC_METHODOLOGY.md` |
 | Claim/evidence register | `docs/validation/OCEANX_CLAIM_EVIDENCE_REGISTER.md` |
 | Known limitations | `docs/validation/KNOWN_LIMITATIONS.md` |

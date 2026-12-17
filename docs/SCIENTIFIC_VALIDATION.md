@@ -35,13 +35,16 @@ guidance**. It is not an approved decision instrument.
 
 ## 2. Canonical values and evidence reconciliation
 
-The project governance record requires the following canonical values. They are
-preserved exactly here.
+The project governance record requires the following values. Decisions SDR-010 to SDR-014
+([FINAL_SPRINT/SCIENTIFIC_DECISIONS.md](FINAL_SPRINT/SCIENTIFIC_DECISIONS.md)) set the RSI, the margin and the trend
+estimate on 18 December 2026.
 
 | Quantity | Canonical governance value |
 |---|---|
-| Baseline regional trend | **`0.08073837867954062 °C/year`** |
-| RSI Option A | **`0.5959143907173985`** |
+| Trend, annual and semiannual cycles (primary) | **`+0.0575 °C/year`**, not established as different from zero |
+| Trend, annual cycle only (application default) | `0.08073837867954062 °C/year`, biased upward |
+| RSI Option A (provisional) | **`0.5995581764290283`** |
+| Equivalence margin | `±0.010 °C/year`, exploratory |
 | Overall classification | **`INCONCLUSIVE`** |
 | Calibration status | **`CALIBRATION_NOT_ACCEPTED`** |
 | Fully validated claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
@@ -52,22 +55,23 @@ The committed benchmark evidence records
 `0.08073837867954167 °C/year`. The canonical value is
 `0.08073837867954062 °C/year`. The difference is `1.05e-15 °C/year`, consistent
 with floating-point summation order across platforms. Both values round to
-`+0.080738 °C/year`, and every scientific statement in this repository uses that
-rounded value.
+`+0.080738 °C/year`. This is the annual-cycle trend; the primary estimate is
+`+0.0575 °C/year` (SDR-012).
 
 ### 2.2 RSI Option A
 
 The committed sensitivity evidence records four representation scores
 `0.2`, `0.2`, `0.9986302550693418`, and `0.9996024506467712`, whose arithmetic
-mean is `0.5995581764290283`. The canonical governance value is
-`0.5959143907173985`. The difference is `0.0036437857116298`.
+mean is `0.5995581764290283`. The value used earlier as canonical was
+`0.5959143907173985`, a difference of `0.0036437857116298`.
 
-This discrepancy is **unresolved**. The canonical value is not reproducible from
-the four committed scores at this revision, and no committed evidence or code
-path derives it. It is retained as the required governance value and is **not**
-presented as a value computed by the current committed evidence. Any future
-change to either value requires an explicit scientific decision record; the
-committed evidence file must not be edited to force agreement.
+**Resolved by SDR-010 (18 December 2026).** 0.5995581764290283 is reproducible:
+a fresh run with the current code gives it exactly, and the RSI specification defines
+the RSI over exactly these four alternatives. 0.5959143907173985 first appeared on
+7 December 2026 with no derivation, and no committed code, evidence or database
+produces it. It is withdrawn. The reported provisional RSI is **`0.5995581764290283`**.
+No evidence file was edited. For these four alternatives the RSI cannot exceed about
+0.60 with five years of data, so this value is near the ceiling.
 
 ### 2.3 Historical path metadata
 
@@ -121,10 +125,12 @@ Bay of Bengal (5°N–15°N, 80°E–90°E), 2021-01-01 through 2025-12-31.
 | R² | `0.4406` |
 | RMSE | `0.5832 °C` |
 
-The trend is positive. Its p value of `0.0015` holds only at the default 8-day
-HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 days. Adding a
-semiannual cycle lowers the trend to `+0.0575 °C/year`, which stays
-distinguishable from zero at every bandwidth tested. The full table is in
+These figures are from the annual-cycle model. The p value of `0.0015` holds only
+at the default 8-day HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 days.
+A planned evaluation (SDR-012) found that leaving out the semiannual cycle biases
+the five-year trend upward by about 0.023. The primary estimate is `+0.0575 °C/year`.
+Its nominal intervals are too narrow, and its simulated standard error of 0.030 to
+0.055 means **the trend is not established as different from zero**. The full table is in
 [README §8.1](../README.md). This is a statement about the baseline
 representation only; it is not a claim that the finding is stable across
 representations.
@@ -157,8 +163,8 @@ representation scores used by the legacy RSI path are:
 | `REP_3` 0.50° coarsening | `0.9986302550693418` |
 | `REP_4` 1.00° coarsening | `0.9996024506467712` |
 
-Their arithmetic mean is `0.5995581764290283`; the canonical governance value is
-`0.5959143907173985` (see §2.2). The mean observed trend difference is
+Their arithmetic mean, `0.5995581764290283`, is the provisional RSI (§2.2). Rerun with
+the semiannual model, it is `0.5995450086421372` and every label is unchanged. The mean observed trend difference is
 `0.001188 °C/year` for temporal averaging and `0.000022 °C/year` for spatial
 coarsening. Both are below the `±0.010 °C/year` margin, so their ratio supports
 no conclusion. The split quoted here earlier (98.17% temporal, 1.83% spatial) is

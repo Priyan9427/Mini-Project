@@ -4,6 +4,8 @@
 - **Branch:** `reconcile/local-improvements`
 - **Scientific status, unchanged:** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional
 
+> **Update, 18 December 2026, after the sprint.** Five open decisions were settled in `SCIENTIFIC_DECISIONS.md`. The reported RSI is 0.5995581764290283, and 0.5959143907173985 is withdrawn (SDR-010). The 0.010 °C/yr margin has no justification and is labelled exploratory; labels are the same for any margin from 0.001 to 0.020 (SDR-011). A planned test put the twice-yearly cycle in the primary trend model: +0.0575 °C/yr, not established as different from zero (SDR-012). Case C stays a documented failure (SDR-013). The paper corrections were updated (SDR-014). The rest of this report is as written at the end of the sprint.
+
 ## 1. Outcome
 
 OceanX now runs five of its seven evidence dimensions from start to finish on genuine data, and its replay check compares every reported value. Two small experiments on genuine ocean records were completed. Neither found an effect that can be told apart from zero in its main analysis. **No scientific claim became stronger in this sprint, and several became weaker.**
@@ -20,7 +22,7 @@ OceanX now runs five of its seven evidence dimensions from start to finish on ge
 |---|---|
 | The baseline trend, +0.0807 °C/yr, has p = 0.0015 only at the default 8-day bandwidth. It is 0.064 at 30 days, 0.121 at 60 and 0.113 at 90 | Do not quote 0.0015 alone |
 | The block bootstrap, a second error method already in the software, gives -0.051 to +0.184 for the same trend. That range includes zero | The warming trend is not established for 2021-2025 under every reasonable error method |
-| Adding a twice-yearly cycle lowers the trend to +0.0575 °C/yr and fits much better (R² 0.82 against 0.44) | The size of the trend depends on the seasonal model. The production model was not changed |
+| Adding a twice-yearly cycle lowers the trend to +0.0575 °C/yr and fits much better (R² 0.82 against 0.44) | The size of the trend depends on the seasonal model. *Later settled by SDR-012: the primary estimate uses the twice-yearly cycle* |
 | Weekly and monthly comparisons cannot be called STABLE with five years of data: their standard error is too large for the margin | Their `INCONCLUSIVE` result reflects the design, not the ocean |
 | The quoted split of 98.17% temporal and 1.83% spatial divides two differences far below the margin | Withdrawn |
 | Synthetic Case C: when two changes interact, one-at-a-time attribution gives 100% to one of them and the summary score still reads "Robustly Stable" | Attribution is described as association. The calculation was not changed |
@@ -102,8 +104,8 @@ The project owner asked the lead to make these decisions. Each can be reversed.
 
 | # | Decision | Reason | To reverse |
 |---|---|---|---|
-| 1 | The production model, margin, thresholds and bootstrap are unchanged | Changing a method after seeing results would be tuning | Approve a method change and rerun everything |
-| 2 | No RSI value is chosen among 0.59591, 0.59956 and 0.58026 | The origin of 0.59591 is not recorded | Name the canonical value and its derivation |
+| 1 | The production model, margin, thresholds and bootstrap are unchanged. *Superseded in part by SDR-011 and SDR-012 (18 December): the margin is labelled exploratory, and the primary trend estimate uses the semiannual model; the application default is unchanged.* | Changing a method after seeing results would be tuning | Approve a method change and rerun everything |
+| 2 | No RSI value is chosen among 0.59591, 0.59956 and 0.58026. *Superseded by SDR-010: 0.5995581764290283 is reported and 0.5959143907173985 is withdrawn.* | The origin of 0.59591 is not recorded | Name the canonical value and its derivation |
 | 3 | Attribution percentages are withdrawn where differences are below the margin | Their ratio carries no meaning | Restore the text from git |
 | 4 | Calibration stays not accepted, and no new holdout was run | A second attempt after seeing the first would not be a fair test | Approve a new pre-registered holdout |
 | 5 | `temporal_window` is raised to executable, `depth_regime` is partial and `source_composition` is schema only | Each label follows what actually runs | Edit `representation/dimensions.py` |
@@ -115,18 +117,22 @@ The project owner asked the lead to make these decisions. Each can be reversed.
 
 ## 10. Blockers and risks
 
+**Decisions settled on 18 December 2026** (`SCIENTIFIC_DECISIONS.md`)
+
+- The margin has no justification and is labelled exploratory (SDR-011).
+- The primary trend estimate includes the twice-yearly cycle, and the trend is not established as different from zero (SDR-012).
+- The reported RSI is 0.5995581764290283; 0.5959143907173985 is withdrawn (SDR-010).
+
 **Decisions only the project owner can make**
 
-- Where the 0.010 °C/yr margin comes from. It equals the GCOS stability target of 0.1 °C per decade, but no document says that was the reason.
-- Whether the main model should include a twice-yearly cycle.
-- Which RSI value stands, if any.
 - Whether "Multisource" stays in the title.
+- Whether the application default should change to the semiannual model, after its labels are calibrated.
 
 **Known defects left open**
 
 - Attribution ranks only cadence, grid and sampling changes. A larger effect from a time window or subdomain is left out of the ranking. The text and labels now say so; the calculation is unchanged.
 - Registered experiments that change two dimensions at once are expected to fail in attribution. This comes from reading the code. Investigations accept them.
-- `model_b` is used for maps and single-series bootstrap only. Standard errors and paired comparisons always use `model_a`. The application does not offer `model_b`.
+- Fixed on 18 December: `model_b` now applies to every fit in a run, including standard errors and paired comparisons, and the API accepts it. The interface does not offer it.
 - For seasonal selections the bootstrap block is shortened too much, so the alternative's standard error is too small (defect D7).
 - Saving a NetCDF file can fail when another process has it open. The existing file is kept.
 - Committed `EXP_T01` to `EXP_T03` results hold standard errors from before the cadence fix. No classification changes.

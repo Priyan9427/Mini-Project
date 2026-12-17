@@ -182,8 +182,13 @@ The independent-SE approximation $\text{SE}_{\text{indep}} = \sqrt{\text{SE}_0^2
 ---
 
 ### 6.3 Two One-Sided Tests (TOST) vs Operational Margin
-OceanX tests equivalence against the predefined oceanographic stability corridor:
+OceanX tests equivalence against a declared tolerance:
 $$\text{PROT} = \pm 0.010^\circ\text{C/year}$$
+
+**The tolerance is exploratory (SDR-011).** It was declared without a derivation. It equals the GCOS threshold for the
+stability of a sea surface temperature record (0.1 K per decade), which concerns the drift of a data record, not agreement
+between two analyses, so it does not justify the tolerance. The 22 committed comparisons get the same labels for any
+tolerance from 0.001 to 0.020 °C/year (`docs/evidence/margin_sensitivity/results.json`).
 
 ```
                 -PROT                         +PROT
@@ -308,7 +313,7 @@ evidence package is in
 
 ## 10. Semiannual Seasonal Misspecification Diagnostic
 
-OceanX V2 preserves Model A (annual harmonic only) as the immutable production estimator (`se_choice="auto"` with Method A, TOST at $\pm\text{PROT} = \pm 0.010^\circ\text{C/yr}$, and RSI Option A remaining bit-for-bit invariant). To guard against undetected semiannual periodicity ($4\pi t$), the production pipeline executes the **Null-Imposed Autoregressive Sieve Bootstrap** (`method_version="2.1.0-issue1.3-final"`, `diagnostic_method="sieve_bootstrap"`, `n_bootstraps=4999`, `random_seed=42`, `burn_in=200`):
+OceanX V2 keeps Model A (annual harmonic only) as the application default, so that stored experiments replay unchanged. A planned evaluation (SDR-012, `docs/FINAL_SPRINT/SEASONAL_MODEL_EVALUATION.md`) found that omitting the semiannual cycle biases the five-year Bay of Bengal trend by about +0.023 °C/yr, so the primary reported estimate uses Model B. A run can request Model B through `analysis_spec.model_specification`, and every fit then uses it. The default run uses Model A (`se_choice="auto"` with Method A, TOST at $\pm\text{PROT} = \pm 0.010^\circ\text{C/yr}$, and RSI Option A remaining bit-for-bit invariant). To guard against undetected semiannual periodicity ($4\pi t$), the production pipeline executes the **Null-Imposed Autoregressive Sieve Bootstrap** (`method_version="2.1.0-issue1.3-final"`, `diagnostic_method="sieve_bootstrap"`, `n_bootstraps=4999`, `random_seed=42`, `burn_in=200`):
 
 1. **Common-Mask Sieve Estimation on Augmented Residuals:** Selects an $\text{AR}(p)$ process ($0 \le p \le 6$, capped at $4$ when valid consecutive pair ratio `< 0.90`) via common-mask normalized AICc on augmented Model B residuals $e_1 = y - X_1 \hat{\beta}_1$, refits selected $p$ on all valid consecutive pairs, and applies exact analytical $Q_1$-projection regression-residual bias correction.
 2. **Null-Imposed Bootstrap Generation:** Resamples centered innovations from $e_1$ under the null conditional mean $y_t^* = X_{0,t} \hat{\beta}_0 + \epsilon_t^*$ after a 200-step burn-in using `scipy.signal.lfilter` and chunked QR projection, masking onto original missingness patterns (with clean fast-pass on exact zero-residual deterministic Model A series).

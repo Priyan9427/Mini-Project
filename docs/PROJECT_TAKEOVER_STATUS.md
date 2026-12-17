@@ -1,7 +1,27 @@
 # OceanX — Project Takeover Status
 
 Persistent engineering handover log. Update it as work proceeds so a later
-session can resume without repeating the audit. Last updated: 2026-12-17.
+session can resume without repeating the audit. Last updated: 2026-12-18.
+
+## 0a. Scientific decisions (2026-12-18)
+
+`docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md` records SDR-010 to SDR-012. Where this
+log differs, those records win.
+
+- **SDR-010.** The reported provisional RSI is `0.5995581764290283`, the mean of
+  the four specified scores. `0.5959143907173985` is withdrawn: no computation
+  produces it. For these four alternatives the RSI cannot exceed about 0.60 with
+  five years of data, so the value is not evidence of moderate stability. This
+  settles decision 4 in §7.
+- **SDR-011.** The `±0.010 °C/yr` margin has no derivation and is exploratory.
+  The labels (3 stable, 18 inconclusive, 1 unsupported) are the same for every
+  margin from 0.001 to 0.020 °C/yr.
+- **SDR-012.** The primary trend estimate is `+0.0575 °C/yr` (annual and
+  semiannual cycles). The annual-only `+0.0807 °C/yr`, which the app's default
+  `model_a` run still shows, is biased upward by about 0.023. The trend is not
+  established as different from zero; p values are not evidence of warming.
+- Unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`,
+  `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional.
 
 ## 0. Current status update (2026-12-17)
 
@@ -89,8 +109,8 @@ Google Drive search returned only other teams' files. In-repo proxies were used:
 | Dataset checksums | 1826/1826 SHA-256 match the tracked manifest, 0 orphans | Hashed every file |
 | Sensitivity counts | 22 experiments: 3 STABLE, 18 INCONCLUSIVE, 0 UNSTABLE, 0 reversal, 1 PHYSICALLY_UNSUPPORTED | `docs/evidence/sensitivity_results.json` |
 | Calibration holdout | MA(1) θ=+0.40: 60/3982 = 1.5068%; Wilson 95% [1.172%, 1.935%] > 1.5% ceiling | Recomputed Wilson interval |
-| Four-score RSI mean | 0.5995581764290283 | Recomputed from evidence |
-| Canonical RSI | 0.5959143907173985. **Not reproducible** from committed evidence | Already disclosed in `docs/SCIENTIFIC_VALIDATION.md` §2.2 |
+| Four-score RSI mean | 0.5995581764290283 | Recomputed from evidence. Reported provisional RSI since SDR-010 (2026-12-18) |
+| Canonical RSI (as of 2026-12-09) | 0.5959143907173985. **Not reproducible** from committed evidence | Already disclosed in `docs/SCIENTIFIC_VALIDATION.md` §2.2. **Withdrawn by SDR-010** (2026-12-18): no traceable origin |
 | Governance | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, 4/7 dimensions | Unchanged. No new evidence justifies a change |
 
 **Terminology conflict.** The removed `docs/research/OCEANX_TASK07_FINAL_SCIENTIFIC_VALIDATION.md`
@@ -98,6 +118,8 @@ concludes `PARTIALLY VALIDATED`. That is an auditor verdict outside the canonica
 vocabulary. The canonical classification remains `INCONCLUSIVE`. The removed
 `submission/` deliverables report RSI `0.599558` (the reproducible mean) while
 canonical governance holds `0.5959…`. That needs an academic decision (§6).
+*Resolved 2026-12-18 by SDR-010: `0.5995581764290283` is the reported value and
+`0.5959…` is withdrawn.*
 
 **DB schema drift (verified).** On-disk v3 vs code v6. Integrity `ok`. 286
 experiments, **0 replay verifications**. `oceanx-migrate` v3→v6 was run on a
@@ -212,7 +234,7 @@ An independent review of F1–F5 found four issues, all fixed and tested here:
 1. **Restore removed academic material?** (`submission/`, `docs/decisions/`, TASK07 report.) Recommendation: keep it out of the public branch. If restored, `submission/` must first be aligned with canonical governance (RSI value, `INCONCLUSIVE`).
 2. **Migrate the production DB v3→v6?** It was verified safe on a copy. The tool takes its own backup.
 3. **Run `scripts/repair_orphaned_artifacts.py --apply` on the production DB** (after #2 and a backup) to restore 874 artifact records.
-4. **Canonical RSI 0.5959 vs reproducible 0.5996.** Resolving this needs a scientific decision record. It must not be fixed by editing evidence.
+4. **Canonical RSI 0.5959 vs reproducible 0.5996.** Resolving this needs a scientific decision record. It must not be fixed by editing evidence. **Resolved 2026-12-18 by SDR-010:** 0.5996 is reported; 0.5959 is withdrawn.
 5. **Subdomain eligibility (O3), reversal SE test (O5), UNSUPPORTED reporting (O6).** These are scientific-method decisions.
 6. **Push** `reconcile/local-improvements` and open a PR to `main`.
 
@@ -239,7 +261,7 @@ See §9. Each command was run from the reconciliation worktree with
 | Final tree (F1–F5, before the four review fixes): `pytest tests/ -m "not real_noaa"` | **1284 passed**, 3 skipped (2 symlink, 1 wheel toolchain), 0 failed, exit 0 |
 | Same run: `pytest tests/ -m real_noaa` (full 2021–2025 archive) | **17/17 passed**, exit 0 |
 | `tests/api/test_backend_completion.py` | Failed once while the full suite was saturating CPU, then passed 3 separate runs. Treated as timing-sensitive, not a regression |
-| Independent baseline recomputation from the 1,826 raw files (`assemble_multi_year_dataset` → `compute_regional_sst_series` → `fit_harmonic_regression_with_hac`) | trend `0.08073837867954167` °C/yr: bit-identical to committed evidence, and `1.05e-15` from canonical. HAC SE 0.025396, p 0.001502, R² 0.4406 |
+| Independent baseline recomputation from the 1,826 raw files (`assemble_multi_year_dataset` → `compute_regional_sst_series` → `fit_harmonic_regression_with_hac`) | trend `0.08073837867954167` °C/yr: bit-identical to committed evidence, and `1.05e-15` from canonical. HAC SE 0.025396, p 0.001502, R² 0.4406. This is the annual-only model; since SDR-012 the primary estimate is +0.0575 °C/yr and the trend is not established as different from zero |
 | Playwright synthetic (`npm run test:e2e`) | **2/2 passed**, including the full Phase 4A workflow from dataset to replay |
 | Playwright real fixtures (`npm run test:e2e:real`, worktree data copies) | 6/7 passed. The failure is pre-existing finding O12 |
 | `scripts/repair_orphaned_artifacts.py`: dry run on the real tree, apply on scratch copies | 874 victims in 176 experiments, 0 unexplained, 485 aborted-run files excluded. Apply: 874 restored, 0 remaining, integrity ok |

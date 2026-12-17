@@ -11,9 +11,10 @@ OceanX is a research platform that asks a question a conventional trend analysis
 | Overall classification | **`INCONCLUSIVE`** |
 | Seasonal calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
 | Fully validated scientific claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
-| Baseline regional trend (canonical) | **`0.08073837867954062 °C/year`** |
-| RSI Option A (canonical governance value) | **`0.5959143907173985`** |
-| Reproducible four-score mean | **`0.5995581764290283`** |
+| Trend, annual and semiannual cycles (primary estimate) | **`+0.0575 °C/year`**, not established as different from zero (SDR-012) |
+| Trend, annual cycle only (application default) | `0.08073837867954062 °C/year`, biased upward by the omitted semiannual cycle |
+| RSI Option A (provisional) | **`0.5995581764290283`** (SDR-010; the earlier value `0.5959143907173985` is withdrawn) |
+| Equivalence margin | `±0.010 °C/year`, **exploratory** (SDR-011) |
 | Representation dimensions fully executable | **5 of 7** (executable is not the same as scientifically validated) |
 
 **Contents:** [1. Introduction](#1-introduction) · [2. Research objectives](#2-research-objectives) · [3. Representation dimensions](#3-the-seven-canonical-representation-dimensions) · [4. Scientific methodology](#4-scientific-methodology) · [5. Architecture](#5-architecture) · [6. Technology stack](#6-technology-stack) · [7. Data sources and scientific scope](#7-data-sources-and-scientific-scope) · [8. Verified experimental results](#8-verified-experimental-results) · [9. Capability status](#9-capability-status) · [10. Limitations and future work](#10-limitations-and-future-work) · [11. Installation and execution](#11-installation-and-execution) · [12. Repository structure](#12-repository-structure) · [13. Reproducibility, evidence, and contribution](#13-reproducibility-evidence-and-contribution) · [14. License and citation](#14-license-and-citation)
@@ -113,7 +114,9 @@ Exact kernel, bandwidth, and bootstrap formulas are in [docs/SCIENTIFIC_METHODOL
 
 ### 4.5 TOST equivalence and classification thresholds
 
-OceanX applies Schuirmann's two one-sided tests (TOST) against the frozen pilot tolerance **`PROT = ±0.010 °C/year`** at **`α = 0.05`**, with `SE_comp = SE_paired` for same-cadence comparisons and `SE_indep` for cross-cadence comparisons. Student's `t` is used when degrees of freedom are available, otherwise the standard normal.
+OceanX applies Schuirmann's two one-sided tests (TOST) against the exploratory tolerance **`PROT = ±0.010 °C/year`** at **`α = 0.05`**, with `SE_comp = SE_paired` for same-cadence comparisons and `SE_indep` for cross-cadence comparisons. Student's `t` is used when degrees of freedom are available, otherwise the standard normal.
+
+The margin was declared without a derivation. It equals the GCOS threshold for the stability of a sea surface temperature record (0.1 K per decade), but that requirement concerns the drift of a data record, not agreement between two analyses, so it does not justify the margin. The 22 committed comparisons get the same labels at every margin from 0.001 to 0.020 °C/year (`docs/evidence/margin_sensitivity/results.json`). See SDR-011 in [docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md](docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md).
 
 States are evaluated mutually exclusively in strict precedence order **`INVALID` → `DIRECTIONAL_REVERSAL` → `STABLE` → `UNSTABLE` → `INCONCLUSIVE`**:
 
@@ -266,20 +269,20 @@ The baseline representation is the daily `0.25°` NOAA OISST v2.1 AVHRR-only ana
 | Annual amplitude / phase | `0.720764 °C` / `2.8356 rad` |
 | R² / RMSE | `0.4406` / `0.5832 °C` |
 
-The trend is positive and statistically distinguishable from zero under the declared HAC model for the baseline representation only. It is not a claim that the finding is stable across representations.
+These figures are from the annual-cycle model that the application runs by default. The p value holds only at the default 8-day bandwidth. It is not a claim that the finding is stable across representations.
 
 **This result depends on two analysis choices.** A check run after the fact varied them one at a time:
 
 | Seasonal model | Trend (°C/year) | R² | p at 8 lags (default) | p at 30 lags | p at 60 lags | p at 90 lags |
 |---|---:|---:|---:|---:|---:|---:|
-| Annual cycle only (Model A, production) | `+0.0807` | `0.441` | `0.0015` | `0.064` | `0.121` | `0.113` |
-| Annual and semiannual (Model B, experimental) | `+0.0575` | `0.818` | `<0.0001` | `0.005` | `0.015` | `0.025` |
+| Annual cycle only (Model A, application default) | `+0.0807` | `0.441` | `0.0015` | `0.064` | `0.121` | `0.113` |
+| Annual and semiannual (Model B, primary estimate) | `+0.0575` | `0.818` | `<0.0001` | `0.005` | `0.015` | `0.025` |
 
 - **The default 8-day bandwidth is short for this series.** Model A residuals still have an autocorrelation of 0.87 at 8 days. With longer bandwidths, the production trend is no longer distinguishable from zero at the 5% level.
-- **The size of the trend depends on the seasonal model.** Adding a semiannual cycle (amplitude 0.68 °C) lowers it by about 29%, from `0.0807` to `0.0575`. With that term the trend stays distinguishable from zero at every bandwidth tested.
+- **The size of the trend depends on the seasonal model.** Adding a semiannual cycle (amplitude 0.68 °C) lowers it by about 29%, from `0.0807` to `0.0575`. With that term the p values are smaller, but its intervals are too narrow: in simulation, nominal 95% intervals covered the true trend only 37% to 85% of the time.
 - The seasonal diagnostic returns `INCONCLUSIVE_HIGH_AUTOCORRELATION` here and its calibration is not accepted, so it does not formally confirm that Model A is misspecified.
 
-The production method is unchanged. Evidence: `docs/evidence/trend_robustness/results.json`, regenerated by `scripts/run_trend_robustness_check.py`.
+**Decision (SDR-012).** A test planned before it was computed (`docs/FINAL_SPRINT/SEASONAL_MODEL_EVALUATION.md`) found that the semiannual cycle recurs in every year, improves the prediction of every held-out year, and, when omitted, biases a five-year trend upward by about 0.023 °C/year. The primary estimate is therefore **`+0.0575 °C/year`** from Model B. Its simulated standard error is 0.030 to 0.055 °C/year, so **the trend is not established as different from zero**, and the p values above must not be quoted as evidence of warming. The application default stays Model A so that stored experiments replay unchanged; the 22 comparisons in §8.2 get the same labels under both models. Evidence: `docs/evidence/trend_robustness/results.json` and `docs/evidence/seasonal_model_evaluation/`.
 
 ### 8.2 Representation sensitivity (22 experiments)
 
@@ -307,7 +310,7 @@ The three `STABLE` rows (all spatial coarsening, paired SE):
 
 Dimension-level summary scores recorded in the same JSON: `Spatial Resolution` `0.9993192388681879`; `Temporal Cadence` `0.20000000000000004`; `Temporal Window` `0.20000000000000004`; `Sampling & Missingness` `0.2`; `Observation Subsets` `0.2006409674831339`.
 
-**RSI Option A in the pilot.** The four canonical representation scores used by the RSI path are `0.2` (`REP_1` weekly), `0.2` (`REP_2` monthly), `0.9986302550693418` (`REP_3` 0.50°), and `0.9996024506467712` (`REP_4` 1.00°). Their arithmetic mean is **`0.5995581764290283`**. The canonical governance value is **`0.5959143907173985`**; the difference is `0.0036437857116298`. This discrepancy is **unresolved** and disclosed in [docs/SCIENTIFIC_VALIDATION.md](docs/SCIENTIFIC_VALIDATION.md#22-rsi-option-a): the canonical value is not reproducible from the four committed scores at this revision, and no committed evidence or code path derives it. Neither value is an approved decision instrument. Applying the declared attribution formula (§4.6) to the committed `REP_1`–`REP_4` deltas (`EXP_T01`, `EXP_T02`, `EXP_S01`, `EXP_S02`) gives `I_temporal = 0.0013035188366129769` and `I_spatial = 2.2091178548587498e-05`, i.e. 98.33% and 1.67% of the observed difference. **These shares are not a finding.** Both differences are far below the 0.010 °C/year margin, so they divide amounts too small to matter, and they do not show a cause. The governance record gives 98.17% and 1.83%; that discrepancy is disclosed, not reconciled.
+**RSI Option A in the pilot.** The four representation scores defined by the RSI specification are `0.2` (`REP_1` weekly), `0.2` (`REP_2` monthly), `0.9986302550693418` (`REP_3` 0.50°), and `0.9996024506467712` (`REP_4` 1.00°). Their mean, **`0.5995581764290283`**, is the provisional RSI (SDR-010). A fresh run with the current code reproduces it exactly. The value `0.5959143907173985`, used in earlier documents, has no traceable origin and is withdrawn. For these four alternatives the RSI cannot exceed about 0.60 with five years of data, because weekly and monthly averaging cannot be labelled stable, so 0.5996 is near the ceiling and is not evidence of moderate stability. It is not an approved decision instrument. Applying the declared attribution formula (§4.6) to the committed `REP_1`–`REP_4` deltas (`EXP_T01`, `EXP_T02`, `EXP_S01`, `EXP_S02`) gives `I_temporal = 0.0013035188366129769` and `I_spatial = 2.2091178548587498e-05`, i.e. 98.33% and 1.67% of the observed difference. **These shares are not a finding.** Both differences are far below the 0.010 °C/year margin, so they divide amounts too small to matter, and they do not show a cause. The governance record gives 98.17% and 1.83%; that discrepancy is disclosed, not reconciled.
 
 ### 8.3 Seeded synthetic benchmark (ground-truth simulation)
 
@@ -403,15 +406,15 @@ This table summarizes implementation capability from the current code, committed
 8. **Single-seed sensitivity.** Bootstrap results are seed-controlled; different seeds may move borderline classifications, which is why the calibration gate remains `CALIBRATION_NOT_ACCEPTED`.
 9. **Data-product limits.** OISST is a single-layer daily-mean analysis at nominal ~0.2 m depth; there is no new multisource ingestion in the acceptance work, cross-sensor comparisons are descriptive, only one dataset family is used, and results are specific to the Bay of Bengal and 2021–2025.
 10. **Multisource empirical scope.** The ARGO comparison inside the application covers January 2024 only (30.418 days, 8.3% of one annual cycle) and is descriptive, not a fully independent observational validation; the separate 2021–2025 OISST/ARGO trend experiment found no source or sampling effect distinguishable from zero in its main analysis; RAMA snapshots are outside the domain or lack QC; the broader multisource evaluation is analytical parameterization.
-11. **RSI canonical value unresolved.** `0.5959143907173985` is not reproducible from the four committed scores (mean `0.5995581764290283`).
+11. **The RSI is provisional and capped by design.** The reported value is `0.5995581764290283` (SDR-010). With five years of data it cannot exceed about 0.60 for the four specified alternatives. The earlier value `0.5959143907173985` is withdrawn.
 12. **CI is not validation.** CI runs the default non-`real_noaa` backend suite, a minimal 11-day genuine NOAA subset, migrations, security, packaging, frontend checks, and Python 3.12 compatibility, but not a five-year scientific validation.
 13. **Operational limits.** Docker runtime was not verified on the authoring host; `.env.example` is local-development-only; the release database requires an approved operator migration (`oceanx-migrate` with verified backup) where schema version is behind; acceptance used artifacts read-only and never ran artifact repair; replay status race mitigation is targeted, not a general concurrency audit.
-14. **The baseline trend depends on bandwidth and seasonal model.** It is `+0.0807 °C/year` with an annual cycle and `+0.0575 °C/year` with a semiannual cycle added, and its significance under the production model does not survive HAC bandwidths of 30 days or more (§8.1).
-15. **`model_specification="model_b"` is not applied consistently.** It changes the parameter maps and single-series bootstrap, but HAC inference and paired comparisons always use Model A. The API and interface never set it; do not set it by hand in a manifest.
+14. **The trend is not established.** The primary estimate is `+0.0575 °C/year` with annual and semiannual cycles; the annual-only `+0.0807 °C/year` is biased upward. Nominal intervals are too narrow, and the simulated standard error is large enough that the trend is not distinguishable from zero (§8.1). The equivalence margin is exploratory (SDR-011).
+15. **Model B is available through the API only.** `analysis_spec.model_specification = "model_b"` now applies to every fit in a run: maps, bootstrap, HAC errors and paired comparisons. The interface does not offer it, and the default stays Model A until the labels under Model B have been calibrated.
 
 ### 10.2 Future work
 
-A future change to the governance classification requires all of the following (see `docs/validation/KNOWN_LIMITATIONS.md` §6): an accepted seasonal calibration gate; an independently reproduced RSI decision value (or an explicit scientific decision record reconciling the canonical and reproducible values); a pre-registered holdout evaluation; and peer/mentor scientific review.
+A future change to the governance classification requires all of the following (see `docs/validation/KNOWN_LIMITATIONS.md` §6): an accepted seasonal calibration gate; a justified equivalence margin to replace the exploratory one (SDR-011); calibration of the labels under Model B before it becomes the default (SDR-012); a pre-registered holdout evaluation; and peer/mentor scientific review.
 
 Open methodological and engineering work recorded in the authoritative documents:
 
@@ -559,6 +562,8 @@ The educational and mentor material is indexed at [docs/education/README.md](doc
 |---|---|
 | `docs/evidence/benchmark_results.json`, `docs/evidence/sensitivity_results.json` | Seeded synthetic benchmark and 22-experiment sensitivity evaluation |
 | `docs/evidence/multisource_results.json` | Analytical multisource stress evaluation (not observations) |
+| `docs/evidence/seasonal_model_evaluation/` | Planned evaluation of the semiannual cycle, and the 22 comparisons rerun with it (SDR-012) |
+| `docs/evidence/margin_sensitivity/results.json` | Labels of the 22 comparisons at margins from 0.001 to 0.200 °C/year (SDR-011) |
 | `docs/evidence/calibration_dev_results.json`, `docs/evidence/calibration_holdout_results.json`, `docs/evidence/calibration_holdout_raw_records.json` | Seasonal calibration development, holdout gate status, and per-trial holdout records |
 | `docs/evidence/reproducibility/` | Tier-1 and Tier-2 benchmark results and run manifests (plus committed reference results) |
 | `docs/evidence/figures/` | `sensitivity_stability_forest_plot.svg`, `sensitivity_representation_radar.svg`, `multisource_forest_plot.svg` |
@@ -579,7 +584,7 @@ python scripts/run_reproducibility_harness.py --benchmark T1-TOST-BOUNDARY-MATRI
 
 Output contract: `<out>/<BENCHMARK_ID>.result.json`, `<out>/<BENCHMARK_ID>.summary.md`, and `<out>/RUN_MANIFEST_<tier>.json` (for example `RUN_MANIFEST_tier_1_fast_regression.json`; tier, counts, seeds, durations, fingerprints). Exit codes: `0` all passed, `1` at least one failed, `2` blocked or invalid invocation. Tier 3 requires `OCEANX_ENABLE_TIER3=1` and is never run implicitly. Expected results match the committed manifests in §8.6. A fingerprint difference with unchanged inputs is treated as a regression unless explicitly reviewed; do not edit committed fingerprints or relax criteria.
 
-Reproducibility classes defined in [docs/validation/REPRODUCIBILITY_PROTOCOL.md](docs/validation/REPRODUCIBILITY_PROTOCOL.md): `DETERMINISTIC` (same inputs and seed produce identical outputs), `REGENERATED_COMPONENT` (component recomputed from declared synthetic inputs, e.g. Tier 1), `REGENERATED_END_TO_END` (pipeline segment recomputed from synthetic inputs and seed, e.g. Tier 2 representation matrix), `EVIDENCE_REPLAY` (persisted result re-derived from recorded inputs), and `NOT_REPRODUCIBLE` (disclosed mismatch, never silently "fixed": canonical RSI `0.5959143907173985` vs reproducible mean `0.5995581764290283`).
+Reproducibility classes defined in [docs/validation/REPRODUCIBILITY_PROTOCOL.md](docs/validation/REPRODUCIBILITY_PROTOCOL.md): `DETERMINISTIC` (same inputs and seed produce identical outputs), `REGENERATED_COMPONENT` (component recomputed from declared synthetic inputs, e.g. Tier 1), `REGENERATED_END_TO_END` (pipeline segment recomputed from synthetic inputs and seed, e.g. Tier 2 representation matrix), `EVIDENCE_REPLAY` (persisted result re-derived from recorded inputs), and `NOT_REPRODUCIBLE` (disclosed mismatch, never silently "fixed"; the earlier RSI value `0.5959143907173985` was one, and is withdrawn by SDR-010).
 
 ### 13.3 Evidence regeneration scripts
 
@@ -590,7 +595,9 @@ These scripts regenerate or verify evidence using the NOAA cache (and other inpu
 | `scripts/ingest_oisst_multiyear.py` | Resumable NOAA OISST five-year ingestion and staging |
 | `scripts/generate_phase7_synthetic_benchmarks.py` | Seeded synthetic benchmark suite |
 | `scripts/run_phase7_2_comprehensive_benchmark.py` | Comprehensive performance and scientific benchmark |
-| `scripts/run_phase7_3_multidimensional_evaluation.py` | 22-experiment sensitivity evaluation |
+| `scripts/run_phase7_3_multidimensional_evaluation.py` | 22-experiment sensitivity evaluation (`--model-specification model_b` for the semiannual model) |
+| `scripts/evaluate_seasonal_model.py` | Planned semiannual-cycle evaluation (SDR-012) |
+| `scripts/sweep_equivalence_margin.py` | Labels of the 22 comparisons across margins (SDR-011) |
 | `scripts/run_phase7_4_multisource_validation.py` | Analytical multisource stress evaluation |
 | `scripts/final_acceptance_seasonal_validation.py` | Seasonal calibration gate reproduction |
 | `scripts/verify_real_provenance_replay.py` | Provenance and replay verification |
@@ -603,7 +610,7 @@ There is no separate `CONTRIBUTING.md`; use these repository rules:
 
 1. **Respect the authority hierarchy.** Implemented code is the authority for what the system computes; `docs/SCIENTIFIC_METHODOLOGY.md`, `docs/RSI_SPECIFICATION.md`, and `docs/SCIENTIFIC_VALIDATION.md` are the authoritative scientific and governance documents. Educational material explains them and does not replace them.
 2. **Do not change science to obtain a preferred result.** No scientific algorithm, threshold, parameter, dataset, canonical value, or committed numerical result may be edited to force agreement or a preferred classification. A future change requires an explicit scientific decision record and a new evidence run. Editing evidence files to match a desired value is prohibited. Report contradictions between documents and evidence instead of silently rewriting artifacts.
-3. **Preserve governance values.** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, canonical RSI `0.5959143907173985`, the reproducible four-score mean `0.5995581764290283`, and canonical baseline trend `0.08073837867954062 °C/year` are fixed until changed by the governance process above.
+3. **Preserve governance values.** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, the provisional RSI `0.5995581764290283`, the exploratory margin `±0.010 °C/year`, and the trend values in §8.1 are fixed until changed by the governance process above. Decisions SDR-010 to SDR-014 are in [docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md](docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md).
 4. **Test before claiming.** Run the backend and frontend gates in §11.6 and the reproducibility harness in §13.2. Never weaken assertions, delete tests, or mock away failing checks to manufacture a pass. CI success demonstrates implementation behaviour, not scientific validation.
 5. **Keep evidence and provenance intact.** Committed evidence, manifests, artifacts, and the real database are protected records. Do not run destructive repair or migration against them without approval and a verified backup. Migrations are explicit via `oceanx-migrate`.
 6. **Protect secrets and data hygiene.** Never commit `.env`, credentials, API keys, tokens, or private data; never hardcode secrets. Do not commit the daily NOAA OISST cache.

@@ -33,7 +33,7 @@ Do not infer ingestion from a catalogue, a schema, a user-interface control or a
 | Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days | Fully supported temporal stability without tested configurations |
 | Source composition | Schema only: described and validated, but no path in the application runs a composition change | Source-removal testing or cross-sensor TOST completed empirically |
 | Stability | Consistency across the tested eligible configurations | Universally robust or proven true |
-| Attribution | Share of observed differences by dimension; no percentages below the `0.010 °C/yr` margin | "Driven by", "caused by", "explains", or a proven physical cause |
+| Attribution | Share of observed differences by dimension; no percentages below the `0.010 °C/yr` margin (exploratory, SDR-011) | "Driven by", "caused by", "explains", or a proven physical cause |
 | Inconclusive | Evidence does not establish stable or unstable | Stable, no change, or failed |
 | Unsupported | System cannot execute that test | Inconclusive scientific result |
 | Software tests | Software behavior and integration passed specified tests | Scientific validation passed |
@@ -43,8 +43,10 @@ Do not infer ingestion from a catalogue, a schema, a user-interface control or a
 - Overall status: `INCONCLUSIVE`.
 - Calibration: `CALIBRATION_NOT_ACCEPTED`.
 - `SCIENTIFICALLY_VALIDATED = 0`.
-- Canonical provisional RSI: `0.5959143907173985`.
-- Four-score mean: `0.5995581764290283`.
+- Reported provisional RSI: `0.5995581764290283`, the mean of the four specified scores (SDR-010). It is near the ceiling of about 0.60 for this design and is not evidence of moderate stability.
+- Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).
+- Equivalence margin `±0.010 °C/yr`: exploratory, with no source that justifies it (SDR-011).
+- Primary trend estimate: `+0.0575 °C/yr` with the semiannual cycle. The annual-only `+0.0807 °C/yr` is biased upward. The trend is not established as different from zero; do not quote p values as evidence of warming (SDR-012).
 
 Never alter these values in educational material to make the project sound stronger.
 

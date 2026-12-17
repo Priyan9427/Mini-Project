@@ -33,7 +33,7 @@ For an experiment with baseline $\text{REP\_0}$ and alternative set $\mathcal{K}
 - $\hat\beta_k$: Alternative representation trend estimate (°C/year).
 - $\Delta_k = \hat\beta_k - \hat\beta_0$: Trend difference (°C/year).
 - $\text{SE}_k$: Approved standard error (paired for same-cadence $\text{REP\_3}, \text{REP\_4}$; independent for cross-cadence $\text{REP\_1}, \text{REP\_2}$).
-- $\text{PROT} = 0.010^\circ\text{C/year}$: Operational equivalence tolerance.
+- $\text{PROT} = 0.010^\circ\text{C/year}$: equivalence tolerance. It is exploratory: no derivation supports it (SDR-011 in `docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`).
 - $\text{status}_k \in \{\text{STABLE}, \text{UNSTABLE}, \text{INCONCLUSIVE}, \text{DIRECTIONAL\_REVERSAL}, \text{INVALID}\}$.
 
 ### 2.2 Per-Representation Stability Score ($S_k$)
@@ -91,7 +91,7 @@ If $K_{\text{valid}} = 0$, $\text{RSI}_{\text{final}} = 0.0$ (with status `UNAVA
 | RSI Range | Classification Category | Oceanographic Interpretation |
 |---|---|---|
 | **0.80 – 1.00** | **Robustly Stable** | Findings are quantitatively invariant across both temporal aggregation and spatial coarsening. High confidence that results do not depend on chosen representation scale. |
-| **0.60 – 0.79** | **Moderately Stable** | Minor numerical drift across scales, but differences remain within the practical oceanographic tolerance ($\pm 0.010^\circ\text{C/yr}$). |
+| **0.60 – 0.79** | **Moderately Stable** | Minor numerical drift across scales, but differences remain within the exploratory tolerance ($\pm 0.010^\circ\text{C/yr}$). |
 | **0.40 – 0.59** | **Representation-Sensitive** | Substantial scale sensitivity or high observational uncertainty; findings should be reported with scale caveats. |
 | **0.20 – 0.39** | **Unstable** | Statistically significant divergence exceeding practical tolerance. Finding cannot be generalized across scales. |
 | **0.00 – 0.19** | **Severe Instability / Reversal** | Critical scale sensitivity, including directional reversal of warming/cooling. Finding is scale-dependent. |

@@ -319,6 +319,9 @@ false-instability and inconclusive rates with Wilson intervals. Cases A, B and C
 
 ### 2.10 Decisions for the owner
 
+> Update, 18 December 2026: items 1, 3 (justification) and 4 are settled by SDR-010 to SDR-012 in
+> `SCIENTIFIC_DECISIONS.md`. The text below is kept as written.
+
 1. Whether the baseline model should include a semiannual term. This changes the headline trend.
 2. Whether to ratify Method B (smaller errors, but still no `STABLE`), or to report weekly and monthly as
    "not testable" instead of `INCONCLUSIVE`.

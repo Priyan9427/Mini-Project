@@ -6,6 +6,8 @@
 **Status:** AUDIENCE GUIDE (describes implemented behaviour; changes no science)
 **Content sync:** 2026-12-17 — capability and multisource wording aligned with
 `scientificGovernance.ts` and the seven-dimension evidence package.
+**Content sync:** 2026-12-18 — RSI value, margin and trend wording aligned with
+SDR-010 to SDR-012 in `../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`.
 **Audience:** readers who are new to oceanography, statistics or this codebase
 **Companion documents:** `OCEANX_SCREEN_EXPLANATION_MAP.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
@@ -70,9 +72,11 @@ NOAA OISST v2.1 AVHRR-only daily sea-surface temperature at 0.25°, with 1,517 o
 
 The overall scientific status is **INCONCLUSIVE**. Calibration is
 **CALIBRATION_NOT_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
-canonical provisional RSI is **0.5959143907173985**; the separate four-score
-arithmetic mean is **0.5995581764290283**. These are different values with
-different meanings and are never interchangeable.
+reported provisional RSI is **0.5995581764290283**, the mean of the four
+specified scores (SDR-010). For these four alternatives the RSI cannot exceed
+about 0.60 with five years of data, so this value is not evidence of moderate
+stability. The value 0.5959143907173985 was used earlier, but no computation
+produces it, so it is withdrawn.
 
 OceanX is **not** trying to prove that the ocean is warming, **not** a validated
 climate product, **not** able to test subsurface stability from surface data, and
@@ -103,7 +107,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 
 ### STABLE
 
-**Simple:** The alternative analysis agrees with the baseline closely enough. The difference stays inside the agreed practical tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.
+**Simple:** The alternative analysis agrees with the baseline closely enough. The difference stays inside the practical tolerance of ±0.010 °C per year (an exploratory value with no source that justifies it, SDR-011), and the equivalence test rejected both "too low" and "too high" hypotheses.
 
 **Research:** Both TOST nulls rejected at α = 0.05 (p_TOST < 0.05); equivalently the 90% CI for Δβ lies entirely within ±PROT. Individual score S_k ∈ (0.60, 1.00].
 
@@ -218,7 +222,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** How warm the very top layer of the ocean is. In OceanX this is the one physical quantity every analysis is built on.
 - **Research:** Bulk sea-surface temperature at approximately 0.2 m depth, from NOAA High-Resolution Daily OISST v2.1 AVHRR-only, in °C. It is a skin/bulk blend produced by satellite interpolation, not a single in-situ thermometer reading.
 - **Why it matters:** The research question is whether a warming trend in SST survives changes to how the data are grouped.
-- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year.
+- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year. (That is the annual-only fit. The primary estimate, with the semiannual cycle, is +0.0575 °C/year, and it is not established as different from zero; SDR-012.)
 - **Where you see it:** Overview, Dataset Explorer, Representations, Stability Analysis, Interpretation
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §1.1
@@ -374,7 +378,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year.
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is biased upward by the omitted cycle. The trend is not established as different from zero, so the p value is not evidence of warming (SDR-012).
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1
@@ -406,7 +410,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining fine map cells into larger boxes so the data are smoother but less detailed.
 - **Research:** Area-weighted block averaging over nested fine cells, with a 50% valid-ocean-area retention rule and no zero filling. Coarsening reduces noise but can smooth real gradients.
 - **Why it matters:** Coarser grids are cheaper and smoother, so the project must show the finding does not depend on that convenience.
-- **Example:** In the reference pilot, coarser grids moved the fitted trend by less than 0.0001 °C/yr, far below the 0.010 °C/yr margin.
+- **Example:** In the reference pilot, coarser grids moved the fitted trend by less than 0.0001 °C/yr, far below the exploratory 0.010 °C/yr margin (SDR-011).
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2.1, §7
@@ -417,7 +421,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining daily readings into weekly or monthly values.
 - **Research:** Deterministic linear temporal smoothing into ISO weeks or calendar months with minimum-valid-day rules. It reduces N, changes the autocorrelation structure and interacts with the annual harmonic.
 - **Why it matters:** It is often used to reduce noise, so its effect on the trend must be measured rather than assumed harmless.
-- **Example:** In the reference pilot, weekly averaging moved the fitted trend by about 0.0013 °C/yr, well below the 0.010 °C/yr margin.
+- **Example:** In the reference pilot, weekly averaging moved the fitted trend by about 0.0013 °C/yr, well below the exploratory 0.010 °C/yr margin (SDR-011).
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2, §6.2, §7
@@ -479,7 +483,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 #### Representation stability
 *Simple label: "Does the finding stay consistent?" · id: `representation_stability`*
 
-- **Simple:** Whether the warming estimate stays within the agreed practical tolerance when the data are grouped differently.
+- **Simple:** Whether the warming estimate stays within the practical tolerance (an exploratory value, SDR-011) when the data are grouped differently.
 - **Research:** Equivalence of alternative representation trends to the baseline within the predefined corridor PROT = ±0.010 °C/year, established by two one-sided tests at α = 0.05 and reported as STABLE only when both null hypotheses are rejected.
 - **Why it matters:** It is the project's central claim, so it needs a stated tolerance and a stated test rather than a visual impression.
 - **Where you see it:** Stability Analysis, Overview, Interpretation, Reports
@@ -512,7 +516,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 #### Instability
 *Simple label: "The finding depends on the grouping choice" · id: `instability`*
 
-- **Simple:** The estimate moves outside the agreed tolerance, so the conclusion cannot be carried across scales.
+- **Simple:** The estimate moves outside the configured tolerance, so the conclusion cannot be carried across scales.
 - **Research:** A classification of UNSTABLE (|Δβ| ≥ PROT with a 95% CI excluding zero) or SEVERE INSTABILITY / reversal at the RSI level. It is a statement about representation dependence, not about instrument failure.
 - **Why it matters:** Detecting instability is as valuable as detecting stability; both are legitimate research outcomes.
 - **Where you see it:** Stability Analysis, Interpretation, Reports
@@ -600,13 +604,13 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "How much difference still counts as "the same"" · id: `equivalence_margin`*
 
 - **Simple:** The biggest change in the warming rate we are willing to call practically unimportant - here ±0.010 °C per year.
-- **Research:** A pre-specified practical tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. It is fixed before looking at the results and is never learned from them; changing it changes every classification.
+- **Research:** A pre-specified practical tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. It is fixed before looking at the results and is never learned from them. That does not justify its size: no source supports it, so it is exploratory (SDR-011). It numerically equals the GCOS threshold for the stability of an SST data record, which concerns drift of a data record, not agreement between analyses. In the committed comparisons the labels are the same for every margin from 0.001 to 0.020 °C/year.
 - **Why it matters:** Without a fixed margin, "stable" would just mean "the numbers look close", which is not a scientific statement.
-- **Example:** A trend of +0.08074 vs +0.08182 °C/year differs by 0.00108, well inside the ±0.010 corridor.
+- **Example:** A trend of +0.08074 vs +0.08182 °C/year differs by 0.00108, well inside the ±0.010 corridor. (These are annual-only fits; see SDR-012 for the primary trend.)
 - **Where you see it:** Stability Analysis, Configure Experiment, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3; SAMPLING_DEFAULTS.protThreshold
-- **Boundary:** The margin is a practical convention for this study, not a physical constant.
+- **Boundary:** The margin is an exploratory convention for this study, not a physical constant and not a justified threshold (SDR-011).
 
 #### Practical significance
 *Simple label: "Does the difference matter in the real world?" · id: `practical_significance`*
@@ -771,22 +775,22 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** One number between 0 and 1 summarising how close the alternative versions stay to the original, after penalising missing evidence.
 - **Research:** A normalized index in [0,1]: per-representation scores S_k mapped by classification and discrepancy ratio, averaged, multiplied by a coverage factor C = K_valid/4, then capped at 0.30 if any directional reversal occurs.
 - **Why it matters:** A single index makes experiments comparable, provided its limitations are stated every time it is shown.
-- **Example:** Reference pilot canonical provisional RSI = 0.5959143907173985 (Option A governance value).
+- **Example:** Reference pilot reported provisional RSI = 0.5995581764290283 (mean of the four specified scores, SDR-010).
 - **Where you see it:** Stability Analysis, Overview, Interpretation, References
 - **Implementation status:** Implemented (`IMPLEMENTED`)
-- **Source:** docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.canonicalRsi
+- **Source:** docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.reportedRsi
 - **Boundary:** RSI is not a probability of truth, nor a measure of sensor accuracy, nor a causal claim. Several distinct RSI values exist and must not be substituted for one another.
 
 #### RSI source label
 *Simple label: "Which RSI value am I looking at?" · id: `rsi_source`*
 
 - **Simple:** A tag that says where a particular score came from, because OceanX shows several different RSI numbers that look similar but are not the same.
-- **Research:** Five distinguishable identities: canonical governance RSI (0.5959143907173985), four-score arithmetic mean (0.5995581764290283, descriptive), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment's persisted comparisons.
+- **Research:** Distinguishable identities: the reported provisional RSI (0.5995581764290283, the mean of the four specified scores; the four-score mean label names the same value), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment's persisted comparisons. The earlier value 0.5959143907173985 has no traceable origin and is withdrawn (SDR-010).
 - **Why it matters:** Mixing these would silently change the project's headline number.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Research Workbench, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** frontend/src/components/RsiSourceLabel.tsx; utils/rsiPresentation.ts
-- **Boundary:** A value is never relabelled to a different source, and the canonical value is never rounded to 4 decimals.
+- **Boundary:** A value is never relabelled to a different source, and the reported value is never rounded to 4 decimals.
 
 #### Stability classification
 *Simple label: "The verdict for one comparison" · id: `stability_classification`*
@@ -1063,7 +1067,7 @@ recorded; until then their content is simply unknown.
 
 | Keep separate | Why |
 |---|---|
-| Canonical provisional RSI `0.5959143907173985` vs four-score mean `0.5995581764290283` | Different quantities; only the first is the governance value |
+| Reported provisional RSI `0.5995581764290283` vs persisted or recomputed investigation RSIs | Different quantities; only the first is the governance value. `0.5959143907173985` is withdrawn (SDR-010) |
 | Reference-guide values (documented pilot) vs live results (selected experiment) | Reference values are background, not evidence for the selected run |
 | Configured representation vs executed representation vs completed comparison | Only executed, completed records can contribute evidence |
 | INCONCLUSIVE vs STABLE vs UNSTABLE vs UNSUPPORTED vs MISSING_OR_INELIGIBLE vs FAILED | Six different claims; only the middle four are scientific findings |

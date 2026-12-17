@@ -72,8 +72,10 @@ The current project governance must remain explicit:
 - Overall scientific status: `INCONCLUSIVE`.
 - Calibration: `CALIBRATION_NOT_ACCEPTED`.
 - `SCIENTIFICALLY_VALIDATED = 0`.
-- Canonical provisional RSI: `0.5959143907173985`.
-- Four-score mean: `0.5995581764290283`.
+- Reported provisional RSI: `0.5995581764290283`, the mean of the four specified scores (SDR-010). For these four alternatives the RSI cannot exceed about 0.60 with five years of data, so it is not evidence of moderate stability.
+- Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).
+- The `±0.010 °C/yr` equivalence margin is exploratory; no source justifies it (SDR-011).
+- Primary trend estimate: `+0.0575 °C/yr` (annual and semiannual cycles). It is not established as different from zero (SDR-012).
 - Five of seven representation dimensions fully executable; `depth_regime` is partial (descriptive slices only) and `source_composition` is `SCHEMA_ONLY`. Cross-depth and cross-sensor statistical inference is blocked. Temporal windows have limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days.
 - Genuine ARGO/RAMA ingestion is verified for the seven-dimension evidence package (ARGO: 8,152 QC-accepted observations; RAMA 2021: 0; RAMA 2024: 1,141 outside the domain). Catalogue presence alone is not ingestion, and BOBOA 2021 has 735 rows, 1 finite value and 0 accepted. The application shows one cross-source result: a descriptive ARGO–OISST comparison for January 2024.
 - Surface-only OISST does not establish depth stability. Descriptive ARGO/RAMA depth ingestion, QC and vertical binning execute, but depth trend/stability inference is `UNSUPPORTED`.

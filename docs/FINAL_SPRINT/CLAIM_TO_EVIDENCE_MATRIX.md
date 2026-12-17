@@ -96,7 +96,7 @@ to -0.00153.
 
 **6. The tolerance has no recorded justification.** I found no scientific rationale for +/-0.010 degC/yr in the docs or code.
 It equals the GCOS threshold stability requirement for SST, 0.1 K per decade (`SYNTHETIC_VALIDATION_REPORT.md` section 2.1),
-but the project has not recorded that as its reason.
+but the project has not recorded that as its reason. Settled by SDR-011: the tolerance is labelled exploratory.
 
 **7. The source experiment changes with one planned check.** The main result resolves neither effect. With night profiles
 only, sampling is -0.030 (-0.053 to -0.007) and source +0.026 (+0.007 to +0.045). Quote both or neither. The seasonal
@@ -231,7 +231,7 @@ consortium and Navy model. Check before citing.
 | Dimension count | 4 of 7 in records dated before 2026-12-17, such as `SCIENTIFIC_METHOD_AUDIT.md`. 5 of 7 in current documents, including `README.md` | 5 of 7, confirmed |
 | Source composition status | `PARTIALLY_IMPLEMENTED` remains only in the checksummed package README | `SCHEMA_ONLY` |
 | 2022 window | The package and `REPRESENTATION_DIMENSION_VALIDATION.md` report a 2022 result; the current code refuses a single-year window | Do not cite the 2022 result as current |
-| RSI | 0.59591 (canonical, not reproducible); 0.59956 (four-score mean); 0.59610 (sample experiment, UI phase documents); 0.58026 (package, 8 scores); 0.72959 (equal weight per dimension) | Owner decision; safest is to omit RSI from the paper |
+| RSI | 0.59591 (canonical, not reproducible); 0.59956 (four-score mean); 0.59610 (sample experiment, UI phase documents); 0.58026 (package, 8 scores); 0.72959 (equal weight per dimension) | 0.59956, with its ceiling of about 0.60 (SDR-010, 18 December). 0.59591 is withdrawn |
 | RSI rounding | `DEMONSTRATION_GUIDE.md:30` shows 0.600, which looks like the "Moderately Stable" border; the unrounded value is below it | Show 0.5996 |
 | Attribution share | Three runs give three different splits. All rest on differences below the 0.010 margin | No percentage. Removed from current `docs/` and frontend text; README section 8.2 and dated records still quote one |
 | Largest trend shift | Register E3 says 0.00130; the committed four-alternative maximum is 0.00153 | Depends on week binning (section 2) |
@@ -251,14 +251,14 @@ consortium and Navy model. Check before citing.
 
 | Section | Status | Evidence needed |
 |---|---|---|
-| Data and Methods | Draft text in `PAPER_CORRECTIONS.md` 5.3 | Rationale for the tolerance (owner) |
+| Data and Methods | Draft text in `PAPER_CORRECTIONS.md` 5.3 | None; the tolerance is reported as exploratory (SDR-011) |
 | Results | Draft text in 5.4 | Nothing; the end-to-end result and package numbers are verified |
 | Discussion | Missing | Why spatial results are near-automatic and temporal results are limited by precision |
 | Limitations | Draft text in 5.5 | None |
 | Conclusion | Missing | Must state INCONCLUSIVE; see 5.6 |
 
-Owner decisions: the scope of "Multisource" in the title, the three-way definition in
-section 3, which RSI (if any) to report, and the tolerance rationale.
+Owner decisions: the scope of "Multisource" in the title and the three-way definition in
+section 3. The RSI, the tolerance and the seasonal model were settled on 18 December (`SCIENTIFIC_DECISIONS.md`).
 
 ## 8. NOT_ASSESSED
 

@@ -322,10 +322,13 @@ comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) 
 > significance of the estimate depend on the seasonal model and the bandwidth, and most configuration comparisons are too
 > imprecise to decide. The result is inconclusive.
 
-## 6. Pending
+## 6. Reproducibility paragraph
 
-The end-to-end result is still pending. It needs a short reproducibility paragraph. Until then, the paper can say only that
-repeat runs of the source and depth experiments gave byte-identical output files.
+> Each experiment stores its configuration, seeds and data hashes, and can be replayed. Replay recomputes the result and
+> compares every reported value within 1e-12. In a browser test on synthetic data with known trends, the software
+> recovered the true baseline trend (0.202 °C per year) within 0.005, labelled a planted regional difference unstable,
+> and replayed the run with matching values. Repeat runs of the two real-data experiments gave byte-identical output.
+> These checks show that the software is repeatable. They do not validate the scientific conclusions.
 
 The title's "Multisource Ocean Evidence" is left unchanged, because it appears to be the registered project title. If it
 stays, the abstract must say that the main demonstration uses one product (1.2).

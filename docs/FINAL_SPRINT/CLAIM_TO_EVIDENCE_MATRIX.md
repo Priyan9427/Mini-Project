@@ -1,7 +1,7 @@
 # Claim-to-Evidence Matrix
 
 Audit date: 2026-12-17. Wording corrections applied 2026-12-18 in `docs/` and frontend text (section 4). No code, test or
-evidence file was changed by this work. Rows marked **PENDING** wait for results listed at the end of section 1.
+evidence file was changed by this work. No row is waiting for a result.
 
 Governing status, unchanged by this audit: operational result `INCONCLUSIVE`; calibration
 `CALIBRATION_NOT_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`; RSI provisional.
@@ -25,7 +25,7 @@ Executive Summary and Prior Work files are planning memos.
 
 | Research claim | Implementation status | Experimental evidence | Validity |
 |---|---|---|---|
-| **Seven evidence dimensions** are tested | Seven are defined (`representation/dimensions.py`, `DIMENSION_CAPABILITIES`). **5 of 7** are fully executable. The genuine-OISST acceptance test passed on 2026-12-18 (`tests/orchestration/test_temporal_window_integrity.py`, 41 of 41, run by the coordinator). Temporal windows: daily cadence only, more than one calendar month, span of at least 365.25 days. Depth is partial (descriptive slices only). Source composition is schema only. | Five dimensions have real OISST comparisons (package, pending). In the application, depth and sources have descriptive evidence only. | **Partial** |
+| **Seven evidence dimensions** are tested | Seven are defined (`representation/dimensions.py`, `DIMENSION_CAPABILITIES`). **5 of 7** are fully executable. The genuine-OISST acceptance test passed on 2026-12-18 (`tests/orchestration/test_temporal_window_integrity.py`, 41 of 41, run by the coordinator). Temporal windows: daily cadence only, more than one calendar month, span of at least 365.25 days. Depth is partial (descriptive slices only). Source composition is schema only. | Five dimensions have real OISST comparisons (package). In the application, depth and sources have descriptive evidence only. | **Partial** |
 | The paper's seven dimensions are the ones built | No. The paper lists "observation subsets"; the code has `spatial_subdomain`. The alias `observation_subset` resolves to `source_composition` (`dimensions.py`, alias table). | Committed evidence uses `observation_subset` for seasons and sub-regions, which the code would call window and subdomain. | **Unsupported** as worded |
 | **Representation is separated from composition** | Yes in the configuration layer: separate specs (`evidence/schemas.py:303-304`), separate hashes (`:395-399`), separate relationship types (`evidence/registry.py:8-9`). The taxonomy blurs it (section 3). | Package configurations carry both hashes. | **Partial** |
 | **Repeated analysis**: same method re-run on each alternative | Implemented; the procedure is locked and hashed (`orchestration/investigation_engine.py`, `build_analysis_procedure_lock`). | 21 numeric comparisons in committed evidence; 8 in the package. Exception: the committed weekly and monthly HAC errors used the daily bandwidth rule (section 2). | **Verified** for one finding, the OISST SST trend |
@@ -38,7 +38,7 @@ Executive Summary and Prior Work files are planning memos.
 | **Depth analysis** | Depth slicing of ARGO works; OISST depth requests are refused (`representation/generators/depth.py:116-123`). | Descriptive depth bins for one month. Separate script, RAMA 8 S 67 E, 2016-2020: no trend at seven depths and none of three depth differences resolved (`DEPTH_SENSITIVITY_EXPERIMENT.md`). | **Unsupported** for stability. The experiment is depth sensitivity at one site outside the study region |
 | Source-removal testing | Configurations are generated (`representation/generators/composition.py`), but a composition change is ruled `NOT_COMPARABLE` (`evidence/validator.py:913-930`). | The application has re-estimated no finding after removing a real source. Synthetic Case B: the statistics flag every source removal in 20 of 20 seeds but do not say which source is at fault. The test harness merged the sources; OceanX refused to. | **Unsupported** end to end |
 | Multisource evidence | OISST is the only source used for inference in the application. It shows one descriptive ARGO-OISST comparison (January 2024). | Second comparison, by a script outside the application and its gate, 2021-2025: sampling effect -0.010 (-0.032 to +0.012) and source effect +0.016 (-0.003 to +0.035) degC/yr, neither resolved. **Night profiles only: both exclude zero, with opposite signs** (`REAL_DATA_EXPERIMENT_REPORT.md`). `multisource_results.json` is synthetic; do not cite as observations. | **Partial**: one real trend comparison, unresolved and not independent |
-| **Reproducibility** | Fixed seeds, hashes, lockfile, Docker files. Source NetCDF files are not in git; a manifest is. | This audit reproduced the baseline trend, HAC error and p-value, and the committed weekly and monthly trends. The canonical RSI cannot be reproduced. | **Partial**. End-to-end result **PENDING** |
+| **Reproducibility** | Fixed seeds, hashes, lockfile, Docker files. Source NetCDF files are not in git; a manifest is. | This audit reproduced the baseline trend, HAC error and p-value, and the committed weekly and monthly trends. The canonical RSI cannot be reproduced. | **Partial**. On 2026-12-18 the full test suites passed, including a browser test that replays and exports a run with known trends (`E2E_AND_REPRODUCIBILITY_REPORT.md`, section 5.3) |
 | Classification is robust to the random seed | Seeds are fixed, not varied. | Subdomain result: STABLE for 38 of 60 seeds, INCONCLUSIVE for 22 (`SYNTHETIC_VALIDATION_REPORT.md` section 2.2). My own check gave 4 of 10. | **Unsupported** for that result |
 | RSI is a meaningful stability score | Implemented (`analysis/rsi.py:31-108`). | Temporal score of 0.20 is the floor for imprecise comparisons, so RSI mixes precision with sensitivity. | **Partial**: provisional and descriptive |
 | High benchmark accuracy | Synthetic benchmark runs. | 97.34% on 1,204 decided runs; 196 inconclusive runs excluded. Simulated errors are about 0.0014 against 0.06 or more for real temporal comparisons. The attribution score looks up a label that the benchmark itself assigned (`SYNTHETIC_VALIDATION_REPORT.md` section 2.9). | **Partial**: synthetic only, does not transfer |
@@ -46,13 +46,6 @@ Executive Summary and Prior Work files are planning memos.
 | Seasonal calibration | Implemented. | Holdout false-positive rate 60/3,982 = 1.507%, above the 1.5% limit. | **Unsupported**: not accepted |
 | Synthetic cases validate the method | Cases A to C and three extra scenarios, 20 seeds each, registered before running. | All predictions were met, including predicted failures. The predictions came from studying the code, so this shows that the code was understood, not that the method is right. The single engine run in Case A failed on a subdomain defect, since fixed in the current tree; no rerun is reported. | **Unsupported** as validation |
 | Multi-factor interactions | Three targeted pairs. | All INCONCLUSIVE. INT03 repeats SUB04, so it is not an independent test. Synthetic Case C: the joint instability is detected in 20 of 20 seeds if the combination is run, and missed if it is not. | **Partial** |
-
-**PENDING list**
-
-| Item | Rows to update |
-|---|---|
-| End-to-end result | Reproducibility |
-| Verification of the package | Every row that cites the package |
 
 ## 2. Findings that most affect the paper
 
@@ -181,6 +174,7 @@ Report, slide, PDF and memo rows are **not applied**; the originals are untouche
 
 The attribution message is also misleading on content. It ranks temporal aggregation first, but the mean shift for temporal
 windows (0.112) is about 94 times larger than for temporal aggregation (0.0012) and is left out of the shares (package).
+The message and the labels now name what is left out (`86cd56f`, `3d85357`). The calculation is unchanged.
 
 ## 5. Reference check
 
@@ -258,7 +252,7 @@ consortium and Navy model. Check before citing.
 | Section | Status | Evidence needed |
 |---|---|---|
 | Data and Methods | Draft text in `PAPER_CORRECTIONS.md` 5.3 | Rationale for the tolerance (owner) |
-| Results | Draft text in 5.4 | End-to-end result; package numbers once verified |
+| Results | Draft text in 5.4 | Nothing; the end-to-end result and package numbers are verified |
 | Discussion | Missing | Why spatial results are near-automatic and temporal results are limited by precision |
 | Limitations | Draft text in 5.5 | None |
 | Conclusion | Missing | Must state INCONCLUSIVE; see 5.6 |
@@ -270,6 +264,5 @@ section 3, which RSI (if any) to report, and the tolerance rationale.
 
 - Page and volume numbers for Stammer et al. 2016.
 - Visual layout of the slides (text only was read).
-- Full rerun of the package or of any experiment beyond the checks in section 2.
+- Full rerun of any experiment beyond the checks in section 2. The package was regenerated later.
 - Whether the synthetic benchmark still holds under the newer reversal rule.
-- The results on the PENDING list in section 1.

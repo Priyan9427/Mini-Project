@@ -320,6 +320,19 @@ In every check the sampling estimate is negative and the source estimate positiv
 - OceanX's own `model_b` (annual plus semiannual) shows the same on the daily OISST series: 0.0575 against 0.0807 for `model_a`.
 - The sampling and source effects hardly change, because the same model change applies to both sides of each difference.
 
+**The headline intervals are slightly too narrow.** This check was added after the results were seen, because the depth experiment found the same rule too narrow. It uses synthetic 60-month series with no trend, so a correct 95% interval should contain zero 95% of the time.
+
+| Month-to-month persistence | Headline rule contains zero | Comparable series here (measured persistence) |
+|---|---|---|
+| 0.2 | 92.5% | Source effect (0.18) |
+| 0.3 | 91.5% | Sampling effect (0.29), total (0.33) |
+| 0.45 | 88.5% | The three single trends (0.43 to 0.46) |
+
+- With 200 series each, these shares are uncertain by about 2 percentage points.
+- Honest intervals would be a little wider. "Not resolved" stands. The night-only result, where both intervals exclude zero, is weaker than it looks.
+- Persistence for the night-only series was not measured.
+- Values are in `docs/evidence/source_experiment_2021_2025/interval_coverage_check.json`.
+
 ### What this supports
 
 | Claim | Supported? |

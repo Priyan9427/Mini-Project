@@ -92,6 +92,7 @@ def compute_paired_trend_inference(
     block_length: Optional[int] = None,
     random_seed: int = 42,
     min_observations: int = 30,
+    model_specification: str = "model_a",
 ) -> PairedInferenceResult:
     """
     Perform Synchronized Paired Moving Block Bootstrap inference between baseline
@@ -119,6 +120,9 @@ def compute_paired_trend_inference(
         RNG seed for deterministic reproducibility.
     min_observations : int
         Minimum observations required for valid fit.
+    model_specification : str
+        'model_a' (annual cycle, default) or 'model_b' (annual and semiannual cycles). Both series
+        are always fitted with the same model.
 
     Returns:
     --------
@@ -150,8 +154,16 @@ def compute_paired_trend_inference(
     # regression.harmonic -> analysis.contracts -> analysis.__init__ -> analysis.paired.
     from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
-    fitter_A = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)
-    fitter_B = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)
+    fitter_A = HarmonicRegression(
+        min_observations=min_observations,
+        model_specification=model_specification,
+        evaluate_seasonal_diagnostic=False,
+    )
+    fitter_B = HarmonicRegression(
+        min_observations=min_observations,
+        model_specification=model_specification,
+        evaluate_seasonal_diagnostic=False,
+    )
 
     if is_same_cadence:
         # Same temporal cadence (e.g. Daily Baseline vs Daily Coarsened REP_3 / REP_4)
@@ -183,8 +195,8 @@ def compute_paired_trend_inference(
         delta_trend = trend_B - trend_A
 
         X_common = fitter_A.construct_design_matrix(t_common)
-        beta_A = np.array([fit_A["intercept"], fit_A["trend"], fit_A["cos_coef"], fit_A["sin_coef"]])
-        beta_B = np.array([fit_B["intercept"], fit_B["trend"], fit_B["cos_coef"], fit_B["sin_coef"]])
+        beta_A = fitter_A.coefficient_vector(fit_A)
+        beta_B = fitter_B.coefficient_vector(fit_B)
 
         # Full calendar residuals
         res_A_cal = np.full_like(y_A_raw, np.nan)
@@ -313,8 +325,8 @@ def compute_paired_trend_inference(
         X_A_full = fitter_A.construct_design_matrix(t_A_all)
         X_B_full = fitter_B.construct_design_matrix(t_B_all)
 
-        beta_A = np.array([fit_A["intercept"], fit_A["trend"], fit_A["cos_coef"], fit_A["sin_coef"]])
-        beta_B = np.array([fit_B["intercept"], fit_B["trend"], fit_B["cos_coef"], fit_B["sin_coef"]])
+        beta_A = fitter_A.coefficient_vector(fit_A)
+        beta_B = fitter_B.coefficient_vector(fit_B)
 
         res_A = np.full_like(y_A_raw, np.nan)
         res_B = np.full_like(y_B_raw, np.nan)

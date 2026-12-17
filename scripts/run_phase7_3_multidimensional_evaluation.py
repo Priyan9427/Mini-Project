@@ -39,6 +39,8 @@ Controlled Experiments:
 SDR-006 (PROT = ±0.010 °C/yr) and Method A production default are strictly enforced.
 """
 
+import argparse
+from functools import partial
 import hashlib
 import json
 import logging
@@ -132,14 +134,19 @@ def evaluate_comparison(
     prot_threshold: float = DEFAULT_PROT_THRESHOLD,
     random_seed: int = 42,
     alternative_cadence: str = "daily",
+    model_specification: str = "model_a",
 ) -> Dict[str, Any]:
     """Execute rigorous paired inference, HAC estimation, and Schuirmann TOST classification.
 
     ``alternative_cadence`` selects the HAC bandwidth rule for the alternative series. It is
     stated by the caller because identifiers such as ``REP_2`` do not say "monthly".
     """
-    hac_base = fit_harmonic_regression_with_hac(y_base, timestamps=t_base, cadence="daily")
-    hac_alt = fit_harmonic_regression_with_hac(y_alt, timestamps=t_alt, cadence=alternative_cadence)
+    hac_base = fit_harmonic_regression_with_hac(
+        y_base, timestamps=t_base, cadence="daily", model_specification=model_specification
+    )
+    hac_alt = fit_harmonic_regression_with_hac(
+        y_alt, timestamps=t_alt, cadence=alternative_cadence, model_specification=model_specification
+    )
 
     paired = compute_paired_trend_inference(
         y_base,
@@ -149,6 +156,7 @@ def evaluate_comparison(
         alternative_id=alt_rep_id,
         n_replications=150,
         random_seed=random_seed,
+        model_specification=model_specification,
     )
 
     se_choice = "independent" if is_cross_cadence else "auto"
@@ -347,8 +355,12 @@ def generate_radar_chart_svg(dim_scores: Dict[str, float], out_path: Path):
     logger.info(f"Radar chart SVG saved to {out_path}")
 
 
-def run_phase_7_3_evaluation() -> Dict[str, Any]:
-    """Execute complete 20-experiment multi-dimensional sensitivity evaluation."""
+def run_phase_7_3_evaluation(
+    model_specification: str = "model_a",
+    evidence_dir: Path = Path("docs/evidence"),
+) -> Dict[str, Any]:
+    """Execute the 22-experiment sensitivity evaluation with one seasonal model for every fit."""
+    evaluate = partial(evaluate_comparison, model_specification=model_specification)
     logger.info("Starting Phase 7.3 Multidimensional Representation Sensitivity Evaluation...")
     t0_suite = time.time()
 
@@ -370,7 +382,9 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     reg_base_da, _, _ = compute_regional_sst_series(ds)
     y_base = reg_base_da.values.astype(np.float64)
 
-    hac_base = fit_harmonic_regression_with_hac(y_base, timestamps=times_base, cadence="daily")
+    hac_base = fit_harmonic_regression_with_hac(
+        y_base, timestamps=times_base, cadence="daily", model_specification=model_specification
+    )
     logger.info(
         f"Baseline REP_0 fit: Trend = {hac_base.trend:+.6f} °C/yr, HAC SE = {hac_base.hac_se:.6f}, "
         f"p = {hac_base.p_value:.6f}, Amp = {hac_base.amplitude:.4f} °C, R2 = {hac_base.r_squared:.4f}"
@@ -389,7 +403,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_weekly = df_weekly["sst"].values
     t_weekly = df_weekly.index
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_T01",
             name="Weekly Temporal Aggregation (REP_1)",
             dimension="temporal_resolution",
@@ -409,7 +423,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_monthly = df_monthly["sst"].values
     t_monthly = df_monthly.index
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_T02",
             name="Monthly Temporal Aggregation (REP_2)",
             dimension="temporal_resolution",
@@ -429,7 +443,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_fortnight = df_fortnight["sst"].values
     t_fortnight = df_fortnight.index
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_T03",
             name="Fortnightly Temporal Aggregation (14-day)",
             dimension="temporal_resolution",
@@ -453,7 +467,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_050 = coarsen_spatial_representation(ds, target_res=0.50)
     reg_050_da, _, _ = compute_regional_sst_series(ds_050)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_S01",
             name="0.50° Spatial Coarsening (REP_3)",
             dimension="spatial_resolution",
@@ -471,7 +485,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_100 = coarsen_spatial_representation(ds, target_res=1.00)
     reg_100_da, _, _ = compute_regional_sst_series(ds_100)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_S02",
             name="1.00° Spatial Coarsening (REP_4)",
             dimension="spatial_resolution",
@@ -489,7 +503,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_200 = coarsen_spatial_representation(ds, target_res=2.00)
     reg_200_da, _, _ = compute_regional_sst_series(ds_200)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_S03",
             name="2.00° Spatial Coarsening",
             dimension="spatial_resolution",
@@ -513,7 +527,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_w1 = y_base[mask_w1]
     t_w1 = times_base[mask_w1]
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_W01",
             name="Early 3-Year Window (2021–2023)",
             dimension="temporal_window",
@@ -532,7 +546,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_w2 = y_base[mask_w2]
     t_w2 = times_base[mask_w2]
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_W02",
             name="Late 3-Year Window (2023–2025)",
             dimension="temporal_window",
@@ -551,7 +565,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     y_w3 = y_base[mask_w3]
     t_w3 = times_base[mask_w3]
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_W03",
             name="First 4-Year Window (2021–2024)",
             dimension="temporal_window",
@@ -573,7 +587,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # D01: 3-day Subsampling
     mask_d3 = np.arange(len(y_base)) % 3 == 0
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_D01",
             name="3-Day Reduced Sampling",
             dimension="sampling_density",
@@ -590,7 +604,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # D02: 5-day Subsampling
     mask_d5 = np.arange(len(y_base)) % 5 == 0
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_D02",
             name="5-Day Reduced Sampling",
             dimension="sampling_density",
@@ -607,7 +621,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # D03: 10-day Subsampling
     mask_d10 = np.arange(len(y_base)) % 10 == 0
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_D03",
             name="10-Day Reduced Sampling",
             dimension="sampling_density",
@@ -627,7 +641,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     monsoon_dropout_15 = rng_m.uniform(0, 1, size=len(y_base)) < 0.15
     mask_m1 = ~(is_monsoon & monsoon_dropout_15)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_M01",
             name="Monsoon Cloud Dropout (15%)",
             dimension="missing_data",
@@ -645,7 +659,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     monsoon_dropout_30 = rng_m.uniform(0, 1, size=len(y_base)) < 0.30
     mask_m2 = ~(is_monsoon & monsoon_dropout_30)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_M02",
             name="Monsoon Cloud Dropout (30%)",
             dimension="missing_data",
@@ -667,7 +681,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # SUB01: Southwest Monsoon / Summer Subset (Jun 1 – Sep 30)
     mask_summer = times_base.month.isin([6, 7, 8, 9])
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_SUB01",
             name="Summer / SW Monsoon Subset (Jun–Sep)",
             dimension="observation_subset",
@@ -684,7 +698,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # SUB02: Northeast Monsoon / Winter Subset (Nov 1 – Feb 28/29)
     mask_winter = times_base.month.isin([11, 12, 1, 2])
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_SUB02",
             name="Winter / NE Monsoon Subset (Nov–Feb)",
             dimension="observation_subset",
@@ -702,7 +716,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_shelf = ds.sel(lon=slice(80.0, 84.0))
     reg_shelf_da, _, _ = compute_regional_sst_series(ds_shelf)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_SUB03",
             name="Western Shelf / Coastal Subset (80°E–84°E)",
             dimension="observation_subset",
@@ -720,7 +734,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_open = ds.sel(lon=slice(85.0, 90.0))
     reg_open_da, _, _ = compute_regional_sst_series(ds_open)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_SUB04",
             name="Deep Central Basin Subset (85°E–90°E)",
             dimension="observation_subset",
@@ -784,7 +798,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     df_100 = pd.DataFrame({"sst": reg_100_da.values}, index=times_base)
     df_100_monthly = df_100.resample("MS").mean().dropna()
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_INT01",
             name="Spatial (1.00°) × Temporal (Monthly)",
             dimension="interaction_spatial_temporal",
@@ -802,7 +816,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     # INT02: Temporal Window (Early 3-yr) × Sampling Density (5-day)
     mask_int2 = (times_base <= pd.Timestamp("2023-12-31")) & (np.arange(len(y_base)) % 5 == 0)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_INT02",
             name="Temporal Window (2021–2023) × Sampling (5-day)",
             dimension="interaction_window_sampling",
@@ -820,7 +834,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     ds_open_100 = coarsen_spatial_representation(ds_open, target_res=1.00)
     reg_open_100_da, _, _ = compute_regional_sst_series(ds_open_100)
     experiments.append(
-        evaluate_comparison(
+        evaluate(
             exp_id="EXP_INT03",
             name="Spatial (1.00°) × Open Ocean (85°E–90°E)",
             dimension="interaction_spatial_subset",
@@ -846,9 +860,9 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
     }
 
     # Generate Visualizations
-    evidence_dir = Path("docs/evidence/figures")
-    forest_svg_path = evidence_dir / "sensitivity_stability_forest_plot.svg"
-    radar_svg_path = evidence_dir / "sensitivity_representation_radar.svg"
+    figures_dir = evidence_dir / "figures"
+    forest_svg_path = figures_dir / "sensitivity_stability_forest_plot.svg"
+    radar_svg_path = figures_dir / "sensitivity_representation_radar.svg"
 
     generate_forest_plot_svg(experiments, forest_svg_path)
     generate_radar_chart_svg(dim_scores, radar_svg_path)
@@ -898,7 +912,7 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
         "experiments": experiments,
     }
 
-    out_json = Path("docs/evidence/sensitivity_results.json")
+    out_json = evidence_dir / "sensitivity_results.json"
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(results_payload, f, indent=2)
 
@@ -907,7 +921,11 @@ def run_phase_7_3_evaluation() -> Dict[str, Any]:
 
 
 if __name__ == "__main__":
-    res = run_phase_7_3_evaluation()
+    parser = argparse.ArgumentParser(description="22-experiment sensitivity evaluation")
+    parser.add_argument("--model-specification", choices=("model_a", "model_b"), default="model_a")
+    parser.add_argument("--evidence-dir", type=Path, default=Path("docs/evidence"))
+    args = parser.parse_args()
+    res = run_phase_7_3_evaluation(args.model_specification, args.evidence_dir)
     print("\n--- EXPERIMENT RESULTS SUMMARY ---")
     print(f"Total Experiments: {res['summary_counts']['total_experiments']}")
     print(f"STABLE: {res['summary_counts']['stable_count']}")

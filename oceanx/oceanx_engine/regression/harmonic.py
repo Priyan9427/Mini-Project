@@ -331,6 +331,13 @@ class HarmonicRegression:
             ])
         return np.column_stack(cols)
 
+    def coefficient_vector(self, fit_stats: Dict[str, Any]) -> np.ndarray:
+        """Coefficients of a single-series fit, in the column order of construct_design_matrix."""
+        names = ["intercept", "trend", "cos_coef", "sin_coef"]
+        if self.model_specification.lower().strip() == "model_b":
+            names += ["semiannual_cos_coef", "semiannual_sin_coef"]
+        return np.array([fit_stats[name] for name in names], dtype=np.float64)
+
     def diagnose_seasonal_misspecification(
         self,
         t: np.ndarray,

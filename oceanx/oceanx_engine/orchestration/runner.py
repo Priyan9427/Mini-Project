@@ -478,6 +478,7 @@ class ExperimentRunner:
                         rep_id=rep_id,
                         min_amplitude=analysis_spec.operational_phase_cutoff,
                         min_observations=analysis_spec.min_observations,
+                        model_specification=getattr(analysis_spec, "model_specification", "model_a"),
                     )
 
                     # D. Moving Block Bootstrap (MBB)
@@ -846,6 +847,7 @@ class ExperimentRunner:
                         n_replications=analysis_spec.bootstrap_replications,
                         random_seed=paired_seed,
                         min_observations=analysis_spec.min_observations,
+                        model_specification=getattr(analysis_spec, "model_specification", "model_a"),
                     )
 
                     # Spatial map comparison (trend, amplitude, phase)

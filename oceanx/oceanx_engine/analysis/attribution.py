@@ -331,9 +331,16 @@ def compute_multidimensional_attribution(
         " Shares cover only temporal, spatial-resolution and sampling changes. They do not show a cause, and the "
         "effect of combined changes is not assessed."
     )
+    left_out = [
+        f"{dim} (mean {float(np.mean(deltas)):.4f} °C/yr)"
+        for dim, deltas in sorted(canonical_deltas.items())
+        if dim not in ("temporal_resolution", "spatial_resolution", "sampling_density")
+    ]
+    if left_out:
+        point_est_note += f" Not included in the shares: {', '.join(left_out)}."
     if dim_entries and all(value < DEFAULT_PROT_THRESHOLD for _, value in dim_entries):
         point_est_note += (
-            f" Every dimension mean is below the {DEFAULT_PROT_THRESHOLD:.3f} °C/yr margin, so these shares "
+            f" The means behind these shares are all below the {DEFAULT_PROT_THRESHOLD:.3f} °C/yr margin, so the shares "
             "divide differences too small to matter in practice."
         )
     if not has_samp:

@@ -17,7 +17,7 @@ Executive Summary and Prior Work files are planning memos.
 **Short names.**
 - Engine paths are relative to `oceanx/oceanx_engine/`.
 - *Committed evidence* is `docs/evidence/sensitivity_results.json` (22 experiments).
-- *Package* is `docs/evidence/seven_dimension_representation_evidence/`. It is uncommitted and **pending verification**.
+- *Package* is `docs/evidence/seven_dimension_representation_evidence/`. It is committed and verified (`f56978e`, 2026-12-18): repeat runs of the generator gave identical files before its final status-label fix, and its 19 tests pass.
 - *Audit recomputation* is a check made for this audit from the local OISST cache with the project's own functions
   (section 2).
 
@@ -28,9 +28,9 @@ Executive Summary and Prior Work files are planning memos.
 | **Seven evidence dimensions** are tested | Seven are defined (`representation/dimensions.py`, `DIMENSION_CAPABILITIES`). **5 of 7** are fully executable. The genuine-OISST acceptance test passed on 2026-12-18 (`tests/orchestration/test_temporal_window_integrity.py`, 41 of 41, run by the coordinator). Temporal windows: daily cadence only, more than one calendar month, span of at least 365.25 days. Depth is partial (descriptive slices only). Source composition is schema only. | Five dimensions have real OISST comparisons (package, pending). In the application, depth and sources have descriptive evidence only. | **Partial** |
 | The paper's seven dimensions are the ones built | No. The paper lists "observation subsets"; the code has `spatial_subdomain`. The alias `observation_subset` resolves to `source_composition` (`dimensions.py`, alias table). | Committed evidence uses `observation_subset` for seasons and sub-regions, which the code would call window and subdomain. | **Unsupported** as worded |
 | **Representation is separated from composition** | Yes in the configuration layer: separate specs (`evidence/schemas.py:303-304`), separate hashes (`:395-399`), separate relationship types (`evidence/registry.py:8-9`). The taxonomy blurs it (section 3). | Package configurations carry both hashes. | **Partial** |
-| **Repeated analysis**: same method re-run on each alternative | Implemented; the procedure is locked and hashed (`orchestration/investigation_engine.py`, `build_analysis_procedure_lock`). | 21 numeric comparisons in committed evidence; 8 in the package (pending). Exception: the committed weekly and monthly HAC errors used the daily bandwidth rule (section 2). | **Verified** for one finding, the OISST SST trend |
-| The baseline SST trend is statistically distinguishable from zero | HAC regression, 8-lag bandwidth (`analysis/hac.py`). | With an annual cycle: +0.0807, p = 0.0015 at 8 lags only; 0.064 at 30 lags and 0.121 at 60. The block bootstrap gives 95% CI -0.051 to +0.184 (package, pending). With a semiannual cycle added: +0.0575, p below 0.03 at every bandwidth tested. Full table: [README section 8.1](../../README.md). | **Partial**: depends on the bandwidth and on the seasonal model |
-| **Stability classification** | TOST with limit +/-0.010 degC/yr (`analysis/stability.py:35,42,304`). | Committed: 3 STABLE, 18 INCONCLUSIVE, 1 unsupported, 0 UNSTABLE, 0 reversals. Package: 4 STABLE, 4 INCONCLUSIVE (pending). | **Partial**: the rule runs, but most comparisons could not have returned STABLE (section 2). Synthetic Case A: grid, sampling and subdomain STABLE in 20 of 20 seeds; weekly and monthly INCONCLUSIVE in 20 of 20 although the truth was stable |
+| **Repeated analysis**: same method re-run on each alternative | Implemented; the procedure is locked and hashed (`orchestration/investigation_engine.py`, `build_analysis_procedure_lock`). | 21 numeric comparisons in committed evidence; 8 in the package. Exception: the committed weekly and monthly HAC errors used the daily bandwidth rule (section 2). | **Verified** for one finding, the OISST SST trend |
+| The baseline SST trend is statistically distinguishable from zero | HAC regression, 8-lag bandwidth (`analysis/hac.py`). | With an annual cycle: +0.0807, p = 0.0015 at 8 lags only; 0.064 at 30 lags and 0.121 at 60. The block bootstrap gives 95% CI -0.051 to +0.184 (package). With a semiannual cycle added: +0.0575, p below 0.03 at every bandwidth tested. Full table: [README section 8.1](../../README.md). | **Partial**: depends on the bandwidth and on the seasonal model |
+| **Stability classification** | TOST with limit +/-0.010 degC/yr (`analysis/stability.py:35,42,304`). | Committed: 3 STABLE, 18 INCONCLUSIVE, 1 unsupported, 0 UNSTABLE, 0 reversals. Package: 4 STABLE, 4 INCONCLUSIVE. | **Partial**: the rule runs, but most comparisons could not have returned STABLE (section 2). Synthetic Case A: grid, sampling and subdomain STABLE in 20 of 20 seeds; weekly and monthly INCONCLUSIVE in 20 of 20 although the truth was stable |
 | Findings are sorted into weakened, disappeared, reversed or "different explanation" | Labels exist (`stability/comparator.py:44-55`). Weakened, disappeared and differently explained are reachable only from UNSTABLE (`:241-257`). | None of these outcomes has occurred on real data. In synthetic data at realistic noise, a true weakening was named in 12 of 20 seeds and a true reversal in 0 of 20; both were flagged UNSTABLE in 20 of 20. | **Partial**: synthetic only |
 | **Instability attribution** | One-at-a-time shares of mean absolute trend shift (`analysis/attribution.py`). | No instability has been observed, so there is none to attribute. The output is a share of observed differences. It omits windows and subdomains, and it supports no conclusion when the differences are below the 0.010 margin, as they are here. In synthetic Case C the engine gave spatial coarsening 100% in 20 of 20 seeds, although the instability needed two changes together. | **Partial**: descriptive only. **Case C fails its registered pass rule** |
 | **ARGO integration** | Ingestion, QC, depth conversion and binning (`ingestion/argo.py`). | January 2024 only: 8,152 accepted observations over 30.4 days. 294 ARGO-OISST pairs, mean difference +0.070 degC. Not independent, because OISST v2.1 uses Argo. | **Partial**: ingestion and description in the application. A separate script computed ARGO trends for 2021-2025 (next rows) |
@@ -67,7 +67,7 @@ estimate is +0.0807 degC/yr. Only the error model changes below:
 | HAC, 79 lags (the bootstrap block length) | 0.0522 | p = 0.122 |
 | HAC, 120 lags | 0.0446 | p = 0.071 |
 | HAC, 180 lags | 0.0355 | p = 0.023 |
-| Block bootstrap, 79-day blocks (package, pending) | 0.0594 | CI -0.051 to +0.184 |
+| Block bootstrap, 79-day blocks (package) | 0.0594 | CI -0.051 to +0.184 |
 
 Eight days is short for persistent SST anomalies. Adding a semiannual cycle lowers the trend to +0.0575 degC/yr and raises
 R-squared from 0.441 to 0.818; that trend stays distinguishable from zero at 8, 30, 60 and 90 lags (p <0.0001, 0.005,
@@ -180,8 +180,7 @@ Report, slide, PDF and memo rows are **not applied**; the originals are untouche
 | `SCIENTIFIC_VALIDATION.md` section 4, README section 8.1 | "statistically distinguishable from zero" | Qualified by bandwidth and seasonal model. **Applied** in both |
 
 The attribution message is also misleading on content. It ranks temporal aggregation first, but the mean shift for temporal
-windows (0.296) is about 250 times larger than for temporal aggregation (0.0012) and is left out of the shares (package,
-pending).
+windows (0.112) is about 94 times larger than for temporal aggregation (0.0012) and is left out of the shares (package).
 
 ## 5. Reference check
 
@@ -245,7 +244,7 @@ consortium and Navy model. Check before citing.
 | Register E6 source | Cites `T1-ATTRIBUTION-DIMENSIONS`, a label check that contains no percentages | Correct the citation |
 | Classification counts | 3 STABLE of 22 (committed); 4 of 8 (package); 2 of 4 (pilot); 0 of 10 (synthetic multisource) | Different sets; always name which |
 | Independent SE | `README.md` section 4 calls it HAC-based; the code uses bootstrap variances (`analysis/paired.py:444`) | Bootstrap |
-| "Conservative" SE | `KNOWN_LIMITATIONS.md:72` and others say conservative; `README.md` says not guaranteed. The 2022 window has correlation -0.197, so there it is anti-conservative (package, pending) | "Not guaranteed conservative" |
+| "Conservative" SE | `KNOWN_LIMITATIONS.md:72` and others say conservative; `README.md` says not guaranteed. It understates the error when the correlation is negative. An earlier package version had -0.197 for a 2022-only window, which is now refused; every correlation in the current package is positive | "Not guaranteed conservative" |
 | Paired SE reduction | `SCIENTIFIC_METHODOLOGY.md:140` says 40-75%; same-cadence evidence shows about 95-99.9% | Report observed values |
 | Bootstrap name | `SCIENTIFIC_METHODOLOGY.md:122` heading "Stationary"; text and code use circular blocks | Circular |
 | OISST quantity | "Foundation SST" in `01_PROJECT_MASTER_BRIEF.md:80` and others; "bulk, about 0.2 m" in the methodology | Bulk, about 0.2 m |

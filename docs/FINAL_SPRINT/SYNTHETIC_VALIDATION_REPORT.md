@@ -557,3 +557,21 @@ the omitted semiannual cycle (2.2, item 1), so all are easier than the real data
 method, and calibration remains **not accepted**.
 
 **Status: COMPLETE for the registered cases. Case C fails; the Case A engine run fails on a production bug.**
+
+## Part 6. Rerun after the subdomain fix (2026-12-18, by the lead)
+
+All seven case files were run again with the same seeds on commit `6a4568c`, with no uncommitted engine changes.
+
+**The Case A engine run now completes and meets its expectation.** The results above stay as the registered record: the first run failed, and this one followed a bug fix.
+
+| Alternative | Result on `6a4568c` | Expected |
+|---|---|---|
+| Weekly, monthly | `INCONCLUSIVE` | `INCONCLUSIVE` |
+| 0.50 degree, 1.00 degree, 50% sampling | `STABLE` | `STABLE` |
+| Subdomain (failed before) | `STABLE`, change -0.00036 C/yr | `STABLE` |
+| Whole investigation | `COMPLETED`, overall `INCONCLUSIVE` | Completes |
+
+- **The numbers in the other six files are unchanged.** Only the recorded code version and the corrected attribution wording differ.
+- **Case C still fails its pass rule.** The wording now says that combined changes were not tested, but the shares are calculated as before.
+- The new engine result is `docs/evidence/synthetic_validation/rerun_2026-12-18/case_engine.json`.
+- After this rerun, one sentence of the attribution text was corrected again, because it called every dimension below the margin even when one left out of the shares was not. No calculation changed.

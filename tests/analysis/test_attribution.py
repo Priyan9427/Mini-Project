@@ -192,3 +192,19 @@ def test_statement_omits_the_margin_warning_when_a_difference_exceeds_it():
         {"REP_1": mock_res("REP_1", 0.020, StabilityStatus.UNSTABLE), "REP_3": mock_res("REP_3", 0.002)}
     )
     assert "below the 0.010" not in attr.attribution_statement
+
+
+def test_statement_names_dimensions_left_out_of_the_shares():
+    """A window change above the margin must not be hidden behind small cadence and grid shares."""
+    attr = compute_multidimensional_attribution(
+        {
+            "REP_1": mock_res("REP_1", 0.001, StabilityStatus.INCONCLUSIVE),
+            "REP_3": mock_res("REP_3", 0.0001),
+            "ALT_WINDOW": mock_res("ALT_WINDOW", 0.150, StabilityStatus.INCONCLUSIVE),
+        },
+        dimension_by_rep={"ALT_WINDOW": "temporal_window"},
+    )
+    text = attr.attribution_statement
+    assert "Not included in the shares: temporal_window (mean 0.1500" in text
+    assert "Every dimension" not in text
+    assert "The means behind these shares are all below the 0.010" in text

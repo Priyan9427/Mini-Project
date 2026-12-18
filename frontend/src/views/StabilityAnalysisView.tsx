@@ -47,7 +47,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
   capabilitiesError = null,
 }) => {
   const [expandedCompId, setExpandedCompId] = useState<string | null>(null);
-  const [dimensionFilter, setDimensionFilter] = useState<'ALL' | 'temporal_resolution' | 'spatial_resolution' | 'sampling_density'>('ALL');
+  const [dimensionFilter, setDimensionFilter] = useState<'ALL' | 'temporal_resolution' | 'spatial_resolution' | 'sampling_density' | 'temporal_window' | 'spatial_subdomain'>('ALL');
   const queryScope = useQueryScope();
 
   const { data: results, isLoading, error, refetch } = useQuery<ExperimentResults>({
@@ -595,7 +595,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             <p className="text-xs text-slate-400">Click any row for complete TOST metrics, selected inference method, CIs, and decision rationale.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {(['ALL', 'temporal_resolution', 'spatial_resolution', 'sampling_density'] as const).map((dimKey) => (
+            {(['ALL', 'temporal_resolution', 'spatial_resolution', 'sampling_density', 'temporal_window', 'spatial_subdomain'] as const).map((dimKey) => (
               <button
                 key={dimKey}
                 type="button"
@@ -612,7 +612,11 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                     ? 'TEMPORAL'
                     : dimKey === 'spatial_resolution'
                       ? 'SPATIAL'
-                      : 'SAMPLING'}
+                      : dimKey === 'sampling_density'
+                        ? 'SAMPLING'
+                        : dimKey === 'temporal_window'
+                          ? 'WINDOW'
+                          : 'SUBDOMAIN'}
               </button>
             ))}
             <span className="text-xs font-mono text-slate-400">{comparisons.length} Comparisons against REP_0 Baseline</span>

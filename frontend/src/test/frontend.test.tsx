@@ -1769,6 +1769,10 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
         single_attributions: {},
         attribution_statement: 'Finding discrepancy driven by SAMPLING DENSITY.',
         limitations: 'Observational sensitivity only.',
+        dimension_impacts: { sampling_density: 0.001 },
+        dimension_reps_evaluated: { sampling_density: ['REP_SAMP_50'] },
+        unresolved_rep_ids: [],
+        interaction_effects: [],
       },
     });
 
@@ -1978,6 +1982,10 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
         single_attributions: {},
         attribution_statement: 'Point-estimate shift driven by TEMPORAL AGGREGATION.',
         limitations: 'OAT design; unmodeled interactions.',
+        dimension_impacts: { temporal_resolution: 0.0012, spatial_resolution: 0.0001, sampling_density: 0.0002 },
+        dimension_reps_evaluated: { temporal_resolution: ['REP_1'], spatial_resolution: ['REP_3'], sampling_density: ['REP_SAMP_50'] },
+        unresolved_rep_ids: [],
+        interaction_effects: [],
       },
     });
 

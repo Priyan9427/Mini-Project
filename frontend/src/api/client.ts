@@ -518,6 +518,12 @@ export const MultidimensionalAttributionSchema = z.object({
   single_attributions: z.record(z.string(), z.any()).default({}),
   attribution_statement: z.string(),
   limitations: z.string(),
+  /** Mean |Δtrend| per canonical dimension — all 7, not just the 3 RSI sub-indices. */
+  dimension_impacts: z.record(z.string(), z.number()).default({}),
+  dimension_reps_evaluated: z.record(z.string(), z.array(z.string())).default({}),
+  unresolved_rep_ids: z.array(z.string()).default([]),
+  /** Case C interaction effects: multi-dimension alternatives that are UNSTABLE when individuals are STABLE. */
+  interaction_effects: z.array(z.record(z.string(), z.unknown())).default([]),
 });
 export type MultidimensionalAttribution = z.infer<typeof MultidimensionalAttributionSchema>;
 

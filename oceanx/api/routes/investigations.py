@@ -64,6 +64,7 @@ def list_controlled_investigations(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> List[ControlledInvestigationResult]:
+    """Return up to `limit` investigations belonging to the authenticated tenant, most-recent first."""
     return service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit)
 
 
@@ -89,6 +90,7 @@ def get_platform_evaluation_summary(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> PlatformEvaluationSummary:
+    """Aggregate synthetic and empirical investigation results into a combined platform evaluation."""
     return service.get_platform_evaluation_summary(tenant_id=tenant.tenant_id)
 
 
@@ -101,6 +103,12 @@ def get_controlled_investigation_report(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> Dict[str, Any]:
+    """
+    Build an 11-section structured report for a completed investigation:
+    executive summary, dataset context, baseline configuration, per-representation
+    results, stability profile, attribution, RSI, paper-correction context,
+    provenance, and replay verification.
+    """
     try:
         return service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:

@@ -231,6 +231,7 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
         seasonal_diagnostic_alpha: current.seasonalDiagnosticAlpha,
         seasonal_diagnostic_bootstraps: current.seasonalDiagnosticBootstraps,
         seasonal_diagnostic_seed: current.seasonalDiagnosticSeed,
+        model_specification: current.modelSpecification ?? 'model_a',
       },
       global_seed: current.globalSeed,
       use_fast_synthetic: current.useFastSynthetic,
@@ -540,6 +541,45 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
                 Backend range: 4–1,000 valid timestamps for harmonic fit.
               </span>
             </div>
+          </div>
+
+          {/* Harmonic regression model specification (SDR-012 / MODEL-B-UI) */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-2">
+            <div className="text-xs font-semibold text-slate-200">Harmonic Regression Model</div>
+            <div className="flex items-start gap-6 text-xs font-mono">
+              {(['model_a', 'model_b'] as const).map((m) => (
+                <label key={m} className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="modelSpecification"
+                    value={m}
+                    checked={(current.modelSpecification ?? 'model_a') === m}
+                    onChange={() => updateField('modelSpecification', m)}
+                    className="mt-0.5 text-blue-600"
+                  />
+                  <span className="text-slate-200">
+                    {m === 'model_a' ? (
+                      <>
+                        <span className="font-bold">model_a</span>
+                        <span className="text-slate-400 ml-1">(annual cycle · default · SDR-015)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-bold">model_b</span>
+                        <span className="text-slate-400 ml-1">(annual + semiannual · SDR-012 primary estimate · not established as different from zero)</span>
+                      </>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {(current.modelSpecification ?? 'model_a') === 'model_b' && (
+              <p className="text-[10px] text-amber-400 font-sans">
+                Model B: trend +0.0575 °C/yr, not established as different from zero (SDR-012).
+                Nominal 95% intervals covered the true trend in only 37–85% of simulations.
+                The application default is model_a (SDR-015).
+              </p>
+            )}
           </div>
 
           {/* Supported Seasonal Diagnostic Configuration */}

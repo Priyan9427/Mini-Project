@@ -322,8 +322,9 @@ class AttributionResult(BaseModel):
         "spatial_subdomain",
         "depth_regime",
         "source_composition",
+        "multi_dimension",  # COMB-DIM: combined multi-factor alternatives not attributable to one axis
     ] = Field(
-        description="Isolated canonical representation dimension"
+        description="Isolated canonical representation dimension, or 'multi_dimension' for combined-factor alternatives"
     )
     factor_level_baseline: str = Field(description="e.g. 'daily' or '0.25 degree'")
     factor_level_alternative: str = Field(description="e.g. 'weekly' or '0.50 degree'")

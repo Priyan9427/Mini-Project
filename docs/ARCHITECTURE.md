@@ -33,6 +33,8 @@ FastAPI application (oceanx/api/)
         |
         +-- routes: dataset, representations, experiments, results, export,
         |           evidence, investigations, sources, health
+        |           (sources also exposes: /composition/status, /composition/assess,
+        |            /depth/feasibility)
         +-- services: dataset, orchestration, multisource
         +-- security: API-key authentication, tenant isolation, rate limits
         |
@@ -41,16 +43,22 @@ Scientific engine (oceanx/oceanx_engine/)
         |
         +-- ingestion/       NOAA OISST, ARGO, RAMA, cache, validation, QC
         +-- preprocessing/   masks, spatial and temporal aggregation, missingness
-        +-- representation/  typed generators, coarsening, sampling, subdomains
-        +-- regression/      harmonic OLS with annual cycle
+        +-- representation/  typed generators, coarsening, sampling, subdomains,
+        |                    temporal windows (seasonal + dated), depth slices,
+        |                    source composition specs
+        +-- regression/      harmonic OLS: model_a (annual), model_b (annual+semiannual)
         +-- analysis/        HAC, MBB/PMBB, TOST, stability, RSI, attribution
+        |                    (D7 fix: cadence-aware block length for seasonal windows;
+        |                     Case C: InteractionEffect detection in attribution;
+        |                     depth_comparison: same-source multi-depth HAC+TOST)
         +-- stability/       comparison, normalisation, profiles, reporting
         +-- orchestration/   contracts, runner, persistence, provenance, replay
         +-- evidence/        evidence registry, schemas, validation
-        +-- multisource/     cross-source harmonisation and descriptive agreement
+        +-- multisource/     cross-source harmonisation, descriptive agreement,
+        |                    composition_pipeline (independence checks, feasibility)
         |
         v
-SQLite WAL database + NetCDF/JSON artifacts
+SQLite WAL database (schema v7) + NetCDF/JSON artifacts
 ```
 
 `oceanx/benchmarks/` contains the seeded scientific regression scenarios used by

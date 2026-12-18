@@ -106,17 +106,20 @@ _ADDITIONAL_DIMENSION_DESCRIPTIONS: Dict[RepresentationDimension, Dict[str, str]
         ),
     },
     RepresentationDimension.SOURCE_COMPOSITION: {
-        "path_scope": "descriptive_and_validation_only",
+        "path_scope": "validation_and_feasibility_assessment",
         "notes": (
             "Source compositions can be described, validated, and checked for compatibility "
-            "(including duplicate-source and leave-one-source-out guards), but no execution "
-            "path materializes a composition change."
+            "via /api/v1/sources/composition/status and /composition/assess. Independence "
+            "checks and data-sufficiency assessments are operational. No end-to-end comparison "
+            "executes with the current archive: ARGO spans 30 days (need 365.25); "
+            "OISST+ARGO are non-independent (OISST v2.1 bias correction uses ARGO data)."
         ),
         "limitations": (
-            "SCHEMA_ONLY: composition changes are NOT_COMPARABLE and must not be advertised "
-            "as an executable dimension; cross-sensor statistical trend/stability/TOST "
-            "inference is unsupported. NOAA OISST v2.1 bias correction assimilates ARGO/in-situ "
-            "observations, so source comparison is not independent-source validation."
+            "PARTIALLY_IMPLEMENTED: independence checks and feasibility assessments run via "
+            "multisource/composition_pipeline.py. No comparison executes end-to-end: current "
+            "archive sources are all data-insufficient or non-independent. Cross-sensor "
+            "statistical trend/stability/TOST inference remains unsupported until multi-year "
+            "in-situ data is ingested."
         ),
     },
 }
@@ -829,7 +832,7 @@ class DatasetService:
             "multi_sensor_satellite": {"status": "UNSUPPORTED", "notes": "Out of scope for NOAA OISST AVHRR-only dataset."},
             "in_situ_argo": {
                 "status": "UNSUPPORTED",
-                "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion, descriptive depth slices, and compatibility reports active via /api/v1/sources (canonical depth_regime is PARTIALLY_IMPLEMENTED; source_composition is SCHEMA_ONLY).",
+                "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion, descriptive depth slices, and compatibility reports active via /api/v1/sources (canonical depth_regime is PARTIALLY_IMPLEMENTED; source_composition is PARTIALLY_IMPLEMENTED with independence checks and feasibility assessments).",
             },
             "depth_representation": {
                 "status": "UNSUPPORTED",

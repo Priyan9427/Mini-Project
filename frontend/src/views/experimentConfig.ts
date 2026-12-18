@@ -34,6 +34,8 @@ export interface ExperimentConfigDraft {
   samplingDensities: number[];
   samplingStrategy: SamplingStrategyOption;
   samplingSeed: number;
+  /** Harmonic regression model. 'model_a' = annual cycle (default). 'model_b' = annual + semiannual. */
+  modelSpecification: 'model_a' | 'model_b';
 }
 
 export const DEFAULT_CONFIG_DRAFT: ExperimentConfigDraft = {
@@ -61,6 +63,7 @@ export const DEFAULT_CONFIG_DRAFT: ExperimentConfigDraft = {
   samplingDensities: [0.75, 0.50, 0.25],
   samplingStrategy: 'stratified_observation',
   samplingSeed: 42,
+  modelSpecification: 'model_a',
 };
 
 export type RepresentationCountDraft = Pick<

@@ -653,6 +653,8 @@ export interface ExperimentCreatePayload {
     seasonal_diagnostic_alpha?: number;
     seasonal_diagnostic_bootstraps?: number;
     seasonal_diagnostic_seed?: number;
+    /** Harmonic regression model: 'model_a' (annual, default) or 'model_b' (annual+semiannual, SDR-012). */
+    model_specification?: 'model_a' | 'model_b';
   };
   global_seed?: number;
   use_fast_synthetic?: boolean;

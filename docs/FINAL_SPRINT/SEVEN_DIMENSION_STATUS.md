@@ -16,7 +16,7 @@ seven is scientifically validated.
 | `spatial_subdomain` | `IMPLEMENTED_AND_EXECUTABLE` | Runs and is compared on both paths. It asks about a smaller region, so it shows geographic sensitivity |
 | `temporal_window` | `IMPLEMENTED_AND_EXECUTABLE` | Runs on both paths, on daily data only. It asks about different days, so it shows sensitivity to the period |
 | `depth_regime` | `PARTIALLY_IMPLEMENTED` | Depth slices can be viewed and described. No depth comparison runs in the application. A separate experiment script compares depths at one RAMA mooring (`DEPTH_SENSITIVITY_EXPERIMENT.md`) |
-| `source_composition` | `SCHEMA_ONLY` | Can be configured and checked. No application path builds the changed data. A separate experiment script compares OISST with ARGO (`REAL_DATA_EXPERIMENT_REPORT.md`) |
+| `source_composition` | `PARTIALLY_IMPLEMENTED` | Independence checks, feasibility assessments, and materialization validation run via `multisource/composition_pipeline.py`. API routes `/sources/composition/status` and `/sources/composition/assess` expose the feasibility verdict. No comparison executes end-to-end: current archive sources are all insufficient (ARGO: 30 days vs. 365.25 required; OISST+ARGO non-independent). A separate experiment script compared OISST with ARGO (`REAL_DATA_EXPERIMENT_REPORT.md`). |
 
 **Why `temporal_window` moved up.** The acceptance test set in section 8 passes: on genuine OISST, a
 `JJAS` baseline against `JJAS` at 0.5 degree gives the same comparison on both paths. It is

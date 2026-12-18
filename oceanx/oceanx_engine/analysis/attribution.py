@@ -130,7 +130,10 @@ def _resolve_dimension_metadata(
             f"included={included}, excluded={excluded}",
         )
 
-    raise ValueError(f"Attribution not configured for alternative representation '{alt_id}'.")
+    # COMB-DIM: Combined dimension changes (e.g. temporal_resolution + temporal_window)
+    # cannot be attributed to a single axis. Return a special "multi_dimension" tuple
+    # rather than raising, so the caller can record the comparison as multi-factor.
+    return ("multi_dimension", "baseline", f"multi-factor alternative '{alt_id}'")
 
 
 def attribute_representation_effect(
@@ -140,6 +143,10 @@ def attribute_representation_effect(
 ) -> AttributionResult:
     """
     Attribute an observed finding discrepancy to a single representation dimension.
+
+    Returns a valid AttributionResult in all cases, including combined-dimension
+    alternatives (COMB-DIM fix): those are labelled ``dimension='multi_dimension'``
+    and their statement explains that attribution is not meaningful.
     """
     alt_id = stability_result.alternative_id
     dimension, factor_baseline, factor_alt = _resolve_dimension_metadata(
@@ -149,6 +156,24 @@ def attribute_representation_effect(
     )
     delta = stability_result.delta_trend
     status = stability_result.status
+
+    # COMB-DIM: multi-dimension alternatives cannot be attributed to a single axis.
+    if dimension == "multi_dimension":
+        return AttributionResult(
+            baseline_id=stability_result.baseline_id,
+            alternative_id=alt_id,
+            dimension="multi_dimension",
+            factor_level_baseline="baseline",
+            factor_level_alternative=factor_alt,
+            delta_trend=delta,
+            stability_status=status,
+            attribution_statement=(
+                f"Cannot attribute to a single dimension: '{alt_id}' changes multiple "
+                f"representation dimensions simultaneously (Delta = {delta:+.4f} °C/yr, "
+                f"status = {status.value}). Record this as a multi-factor comparison; "
+                f"single-factor attribution is not applicable here."
+            ),
+        )
 
     if status == StabilityStatus.STABLE:
         stmt = (
@@ -525,13 +550,30 @@ def compute_multidimensional_attribution(
         " Shares cover only temporal, spatial-resolution and sampling changes. They do not show a cause, and the "
         "effect of combined changes is not assessed."
     )
-    left_out = [
-        f"{dim} (mean {float(np.mean(deltas)):.4f} °C/yr)"
+    # ATT-GAP: Identify non-legacy dimensions and check if any exceeds the top legacy impact.
+    _LEGACY_DIMS = {"temporal_resolution", "spatial_resolution", "sampling_density"}
+    left_out_entries = [
+        (dim, float(np.mean(deltas)))
         for dim, deltas in sorted(canonical_deltas.items())
-        if dim not in ("temporal_resolution", "spatial_resolution", "sampling_density")
+        if dim not in _LEGACY_DIMS
+    ]
+    left_out = [
+        f"{dim} (mean {val:.4f} °C/yr)" for dim, val in left_out_entries
     ]
     if left_out:
         point_est_note += f" Not included in the shares: {', '.join(left_out)}."
+        # If a non-legacy dimension has the largest mean delta across ALL dimensions,
+        # name it explicitly as the dominant effect in the note.
+        top_legacy_val = max(
+            (v for _, v in dim_entries), default=0.0
+        ) if dim_entries else 0.0
+        largest_non_legacy = max(left_out_entries, key=lambda x: x[1], default=None)
+        if largest_non_legacy is not None and largest_non_legacy[1] > top_legacy_val * 1.05:
+            point_est_note += (
+                f" NOTE: '{largest_non_legacy[0]}' shows the largest mean delta "
+                f"({largest_non_legacy[1]:.4f} °C/yr) across all evaluated dimensions; "
+                f"it is not part of the RSI sub-index shares but dominates the effect."
+            )
     if dim_entries and all(value < DEFAULT_PROT_THRESHOLD for _, value in dim_entries):
         point_est_note += (
             f" The means behind these shares are all below the {DEFAULT_PROT_THRESHOLD:.3f} °C/yr margin, so the shares "

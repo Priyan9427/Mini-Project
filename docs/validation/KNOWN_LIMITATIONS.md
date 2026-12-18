@@ -66,13 +66,22 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 
 ## 3. Statistical and representation limits
 
-1. **Five of seven dimensions are fully executable.** `depth_regime` is
-   `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and descriptive slices only).
-   `source_composition` is `SCHEMA_ONLY`: compositions are validated, but no path
-   runs a composition change. Cross-depth and cross-sensor statistical inference
-   remains `UNSUPPORTED`. Temporal windows are limited to daily cadence, more than
-   one calendar month and a span of at least 365.25 days.
-   See `REPRESENTATION_DIMENSION_VALIDATION.md`.
+1. **Five of seven dimensions are fully executable.**
+   `depth_regime` is `PARTIALLY_IMPLEMENTED`: in-situ ingestion, QC, descriptive slices, and
+   depth comparison engine (`analysis/depth_comparison.py`) are operational. No comparison
+   executes end-to-end: ARGO covers 30 days vs. 365.25-day minimum; RAMA covers 0–3 days.
+   API route `/api/v1/sources/depth/feasibility` returns the data gap.
+   `source_composition` is `PARTIALLY_IMPLEMENTED`: independence checks, feasibility
+   assessments, and composition pipeline (`multisource/composition_pipeline.py`) are
+   operational. No comparison executes: OISST and ARGO are non-independent (OISST v2.1
+   uses ARGO in bias correction); no second multi-year source is available. API routes
+   `/api/v1/sources/composition/status` and `/composition/assess` return the status.
+   Cross-depth and cross-sensor statistical inference remains `UNSUPPORTED`.
+   Temporal windows are limited to daily cadence, more than one calendar month and a
+   span of at least 365.25 days. D7 (bootstrap block size for seasonal selections) is
+   now fixed: block length uses independent Politis-White on the alternative series when
+   cadences match, rather than scaling proportionally to observation count.
+   See `REPRESENTATION_DIMENSION_VALIDATION.md` and `SEVEN_DIMENSION_STATUS.md`.
 2. **Weekly and monthly equivalence is not testable with five years of data.**
    Cross-cadence comparisons use the independent SE (about `0.08 °C/year`), while
    `STABLE` at the `±0.010 °C/year` margin needs an SE below about `0.006`. These

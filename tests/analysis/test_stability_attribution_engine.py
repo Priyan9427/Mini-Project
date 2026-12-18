@@ -431,3 +431,60 @@ def test_one_at_a_time_changes_disclose_that_joint_changes_were_not_tested():
     assert disclosure in statement(["REP_SP", "REP_SA"])
     assert disclosure not in statement(["REP_SP"])
     assert disclosure not in statement(["REP_SP", "REP_SA", "REP_BOTH"])
+
+
+def test_sig_loss_not_triggered_for_identical_series():
+    """
+    SIG-LOSS regression: SIGNIFICANCE_LOSS must NOT be triggered when two
+    series are identical (delta ≈ 0).  Random bootstrap noise can cause the
+    significance p-values to straddle the threshold even when the effect is
+    unchanged, producing a spurious SIGNIFICANCE_LOSS event.
+    """
+    from oceanx.oceanx_engine.stability.comparator import ConclusionChangeDetector, ConclusionFlipType
+    from oceanx.oceanx_engine.analysis.contracts import StabilityStatus
+
+    eng = ConclusionChangeDetector()
+    # Use the module-level _nf helper to construct valid NormalizedFindings.
+    base = _nf("REP_0", "baseline", 0.08, 0.025, p_val=0.001, sig=True)
+    alt  = _nf("REP_ALT", "alternative", 0.08, 0.027, p_val=0.06, sig=False)
+
+    _cat, flips, _ = eng.detect(
+        baseline=base,
+        alternative=alt,
+        approved_status=StabilityStatus.STABLE,
+        delta=0.0,  # Identical series → delta = 0
+        paired_ci_95=(-0.005, 0.005),
+        tost_equivalent=True,
+    )
+
+    # SIG-LOSS must NOT be triggered for delta = 0
+    assert ConclusionFlipType.SIGNIFICANCE_LOSS not in flips, (
+        "SIG-LOSS triggered for identical series (delta=0); this is a spurious numerical artefact."
+    )
+
+
+def test_sig_loss_still_triggered_for_genuine_weakening():
+    """
+    SIG-LOSS regression: SIGNIFICANCE_LOSS MUST still be triggered when the
+    finding genuinely weakens (|delta| is non-trivial).
+    """
+    from oceanx.oceanx_engine.stability.comparator import ConclusionChangeDetector, ConclusionFlipType
+    from oceanx.oceanx_engine.analysis.contracts import StabilityStatus
+
+    eng = ConclusionChangeDetector()
+    base = _nf("REP_0", "baseline", 0.06, 0.015, p_val=0.002, sig=True)
+    alt  = _nf("REP_ALT", "alternative", 0.025, 0.018, p_val=0.16, sig=False)
+
+    _cat, flips, _ = eng.detect(
+        baseline=base,
+        alternative=alt,
+        approved_status=StabilityStatus.UNSTABLE,
+        delta=-0.035,  # Non-trivial delta
+        paired_ci_95=(-0.07, -0.001),
+        tost_equivalent=False,
+    )
+
+    # SIG-LOSS MUST still be triggered for genuine weakening
+    assert ConclusionFlipType.SIGNIFICANCE_LOSS in flips, (
+        "SIG-LOSS should be triggered for genuine weakening (|delta| > noise_floor)."
+    )

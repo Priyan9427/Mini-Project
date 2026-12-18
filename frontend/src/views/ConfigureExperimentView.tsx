@@ -246,6 +246,12 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
       sampling_densities: current.samplingDensities,
       sampling_strategy: current.samplingStrategy,
       sampling_seed: current.samplingSeed,
+      seasonal_selections: (current.seasonalSelections ?? []).map((s) =>
+        s === 'JJAS' ? [6, 7, 8, 9] :
+        s === 'DJF'  ? [12, 1, 2]   :
+        s === 'MAM'  ? [3, 4, 5]    :
+        s === 'OND'  ? [10, 11, 12] : []
+      ).filter((arr) => arr.length > 0),
     };
 
     try {
@@ -793,6 +799,53 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
                           {opt.repId} &bull; {opt.label}
                         </div>
                         <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Temporal Window — Seasonal Selections */}
+            <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-200">Temporal Window — Seasonal Selections</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-blue-700 text-blue-400 bg-blue-900/30">
+                  EXECUTABLE
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400">
+                Select one or more seasons to compare against the full-year baseline (temporal_window dimension).
+                Each season is a separate alternative. Daily cadence only; ≥365.25-day span required.
+                INCONCLUSIVE is expected with 5 years of data (insufficient SE for ±0.010 °C/yr margin).
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['JJAS', 'DJF', 'MAM', 'OND'] as const).map((s) => {
+                  const months: Record<string, string> = {
+                    JJAS: 'Jun–Sep', DJF: 'Dec–Feb', MAM: 'Mar–May', OND: 'Oct–Dec',
+                  };
+                  const checked = (current.seasonalSelections ?? []).includes(s);
+                  return (
+                    <label
+                      key={s}
+                      className="flex items-center space-x-2 p-2 rounded border border-slate-800/80 bg-slate-900/40 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Season ${s}`}
+                        checked={checked}
+                        onChange={() => {
+                          const cur = current.seasonalSelections ?? [];
+                          updateField(
+                            'seasonalSelections',
+                            checked ? cur.filter((x) => x !== s) : [...cur, s]
+                          );
+                        }}
+                        className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                      />
+                      <div>
+                        <div className="font-mono font-bold text-slate-200 text-xs">{s}</div>
+                        <div className="text-[10px] text-slate-400">{months[s]}</div>
                       </div>
                     </label>
                   );

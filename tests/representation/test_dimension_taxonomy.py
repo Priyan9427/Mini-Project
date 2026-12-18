@@ -225,9 +225,12 @@ def test_capability_values_match_the_verified_engine_state():
     assert capability_of(
         RepresentationDimension.DEPTH_REGIME
     ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
+    # source_composition promoted to PARTIALLY_IMPLEMENTED: independence checks,
+    # feasibility assessments and API routes are operational, though no comparison
+    # executes end-to-end with the current data-insufficient archive.
     assert capability_of(
         RepresentationDimension.SOURCE_COMPOSITION
-    ) is DimensionExecutionCapability.SCHEMA_ONLY
+    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
 
 
 def test_capability_report_is_complete_and_json_safe():
@@ -240,8 +243,9 @@ def test_capability_report_is_complete_and_json_safe():
         "UNSUPPORTED",
     }
     assert sum(1 for v in report.values() if v == "IMPLEMENTED_AND_EXECUTABLE") == 5
-    assert sum(1 for v in report.values() if v == "PARTIALLY_IMPLEMENTED") == 1
-    assert sum(1 for v in report.values() if v == "SCHEMA_ONLY") == 1
+    # depth_regime + source_composition are both PARTIALLY_IMPLEMENTED
+    assert sum(1 for v in report.values() if v == "PARTIALLY_IMPLEMENTED") == 2
+    assert sum(1 for v in report.values() if v == "SCHEMA_ONLY") == 0
     assert sum(1 for v in report.values() if v == "UNSUPPORTED") == 0
 
 

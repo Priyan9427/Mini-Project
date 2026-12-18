@@ -668,6 +668,8 @@ export interface ExperimentCreatePayload {
   }>;
   sampling_densities?: number[];
   sampling_strategy?: 'stratified_observation' | 'spatial_pixel' | 'temporal_random';
+  /** Seasonal window selections. Each entry is an array of month numbers (1=Jan). E.g. [[6,7,8,9]] for JJAS. */
+  seasonal_selections?: number[][];
   sampling_seed?: number;
 }
 

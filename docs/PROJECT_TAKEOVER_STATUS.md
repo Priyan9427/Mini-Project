@@ -31,15 +31,14 @@ at that date and are not rewritten.
 
 | Item | Current state |
 |---|---|
-| Branch / HEAD | `reconcile/local-improvements` at `a7328db1da4cfaa78dfc37b3f7204a4bda5da9b5` (root `README.md` frozen at this commit) |
-| Representation dimensions | **5 of 7** fully executable (`spatial_resolution`, `temporal_resolution`, `sampling_density`, `temporal_window`, `spatial_subdomain`); `depth_regime` is `PARTIALLY_IMPLEMENTED` (descriptive slices only); `source_composition` is `SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED` |
-| `temporal_window` execution | **Superseded F4:** registered experiments now apply `temporal_windows`/`seasonal_selections` through `ExperimentRunner`; invalid/empty windows still fail closed. Limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days. The historical 422 guard is no longer the only behaviour |
-| Depth evidence | Genuine ARGO/RAMA ingestion, QC, pressure→depth conversion (`saunders_fofonoff_1976`), seven explicit vertical bins and descriptive depth slices execute; OISST subsurface fabrication is refused with `ValueError` |
-| Source-composition evidence | `SCHEMA_ONLY`: configurations are described and validated, and ARGO–OISST colocation is descriptive, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference is `UNSUPPORTED` |
-| Genuine evidence package | `docs/evidence/seven_dimension_representation_evidence/` — 7 deterministic files, bundle SHA-256 `9830d145a01770877f9bfd53a75d460994c457f6b012fb9ede0cc5feaa7ffcd5`, byte-identical across two replays and the final run |
-| Blockers | ARGO Jan 2024 spans `30.418` days / `23` dates (`8.328%` of an annual cycle); RAMA 2021 has `0` QC-accepted observations; RAMA 2024 is outside the Bay of Bengal domain; OISST is surface-only (~`0.2 m`) |
-| Historical O4/O11 | O4 and O11 described the 2026-12-09 capability gap. The capability map is now authoritative in `representation/dimensions.py`; see `docs/validation/REPRESENTATION_DIMENSION_VALIDATION.md` |
-| Production DB / Docker | Unchanged: production DB on disk remains schema v3 (code now requires v7); Docker unavailable on this host |
+| Branch / HEAD | `reconcile/local-improvements` at `c6663be` (2026-12-18 engineering session; 39 commits ahead of `origin/main`) |
+| Representation dimensions | **5 of 7** fully executable (`spatial_resolution`, `temporal_resolution`, `sampling_density`, `temporal_window`, `spatial_subdomain`); `depth_regime` is `PARTIALLY_IMPLEMENTED` (comparison engine + API endpoint, data-insufficient); `source_composition` is `PARTIALLY_IMPLEMENTED` (composition pipeline + independence checks + API endpoints, data-insufficient and OISST/ARGO non-independent) |
+| `temporal_window` execution | D7 fix: bootstrap block length is now cadence-aware — independent Politis-White on seasonal alternative instead of observation-count scaling. Seasonal selections (JJAS, DJF, MAM, OND) added to Configure Experiment view and workbench. |
+| Depth evidence | `analysis/depth_comparison.py` added: comparison engine for same-source multi-depth comparison. API route `/sources/depth/feasibility`. Returns `UNSUPPORTED_INSUFFICIENT_DATA` (ARGO 30 days vs 365.25 required). |
+| Source-composition evidence | `multisource/composition_pipeline.py` added: independence checks, feasibility assessments. OISST+ARGO non-independence guard. API routes `/sources/composition/status` and `/composition/assess`. Returns `UNSUPPORTED_NOT_INDEPENDENT` or `UNSUPPORTED_INSUFFICIENT_DATA`. |
+| Engineering defects fixed | D7 (bootstrap block size), SDR-013 Case C (interaction detection added), ATT-GAP (attribution extended to all 7 dimensions), COMB-DIM (graceful multi-dimension handling), D9-SRC (blank output_config_id fixed), SIG-LOSS (delta-based guard), MODEL-B-UI (radio button in Configure Experiment view), PROD-DB (migration plan at `docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md`) |
+| Production DB / Docker | Production DB at schema v6; code requires v7. Migration plan in `docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md`. Migration NOT applied; requires explicit authorization. Docker unavailable on this host. |
+| New documentation | `docs/DATABASE_STRUCTURE.md`, `docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md`, updated `docs/ARCHITECTURE.md`, updated `docs/FINAL_SPRINT/SEVEN_DIMENSION_STATUS.md` |
 
 The genuine sweep records baseline `40×40×1,826` trend `+0.08073837867954167
 °C/yr`; spatial 0.50°/1.00°, sampling 0.50 and the nested 6–14°N/82–88°E

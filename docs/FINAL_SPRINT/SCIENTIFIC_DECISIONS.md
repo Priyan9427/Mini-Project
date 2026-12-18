@@ -192,3 +192,17 @@ comparisons is `UNSTABLE`, so no committed label changes. Fixing this needs a me
 `UNSTABLE` against the margin or widening the paired interval. That is a separate decision.
 
 **To reverse.** Rerun the check after a method change; switch the default only if C1 to C3 pass.
+
+---
+
+## Verification of these changes
+
+- Backend, full suite: all passed except two API tests that hit a 60-second polling deadline while three heavy jobs
+  shared the machine. Both files pass in full when run alone.
+- Genuine NOAA tests: 19 passed on an idle machine. One timed out under the same load earlier.
+- Frontend: typecheck and lint pass; 201 of 201 unit tests pass.
+- Browser, synthetic: 41 of 41 pass against a fresh build. An earlier run failed because the served bundle predated the
+  interface changes. A run under heavy load lost its temporary mask file.
+- Browser, real data: 9 of 9 pass.
+- `scripts/evaluate_seasonal_model.py` and `scripts/sweep_equivalence_margin.py` reproduce their committed outputs byte
+  for byte. The real database hash is unchanged.

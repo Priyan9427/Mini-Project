@@ -11,6 +11,7 @@ RSI.
 | SDR-012 | Should the semiannual cycle be in the primary trend model? | Yes, for the reported trend. Its significance is not established. |
 | SDR-013 | Case C | The failure stays documented as a limitation of attribution. |
 | SDR-014 | Paper | Attribution claims stay withdrawn; trend sensitivity is reported in full. |
+| SDR-015 | May `model_b` become the default? | No. Its labels failed the planned check, and so did those of `model_a`. |
 
 ---
 
@@ -169,3 +170,25 @@ It is not to be removed or softened until a joint-effect test passes Case C unde
 4. The RSI is 0.5996, provisional, with its ceiling of about 0.60.
 
 The text is in `PAPER_CORRECTIONS.md`.
+
+---
+
+## SDR-015. Application default after the label check
+
+**Question.** SDR-012 kept `model_a` as the default until the labels under `model_b` had been checked. Do they pass?
+
+**Evidence.** A check planned before it was run (`LABEL_CALIBRATION_MODEL_B.md`, commit `480a947`) applied the production
+labelling to synthetic pairs with known differences, 100 seeds per cell. Grid coarsening was labelled correctly every time
+under both models. Monthly averaging was inconclusive every time, even at twice the margin. For a smaller-region type of
+alternative, a true difference inside the margin was labelled `UNSTABLE` in 13% to 18% of seeds under `model_b` and 14% to
+15% under `model_a`, against a limit of 5%.
+
+**Decision.** The default stays `model_a`. The reason is not that `model_a` labels better: both fail the same way. The
+paired interval is too narrow when the alternative has its own correlated noise, and `UNSTABLE` tests against zero rather
+than the margin.
+
+**Consequence.** An `UNSTABLE` label for a subdomain comparison is not reliable evidence on its own. None of the 22 real
+comparisons is `UNSTABLE`, so no committed label changes. Fixing this needs a method change, for example testing
+`UNSTABLE` against the margin or widening the paired interval. That is a separate decision.
+
+**To reverse.** Rerun the check after a method change; switch the default only if C1 to C3 pass.

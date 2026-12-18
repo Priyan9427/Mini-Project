@@ -410,11 +410,11 @@ This table summarizes implementation capability from the current code, committed
 12. **CI is not validation.** CI runs the default non-`real_noaa` backend suite, a minimal 11-day genuine NOAA subset, migrations, security, packaging, frontend checks, and Python 3.12 compatibility, but not a five-year scientific validation.
 13. **Operational limits.** Docker runtime was not verified on the authoring host; `.env.example` is local-development-only; the release database requires an approved operator migration (`oceanx-migrate` with verified backup) where schema version is behind; acceptance used artifacts read-only and never ran artifact repair; replay status race mitigation is targeted, not a general concurrency audit.
 14. **The trend is not established.** The primary estimate is `+0.0575 °C/year` with annual and semiannual cycles; the annual-only `+0.0807 °C/year` is biased upward. Nominal intervals are too narrow, and the simulated standard error is large enough that the trend is not distinguishable from zero (§8.1). The equivalence margin is exploratory (SDR-011).
-15. **Model B is available through the API only.** `analysis_spec.model_specification = "model_b"` now applies to every fit in a run: maps, bootstrap, HAC errors and paired comparisons. The interface does not offer it, and the default stays Model A until the labels under Model B have been calibrated.
+15. **Model B is available through the API only.** `analysis_spec.model_specification = "model_b"` now applies to every fit in a run: maps, bootstrap, HAC errors and paired comparisons. The interface does not offer it. A planned label check kept the default at Model A (SDR-015): for smaller-region comparisons, a true difference inside the margin was labelled `UNSTABLE` in 13% to 18% of synthetic seeds under either model.
 
 ### 10.2 Future work
 
-A future change to the governance classification requires all of the following (see `docs/validation/KNOWN_LIMITATIONS.md` §6): an accepted seasonal calibration gate; a justified equivalence margin to replace the exploratory one (SDR-011); calibration of the labels under Model B before it becomes the default (SDR-012); a pre-registered holdout evaluation; and peer/mentor scientific review.
+A future change to the governance classification requires all of the following (see `docs/validation/KNOWN_LIMITATIONS.md` §6): an accepted seasonal calibration gate; a justified equivalence margin to replace the exploratory one (SDR-011); a labelling method whose `UNSTABLE` errors pass the planned check (SDR-015); a pre-registered holdout evaluation; and peer/mentor scientific review.
 
 Open methodological and engineering work recorded in the authoritative documents:
 
@@ -563,6 +563,7 @@ The educational and mentor material is indexed at [docs/education/README.md](doc
 | `docs/evidence/benchmark_results.json`, `docs/evidence/sensitivity_results.json` | Seeded synthetic benchmark and 22-experiment sensitivity evaluation |
 | `docs/evidence/multisource_results.json` | Analytical multisource stress evaluation (not observations) |
 | `docs/evidence/seasonal_model_evaluation/` | Planned evaluation of the semiannual cycle, and the 22 comparisons rerun with it (SDR-012) |
+| `docs/evidence/label_calibration_model_b/results.json` | Planned check of label errors under both seasonal models (SDR-015) |
 | `docs/evidence/margin_sensitivity/results.json` | Labels of the 22 comparisons at margins from 0.001 to 0.200 °C/year (SDR-011) |
 | `docs/evidence/calibration_dev_results.json`, `docs/evidence/calibration_holdout_results.json`, `docs/evidence/calibration_holdout_raw_records.json` | Seasonal calibration development, holdout gate status, and per-trial holdout records |
 | `docs/evidence/reproducibility/` | Tier-1 and Tier-2 benchmark results and run manifests (plus committed reference results) |

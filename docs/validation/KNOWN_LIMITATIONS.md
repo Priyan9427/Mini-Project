@@ -115,6 +115,10 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
    cycle adds about +0.023 °C/year. The application still runs the annual model by
    default; Model B is available through the API only. Under Model B, nominal 95%
    intervals covered the true trend 37% to 85% of the time in simulation.
+13. **`UNSTABLE` is unreliable for smaller-region comparisons.** In a planned synthetic check,
+   a true difference inside the margin was labelled `UNSTABLE` in 13% to 18% of seeds under
+   either seasonal model (SDR-015, `docs/FINAL_SPRINT/LABEL_CALIBRATION_MODEL_B.md`). Grid
+   coarsening was labelled correctly; monthly averaging could decide nothing.
 
 ## 4. Operational and environment limits
 
@@ -172,7 +176,7 @@ A future assessment could change the governance classification only with:
 
 - an accepted seasonal calibration gate,
 - a justified equivalence margin in place of the exploratory one (SDR-011),
-- calibration of the labels under the semiannual model before it becomes the default (SDR-012),
+- a labelling method whose `UNSTABLE` errors pass the planned check (SDR-015),
 - a pre-registered holdout evaluation, and
 - peer/mentor scientific review.
 

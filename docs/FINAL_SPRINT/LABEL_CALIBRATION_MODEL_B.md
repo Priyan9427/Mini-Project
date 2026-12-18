@@ -50,3 +50,52 @@ Otherwise the default stays `model_a`, and the result is recorded as a limitatio
 Under `model_a` the omitted cycle stays in the residuals, which widens intervals, so false instability should be rare. Under
 `model_b` the paired intervals narrow. If they narrow more than the true uncertainty, false instability will rise in the
 subdomain form. The seasonal evaluation found that nominal intervals under `model_b` cover too little, so C1 may fail.
+
+## Part 2. Results
+
+Computed after the plan and script were committed (commit `480a947`). Before the full run, two single tasks were run
+to check that the script worked; their labels were not looked at. Output: `docs/evidence/label_calibration_model_b/results.json`.
+
+### 2.1 Labels, out of 100 seeds per cell
+
+| Form | True difference | Model | Stable | Inconclusive | Unstable | Error |
+|---|---|---|---|---|---|---|
+| grid | 0 | a / b | 100 / 100 | 0 / 0 | 0 / 0 | 0% / 0% |
+| grid | 0.005 | a / b | 100 / 100 | 0 / 0 | 0 / 0 | 0% / 0% |
+| grid | 0.020 | a / b | 0 / 0 | 0 / 0 | 100 / 100 | 0% / 0% |
+| subdomain | 0 | a / b | 0 / 0 | 85 / 87 | 15 / 13 | **15% / 13%** |
+| subdomain | 0.005 | a / b | 0 / 0 | 86 / 82 | 14 / 18 | **14% / 18%** |
+| subdomain | 0.020 | a / b | 0 / 0 | 59 / 55 | 41 / 45 | 0% / 0% |
+| monthly | 0 | a / b | 0 / 0 | 100 / 100 | 0 / 0 | 0% / 0% |
+| monthly | 0.005 | a / b | 0 / 0 | 100 / 100 | 0 / 0 | 0% / 0% |
+| monthly | 0.020 | a / b | 0 / 0 | 100 / 100 | 0 / 0 | 0% / 0% |
+
+No reversal occurred. The Monte Carlo error of a 15% rate at 100 seeds is about 3.6 points.
+
+### 2.2 Decision rule
+
+| Condition | Met |
+|---|---|
+| C1 false instability at most 5% everywhere | **No**: 13% and 18% for the subdomain form under `model_b` |
+| C2 false equivalence at most 5% everywhere | Yes |
+| C3 no worse than `model_a` by more than 5 points | Yes |
+
+**The application default stays `model_a`.**
+
+### 2.3 What this shows beyond the plan
+
+1. **The failure is not caused by the seasonal model.** `model_a` gives 15% and 14% false instability in the same cells.
+   When the alternative carries its own correlated noise, as a smaller region does, the paired bootstrap interval of the
+   difference is too narrow. A true difference inside the margin is then labelled `UNSTABLE` about one time in seven. The
+   `UNSTABLE` rule tests the difference against zero, not against the margin, which makes this easier.
+2. **Grid coarsening is labelled correctly** in every case, under both models. The alternative shares almost all of
+   its noise with the baseline, so the paired interval is accurate.
+3. **Monthly averaging can decide nothing.** It was inconclusive in all 600 monthly runs, including a true difference of
+   twice the margin.
+4. **Consequence for the real results.** None of the 22 real comparisons was labelled `UNSTABLE`, so no committed label
+   is affected. A future `UNSTABLE` label for a subdomain comparison would not be reliable evidence on its own.
+
+### 2.4 Limits
+
+AR(1) noise with one memory length; one noise level for the subdomain; 100 seeds per cell. The real subdomain residuals
+may be more or less independent of the baseline than assumed here.

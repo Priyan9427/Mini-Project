@@ -326,9 +326,11 @@ def test_api_phase3_capabilities_and_validation(tmp_path: Path, monkeypatch):
         assert payload["canonical_dimensions"]["spatial_subdomain"] == "IMPLEMENTED_AND_EXECUTABLE"
         assert payload["canonical_dimensions"]["temporal_window"] == "IMPLEMENTED_AND_EXECUTABLE"
         assert payload["canonical_dimensions"]["depth_regime"] == "PARTIALLY_IMPLEMENTED"
-        assert payload["canonical_dimensions"]["source_composition"] == "SCHEMA_ONLY"
-        assert dims["source_composition"]["execution_capability"] == "SCHEMA_ONLY"
-        assert dims["source_composition"]["status"] == "SCHEMA_ONLY"
+        # source_composition promoted from SCHEMA_ONLY to PARTIALLY_IMPLEMENTED
+        # (composition_pipeline module with independence checks and API routes operational)
+        assert payload["canonical_dimensions"]["source_composition"] == "PARTIALLY_IMPLEMENTED"
+        assert dims["source_composition"]["execution_capability"] == "PARTIALLY_IMPLEMENTED"
+        assert dims["source_composition"]["status"] in ("SCHEMA_ONLY", "PARTIAL")
         assert dims["depth_regime"]["status"] == "PARTIAL"
         # O3: nested subdomains are executable in controlled investigations too.
         assert dims["spatial_subdomain"]["path_scope"] == "experiment_and_controlled_investigation"

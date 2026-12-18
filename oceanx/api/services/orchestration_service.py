@@ -1028,6 +1028,7 @@ class OrchestrationService:
                 ),
                 sampling_strategy=req.sampling_strategy,
                 sampling_seed=req.sampling_seed if req.sampling_seed is not None else req.global_seed,
+                seasonal_selections=req.seasonal_selections,
             )
             registered_links = self._validate_and_register_manifest_configs(
                 manifest=manifest,

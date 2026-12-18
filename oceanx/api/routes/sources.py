@@ -368,11 +368,13 @@ def get_depth_comparison_feasibility(
         ),
     }
 
+    # Validate any specified bin names independently (not just when both are present)
+    if depth_bin_a and depth_bin_a not in available_bins:
+        raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_a}'")
+    if depth_bin_b and depth_bin_b not in available_bins:
+        raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_b}'")
+
     if depth_bin_a and depth_bin_b:
-        if depth_bin_a not in available_bins:
-            raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_a}'")
-        if depth_bin_b not in available_bins:
-            raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_b}'")
         base_response["requested_comparison"] = {
             "source_id": source_id,
             "depth_bin_a": depth_bin_a,

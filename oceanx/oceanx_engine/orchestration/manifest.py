@@ -278,6 +278,7 @@ def create_configured_evidence_configurations(
     spatial_subdomains: Optional[List[Dict[str, float]]] = None,
     sampling_strategy: str = "stratified_observation",
     sampling_seed: int = 42,
+    seasonal_selections: Optional[List[List[int]]] = None,
 ) -> Dict[str, EvidenceConfiguration]:
     """Build configurable multi-dimension evidence configurations anchored to REP_0."""
     t_list = list(dict.fromkeys(
@@ -332,10 +333,17 @@ def create_configured_evidence_configurations(
                 f"Alternative sampling_density must be strictly within (0.0, 1.0), got {d}."
             )
 
-    if len(t_list) + len(s_list) + len(d_list) + len(sub_list) == 0:
+    # Normalize seasonal selections: deduplicate, validate month numbers
+    season_list: List[List[int]] = []
+    for months in (seasonal_selections or []):
+        clean = sorted(set(int(m) for m in months if 1 <= int(m) <= 12))
+        if len(clean) >= 2 and clean not in season_list:  # At least 2 distinct months
+            season_list.append(clean)
+
+    if len(t_list) + len(s_list) + len(d_list) + len(sub_list) + len(season_list) == 0:
         raise ValueError(
             "At least one alternative representation must be selected across temporal_resolutions, "
-            "spatial_resolutions, sampling_densities, or spatial_subdomains."
+            "spatial_resolutions, sampling_densities, spatial_subdomains, or seasonal_selections."
         )
 
     base_all = create_frozen_evidence_configurations(
@@ -404,6 +412,34 @@ def create_configured_evidence_configurations(
             ),
             composition=base_composition,
         )
+
+    # Seasonal selection alternatives (temporal_window dimension)
+    _SEASON_LABELS = {
+        (6, 7, 8, 9): "JJAS",
+        (12, 1, 2): "DJF",
+        (3, 4, 5): "MAM",
+        (10, 11, 12): "OND",
+    }
+    for months in season_list:
+        season_key = tuple(sorted(months))
+        season_name = _SEASON_LABELS.get(season_key) or f"M{''.join(str(m) for m in season_key)}"
+        rep_id = f"REP_WINDOW_{season_name}"
+        configs[rep_id] = EvidenceConfiguration(
+            representation=EvidenceRepresentation(
+                temporal_resolution="daily",
+                spatial_resolution=0.25,
+                bounding_box=dict(rep0_rep.bounding_box),
+                study_period=dict(rep0_rep.study_period),
+                geographic_mask=rep0_rep.geographic_mask,
+                min_valid_fraction=rep0_rep.min_valid_fraction,
+                representation_id=rep_id,
+                representation_name=f"Seasonal Window ({season_name})",
+                dimension_role="temporal_window",
+                seasonal_selections=list(months),
+            ),
+            composition=base_composition,
+        )
+
     return configs
 
 
@@ -471,6 +507,56 @@ def create_configured_comparisons(
             )
             continue
 
+        # Temporal window / seasonal selection alternatives
+        if alt_rep.dimension_role == "temporal_window":
+            seasons = alt_rep.seasonal_selections or []
+            season_label = alt_rep.representation_name or alt_id
+            comparisons.append(
+                ComparisonSpecification(
+                    comparison_id=f"REP_0_vs_{alt_id}",
+                    baseline_id="REP_0",
+                    alternative_id=alt_id,
+                    changed_dimension="temporal_window",
+                    fixed_dimensions={
+                        "temporal_resolution": rep0_rep.temporal_resolution,
+                        "spatial_resolution": rep0_rep.spatial_resolution,
+                        "bounding_box": rep0_rep.bounding_box,
+                        "study_period": rep0_rep.study_period,
+                        "min_valid_fraction": rep0_rep.min_valid_fraction,
+                        "source_dataset": source_name,
+                        "seasonal_selections": seasons,
+                    },
+                    source_identity=source_name,
+                    expected_comparability=(
+                        f"{season_label} seasonal selection filters the daily time series to "
+                        f"months {seasons}, holding all other representation dimensions fixed. "
+                        "With five years of daily OISST data, weekly and seasonal comparisons "
+                        "are expected to be INCONCLUSIVE (SE too large for the ±0.010 °C/yr margin)."
+                    ),
+                    statistical_comparison_method=(
+                        "Multi-Scale Cadence MBB (Quantile-Synchronized Approximation) + TOST"
+                    ),
+                )
+            )
+            continue
+
+        # Sampling density alternatives (fallthrough)
+        if alt_rep.sampling_density is None:
+            # Unknown alternative type — create a generic comparison
+            comparisons.append(
+                ComparisonSpecification(
+                    comparison_id=f"REP_0_vs_{alt_id}",
+                    baseline_id="REP_0",
+                    alternative_id=alt_id,
+                    changed_dimension=alt_rep.dimension_role or "unknown",
+                    fixed_dimensions={"source_dataset": source_name},
+                    source_identity=source_name,
+                    expected_comparability=f"Alternative representation {alt_id}.",
+                    statistical_comparison_method="Method A SE + TOST",
+                )
+            )
+            continue
+
         comparisons.append(
             ComparisonSpecification(
                 comparison_id=f"REP_0_vs_{alt_id}",
@@ -519,6 +605,7 @@ def build_experiment_manifest(
     sampling_seed: Optional[int] = None,
     description: Optional[str] = None,
     research_question: Optional[str] = None,
+    seasonal_selections: Optional[List[List[int]]] = None,
 ) -> ExperimentManifestModel:
     """
     Construct, validate, and cryptographically hash an authoritative ExperimentManifestModel.
@@ -534,6 +621,7 @@ def build_experiment_manifest(
         or spatial_resolutions is not None
         or bool(sampling_densities)
         or bool(spatial_subdomains)
+        or bool(seasonal_selections)
     )
     if has_custom_selection:
         configs = create_configured_evidence_configurations(
@@ -549,6 +637,7 @@ def build_experiment_manifest(
             spatial_subdomains=spatial_subdomains,
             sampling_strategy=sampling_strategy or "stratified_observation",
             sampling_seed=42 if sampling_seed is None else int(sampling_seed),
+            seasonal_selections=seasonal_selections,
         )
         comparisons = create_configured_comparisons(analysis_spec=analysis_spec, configs=configs)
     else:

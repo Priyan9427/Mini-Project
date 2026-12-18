@@ -239,6 +239,14 @@ class ExperimentCreateRequest(BaseModel):
         ge=0,
         description="Deterministic seed for observational sampling (defaults to global_seed)",
     )
+    seasonal_selections: Optional[List[List[int]]] = Field(
+        default=None,
+        description=(
+            "Seasonal window selections for temporal_window dimension. Each entry is a list of "
+            "month numbers (1=Jan, 12=Dec). E.g. [[6,7,8,9]] for JJAS, [[12,1,2]] for DJF. "
+            "Each selection produces one alternative representation."
+        ),
+    )
     baseline_config_id: Optional[str] = Field(
         default=None,
         description="Optional registered baseline EvidenceConfigSpec ID to bind to this experiment",

@@ -208,3 +208,106 @@ def test_statement_names_dimensions_left_out_of_the_shares():
     assert "Not included in the shares: temporal_window (mean 0.1500" in text
     assert "Every dimension" not in text
     assert "The means behind these shares are all below the 0.010" in text
+
+
+# --- Case C interaction detection tests ---
+
+class _MockEvidenceConfig:
+    """Minimal evidence config stub for interaction detection tests."""
+    def __init__(self, **kwargs):
+        for k, v in kwargs.items():
+            setattr(self, k, v)
+
+
+def test_case_c_masking_interaction_detected():
+    """
+    SDR-013 / Case C regression: a combined (spatial_subdomain + spatial_resolution) alternative
+    that is UNSTABLE while each individual alternative is STABLE must be detected as a
+    MASKING_INTERACTION and reported in interaction_effects.
+    """
+    # Subdomain-only alternative: STABLE
+    subdomain_res = mock_res("ALT_SUBDOMAIN", 0.002, StabilityStatus.STABLE)
+    # Resolution-only alternative: STABLE
+    resolution_res = mock_res("REP_3", 0.0005, StabilityStatus.STABLE)
+    # Combined alternative: UNSTABLE (the Case C pattern)
+    combined_res = mock_res("ALT_COMBINED", 0.025, StabilityStatus.UNSTABLE)
+
+    # Evidence configs that identify the dimensions each alternative changes.
+    # The combined alternative has both bounding_box AND spatial_resolution changed.
+    evidence_configs = {
+        "ALT_SUBDOMAIN": _MockEvidenceConfig(bounding_box={"lat_min": 6, "lat_max": 14, "lon_min": 81, "lon_max": 89}),
+        "REP_3": _MockEvidenceConfig(spatial_resolution=0.50),
+        "ALT_COMBINED": _MockEvidenceConfig(
+            bounding_box={"lat_min": 6, "lat_max": 14, "lon_min": 81, "lon_max": 89},
+            spatial_resolution=0.50,
+        ),
+    }
+    dimension_by_rep = {
+        "ALT_SUBDOMAIN": "spatial_subdomain",
+        "REP_3": "spatial_resolution",
+    }
+
+    attr = compute_multidimensional_attribution(
+        {
+            "ALT_SUBDOMAIN": subdomain_res,
+            "REP_3": resolution_res,
+            "ALT_COMBINED": combined_res,
+        },
+        dimension_by_rep=dimension_by_rep,
+        evidence_configs=evidence_configs,
+    )
+
+    # The combined alternative is multi-dimension, cannot be attributed to one axis
+    assert "ALT_COMBINED" in attr.unresolved_rep_ids
+
+    # The interaction must be detected
+    assert len(attr.interaction_effects) == 1, f"Expected 1 interaction, got {len(attr.interaction_effects)}"
+    interaction = attr.interaction_effects[0]
+    assert interaction.combined_rep_id == "ALT_COMBINED"
+    assert set(interaction.component_dimensions) == {"spatial_subdomain", "spatial_resolution"}
+    assert interaction.combined_status == StabilityStatus.UNSTABLE
+    assert interaction.interaction_type == "MASKING_INTERACTION"
+    # Individual statuses show that neither dimension alone caused instability
+    assert interaction.individual_statuses.get("spatial_subdomain") == StabilityStatus.STABLE
+    assert interaction.individual_statuses.get("spatial_resolution") == StabilityStatus.STABLE
+
+
+def test_no_interaction_when_combined_is_inconclusive():
+    """A combined alternative that is INCONCLUSIVE must NOT be flagged as an interaction."""
+    combined_res = mock_res("ALT_COMBINED", 0.008, StabilityStatus.INCONCLUSIVE)
+    evidence_configs = {
+        "ALT_COMBINED": _MockEvidenceConfig(
+            bounding_box={"lat_min": 6, "lat_max": 14},
+            spatial_resolution=0.50,
+        ),
+    }
+
+    attr = compute_multidimensional_attribution(
+        {"REP_3": mock_res("REP_3", 0.0005), "ALT_COMBINED": combined_res},
+        evidence_configs=evidence_configs,
+    )
+
+    assert attr.interaction_effects == []
+
+
+def test_no_interaction_when_individual_also_unstable():
+    """If an individual dimension is also UNSTABLE, the combined result is not a masking interaction."""
+    subdomain_res = mock_res("ALT_SUBDOMAIN", 0.025, StabilityStatus.UNSTABLE)
+    combined_res = mock_res("ALT_COMBINED", 0.030, StabilityStatus.UNSTABLE)
+    evidence_configs = {
+        "ALT_SUBDOMAIN": _MockEvidenceConfig(bounding_box={"lat_min": 6, "lat_max": 14}),
+        "ALT_COMBINED": _MockEvidenceConfig(
+            bounding_box={"lat_min": 6, "lat_max": 14},
+            spatial_resolution=0.50,
+        ),
+    }
+    dimension_by_rep = {"ALT_SUBDOMAIN": "spatial_subdomain"}
+
+    attr = compute_multidimensional_attribution(
+        {"ALT_SUBDOMAIN": subdomain_res, "ALT_COMBINED": combined_res},
+        dimension_by_rep=dimension_by_rep,
+        evidence_configs=evidence_configs,
+    )
+
+    # ALT_SUBDOMAIN is also UNSTABLE, so the combined result is not a masking interaction
+    assert attr.interaction_effects == []

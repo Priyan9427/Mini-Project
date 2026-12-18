@@ -353,7 +353,47 @@ def compute_paired_trend_inference(
             )
 
         block_length_A = max(2, min(block_length_A, l_max_A))
-        block_length_B = max(2, min(l_max_B, int(round(block_length_A * (len(y_B_raw) / float(len(y_A_raw)))))))
+
+        # D7 FIX: Block length for the alternative series depends on whether the cadence changed.
+        #
+        # When cadences DIFFER (daily→weekly/monthly), observation density drops so each block
+        # must cover fewer observations to span the same calendar duration as the baseline block.
+        # Scaling by n_B/n_A preserves calendar-duration equivalence.
+        #
+        # When cadences are THE SAME (temporal-window/season selection, same daily step), the
+        # alternative has fewer observations only because it covers a shorter or restricted calendar
+        # period.  Scaling would shrink the block length proportionally to observation count, cutting
+        # it to roughly 1/3 for a JJAS selection (610/1826 ≈ 0.33).  That is too short to capture
+        # the residual autocorrelation present in the alternative's daily series.  Instead, run
+        # Politis-White independently on the alternative residuals, which respects the actual
+        # within-season autocorrelation and the gaps between season blocks.
+        #
+        # Cadence detection: compare median inter-observation intervals.  A ratio outside [0.5, 2]
+        # indicates a genuine cadence change (e.g. weekly ≈ 7×, monthly ≈ 30×).
+        if len(timestamps_alternative) > 1 and len(timestamps_baseline) > 1:
+            dt_A = float(np.median(
+                np.diff(timestamps_baseline).astype("timedelta64[D]").astype(np.float64)
+            ))
+            dt_B = float(np.median(
+                np.diff(timestamps_alternative).astype("timedelta64[D]").astype(np.float64)
+            ))
+            cadence_ratio = dt_B / dt_A if dt_A > 0.0 else 1.0
+        else:
+            cadence_ratio = 1.0
+
+        if 0.5 <= cadence_ratio <= 2.0:
+            # Same cadence: temporal-window or season selection.
+            if block_length is None:
+                block_length_B = max(2, min(l_max_B, select_politis_white_block_length(
+                    res_B, timestamps=timestamps_alternative, min_observations=min_observations
+                )))
+            else:
+                # Caller-specified block length: use it for the alternative too.
+                block_length_B = max(2, min(l_max_B, block_length_A))
+        else:
+            # Different cadence (weekly/monthly aggregation): scale proportional to
+            # observation count so each block spans the same calendar duration.
+            block_length_B = max(2, min(l_max_B, int(round(block_length_A * (len(y_B_raw) / float(len(y_A_raw)))))))
 
         # Build pools
         pool_A = build_contiguous_mbb_block_pool(res_A, seg_A, block_length_A)

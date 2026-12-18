@@ -1,5 +1,7 @@
 # OceanX — UI, Scientific Consistency & Workflow Stabilization
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 ## Phase 1: Full Root-Cause Audit and Implementation Map
 
 | Field | Value |

@@ -19,6 +19,7 @@ import numpy as np
 
 from oceanx.oceanx_engine.analysis.contracts import (
     AttributionResult,
+    InteractionEffect,
     MultidimensionalAttributionResult,
     StabilityClassificationResult,
     StabilityStatus,
@@ -187,6 +188,199 @@ def attribute_representation_effect(
         stability_status=status,
         attribution_statement=stmt,
     )
+
+
+_INSTABILITY_STATUSES = {StabilityStatus.UNSTABLE, StabilityStatus.DIRECTIONAL_REVERSAL}
+_STABLE_INCONCLUSIVE = {StabilityStatus.STABLE, StabilityStatus.INCONCLUSIVE}
+
+# Field names in a representation evidence config that map to canonical dimensions.
+# A config with multiple such fields non-None signals a multi-dimension alternative.
+_DIM_INDICATOR_FIELDS: Dict[str, str] = {
+    "bounding_box": "spatial_subdomain",
+    "spatial_resolution": "spatial_resolution",
+    "temporal_resolution": "temporal_resolution",
+    "sampling_density": "sampling_density",
+    "temporal_windows": "temporal_window",
+    "seasonal_selections": "temporal_window",
+    "depth_scope": "depth_regime",
+    "vertical_layers": "depth_regime",
+    "included_sources": "source_composition",
+    "excluded_sources": "source_composition",
+}
+
+
+def _get_field(cfg: Any, name: str) -> Any:
+    """Return cfg[name] whether cfg is a dict or an object with attributes."""
+    if cfg is None:
+        return None
+    if isinstance(cfg, dict):
+        return cfg.get(name)
+    rep = getattr(cfg, "representation", None)
+    if rep is not None:
+        cfg = rep
+    return getattr(cfg, name, None) if not isinstance(cfg, dict) else cfg.get(name)
+
+
+def _identify_changed_dimensions(evidence_cfg: Any) -> List[str]:
+    """
+    Identify all canonical dimensions an evidence config changes.
+
+    Returns a deduplicated list of dimension names whose indicator fields are
+    non-None and non-empty in this config.  An empty list means no dimension
+    indicators were recognised (e.g. because the config is None or unstructured).
+    """
+    if evidence_cfg is None:
+        return []
+    seen: set = set()
+    changed: List[str] = []
+    for field, dim in _DIM_INDICATOR_FIELDS.items():
+        val = _get_field(evidence_cfg, field)
+        if val is None:
+            continue
+        # Sampling density: only changed if strictly < 1.0
+        if field == "sampling_density":
+            try:
+                if float(val) >= 1.0:
+                    continue
+            except (TypeError, ValueError):
+                continue
+        # Lists / dicts: only changed if non-empty
+        if isinstance(val, (list, dict)) and not val:
+            continue
+        if dim not in seen:
+            seen.add(dim)
+            changed.append(dim)
+    return changed
+
+
+def _detect_interaction_effects(
+    stability_results: Dict[str, StabilityClassificationResult],
+    unresolved_reps: List[str],
+    canonical_reps: Dict[str, List[str]],
+    canonical_deltas: Dict[str, List[float]],
+    evidence_configs: Optional[Dict[str, Any]],
+    dimension_by_rep: Optional[Dict[str, str]],
+) -> List[InteractionEffect]:
+    """
+    Detect joint interaction effects: combined multi-dimension alternatives that are
+    UNSTABLE or DIRECTIONAL_REVERSAL while every individually-tested component dimension
+    is STABLE or INCONCLUSIVE.
+
+    This is the Case C pattern: subdomain + spatial resolution together cause instability
+    that neither causes alone.  The function reports the interaction without changing any
+    dimension attribution — it surfaces the limitation so it appears in the result.
+
+    Limitations
+    -----------
+    - Detection relies on the evidence_configs for the combined alternative to identify
+      which dimensions it changes simultaneously.  If configs are not provided, only
+      heuristic detection from the rep_id is possible.
+    - Detection requires that individual dimension alternatives were actually tested.
+      If only the combined alternative was registered, the interaction cannot be confirmed
+      (the rep is flagged as POTENTIAL only via metadata, not as a confirmed interaction).
+    - A MASKING_INTERACTION is only reported when the status of the combined alternative
+      is UNSTABLE or DIRECTIONAL_REVERSAL.  INCONCLUSIVE combined results are not flagged.
+    """
+    if not evidence_configs:
+        return []
+
+    effects: List[InteractionEffect] = []
+
+    for rep_id in unresolved_reps:
+        res = stability_results.get(rep_id)
+        if res is None or res.status == StabilityStatus.INVALID:
+            continue
+        if res.status not in _INSTABILITY_STATUSES:
+            continue
+
+        cfg = (evidence_configs or {}).get(rep_id)
+        changed_dims = _identify_changed_dimensions(cfg)
+        if len(changed_dims) < 2:
+            # Single-dimension: should have been attributed, not in unresolved. Skip.
+            continue
+
+        # For each changed dimension, find the individually-tested rep (if any)
+        individual_statuses: Dict[str, Optional[StabilityStatus]] = {}
+        individual_deltas: Dict[str, Optional[float]] = {}
+        for dim in changed_dims:
+            reps_for_dim = canonical_reps.get(dim, [])
+            if reps_for_dim:
+                # Use the BEST individual result (closest to STABLE) for each dimension
+                dim_results = [
+                    stability_results[r] for r in reps_for_dim
+                    if r in stability_results and stability_results[r] is not None
+                ]
+                if dim_results:
+                    # Prefer STABLE over INCONCLUSIVE over UNSTABLE
+                    order = {
+                        StabilityStatus.STABLE: 0,
+                        StabilityStatus.INCONCLUSIVE: 1,
+                        StabilityStatus.DIRECTIONAL_REVERSAL: 2,
+                        StabilityStatus.UNSTABLE: 3,
+                        StabilityStatus.INVALID: 4,
+                    }
+                    best = min(dim_results, key=lambda r: order.get(r.status, 5))
+                    individual_statuses[dim] = best.status
+                    individual_deltas[dim] = abs(float(best.delta_trend)) if best.delta_trend is not None else None
+                else:
+                    individual_statuses[dim] = None
+                    individual_deltas[dim] = None
+            else:
+                individual_statuses[dim] = None
+                individual_deltas[dim] = None
+
+        # Detect MASKING_INTERACTION: combined is UNSTABLE/REVERSAL, all tested individuals are STABLE/INCONCLUSIVE
+        tested_individual_statuses = [s for s in individual_statuses.values() if s is not None]
+        if not tested_individual_statuses:
+            # No individual tests found — cannot confirm, skip
+            continue
+
+        all_individuals_stable_or_inconclusive = all(
+            s in _STABLE_INCONCLUSIVE for s in tested_individual_statuses
+        )
+
+        if not all_individuals_stable_or_inconclusive:
+            # At least one individual dimension also shows instability — not a masking interaction.
+            # Could still be amplifying, but that is harder to detect and less important for Case C.
+            continue
+
+        combined_delta = abs(float(res.delta_trend)) if res.delta_trend is not None else 0.0
+        indiv_sum = sum(d for d in individual_deltas.values() if d is not None)
+
+        # Determine interaction type
+        if res.status in _INSTABILITY_STATUSES and all_individuals_stable_or_inconclusive:
+            interaction_type = "MASKING_INTERACTION"
+        elif combined_delta > indiv_sum * 1.5 and indiv_sum > 0:
+            interaction_type = "AMPLIFYING_INTERACTION"
+        else:
+            interaction_type = "MASKING_INTERACTION"
+
+        # Build a human-readable description
+        dim_list = ", ".join(changed_dims)
+        indiv_summary = "; ".join(
+            f"{d}={s.value if s else 'not_tested'}"
+            for d, s in individual_statuses.items()
+        )
+        description = (
+            f"Alternative {rep_id} simultaneously changes [{dim_list}] and is {res.status.value}, "
+            f"but individual dimension tests show: {indiv_summary}. "
+            f"The instability arises from the interaction of these changes, not from either alone. "
+            f"Single-factor attribution cannot identify the responsible dimension. "
+            f"This is the documented SDR-013 Case C pattern."
+        )
+
+        effects.append(InteractionEffect(
+            combined_rep_id=rep_id,
+            component_dimensions=changed_dims,
+            combined_status=res.status,
+            individual_statuses=individual_statuses,
+            interaction_type=interaction_type,
+            combined_delta=combined_delta,
+            individual_deltas=individual_deltas,
+            description=description,
+        ))
+
+    return effects
 
 
 def compute_multidimensional_attribution(
@@ -400,6 +594,25 @@ def compute_multidimensional_attribution(
 
     logger.info(f"Multidimensional attribution: Dominant={dom} (I_temp={i_temp}, I_spat={i_spat}, I_samp={i_samp})")
 
+    # --- Case C interaction detection ---
+    # Detect joint interactions: multi-dimension alternatives that are UNSTABLE or REVERSAL
+    # while every individually-tested dimension alternative is STABLE or INCONCLUSIVE.
+    # These cannot be attributed to a single dimension; the instability arises only from
+    # the simultaneous combination of changes.
+    interaction_effects: List[InteractionEffect] = _detect_interaction_effects(
+        stability_results=stability_results,
+        unresolved_reps=unresolved_reps,
+        canonical_reps=canonical_reps,
+        canonical_deltas=canonical_deltas,
+        evidence_configs=evidence_configs,
+        dimension_by_rep=dimension_by_rep,
+    )
+    if interaction_effects:
+        logger.warning(
+            "Interaction effects detected: %s",
+            [ie.combined_rep_id for ie in interaction_effects],
+        )
+
     return MultidimensionalAttributionResult(
         temporal_impact=i_temp,
         spatial_impact=i_spat,
@@ -425,4 +638,5 @@ def compute_multidimensional_attribution(
             "independent of inference SE width, Method A cross-cadence conservatism, or TOST INCONCLUSIVE classification. "
             "Observational representation sensitivity; does not imply physical causality. Spatio-temporal interactions unmodeled."
         ),
+        interaction_effects=interaction_effects,
     )

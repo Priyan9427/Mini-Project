@@ -1,5 +1,7 @@
 # UI Workflow Phase 1 Delivery — Step-Authoritative Navigation
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 **Date:** 2026-12-13
 **Branch:** `reconcile/local-improvements`
 **HEAD:** `26c756090eaae06cd4a15acec73342bba72f3d18`

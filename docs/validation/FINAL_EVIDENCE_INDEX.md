@@ -1,5 +1,7 @@
 # Final Evidence Index
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 - **Document ID:** `DOC-FINAL-EVIDENCE-INDEX`
 - **Date:** 2026-12-11
 - **Branch:** `reconcile/local-improvements`

@@ -137,6 +137,20 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
     enabled: isAuthenticated && Boolean(effectiveCompareId),
   });
 
+  const compositionStatusQ = useQuery({
+    queryKey: ['source-composition-status', queryScope],
+    queryFn: () => api.getSourceCompositionStatus(),
+    enabled: isAuthenticated,
+    staleTime: 60000,
+  });
+
+  const depthFeasibilityQ = useQuery({
+    queryKey: ['depth-comparison-feasibility', queryScope],
+    queryFn: () => api.getDepthComparisonFeasibility(),
+    enabled: isAuthenticated,
+    staleTime: 60000,
+  });
+
   const ingestArgoMut = useMutation({
     onMutate: () => {
       setActionErr(null);
@@ -889,6 +903,50 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
           </div>
         )}
       </div>
+
+      {/* 5. Source Composition & Depth Feasibility */}
+      {isAuthenticated && (compositionStatusQ.data || depthFeasibilityQ.data) && (
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-4">
+          <h2 className="text-sm font-semibold text-white">
+            Source Composition &amp; Depth Comparison Feasibility
+          </h2>
+
+          {compositionStatusQ.data && (
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-300">Source Composition</div>
+              <div className={`rounded-lg border p-3 text-xs font-mono space-y-1 ${
+                (compositionStatusQ.data as Record<string, unknown>).status === 'UNSUPPORTED_INSUFFICIENT_DATA'
+                  ? 'border-amber-700/50 bg-amber-950/20 text-amber-200'
+                  : 'border-slate-700 text-slate-300'
+              }`}>
+                <div className="font-bold">
+                  {String((compositionStatusQ.data as Record<string, unknown>).status ?? 'UNKNOWN')}
+                </div>
+                <div className="text-slate-400 font-sans">
+                  {String((compositionStatusQ.data as Record<string, unknown>).summary ?? '')}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {depthFeasibilityQ.data && (
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-slate-300">Depth Comparison</div>
+              <div className="rounded-lg border border-amber-700/50 bg-amber-950/20 p-3 text-xs font-mono space-y-1">
+                <div className="font-bold text-amber-200">
+                  UNSUPPORTED_INSUFFICIENT_DATA
+                </div>
+                <div className="text-slate-400 font-sans">
+                  Minimum {String((depthFeasibilityQ.data as Record<string, unknown>).estimand_requirement_days ?? 365)} days
+                  per depth layer required. Current in-situ archive is insufficient.
+                  Depth comparison compares two layers from the same in-situ source; different depths are
+                  different physical estimands (not same-estimand stability).
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -1336,6 +1336,38 @@ export const api = {
     return CompatibilityEvaluationResponseSchema.parse(res.data);
   },
 
+  /** Get current source composition archive status and feasibility summary. */
+  getSourceCompositionStatus: async (): Promise<Record<string, unknown>> => {
+    const res = await apiClient.get('/sources/composition/status');
+    return res.data as Record<string, unknown>;
+  },
+
+  /** Assess feasibility of a source composition experiment for a given set of sources. */
+  assessSourceComposition: async (payload: {
+    sources: Array<{
+      source_system: string;
+      source_dataset_id: string;
+      span_days?: number;
+      n_observations?: number;
+      domain_name?: string;
+      is_in_domain?: boolean;
+    }>;
+    require_independence?: boolean;
+  }): Promise<Record<string, unknown>> => {
+    const res = await apiClient.post('/sources/composition/assess', payload);
+    return res.data as Record<string, unknown>;
+  },
+
+  /** Get depth comparison feasibility for available in-situ sources. */
+  getDepthComparisonFeasibility: async (params?: {
+    source_id?: string;
+    depth_bin_a?: string;
+    depth_bin_b?: string;
+  }): Promise<Record<string, unknown>> => {
+    const res = await apiClient.get('/sources/depth/feasibility', { params });
+    return res.data as Record<string, unknown>;
+  },
+
   listEvidenceConfigurations: async (params?: {
     parent_baseline_id?: string;
     role?: string;

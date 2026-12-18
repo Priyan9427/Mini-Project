@@ -306,7 +306,7 @@ class DepthRepresentationGenerator:
             transformation_id=make_transformation_id(baseline_config, out_cfg, "depth"),
             parent_config_id=baseline_config.config_id or "",
             parent_config_hash=baseline_config.config_hash(),
-            output_config_id=out_cfg.config_id,  # type: ignore[arg-type]
+            output_config_id=out_cfg.config_id or f"evcfg_{out_cfg.config_hash()[:16]}",
             output_config_hash=out_cfg.config_hash(),
             dimension="depth",
             changed_dimensions=compare_evidence_specs(baseline_config, out_cfg).changed_dimensions,

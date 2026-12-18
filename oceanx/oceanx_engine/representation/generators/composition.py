@@ -212,7 +212,7 @@ class SourceCompositionGenerator:
                 transformation_id=make_transformation_id(full_combined, out_cfg, "leave_one_source_out"),
                 parent_config_id=full_combined.config_id or "",
                 parent_config_hash=full_combined.config_hash(),
-                output_config_id=out_cfg.config_id or "",
+                output_config_id=out_cfg.config_id or f"evcfg_{out_cfg.config_hash()[:16]}",
                 output_config_hash=out_cfg.config_hash(),
                 dimension="source_composition",
                 changed_dimensions=["composition"],

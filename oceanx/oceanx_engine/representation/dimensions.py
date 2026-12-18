@@ -190,7 +190,7 @@ DIMENSION_CAPABILITIES: Dict[RepresentationDimension, DimensionExecutionCapabili
         DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
     ),
     RepresentationDimension.SOURCE_COMPOSITION: (
-        DimensionExecutionCapability.SCHEMA_ONLY
+        DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
     ),
 }
 

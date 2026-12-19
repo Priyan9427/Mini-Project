@@ -336,9 +336,9 @@ describe('Phase 3 governance constants and capability metadata', () => {
     const fallback = documentedCapabilitySummary();
     expect(fallback.source).toBe('documented_profile');
     expect(fallback.fullyExecutable).toBe(5);
-    expect(fallback.partiallyExecutable).toBe(1);
+    expect(fallback.partiallyExecutable).toBe(2);
     expect(fallback.unsupported).toBe(0);
-    expect(fallback.schemaOnly).toBe(1);
+    expect(fallback.schemaOnly).toBe(0);
   });
 });
 

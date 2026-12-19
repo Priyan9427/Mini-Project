@@ -82,7 +82,7 @@ Role-specific routes:
 | Fully executable representation dimensions | 5 of 7 |
 | Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days |
 | Depth regime | Partial; descriptive ingestion/QC/binning, inference unsupported |
-| Source composition | Schema only; described and validated, no path runs a composition change |
+| Source composition | Partial; independence checks, feasibility assessments, and API routes operational; no comparison executes end-to-end (sources insufficient or non-independent) |
 
 Distinctions that must survive every explanation: `UNSUPPORTED` is not
 `INCONCLUSIVE`; `INCONCLUSIVE` is not stability; a failed or ineligible run is not

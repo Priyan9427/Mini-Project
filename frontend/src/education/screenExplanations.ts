@@ -402,7 +402,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     research: [
       'Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).',
       'Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.',
-      'In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion, QC and descriptive slices run) and `source_composition` is SCHEMA_ONLY (compositions are validated but never executed). Cross-sensor and cross-depth statistical inference remains UNSUPPORTED.',
+      'In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion, QC and descriptive slices run) and `source_composition` is PARTIALLY_IMPLEMENTED (independence checks, feasibility assessments, and API routes operational; no comparison executes end-to-end). Cross-sensor and cross-depth statistical inference remains UNSUPPORTED.',
     ],
     terms: [
       'multisource_evidence',
@@ -618,7 +618,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     research: [
       'Defaults: PROT ±0.010 °C/yr, 200 bootstrap replications, 4,999 sieve bootstraps, min 30 observations, diagnostic α = 0.01, seed 42, PCG64, replace = False.',
       'Method B requires: identical source provenance, identical daily observations, deterministic linear temporal aggregation only, zero independent sensor noise, sufficient calendar overlap, compatible missing-data rules, valid bootstrap support.',
-      'In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is SCHEMA_ONLY (validated but never executed); cross-depth and cross-sensor statistical inference remains UNSUPPORTED.',
+      'In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is PARTIALLY_IMPLEMENTED (independence checks and feasibility API operational; no end-to-end comparison runs); cross-depth and cross-sensor statistical inference remains UNSUPPORTED.',
     ],
     terms: [
       'execution_capability',

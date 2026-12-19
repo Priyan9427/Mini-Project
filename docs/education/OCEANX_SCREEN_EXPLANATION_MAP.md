@@ -8,6 +8,10 @@
 `scientificGovernance.ts` and the seven-dimension evidence package.
 **Content sync:** 2026-12-18 — RSI wording aligned with SDR-010 in
 `../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`.
+**Content sync:** 2026-12-19 — `source_composition` capability updated from
+SCHEMA_ONLY to PARTIALLY_IMPLEMENTED to match `dimensions.py` and
+`SEVEN_DIMENSION_STATUS.md` (composition_pipeline with API routes operational
+since commit 47043e3).
 **Companion documents:** `OCEANX_BEGINNER_GUIDE.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
 
@@ -441,7 +445,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
    - Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.
-   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (descriptive slices only) and `source_composition` is SCHEMA_ONLY (validated but never executed).
+   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion, QC and descriptive slices run) and `source_composition` is PARTIALLY_IMPLEMENTED (independence checks, feasibility assessments, and API routes operational; no comparison executes end-to-end). Cross-sensor and cross-depth statistical inference remains UNSUPPORTED.
 
 **Key terms:** `multisource_evidence`, `argo_float`, `marine_sensor`, `dataset_catalog`, `ingested_records`, `source_composition`, `schema_only_capability`, `subsurface_temperature`
 
@@ -480,7 +484,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - Cross-source comparison shown in this application: descriptive ARGO surface (0-5 m) vs NOAA OISST for January 2024 (docs/SCIENTIFIC_VALIDATION.md §7, docs/SCIENTIFIC_METHODOLOGY.md §9).
    - Party-to-grid nearest-cell matching; no TOST, no RSI and no stability classification is reported from multisource data.
-   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (descriptive slices only) and `source_composition` is SCHEMA_ONLY (validated but never executed).
+   - In the capability matrix `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion, QC and descriptive slices run) and `source_composition` is PARTIALLY_IMPLEMENTED (independence checks, feasibility assessments, and API routes operational; no comparison executes end-to-end). Cross-sensor and cross-depth statistical inference remains UNSUPPORTED.
 
 **Key terms:** `multisource_evidence`, `argo_float`, `marine_sensor`, `dataset_catalog`, `ingested_records`, `source_composition`, `schema_only_capability`, `subsurface_temperature`
 
@@ -627,7 +631,7 @@ Each still carries the same seven-question panel.
 
    - Defaults: PROT ±0.010 °C/yr, 200 bootstrap replications, 4,999 sieve bootstraps, min 30 observations, diagnostic α = 0.01, seed 42, PCG64, replace = False.
    - Method B requires: identical source provenance, identical daily observations, deterministic linear temporal aggregation only, zero independent sensor noise, sufficient calendar overlap, compatible missing-data rules, valid bootstrap support.
-   - In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is SCHEMA_ONLY (validated but never executed).
+   - In the capability matrix depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only) and source composition is PARTIALLY_IMPLEMENTED (independence checks and feasibility API operational; no end-to-end comparison runs); cross-depth and cross-sensor statistical inference remains UNSUPPORTED.
 
 **Key terms:** `execution_capability`, `equivalence_margin`, `bootstrap_replications`, `random_seed`, `moving_block_bootstrap`, `unsupported_dimension`, `schema_only_capability`, `temporal_window`, `sampling_without_replacement`
 
@@ -792,7 +796,7 @@ Each still carries the same seven-question panel.
 - `temporal_window` — Temporal window (Implemented)
 - `sampling_density` — Sampling density (Implemented)
 - `observation_subset` — Observation subset (Partially implemented)
-- `source_composition` — Source composition (Documented only)
+- `source_composition` — Source composition (Partially implemented)
 - `experiment` — Experiment (Implemented)
 - `equivalence_margin` — Equivalence margin (PROT) (Implemented)
 - `bootstrap_replications` — Bootstrap replications (Implemented)
@@ -888,7 +892,7 @@ Each still carries the same seven-question panel.
 - `marine_sensor` — Marine sensor / in-situ platform (Partially implemented)
 - `depth` — Depth / depth regime (Partially implemented)
 - `observation_subset` — Observation subset (Partially implemented)
-- `source_composition` — Source composition (Documented only)
+- `source_composition` — Source composition (Partially implemented)
 - `multisource_evidence` — Multisource evidence (Partially implemented)
 - `evidence` — Evidence (Implemented)
 - `execution_capability` — Execution capability (Implemented)

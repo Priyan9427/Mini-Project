@@ -72,7 +72,7 @@ The predictions came from studying the code, so agreement shows that the softwar
 
 ## 6. Seven dimensions
 
-Fully executable: `spatial_resolution`, `temporal_resolution`, `sampling_density`, `spatial_subdomain`, `temporal_window` (daily data only). Partial: `depth_regime`. Schema only: `source_composition`. See `SEVEN_DIMENSION_STATUS.md`.
+Fully executable: `spatial_resolution`, `temporal_resolution`, `sampling_density`, `spatial_subdomain`, `temporal_window` (daily data only). Partial: `depth_regime`. Schema only: `source_composition` at sprint time. **Correction (2026-12-19):** `source_composition` was promoted to `PARTIALLY_IMPLEMENTED` by commit `47043e3` (composition_pipeline with independence checks and feasibility API routes). See `SEVEN_DIMENSION_STATUS.md`.
 
 ## 7. Tests run
 
@@ -108,7 +108,7 @@ The project owner asked the lead to make these decisions. Each can be reversed.
 | 2 | No RSI value is chosen among 0.59591, 0.59956 and 0.58026. *Superseded by SDR-010: 0.5995581764290283 is reported and 0.5959143907173985 is withdrawn.* | The origin of 0.59591 is not recorded | Name the canonical value and its derivation |
 | 3 | Attribution percentages are withdrawn where differences are below the margin | Their ratio carries no meaning | Restore the text from git |
 | 4 | Calibration stays not accepted, and no new holdout was run | A second attempt after seeing the first would not be a fair test | Approve a new pre-registered holdout |
-| 5 | `temporal_window` is raised to executable, `depth_regime` is partial and `source_composition` is schema only | Each label follows what actually runs | Edit `representation/dimensions.py` |
+| 5 | `temporal_window` is raised to executable, `depth_regime` is partial and `source_composition` was schema only at sprint time (promoted to `PARTIALLY_IMPLEMENTED` by commit 47043e3 post-sprint) | Each label follows what actually runs | Edit `representation/dimensions.py` |
 | 6 | Depth results carry no stability label or RSI | Two depths are different physical quantities | Define a depth comparison rule first |
 | 7 | A window or season combined with weekly or monthly averaging is refused | Averaging bins would mix in excluded days | Add filtering before averaging |
 | 8 | Failed experiments never replay as verified | Two missing results are not agreement | Not recommended |

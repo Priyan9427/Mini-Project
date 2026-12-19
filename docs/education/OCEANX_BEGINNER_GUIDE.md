@@ -461,10 +461,10 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Which data sources are combined" · id: `source_composition`*
 
 - **Simple:** The mix of satellites, floats and moorings that feed the analysis.
-- **Research:** The set of included or combined physical sources (`source_composition`, SCHEMA_ONLY). Compositions can be described, validated and checked for compatibility, and sources can be colocated descriptively. No execution path runs a composition change. Cross-sensor trend/TOST/stability inference is `UNSUPPORTED`.
+- **Research:** The set of included or combined physical sources (`source_composition`, PARTIALLY_IMPLEMENTED). Independence checks, feasibility assessments, and composition pipeline run via API routes. No comparison executes end-to-end: archive sources are insufficient (ARGO 30 days vs 365.25-day minimum) or non-independent (OISST v2.1 uses ARGO in bias correction). Cross-sensor statistical inference remains UNSUPPORTED.
 - **Why it matters:** Combining sources is the natural next step, and the interface must not imply that statistical cross-sensor integration already happens.
 - **Where you see it:** Multisource, Configure Experiment
-- **Implementation status:** Documented only (`DOCUMENTED_ONLY`)
+- **Implementation status:** Partial implementation (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7.1; frontend/src/utils/scientificGovernance.ts
 - **Boundary:** Validating a composition is not running one. Source validation and descriptive colocation are not cross-sensor fusion, equivalence or stability inference. OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
@@ -843,7 +843,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Whether a kind of change can really be run today, can only be partly run, cannot be run at all, or exists only as a data structure.
 - **Research:** The engine capability matrix entry per canonical dimension: IMPLEMENTED_AND_EXECUTABLE, PARTIALLY_IMPLEMENTED, UNSUPPORTED or SCHEMA_ONLY, read from canonical API metadata rather than inferred from visible controls.
 - **Why it matters:** A control that exists is not a capability that works; the project states the difference explicitly.
-- **Example:** Spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain are fully executable; depth is partially implemented because only descriptive slices run; source composition is SCHEMA_ONLY because no path runs a composition change.
+- **Example:** Spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain are fully executable; depth is partially implemented because only descriptive slices run; source composition is PARTIALLY_IMPLEMENTED because independence checks and feasibility API are operational but no end-to-end comparison runs. No canonical dimension is currently UNSUPPORTED or SCHEMA_ONLY.
 - **Where you see it:** Configure Experiment, Overview, Representations, Multisource
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** frontend/src/utils/scientificGovernance.ts; ScientificScopeDisclosure
@@ -905,7 +905,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Something the system honestly cannot do" · id: `unsupported_dimension`*
 
 - **Simple:** A kind of analysis the current data or engine cannot perform, shown as unsupported instead of hidden.
-- **Research:** An analysis or dimension capability that cannot be executed. No canonical dimension is currently UNSUPPORTED: `depth_regime` is PARTIALLY_IMPLEMENTED and `source_composition` is SCHEMA_ONLY. Cross-depth and cross-sensor trend/TOST/stability inference is UNSUPPORTED. It is excluded from evidence rather than reported as a null result.
+- **Research:** An analysis or dimension capability that cannot be executed. No canonical dimension is currently UNSUPPORTED or SCHEMA_ONLY: `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion and descriptive slicing run; statistical inference blocked) and `source_composition` is PARTIALLY_IMPLEMENTED (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs). Cross-depth and cross-sensor trend/TOST/stability inference is UNSUPPORTED. It is excluded from evidence rather than reported as a null result.
 - **Why it matters:** A silent gap looks like a passed test; an explicit gap is honest.
 - **Where you see it:** Configure Experiment, Multisource, Stability Analysis, Overview
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -916,7 +916,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "The structure exists, but nothing is run" · id: `schema_only_capability`*
 
 - **Simple:** The database can store this kind of analysis, but the engine does not execute it yet.
-- **Research:** A dimension with persistence support but no execution path, currently `source_composition`. Reported as SCHEMA_ONLY so that future work is visible without being overstated.
+- **Research:** A dimension with persistence support but no execution path. No current canonical dimension has this status: `source_composition` was promoted from SCHEMA_ONLY to PARTIALLY_IMPLEMENTED when the composition pipeline became operational. The concept is retained for future dimensions that may have schema support before execution is wired up.
 - **Why it matters:** It separates "we designed for this" from "we can measure this".
 - **Where you see it:** Configure Experiment, Multisource
 - **Implementation status:** Implemented (`IMPLEMENTED`)

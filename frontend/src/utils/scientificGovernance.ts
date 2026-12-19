@@ -175,7 +175,7 @@ const DOCUMENTED_CAPABILITY_PROFILE: Record<CanonicalDimension, string> = {
   temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
   spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
   depth_regime: 'PARTIALLY_IMPLEMENTED',
-  source_composition: 'SCHEMA_ONLY',
+  source_composition: 'PARTIALLY_IMPLEMENTED',
 };
 
 export interface CapabilityDimensionView {

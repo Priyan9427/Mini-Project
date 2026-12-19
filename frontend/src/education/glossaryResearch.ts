@@ -136,11 +136,11 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     simpleLabel: 'Which data sources are combined',
     simple: 'The mix of satellites, floats and moorings that feed the analysis.',
     research:
-      'The set of included or combined physical sources (`source_composition`, SCHEMA_ONLY). Compositions can be described, validated and checked for compatibility, with duplicate-source and leave-one-source-out guards, and sources can be colocated descriptively. No execution path materializes a composition change. Cross-sensor statistical fusion, trend/TOST/stability inference and source-removal trend stability remain UNSUPPORTED.',
+      'The set of included or combined physical sources (`source_composition`, PARTIALLY_IMPLEMENTED). Independence checks, feasibility assessments, and composition pipeline (`multisource/composition_pipeline.py`) run via API routes `/sources/composition/status` and `/sources/composition/assess`. No comparison executes end-to-end: current archive sources are insufficient (ARGO 30 days vs 365.25-day minimum) or non-independent (OISST v2.1 uses ARGO in bias correction). Cross-sensor statistical fusion, trend/TOST/stability inference and source-removal trend stability remain UNSUPPORTED.',
     why:
       'Combining sources is the natural next step, and the interface must not imply that statistical cross-sensor integration already happens.',
     where: ['Multisource', 'Configure Experiment'],
-    status: 'DOCUMENTED_ONLY',
+    status: 'PARTIALLY_IMPLEMENTED',
     source: 'docs/SCIENTIFIC_METHODOLOGY.md §7.1; frontend/src/utils/scientificGovernance.ts',
     caveat:
       'Validating a composition is not running one, and it is not cross-sensor statistical support. NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.',

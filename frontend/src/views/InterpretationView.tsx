@@ -397,7 +397,19 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                   : 'Coverage telemetry not available'}
               </div>
               <div>HAC Variance Estimator: Bartlett kernel with a rule-based bandwidth (8 days for the five-year daily record)</div>
-              <div>The p value depends on the HAC bandwidth: p = 0.0015 at the default 8 lags, rising to 0.064 at 30 lags (Model A, annual-only). Model B (annual + semiannual) gives trend = +0.057467 &deg;C/yr and is statistically established at all tested bandwidths (p = 0.025 at 90 lags, R&sup2; = 0.818). Model B is the preferred specification; Model A remains the production default for reproducibility.</div>
+              <div>HAC bandwidth sensitivity — Model A (annual-only) vs Model B (annual + semiannual):</div>
+              <div className="mt-1 text-[10px] font-mono grid grid-cols-5 gap-x-3 gap-y-0.5 bg-slate-800/50 rounded p-2">
+                <span className="text-slate-400">m (lags)</span>
+                <span className="text-rose-300">Model A SE</span>
+                <span className="text-rose-300">Model A p</span>
+                <span className="text-emerald-300">Model B SE</span>
+                <span className="text-emerald-300">Model B p</span>
+                <span>8</span><span>0.02540</span><span className="font-bold">0.0015 ✓</span><span>0.01314</span><span className="font-bold">1.3×10⁻⁵ ✓</span>
+                <span>30</span><span>0.04351</span><span className="text-amber-400">0.064 ✗</span><span>0.02036</span><span className="font-bold">0.00482 ✓</span>
+                <span>60</span><span>0.05207</span><span className="text-amber-400">0.121 ✗</span><span>0.02354</span><span className="font-bold">0.01472 ✓</span>
+                <span>90</span><span>0.05098</span><span className="text-amber-400">0.113 ✗</span><span>0.02556</span><span className="font-bold">0.02468 ✓</span>
+              </div>
+              <div className="mt-1 text-[10px] text-slate-400">Model B R² = 0.818 (vs 0.441 for Model A). Source: docs/evidence/trend_robustness/results.json.</div>
               <div>
                 Statistical Significance:{' '}
                 {baselineTStatNum != null && baselinePValNum != null

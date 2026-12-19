@@ -1501,4 +1501,17 @@ export const api = {
     const res = await apiClient.get('/investigations/evaluation/summary');
     return PlatformEvaluationSummarySchema.parse(res.data);
   },
+
+  getPowerSummary: async (): Promise<{
+    experiments: Array<{
+      experiment_id: string;
+      se_delta: number | null;
+      power_stable_at_zero: number | null;
+      power_label: string;
+      uncertainty_method: string;
+    }>;
+  }> => {
+    const res = await apiClient.get('/results/power-summary');
+    return res.data;
+  },
 };

@@ -56,6 +56,17 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
     enabled: Boolean(experimentId),
   });
 
+  const { data: powerSummary } = useQuery({
+    queryKey: ['powerSummary'],
+    queryFn: () => api.getPowerSummary(),
+    staleTime: Infinity,
+  });
+  const powerByExpId = React.useMemo(() => {
+    const map: Record<string, string> = {};
+    powerSummary?.experiments?.forEach((e) => { map[e.experiment_id] = e.power_label; });
+    return map;
+  }, [powerSummary]);
+
   if (!experimentId) {
     return (
       <div className="max-w-4xl mx-auto py-8 px-4 space-y-6">
@@ -733,8 +744,15 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                         {c.tost_p_value != null ? (c.tost_p_value < 0.001 ? '<0.001' : c.tost_p_value.toFixed(4)) : 'Not available'}
                       </td>
                       <td className="py-2.5 px-4">{getStatusBadge(c.stability_status, c.status)}</td>
-                      <td className="py-2.5 px-4 text-[11px] font-mono" title="TOST equivalence power (δ=0, Gaussian SE model)">
-                        {c.stability_status === 'PHYSICALLY_UNSUPPORTED' || effectiveSe == null ? (
+                      <td className="py-2.5 px-4 text-[11px] font-mono" title="TOST equivalence power when true δ=0 (from /api/v1/results/power-summary)">
+                        {powerByExpId[c.comparison_id ?? ''] ? (
+                          <span className={
+                            powerByExpId[c.comparison_id ?? ''] === '~100%' ? 'text-emerald-400 font-bold' :
+                            powerByExpId[c.comparison_id ?? ''] === '<1%' ? 'text-amber-400' :
+                            powerByExpId[c.comparison_id ?? ''] === 'N/A' ? 'text-slate-500' :
+                            'text-amber-300'
+                          }>{powerByExpId[c.comparison_id ?? '']}</span>
+                        ) : c.stability_status === 'PHYSICALLY_UNSUPPORTED' || effectiveSe == null ? (
                           <span className="text-slate-500">N/A</span>
                         ) : c.stability_status === 'STABLE' ? (
                           <span className="text-emerald-400 font-bold">~100%</span>

@@ -23,6 +23,7 @@ services:
       - OCEANX_SOURCES_DIR=/app/data/sources
       - OCEANX_API_KEYS=${OCEANX_API_KEYS:-}
       - OCEANX_ADMIN_TOKEN=${OCEANX_ADMIN_TOKEN:-}
+      - OCEANX_CORS_ORIGINS=${OCEANX_CORS_ORIGINS:-}
       - OCEANX_DEV_MODE=0
     volumes:
       # Host bind-mount directory should be writable by container user oceanx (uid/gid 10001).

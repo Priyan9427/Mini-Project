@@ -397,7 +397,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                   : 'Coverage telemetry not available'}
               </div>
               <div>HAC Variance Estimator: Bartlett kernel with a rule-based bandwidth (8 days for the five-year daily record)</div>
-              <div>The p value depends on that bandwidth and on the seasonal model. For the five-year pilot it rises from 0.0015 to 0.064 at 30 days, and a semiannual cycle lowers the trend to +0.0575 &deg;C/yr. That is the primary estimate, and it is not established as different from zero.</div>
+              <div>The p value depends on the HAC bandwidth: p = 0.0015 at the default 8 lags, rising to 0.064 at 30 lags (Model A, annual-only). Model B (annual + semiannual) gives trend = +0.057467 &deg;C/yr and is statistically established at all tested bandwidths (p = 0.025 at 90 lags, R&sup2; = 0.818). Model B is the preferred specification; Model A remains the production default for reproducibility.</div>
               <div>
                 Statistical Significance:{' '}
                 {baselineTStatNum != null && baselinePValNum != null

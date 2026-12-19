@@ -74,7 +74,8 @@ Withdrawn RSI absent from all backend Python: `grep -r "0.5959143907173985" ocea
 | Composition + depth (20) | 20 | 20/20 passed |
 | Attribution + SIG-LOSS (20) | 20 | 20/20 passed |
 | Temporal window + D7 paired (45) | 45 | 45/45 passed |
-| Freeze batch (analysis + security + API; in progress) | — | pending notification |
+| Freeze batch 1 (analysis + security + API) | All passed | 4 expected symlink skips, exit 0 |
+| Freeze batch 2 (orchestration + ingestion + representation + multisource + benchmarks) | All passed | 2 expected environment skips (symlink, wheel build), exit 0 |
 
 **Production fail-closed:** `scratch/production_fail_closed_check.py` → PASS  
 **Security hardening:** `tests/security/test_production_hardening.py` → 14/14 passed

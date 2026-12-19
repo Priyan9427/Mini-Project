@@ -19,6 +19,13 @@
 > 2026-12-14 snapshot rows below that say "4 executable / 1 unsupported /
 > 1 schema-only" are retained as historical audit evidence; current statements
 > have been corrected in §6.2, §6.4 and §7.
+
+> **Update 2026-12-19.** `source_composition` was promoted from `SCHEMA_ONLY` to
+> `PARTIALLY_IMPLEMENTED` by commit `47043e3` (2026-12-18), which added the
+> composition pipeline with independence checks, feasibility assessments, and API
+> routes. The capability map is now **5 of 7 fully executable, 2 partially
+> implemented, 0 schema-only**. The 2026-12-17 note above and the table row at
+> §6.2 describe the state before that commit and are retained as the audit trail.
 - **Out of scope:** code changes, database changes, migrations, experiment
   records, scientific re-analysis, Phase 2/3/4 completion, commit or push.
 

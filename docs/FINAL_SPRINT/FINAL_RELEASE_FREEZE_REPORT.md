@@ -58,7 +58,7 @@ Withdrawn RSI absent from all backend Python: `grep -r "0.5959143907173985" ocea
 
 | Run | Tests | Files | Conditions | Exit code |
 |---|---|---|---|---|
-| Final freeze run (this session) | pending notification | 18 | Independent run, `testTimeout: 10000` | pending |
+| Final freeze run (this session) | **201/201 passed** | 18 | Independent run, `testTimeout: 10000`, jsdom avg 8.8 s/env | 0 |
 | Last confirmed run (prior session) | **201/201 passed** | 18 | With backend concurrency | 0 |
 | Isolated two-file retest | **6/6 passed** | 2 | After timeout fix | 0 |
 

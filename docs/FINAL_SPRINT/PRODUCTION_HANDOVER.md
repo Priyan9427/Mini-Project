@@ -224,7 +224,7 @@ After completing steps 1–3, run this checklist before serving traffic:
 
 | Suite | Result | Conditions |
 |---|---|---|
-| Frontend (vitest, 18 files) | **201/201 passed** | Multiple confirmed runs; `testTimeout: 10000` |
+| Frontend (vitest, 18 files) | **201/201 passed** | Final freeze run: independent, no backend concurrency, `testTimeout: 10000`, jsdom avg 8.8 s/env |
 | Backend analysis (~380 tests) | All passed | Isolated batch |
 | Backend security + API | All passed, 4 expected symlink skips | Isolated batch |
 | Backend benchmarks (24 tests) | 24/24 passed | Isolated batch |

@@ -284,7 +284,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     why: 'It is the mechanism that would make cross-study comparison possible.',
     where: ['Research Workbench'],
     status: 'PARTIALLY_IMPLEMENTED',
-    source: 'schema v7 investigation tables; docs/validation/UI_WORKFLOW_PHASE5B_RELEASE_MIGRATION.md',
+    source: 'schema v7 investigation tables; docs/DATABASE_STRUCTURE.md',
     caveat:
       'Creation is NOT VERIFIED (0 registered evidence configurations). No fabricated evidence is displayed to fill the gap.',
   },

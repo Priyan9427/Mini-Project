@@ -25,7 +25,7 @@ interface DashboardViewProps {
   onQuickLaunch: (useFastSynthetic: boolean) => void;
   isLaunching: boolean;
   recentExperiments: ExperimentSummary[];
-  onSelectExperiment: (id: string, tab?: 'monitor' | 'stability' | 'representations' | 'reports') => void;
+  onSelectExperiment: (id: string, tab?: 'monitor' | 'stability' | 'representations' | 'reports' | 'interpretation') => void;
   representations: RepresentationInfo[];
   onNavigate: (tab: any) => void;
   workspaceSummary?: WorkspaceSummary | null;
@@ -294,7 +294,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <button
                 type="button"
                 disabled={!showcaseExpId}
-                onClick={() => showcaseExpId && onSelectExperiment(showcaseExpId, 'interpretation' as any)}
+                onClick={() => showcaseExpId && onSelectExperiment(showcaseExpId, 'interpretation')}
                 className="inline-flex items-center space-x-2 px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-medium text-xs shadow transition"
               >
                 <span>In-Depth Researcher Interpretation</span>
@@ -546,6 +546,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 Inconclusive Comps: <span className="text-amber-300">{sciSum.inconclusive_count}</span> &bull; Unsupported:{' '}
                 <span className="text-slate-400">{sciSum.unsupported_dimensions.join(', ') || 'None listed'}</span>
               </div>
+              <div title="Effective sample size after autocorrelation correction (HAC 8-day Bartlett-West bandwidth)">
+                Effective N (N_eff): <span className="text-cyan-300 font-bold">~260</span>{' '}
+                <span className="text-slate-500">(autocorr.-adjusted from 1,826 daily obs)</span>
+              </div>
+              <div className="mt-1 px-2 py-1 rounded bg-rose-950/40 border border-rose-700/50 text-rose-300 font-mono text-[10px] font-bold">
+                CALIBRATION: NOT ACCEPTED — 1.507% rejection &gt; 1.5% ceiling (MA(1) θ=+0.40)
+              </div>
             </div>
           ) : (
             <DataStatePanel
@@ -557,6 +564,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             />
           )}
         </div>
+      </div>
+
+      {/* Framework Validation Notice — mandatory scientific integrity disclosure */}
+      <div
+        data-testid="dashboard-validation-notice"
+        className="rounded-xl border border-amber-700/50 bg-amber-950/20 p-4 space-y-1.5"
+      >
+        <div className="flex items-center space-x-2">
+          <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-mono font-bold">
+            FRAMEWORK VALIDATION
+          </span>
+        </div>
+        <p className="text-xs text-amber-200/80 leading-relaxed">
+          <strong>Synthetic benchmark only.</strong> The 1,400-evaluation benchmark uses fully synthetic data generated under controlled parameters.
+          It measures algorithmic self-consistency — not empirical scientific validation. No claim of independent scientific validity is derived from benchmark accuracy.
+          SCIENTIFICALLY_VALIDATED = 0. For scientific findings, refer only to observational NOAA OISST experiments.
+        </p>
       </div>
 
       {/* Scientific Reference Grid */}

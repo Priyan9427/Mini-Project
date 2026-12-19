@@ -60,6 +60,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
     queryKey: ['powerSummary'],
     queryFn: () => api.getPowerSummary(),
     staleTime: Infinity,
+    enabled: Boolean(experimentId),
   });
   const powerByExpId = React.useMemo(() => {
     const map: Record<string, string> = {};
@@ -597,6 +598,13 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
           </div>
         </div>
       )}
+
+      {/* Power gap summary */}
+      <div className="rounded-lg border border-indigo-700/40 bg-indigo-950/20 px-4 py-3 text-xs text-indigo-200/80 leading-relaxed">
+        <span className="font-mono font-bold text-indigo-300">Power analysis: </span>
+        3 of 21 scenarios decisive; 18 power-limited (sample size insufficient for ±0.010 °C/yr resolution at 80% power).
+        Cross-cadence temporal comparisons (EXP_T01–T03) are structurally underpowered at 5 years — the INCONCLUSIVE outcome is a predicted structural result, not an ambiguous finding.
+      </div>
 
       {/* Comparison Ledger */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden space-y-0">

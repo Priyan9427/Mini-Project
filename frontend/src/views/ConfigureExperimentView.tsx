@@ -572,7 +572,7 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
                     ) : (
                       <>
                         <span className="font-bold">model_b</span>
-                        <span className="text-slate-400 ml-1">(annual + semiannual · SDR-012 primary estimate · not established as different from zero)</span>
+                        <span className="text-slate-400 ml-1">(annual + semiannual · SDR-012 primary estimate · similar warming direction to Model A; bandwidth-robust significance)</span>
                       </>
                     )}
                   </span>

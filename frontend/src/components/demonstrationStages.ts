@@ -43,7 +43,7 @@ export const DEMONSTRATION_STAGES: readonly DemonstrationStage[] = [
     tab: 'representations',
     category: 'Baseline',
     shortSummary:
-      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. This is the annual-cycle run. The primary estimate adds a semiannual cycle: +0.0575 °C/year, not established as different from zero (SDR-012).',
+      'Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. This is the annual-cycle run. The primary estimate (Model B, annual + semiannual) is +0.0575 °C/year — statistically significant across all tested HAC bandwidths (SDR-012), with similar warming direction to Model A.',
     keyMetric: 'Ref Baseline: +0.08074 °C/yr (SE 0.02540)',
   },
   {

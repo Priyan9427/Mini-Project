@@ -3,8 +3,13 @@ Scientific finding and comparison endpoints.
 Enforces multi-tenant data isolation.
 """
 
-from typing import Any, Dict
+import json
+import math
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.schemas import (
     ComparisonDetailResponse,
@@ -13,8 +18,83 @@ from oceanx.api.schemas import (
 )
 from oceanx.api.security.auth import TenantContext, get_current_tenant
 from oceanx.api.services.orchestration_service import OrchestrationService
+from oceanx.oceanx_engine.analysis.power import tost_equivalence_power
 
 router = APIRouter(prefix="/experiments", tags=["Results & Comparisons"])
+
+
+# ---------------------------------------------------------------------------
+# TOST Power Summary (read-only, no DB access)
+# ---------------------------------------------------------------------------
+
+class ExperimentPowerItem(BaseModel):
+    experiment_id: str
+    stability_status: str
+    se_delta: Optional[float]
+    uncertainty_method: Optional[str]
+    power_stable_at_zero: Optional[float]
+    power_label: str
+
+
+class PowerSummaryResponse(BaseModel):
+    prot_threshold: float
+    alpha: float
+    source: str
+    experiments: List[ExperimentPowerItem]
+
+
+_EVIDENCE_PATH = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "sensitivity_results.json"
+
+
+@router.get("/power-summary", response_model=PowerSummaryResponse, summary="TOST equivalence power for all stored sensitivity experiments")
+def get_power_summary() -> PowerSummaryResponse:
+    """
+    Returns the TOST equivalence power (at delta=0) for every sensitivity
+    experiment in the committed evidence file.  Power is computed with
+    tost_equivalence_power(delta=0, se=se_delta, prot=0.010, alpha=0.05).
+    This endpoint is read-only and requires no authentication.
+    """
+    if not _EVIDENCE_PATH.exists():
+        raise HTTPException(status_code=503, detail="Sensitivity evidence file not found.")
+    with _EVIDENCE_PATH.open(encoding="utf-8") as fh:
+        data = json.load(fh)
+
+    items: List[ExperimentPowerItem] = []
+    for exp in data.get("experiments", []):
+        eid = exp.get("experiment_id", "")
+        status = exp.get("stability_status", "UNKNOWN")
+        se = exp.get("se_delta")
+        method = exp.get("uncertainty_method")
+
+        if se is not None and math.isfinite(float(se)) and float(se) > 0:
+            power = tost_equivalence_power(delta=0.0, se=float(se))
+        else:
+            power = None
+
+        if power is None:
+            label = "N/A"
+        elif power >= 0.99:
+            label = "~100%"
+        elif power <= 0.01:
+            label = "<1%"
+        else:
+            label = f"{power * 100:.0f}%"
+
+        items.append(ExperimentPowerItem(
+            experiment_id=eid,
+            stability_status=status,
+            se_delta=float(se) if se is not None else None,
+            uncertainty_method=method,
+            power_stable_at_zero=power,
+            power_label=label,
+        ))
+
+    return PowerSummaryResponse(
+        prot_threshold=0.010,
+        alpha=0.05,
+        source=str(_EVIDENCE_PATH.relative_to(_EVIDENCE_PATH.parents[3])),
+        experiments=items,
+    )
 
 
 @router.get("/{experiment_id}/results", response_model=ExperimentResultsResponse, summary="Retrieve complete experiment results")

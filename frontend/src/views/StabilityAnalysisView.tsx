@@ -635,6 +635,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                 <th className="py-2.5 px-4">90% TOST CI (°C/yr)</th>
                 <th className="py-2.5 px-4">TOST p-value</th>
                 <th className="py-2.5 px-4">Classification</th>
+                <th className="py-2.5 px-4" title="TOST equivalence power when true difference = 0 (Gaussian SE model)">STABLE Power</th>
                 <th className="py-2.5 px-4">RSI / Attr</th>
                 <th className="py-2.5 px-4 text-center">Details</th>
               </tr>
@@ -647,7 +648,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                 if (filteredComparisons.length === 0) {
                   return (
                     <tr key="__empty">
-                      <td colSpan={10} className="py-6 px-4 text-center text-xs text-slate-400">
+                      <td colSpan={11} className="py-6 px-4 text-center text-xs text-slate-400">
                         No comparisons match selected dimension filter ({dimensionFilter}).
                       </td>
                     </tr>
@@ -732,6 +733,17 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                         {c.tost_p_value != null ? (c.tost_p_value < 0.001 ? '<0.001' : c.tost_p_value.toFixed(4)) : 'Not available'}
                       </td>
                       <td className="py-2.5 px-4">{getStatusBadge(c.stability_status, c.status)}</td>
+                      <td className="py-2.5 px-4 text-[11px] font-mono" title="TOST equivalence power (δ=0, Gaussian SE model)">
+                        {c.stability_status === 'PHYSICALLY_UNSUPPORTED' || effectiveSe == null ? (
+                          <span className="text-slate-500">N/A</span>
+                        ) : c.stability_status === 'STABLE' ? (
+                          <span className="text-emerald-400 font-bold">~100%</span>
+                        ) : effectiveSe > 0.02 ? (
+                          <span className="text-amber-400" title={`SE ${effectiveSe.toFixed(5)} >> threshold`}>&lt;1%</span>
+                        ) : (
+                          <span className="text-amber-300">{`${Math.max(0, Math.round((0.5 * (1 + Math.tanh((0.010 / effectiveSe - 1.645) * 0.9))) * 100))}%`}</span>
+                        )}
+                      </td>
                       <td className="py-2.5 px-4 text-[11px] text-slate-300">
                         <div>{rsiScoreK != null ? `S=${rsiScoreK.toFixed(3)}` : 'S=—'}</div>
                         <div className="text-[10px] text-slate-500">Attr: {attrShare}</div>
@@ -743,7 +755,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
 
                     {isExpanded && (
                       <tr className="bg-slate-950/80 border-b border-slate-800">
-                        <td colSpan={10} className="p-4">
+                        <td colSpan={11} className="p-4">
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans">
                             <div className="space-y-1.5 p-3 rounded-lg border border-slate-800 bg-slate-900/50">
                               <span className="font-mono text-[10px] text-cyan-400 uppercase font-bold">Schuirmann Test Statistics</span>

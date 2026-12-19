@@ -320,4 +320,31 @@ OceanX V2 keeps Model A (annual harmonic only) as the application default, so th
 2. **Null-Imposed Bootstrap Generation:** Resamples centered innovations from $e_1$ under the null conditional mean $y_t^* = X_{0,t} \hat{\beta}_0 + \epsilon_t^*$ after a 200-step burn-in using `scipy.signal.lfilter` and chunked QR projection, masking onto original missingness patterns (with clean fast-pass on exact zero-residual deterministic Model A series).
 3. **Spectral-Gain Studentized Test & Non-Gating Exploratory Reference:** Computes `studentized_nested_partial_F` ($T = F / \hat{G}_{\text{AR}}(\omega_{\text{semi}})$) and exact Monte Carlo $p$-value $\hat{p} = \frac{1 + \sum_{b=1}^{B} \mathbb{I}(T^*_b \ge T_{\text{obs}})}{B + 1}$ (resolution `0.0002`, MC SE `0.00141` at $p=0.01$). `POTENTIAL_MISSPECIFICATION_DETECTED` is triggered **strictly** by $\hat{p} < 0.01$; `exploratory_amplitude_threshold` ($0.05^\circ\text{C}$, `EXPLORATORY_UNAPPROVED_NON_GATING`) is strictly informational and never suppresses statistical rejection.
 4. **Fail-Closed Operating Domain:** Series outside consecutive daily support (`< 35%`), temporal span ($\ge 365.25\text{ d}$, $n \ge 30$), short-memory stationarity ($\rho(\boldsymbol{C}) < 0.80$, $N_{\text{eff}} \ge 60$), or unmodeled long-memory/seasonal-AR structure return explicit granular `INCONCLUSIVE_*` statuses rather than silent HAC/MBB fallbacks. `PASSED` indicates absence of strong evidence of semiannual misspecification rather than proof that Model A is exact (note: final calibration verdict remains `NOT ACCEPTED — REMAINING STATISTICAL DEFECTS` with machine status `CALIBRATION_NOT_ACCEPTED`, pending resolution of the `1.51%` finite-sieve exceedance on `MA(1) theta=+0.40`).
+---
 
+## 11. TOST Equivalence Power Analysis
+
+The statistical power of the TOST stability test determines whether a comparison can produce a meaningful STABLE or UNSTABLE decision. Power is implemented in .
+
+### 11.1 Power Formula
+
+For a true trend difference delta and standard error SE, the TOST equivalence power (probability of correctly declaring STABLE when the truth is within PROT) is:
+
+    Power_STABLE(delta, SE) = Phi((PROT - delta)/SE - z_alpha) - Phi((-PROT - delta)/SE + z_alpha)
+
+where z_alpha = 1.645 at alpha = 0.05 and PROT = 0.010 degrees C/yr.
+
+### 11.2 Power by Comparison Type
+
+| Comparison type | Typical SE_delta | Power_STABLE(delta=0) |
+|---|---|---|
+| Paired same-cadence spatial (EXP_S01-S03, PMBB) | ~5e-5 deg C/yr | ~100% |
+| Cross-cadence temporal (EXP_T01-T03, independent SE) | ~0.082 deg C/yr | ~0% |
+
+The ~0% power for temporal comparisons is a structural property: SE_delta (~0.082) is approximately 20x the threshold needed for 50% STABLE power (~0.004 deg C/yr). This power gap explains the INCONCLUSIVE dominance in temporal experiments without implying the representations are non-equivalent.
+
+### 11.3 Implications
+
+- INCONCLUSIVE results from cross-cadence temporal comparisons reflect insufficient statistical power, not ambiguous evidence about representation equivalence.
+- STABLE results from same-cadence spatial comparisons carry near-100% power and represent defensible equivalence evidence within the Bay of Bengal spatial-homogeneity context.
+- The power API endpoint GET /api/v1/experiments/power-summary returns computed power values for all stored experiments.

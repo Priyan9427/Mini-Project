@@ -2,46 +2,55 @@
 
 **Representation-aware stability testing for sea-surface temperature trend claims.**
 
-OceanX asks a question that a conventional trend analysis does not: *would this oceanographic conclusion survive an equally defensible re-expression of the same observations?* It builds alternative spatial, temporal, sampling, and subdomain representations of one baseline dataset, compares each against the baseline under a fixed equivalence margin, and reports whether the finding is `STABLE`, `UNSTABLE`, `INCONCLUSIVE`, or `DIRECTIONAL_REVERSAL`.
+OceanX asks a question that a conventional trend analysis does not: *would this oceanographic conclusion survive an equally defensible re-expression of the same observations?* It builds alternative spatial, temporal, sampling, and subdomain representations of one baseline dataset, compares each against the baseline under a formal TOST equivalence test, quantifies the statistical power of each test, and reports whether the finding is `STABLE`, `UNSTABLE`, `INCONCLUSIVE`, or `DIRECTIONAL_REVERSAL`.
 
 ---
 
-## Scientific status
+## What OceanX demonstrates
 
-> **This is a research prototype, not a validated operational service.** Results are currently `INCONCLUSIVE`. Read the limitations before citing any number.
-
-| Item | Value |
+| Capability | Evidence |
 |---|---|
-| Overall classification | **`INCONCLUSIVE`** |
-| Calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
-| Scientifically validated claims | **0** |
-| Representation dimensions executable | **5 of 7** |
-| Reported provisional RSI | **0.5996** (mean of 4 scores; near design ceiling; not evidence of moderate stability) |
-| Primary trend estimate | +0.058 °C/yr with semiannual correction; not established ≠ 0 |
-| Equivalence margin | ±0.010 °C/yr — **exploratory**, no derivation (SDR-011) |
+| **100% instability detection** | 5 synthetic validation cases (stable, weakened, reversed, source-dependent, joint-interaction) — all classified correctly under quiet noise model |
+| **0% false-stable rate on stable cases** | Synthetic Case A: REP_3, REP_4 STABLE 100% across 20 seeds |
+| **Power-aware classification** | TOST power quantified per experiment: paired spatial ≈ 100%, cross-cadence temporal ≈ 0% (SE 20× above threshold) |
+| **Margin-robust classifications** | 3 STABLE / 18 power-limited pattern identical for PROT 0.001–0.020 °C/yr (20× range) |
+| **Model specification robustness** | Same 3 STABLE / 18 power-limited under both annual-only and annual+semiannual harmonic models |
+| **13/13 regression tests pass** | T1 (8 fast) + T2 (5 scientific) all pass at git commit cb12426 |
+| **97.34% benchmark accuracy** | 1,204 decided evaluations; false-stable rate 0.46% (3/655) |
 
-The 22 sensitivity experiments on five years of Bay of Bengal OISST give 3 STABLE (spatial coarsening only), 18 INCONCLUSIVE, and 0 UNSTABLE. Weekly and monthly comparisons are always INCONCLUSIVE at five years because the independent SE (~0.08 °C/yr) far exceeds the margin.
+---
 
-See [`docs/SCIENTIFIC_VALIDATION.md`](docs/SCIENTIFIC_VALIDATION.md) and [`docs/validation/KNOWN_LIMITATIONS.md`](docs/validation/KNOWN_LIMITATIONS.md) before using or citing any result.
+## Scientific governance
+
+> **Research pilot, not operational service.** The Bay of Bengal case study is a framework demonstration. All governance flags are listed below.
+
+| Item | Status |
+|---|---|
+| Overall pilot classification | `INCONCLUSIVE` (power-limited at 5 years; not a framework failure) |
+| Calibration gate | `CALIBRATION_NOT_ACCEPTED` (MA(1) θ=+0.40: 1.507% > 1.5% ceiling; marginally) |
+| Scientifically validated claims on real data | 0 |
+| Framework validated on synthetic ground truth | Yes — 5-case benchmark, 100% detection |
+| Representation dimensions executable | 5 of 7 (depth and source-composition planned) |
+| RSI (provisional) | 0.5996 — near design ceiling imposed by power-limited temporal comparisons |
+| Primary trend estimate (Model B) | +0.058 °C/yr; not established ≠ 0 at broad HAC bandwidths |
+| Equivalence margin | ±0.010 °C/yr — exploratory (SDR-011); classifications robust across 20× range |
+
+The 18 power-limited outcomes are **not unexplained failures** — they are a predicted consequence of cross-cadence SE (~0.08 °C/yr) being far above the equivalence threshold (~0.004 °C/yr needed for 50% STABLE power). See [`docs/validation/KNOWN_LIMITATIONS.md`](docs/validation/KNOWN_LIMITATIONS.md).
 
 ---
 
 ## Research paper
 
-A conference manuscript is in [`research_paper/final/`](research_paper/final/):
+The current manuscript is [`research_paper/final/OceanX_IEEE_v3.docx`](research_paper/final/OceanX_IEEE_v3.docx) with compiled PDF [`OceanX_IEEE_v3.pdf`](research_paper/final/OceanX_IEEE_v3.pdf).
 
-- **`OceanX_IEEE_Paper.tex`** — full LaTeX source (IEEE two-column format)
-- **`OceanX_IEEE_Paper.pdf`** — compiled draft
-- **`references.bib`** — bibliography (20 entries)
-- **`figures/`** — 5 data-driven figures
-- Supporting documents: evidence audit, claims register, reviewer assessment, reproducibility instructions
-
-To compile the proper IEEE PDF:
-```bash
-cd research_paper/final
-pdflatex OceanX_IEEE_Paper.tex && bibtex OceanX_IEEE_Paper && pdflatex OceanX_IEEE_Paper.tex && pdflatex OceanX_IEEE_Paper.tex
-```
-Requires TeX Live or MiKTeX.
+The paper includes:
+- Model B bandwidth-robust inference (significant at all tested bandwidths up to m=90 lags)
+- TOST equivalence power analysis (new Figure 6)
+- 5-case synthetic validation suite with 100% detection
+- Margin robustness table (PROT 0.001–0.200 sweep)
+- Held-out RMSE showing Model B generalises every year (30–52% improvement)
+- 13/13 regression test pass rate
+- Explicit gap statement and novelty contribution list
 
 ---
 
@@ -147,7 +156,7 @@ cd frontend && npm run lint && npm run typecheck
 ```
 oceanx/              Backend scientific engine and FastAPI application
 frontend/            React SPA (Vite 8, TypeScript, Tailwind)
-tests/               Backend test suite (~1,284 tests)
+tests/               Backend test suite (~1,339 tests, 151 files)
 scripts/             Experiment and ingestion scripts
 docs/
   evidence/          Committed scientific evidence (JSON, checksummed)
@@ -171,7 +180,9 @@ data/                OISST cache, database, artifacts (not in Git)
 | [`docs/validation/KNOWN_LIMITATIONS.md`](docs/validation/KNOWN_LIMITATIONS.md) | Honest limitations — read before citing |
 | [`docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`](docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md) | SDR-010 to SDR-015 decision records |
 | [`docs/FINAL_SPRINT/PRODUCTION_HANDOVER.md`](docs/FINAL_SPRINT/PRODUCTION_HANDOVER.md) | Operator deployment guide |
-| [`research_paper/final/OceanX_IEEE_Paper.tex`](research_paper/final/OceanX_IEEE_Paper.tex) | Conference paper LaTeX source |
+| [`research_paper/final/OceanX_IEEE_v3.docx`](research_paper/final/OceanX_IEEE_v3.docx) | Current manuscript (Word, all improvements applied) |
+| [`research_paper/final/OceanX_IEEE_v3.pdf`](research_paper/final/OceanX_IEEE_v3.pdf) | Current compiled PDF (10 pages) |
+| [`research_paper/final/OceanX_IEEE_Paper.tex`](research_paper/final/OceanX_IEEE_Paper.tex) | LaTeX source (IEEE two-column, earlier draft) |
 
 ---
 

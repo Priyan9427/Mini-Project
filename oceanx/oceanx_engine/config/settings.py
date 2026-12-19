@@ -152,16 +152,21 @@ def get_artifact_dir() -> Path:
 def get_legacy_artifact_roots() -> Tuple[Path, ...]:
     """Return explicitly configured legacy artifact roots for path compatibility.
 
-    ``OCEANX_LEGACY_ARTIFACT_ROOTS`` is a platform-separated list of roots recorded
+    ``OCEANX_LEGACY_ARTIFACT_ROOTS`` is a semicolon-separated list of roots recorded
     by older checkouts or deployments. Stored absolute paths beneath a listed root
     are deterministically mapped to the configured artifact root. Tenant and
     experiment identity is always re-validated after mapping.
+
+    The separator is always ``;`` (not ``os.pathsep``) because this variable may
+    contain Windows absolute paths (e.g. ``D:\\archive\\artifacts``) even when the
+    current host is Linux — using ``:`` as the separator on Linux would split the
+    Windows drive letter from the rest of the path.
     """
     raw = os.environ.get("OCEANX_LEGACY_ARTIFACT_ROOTS", "")
     if "\x00" in raw:
         raise ValueError("OCEANX_LEGACY_ARTIFACT_ROOTS contains a NUL character.")
     roots: list[Path] = []
-    for part in raw.split(os.pathsep):
+    for part in raw.split(";"):
         cleaned = part.strip()
         if cleaned:
             roots.append(Path(cleaned))

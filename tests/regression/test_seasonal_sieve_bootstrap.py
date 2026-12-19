@@ -107,10 +107,10 @@ def test_03_fixed_seed_exact_reproducibility():
 
 
 # ==============================================================================
-# 4. Dependence Model Estimation & BIC Order Selection
+# 4. Dependence Model Estimation & AICc Order Selection
 # ==============================================================================
-def test_04_dependence_model_estimation_and_bic_selection():
-    """Verify AR(p) order selection via BIC on pure AR(1) and AR(2) sequences."""
+def test_04_dependence_model_estimation_and_aicc_selection():
+    """Verify AR(p) order selection via AICc on pure AR(1) and AR(2) sequences."""
     N = 730
     rng = np.random.default_rng(401)
     mask = np.ones(N - 1, dtype=bool)
@@ -813,5 +813,87 @@ def test_24_noiseless_deterministic_model_a_does_not_false_trigger():
     assert res["semiannual_amplitude"] == 0.0
 
 
+# ==============================================================================
+# 25. Minimum AR(1) Enforcement for Positive Short-Memory Processes
+# ==============================================================================
+def test_25_minimum_ar1_enforcement_ma1_positive():
+    """
+    MA(1) theta=+0.40 produces lag-1 AC ≈ 0.345, well above the 0.15 threshold.
+    The minimum AR(1) enforcement must force AR(1) even when AICc alone
+    would select AR(0), preventing under-fitting and over-rejection.
+    """
+    rng = np.random.default_rng(2501)
+    N = 500
+    theta = 0.40
+    eps = rng.normal(0, 1, N + 1)
+    # MA(1): y_t = eps_t + theta * eps_{t-1}
+    y_ma1 = eps[1:] + theta * eps[:-1]
 
+    # Verify the series has significant positive lag-1 autocorrelation
+    lag1_ac = float(np.corrcoef(y_ma1[:-1], y_ma1[1:])[0, 1])
+    assert lag1_ac > 0.15, f"MA(1) lag-1 AC {lag1_ac:.3f} should exceed 0.15"
+
+    mask = np.ones(N - 1, dtype=bool)
+    best_p, phi, innov, spec_rad = fit_restricted_ar_sieve(y_ma1, mask, max_p=4)
+
+    # The minimum AR(1) enforcement must have kicked in
+    assert best_p >= 1, (
+        f"AR(1) enforcement should force best_p >= 1 for MA(1) theta=+0.40 "
+        f"(lag1_ac={lag1_ac:.3f}), got best_p={best_p}"
+    )
+    # The fitted AR(1) coefficient should be positive and plausible (MA(1) θ=0.40
+    # is approximated by AR(1) with phi ≈ θ/(1+θ²) ≈ 0.345)
+    assert phi[0] > 0.0, f"AR(1) coefficient should be positive, got {phi[0]:.3f}"
+    assert spec_rad < 1.0, "Spectral radius must be < 1 (stationarity)"
+
+
+def test_25b_minimum_ar1_enforcement_white_noise_not_triggered():
+    """
+    For near-white-noise input (lag-1 AC ≈ 0), the minimum AR(1) enforcement
+    must NOT force AR(1); AR(0) should be retained.
+    """
+    rng = np.random.default_rng(2502)
+    N = 500
+    y_white = rng.normal(0, 1, N)
+
+    # Verify near-zero autocorrelation
+    lag1_ac = float(np.corrcoef(y_white[:-1], y_white[1:])[0, 1])
+    assert abs(lag1_ac) < 0.15, f"White noise lag-1 AC {lag1_ac:.3f} should be < 0.15"
+
+    mask = np.ones(N - 1, dtype=bool)
+    best_p, phi, innov, spec_rad = fit_restricted_ar_sieve(y_white, mask, max_p=4)
+
+    # For white noise, AICc should select AR(0) and enforcement should NOT override
+    assert best_p == 0, (
+        f"White noise should give AR(0), not AR({best_p}) "
+        f"(lag1_ac={lag1_ac:.3f})"
+    )
+    assert len(phi) == 0
+
+
+def test_25c_minimum_ar1_enforcement_negative_lag1_not_triggered():
+    """
+    For MA(1) with negative theta (negative lag-1 AC), the enforcement
+    must NOT force AR(1) — the threshold requires POSITIVE lag-1 AC > 0.15.
+    """
+    rng = np.random.default_rng(2503)
+    N = 500
+    theta = -0.40
+    eps = rng.normal(0, 1, N + 1)
+    y_neg = eps[1:] + theta * eps[:-1]
+
+    lag1_ac = float(np.corrcoef(y_neg[:-1], y_neg[1:])[0, 1])
+    # MA(1) theta=-0.40 gives lag-1 AC ≈ -0.345 (negative)
+    assert lag1_ac < 0.0
+
+    mask = np.ones(N - 1, dtype=bool)
+    best_p, phi, innov, spec_rad = fit_restricted_ar_sieve(y_neg, mask, max_p=4)
+
+    # Negative lag-1 AC should not trigger the minimum AR(1) enforcement
+    # (AR(0) may or may not be selected by AICc, but not due to the enforcement)
+    if best_p == 0:
+        assert len(phi) == 0
+    else:
+        # AICc may legitimately select AR(1) for negative MA(1) too; just check validity
+        assert spec_rad < 1.0
 

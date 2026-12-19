@@ -147,9 +147,10 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
    `API startup blocked: OCEANX_API_KEYS must be configured in production`.
    Verified by `scratch/production_fail_closed_check.py` (exit 0 for the
    expected failure).
-4. **The real database is schema v3.** The application requires v7. Acceptance
-   was run on a byte-identical copy migrated v3 → v7; the production database
-   remains at v3 by design. Deploying this build against it requires an approved
+4. **The real database is schema v6.** The application requires v7. Acceptance
+   was run on a byte-identical copy migrated to v7; the production database is at
+   v6 as of 2026-12-19 (earlier text said v3; that was the initial takeover state,
+   since migrated). Deploying this build against it requires an approved
    operator migration with a verified backup.
 5. **Acceptance used the original artifact tree read-only.** No artifact repair
    (`--apply`) was run. If an operator repairs artifacts later, that is a

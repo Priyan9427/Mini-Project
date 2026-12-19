@@ -1,0 +1,587 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{url}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{Representation-Aware Stability Testing for Sea-Surface Temperature Trend Claims: The OceanX Framework}
+
+\author{\IEEEauthorblockN{[Author names withheld for review]}
+\IEEEauthorblockA{\textit{[Department, Institution]} \\
+\textit{[City, Country]} \\
+[email@institution.edu]}
+% NOTE FOR PRODUCTION: Replace placeholder with actual names and affiliations.
+% Do not include student roll numbers in the author block.
+}
+
+\maketitle
+
+\begin{abstract}
+Sea-surface temperature (SST) trend estimates derived from satellite remote sensing can depend sensitively on analytical representation choices---spatial resolution, temporal cadence, observation window, sampling density, and geographic domain---yet these choices are rarely examined systematically. We present OceanX, an open-source framework that makes representation sensitivity explicit by constructing multiple alternative representations of the same observational baseline, comparing each to the original under a formal two-one-sided equivalence test (TOST), and aggregating results into a provisional Representation Stability Index (RSI). Applied to five years (2021--2025) of NOAA OISST v2.1 daily data over the Bay of Bengal (5--15$^{\circ}$N, 80--90$^{\circ}$E), OceanX executes 22 sensitivity comparisons spanning five of seven designed representation dimensions. Three of 22 comparisons are STABLE (all spatial coarsenings); 18 are INCONCLUSIVE; none are UNSTABLE. The provisional RSI is 0.5996, near the design ceiling of 0.60 imposed by the two cadence comparisons that cannot achieve STABLE at five years of data. The baseline trend (+0.0807~$^{\circ}$C/yr at the default 8-lag HAC bandwidth) is sensitive to bandwidth choice and is not established as different from zero. The seasonal diagnostic calibration gate is \textit{not accepted}. A synthetic benchmark of 1,400 evaluations achieves 97.3\% accuracy on decided cases and identifies the perturbed dimension in 100\% of single-factor scenarios. These results demonstrate implementation correctness of the statistical machinery and confirm the framework's ability to surface representation-induced sensitivity, while remaining scientifically inconclusive on the warming trend itself.
+\end{abstract}
+
+\begin{IEEEkeywords}
+sea-surface temperature, representation sensitivity, equivalence testing, Newey--West HAC, moving-block bootstrap, multiverse analysis, oceanographic trend analysis, reproducibility
+\end{IEEEkeywords}
+
+%------------------------------------------------------------------
+\section{Introduction}
+%------------------------------------------------------------------
+
+Oceanographic trend studies routinely report a single baseline trend estimate computed from a single spatial grid, temporal aggregation, and sampling strategy. The implicit assumption is that the finding is not an artifact of these representational choices. This assumption is rarely tested.
+
+The problem is not theoretical. Spatial coarsening from 0.25$^{\circ}$ to 1.0$^{\circ}$ changes the set of ocean cells contributing to the regional mean. Temporal aggregation from daily to weekly or monthly changes the variance structure and comparability with other datasets. Restricting to monsoon months changes the estimand. If the reported trend changes---or if the reported significance changes---under these transformations, the original finding may not be robust.
+
+This problem is structurally analogous to multiverse analysis~\cite{Steegen2016} and specification curve analysis~\cite{Simonsohn2020} in social science: the analyst traverses a space of defensible analytical choices and reports the resulting distribution of conclusions. OceanX operationalizes this idea for satellite SST trend analysis using formal statistical machinery: Newey--West heteroskedasticity-and-autocorrelation-consistent (HAC) inference~\cite{NeweyWest1987}, moving-block bootstrap (MBB)~\cite{Kunsch1989}, and two one-sided tests (TOST) for equivalence~\cite{Westlake1981}.
+
+The framework is applied to 1,826 daily NOAA OISST v2.1 observations~\cite{Huang2021} over the Bay of Bengal, a region of active research on Indian Ocean warming and monsoon teleconnections~\cite{Roxy2014}. The five-year pilot study is intended to demonstrate the framework's mechanics rather than to establish a climate conclusion.
+
+The principal contributions of this paper are:
+\begin{enumerate}
+  \item A formal definition of representation-aware stability testing using TOST and the RSI, with explicit treatment of same-cadence versus cross-cadence comparisons.
+  \item A complete empirical application to five years of genuine satellite SST observations over the Bay of Bengal, with 22 sensitivity comparisons spanning five representation dimensions.
+  \item A synthetic benchmark of 1,400 ground-truth evaluations characterizing classifier accuracy, coverage, and attribution.
+  \item An honest account of unresolved limitations: a failed calibration gate, bandwidth-sensitive inference, an exploratory equivalence margin, and limited in-situ coverage.
+\end{enumerate}
+
+The paper is organized as follows: Section~\ref{sec:related} reviews related work; Section~\ref{sec:formulation} defines the problem; Section~\ref{sec:framework} describes the OceanX architecture; Section~\ref{sec:methodology} presents the statistical methodology; Section~\ref{sec:experiments} describes the experimental design; Section~\ref{sec:results} presents results; Section~\ref{sec:discussion} discusses implications; Section~\ref{sec:threats} addresses threats to validity; Section~\ref{sec:conclusion} concludes.
+
+%------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+%------------------------------------------------------------------
+
+\subsection{Representation Sensitivity and Multiverse Analysis}
+
+Steegen et al.~\cite{Steegen2016} introduced multiverse analysis as a method for exploring the sensitivity of research findings to analytical choices. Simonsohn et al.~\cite{Simonsohn2020} formalized specification curve analysis. Del Giudice and Gangestad~\cite{DelgiudiceEtAl2021} provide a practitioner guide. OceanX applies this philosophy to satellite oceanography, treating spatial resolution, temporal cadence, and geographic domain as dimensions of an analytical representation space.
+
+\subsection{Equivalence Testing}
+
+The two one-sided tests (TOST) procedure~\cite{Westlake1981} tests whether a parameter difference falls within a pre-declared equivalence margin. Lakens~\cite{Lakens2017} provides a modern primer. OceanX uses TOST to classify each representation comparison as STABLE (equivalent within PROT), UNSTABLE, DIRECTIONAL\_REVERSAL, or INCONCLUSIVE, rather than declaring a binary significant/non-significant result.
+
+\subsection{HAC Inference and Bootstrap}
+
+Newey and West~\cite{NeweyWest1987} introduced the Bartlett-kernel HAC estimator for time-series regression; Andrews~\cite{Andrews1991} and Newey and West~\cite{NeweyWest1994} developed automatic bandwidth selection. The moving block bootstrap~\cite{Kunsch1989,LiuSingh1992} resamples blocks of serially correlated observations. Politis and White~\cite{PolitisWhite2004}, with corrections by Patton et al.~\cite{PattonPolitisWhite2009}, provide automatic block-length selection; OceanX implements this for the MBB step.
+
+\subsection{SST Trend Analysis}
+
+Sea-surface temperature trend detection in the Bay of Bengal has been studied in the context of Indian Ocean warming~\cite{Roxy2014} and global ocean heat content changes~\cite{Cheng2022}. Santer et al.~\cite{Santer2008} discuss the statistical challenges of short-record trend detection. The NOAA OISST v2.1 dataset~\cite{Huang2021,Reynolds2007} provides the daily gridded SST analysis used in this study.
+
+%------------------------------------------------------------------
+\section{Problem Formulation}
+\label{sec:formulation}
+%------------------------------------------------------------------
+
+Let $\beta_0$ denote the annual linear trend estimated from baseline representation $R_0$ (daily, 0.25$^{\circ}$, full domain). Let $\beta_k$ denote the trend from alternative representation $R_k$, obtained by applying a declared transformation (coarsening, aggregation, subsampling, or windowing) to the same underlying observations. Define the trend difference:
+\begin{equation}
+  \Delta_k = \hat{\beta}_k - \hat{\beta}_0
+  \label{eq:delta}
+\end{equation}
+
+We ask: is $\Delta_k$ practically negligible---i.e., does the conclusion of the baseline analysis change when re-expressed as $R_k$? The formal criterion is TOST equivalence within a pre-declared margin PROT:
+\begin{equation}
+  \text{STABLE} \iff |\Delta_k| < \text{PROT} \text{ at } \alpha = 0.05
+  \label{eq:tost_stable}
+\end{equation}
+
+which is equivalent to the 90\% CI for $\Delta_k$ lying strictly within $[-\text{PROT}, +\text{PROT}]$.
+
+Across $K$ alternative representations, the Representation Stability Index aggregates individual scores $S_k \in [0,1]$:
+\begin{equation}
+  \text{RSI} = \bar{S} \cdot \frac{K_{\text{valid}}}{K_{\text{expected}}}
+  \label{eq:rsi}
+\end{equation}
+where the coverage factor penalizes designs with physically unsupported alternatives.
+
+%------------------------------------------------------------------
+\section{The OceanX Framework}
+\label{sec:framework}
+%------------------------------------------------------------------
+
+\subsection{Architecture Overview}
+
+Fig.~\ref{fig:architecture} shows the OceanX evidence flow. The framework ingests NOAA OISST v2.1 NetCDF files, applies a land-sea mask, and computes a dynamic area-weighted regional mean. Alternative representations are constructed by the representation generators, passed through the same regression and inference pipeline as the baseline, and classified by the TOST stability classifier.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig1_architecture.png}
+  \caption{OceanX architecture and evidence flow from NOAA OISST ingestion to RSI computation. Five of seven designed representation dimensions are fully executable end-to-end; depth regime and source composition are partially implemented.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Representation Dimensions}
+
+Table~\ref{tab:dimensions} summarizes the seven designed representation dimensions and their implementation status.
+
+\begin{table}[t]
+  \centering
+  \caption{Representation Dimension Implementation Status}
+  \label{tab:dimensions}
+  \small
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Dimension} & \textbf{Status} & \textbf{Experiments} \\
+    \midrule
+    Spatial resolution & Executable & EXP\_S01--S03 \\
+    Temporal resolution & Executable & EXP\_T01--T03 \\
+    Sampling density & Executable & EXP\_D01--D03 \\
+    Temporal window & Executable$^\dagger$ & EXP\_W01--W03 \\
+    Spatial subdomain$^\ddagger$ & Executable & EXP\_SUB01--04 \\
+    Depth regime & Partial (UNSUPPORTED) & EXP\_DEP01 \\
+    Source composition & Partial (API only) & --- \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1mm}
+  \footnotesize{$^\dagger$Daily cadence only; combined with weekly/monthly is refused.\\
+  $^\ddagger$Subdomain comparisons change the geographic estimand, not the same-question stability.}
+\end{table}
+
+The depth regime dimension is \textit{not} executable because NOAA OISST v2.1 is a surface-only product; cross-depth TOST inference is physically unsupported. Source composition is partially implemented (feasibility API available) but no end-to-end comparison runs with current data.
+
+\subsection{Data Flow}
+
+OceanX does not perform additional gap-filling or spatial interpolation beyond what NOAA OISST v2.1 itself provides (which is itself an Optimal Interpolation product~\cite{Huang2021}). Missing ocean cells are excluded from the area-weighted mean at each time step; the denominator is dynamic.
+
+%------------------------------------------------------------------
+\section{Statistical Methodology}
+\label{sec:methodology}
+%------------------------------------------------------------------
+
+\subsection{Regional SST Aggregation}
+
+For each time step $t$, the regional mean is:
+\begin{equation}
+  \hat{T}_{\text{region}}(t) = \frac{\sum_{i \in \mathcal{V}(t)} A_i \cdot T_i(t)}{\sum_{i \in \mathcal{V}(t)} A_i}
+  \label{eq:aggregation}
+\end{equation}
+where $\mathcal{V}(t)$ is the set of valid (non-masked, finite) ocean cells at time $t$, $T_i(t)$ is the OISST value, and $A_i$ is the spherical quadrangle area computed on the WGS84 authalic sphere ($R_E = 6371.0072$~km). The dynamic denominator correctly handles spatially inhomogeneous missing data.
+
+\subsection{Harmonic Regression}
+
+The baseline trend model (Model A) is:
+\begin{equation}
+  y(t) = \beta_0 + \beta_1 t + \beta_2 \cos(2\pi t) + \beta_3 \sin(2\pi t) + \varepsilon(t)
+  \label{eq:model_a}
+\end{equation}
+where $t$ is in decimal solar years (reference origin: first observation). The model is estimated by ordinary least squares (QR decomposition). An extended model (Model B) adds a semiannual term: $\beta_4 \cos(4\pi t) + \beta_5 \sin(4\pi t)$; under Model B the trend estimate is $+0.0575$~$^{\circ}$C/yr~\cite{NeweyWest1987} but is not established as different from zero.
+
+\subsection{HAC Covariance Estimation}
+
+The HAC-consistent covariance matrix is:
+\begin{equation}
+  \hat{V}_{\text{HAC}} = q \cdot (X^\top X)^{-1} \hat{\Omega} (X^\top X)^{-1}
+  \label{eq:hac}
+\end{equation}
+with $q = N/(N-K)$ (finite-sample correction), score vectors $s_t = X_t u_t$, and the Bartlett kernel:
+\begin{equation}
+  \hat{\Omega} = \hat{\Gamma}_0 + \sum_{j=1}^{m} \left(1 - \frac{j}{m+1}\right)(\hat{\Gamma}_j + \hat{\Gamma}_j^\top)
+  \label{eq:bartlett}
+\end{equation}
+The bandwidth rule for daily data ($N=1826$) follows Newey and West~\cite{NeweyWest1994} with an OceanX-specific ocean decorrelation floor:
+\begin{equation}
+  m = \min\!\left(\max\!\left(\operatorname{round}\!\left(4 \cdot \left(\frac{N}{100}\right)^{\!2/9}\right),\ 7\right),\ \lfloor N/4 \rfloor\right)
+  \label{eq:bandwidth}
+\end{equation}
+yielding $m=8$ lags for $N=1826$. The floor of 7 is an implementation-specific addition not from the original Newey--West formula and is disclosed explicitly.
+
+\subsection{Moving Block Bootstrap}
+
+Paired uncertainty (same-cadence comparisons, e.g., spatial coarsening) uses a circular moving-block bootstrap~\cite{Kunsch1989}:
+\begin{equation}
+  \text{SE}_{\text{paired}}^2 = \text{Var}_{\text{MBB}}(\hat{\beta}_k - \hat{\beta}_0)
+  \label{eq:paired_se}
+\end{equation}
+Block length is selected by the Politis--White method~\cite{PolitisWhite2004,PattonPolitisWhite2009}. Cross-cadence comparisons (e.g., daily vs.\ weekly) use independent variance propagation:
+\begin{equation}
+  \text{SE}_{\text{indep}} = \sqrt{\hat{\sigma}^2(\hat{\beta}_0) + \hat{\sigma}^2(\hat{\beta}_k)}
+  \label{eq:indep_se}
+\end{equation}
+where $\hat{\sigma}^2$ is the HAC-estimated variance. This assumption of zero covariance is conservative in the direction of overcoverage for STABLE labels. All sensitivity experiments use $B=200$ bootstrap replications (the API default).
+
+\subsection{TOST and Stability Classification}
+
+The two one-sided tests at level $\alpha = 0.05$:
+\begin{align}
+  t_1 &= (\Delta_k + \text{PROT}) / \text{SE}_k, \quad p_1 = P(Z > t_1) \label{eq:tost1} \\
+  t_2 &= (\text{PROT} - \Delta_k) / \text{SE}_k, \quad p_2 = P(Z > t_2) \label{eq:tost2} \\
+  p_{\text{TOST}} &= \max(p_1, p_2) \label{eq:tost_p}
+\end{align}
+
+Classification precedence (mutually exclusive):
+\begin{enumerate}
+  \item \textbf{DIRECTIONAL\_REVERSAL}: opposing signs, both estimates distinguishable from zero at $1.96\sigma$, $|\Delta_k| \geq 0.005$~$^{\circ}$C/yr, 95\% CI excludes zero.
+  \item \textbf{STABLE}: $p_{\text{TOST}} < 0.05$ (90\% CI $\subset [-\text{PROT}, +\text{PROT}]$).
+  \item \textbf{UNSTABLE}: $|\Delta_k| \geq \text{PROT}$ and 95\% CI excludes zero.
+  \item \textbf{INCONCLUSIVE}: otherwise.
+\end{enumerate}
+
+The equivalence margin PROT $= \pm0.010$~$^{\circ}$C/yr is \textit{exploratory}---no peer-reviewed derivation supports its size for the application of analysis-agreement testing. The GCOS threshold of 0.010~$^{\circ}$C/yr~\cite{Huang2021} concerns the drift stability of a data record, not agreement between two analyses of the same data. Labels are identical for any PROT from 0.001 to 0.020~$^{\circ}$C/yr (Section~\ref{sec:results}).
+
+\subsection{RSI Formula}
+
+The per-comparison score is:
+\begin{equation}
+  S_k = \begin{cases}
+    1 - 0.4\, r_k & \text{STABLE},\ r_k = |\Delta_k|/\text{PROT} \\
+    0.5 \max\!\left(0.4,\, \text{PROT}/W_{90,k}\right) & \text{INCONCLUSIVE} \\
+    0.2 / \max(r_k, 1) & \text{UNSTABLE} \\
+    0 & \text{REVERSAL}
+  \end{cases}
+  \label{eq:sk}
+\end{equation}
+where $W_{90,k}$ is the half-width of the 90\% CI. The RSI is then the coverage-discounted mean (Eq.~\ref{eq:rsi}).
+
+There is a deliberate discontinuity at the STABLE/UNSTABLE boundary: a barely-STABLE comparison scores $\geq 0.60$; a barely-UNSTABLE comparison scores $\leq 0.20$. This design choice implies that INCONCLUSIVE comparisons (scored 0.20--0.50) can depress the RSI substantially even when no instability is detected. The RSI is \textit{not} a probability and must not be interpreted as scientific confidence.
+
+%------------------------------------------------------------------
+\section{Experimental Design and Dataset}
+\label{sec:experiments}
+%------------------------------------------------------------------
+
+\subsection{Dataset}
+
+Table~\ref{tab:dataset} summarizes the dataset configuration. All 1,826 daily files are present and checksummed (fingerprint verified).
+
+\begin{table}[t]
+  \centering
+  \caption{Dataset and Analysis Configuration}
+  \label{tab:dataset}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Parameter} & \textbf{Value} \\
+    \midrule
+    Data product & NOAA OISST v2.1 AVHRR-only~\cite{Huang2021} \\
+    Physical parameter & Foundation SST ($\approx$0.2 m) \\
+    Domain & Bay of Bengal, 5--15$^{\circ}$N, 80--90$^{\circ}$E \\
+    Study period & 2021-01-01 to 2025-12-31 \\
+    Grid resolution & 0.25$^{\circ}$ (baseline) \\
+    Total grid cells & 1,600 (40$\times$40) \\
+    Admitted ocean cells & 1,517 (land-sea mask) \\
+    Daily observations & 1,826 (100\% complete) \\
+    Dataset size & 104.5 MB \\
+    Equivalence margin PROT & $\pm$0.010~$^{\circ}$C/yr (exploratory) \\
+    Bootstrap replications & $B=200$ (MBB) \\
+    Bootstrap seed & PCG64, global seed = 42 \\
+    HAC bandwidth (daily) & $m=8$ lags ($N=1826$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Sensitivity Experiments}
+
+The 22 sensitivity experiments span five representation dimensions: spatial resolution (3 experiments), temporal resolution (3), temporal window (3), sampling density (3), observation subsets (4), missing data (2), and cross-dimension interactions (3), plus one physically unsupported depth comparison. Table~\ref{tab:experiments} reports all results.
+
+\subsection{Synthetic Benchmark}
+
+To characterize classifier performance independently of the real-data result, we evaluate 14 synthetic scenarios $\times$ 100 seeds ($B=200$), yielding 1,400 ground-truth evaluations. Ground truth is predefined (injected synthetic signal with known $\Delta$). No joint-effect (multi-dimension) scenarios are included; attribution accuracy is therefore defined for single-factor perturbations only.
+
+\subsection{Calibration Holdout}
+
+The seasonal sieve bootstrap diagnostic is evaluated on a held-out simulation ($B=4{,}999$, seed 20261125). Pre-declared acceptance corridor: empirical Type~I error $\in [0.5\%, 1.5\%]$ at the nominal $\alpha=0.01$.
+
+%------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+%------------------------------------------------------------------
+
+\subsection{Baseline Trend and HAC Bandwidth Sensitivity}
+
+Table~\ref{tab:baseline} reports the baseline regression. The estimated trend is $+0.0807$~$^{\circ}$C/yr (Model~A, 8-lag HAC). \textbf{This result is sensitive to bandwidth choice}: at 30 lags $p=0.064$; at 60 lags $p=0.121$. Fig.~\ref{fig:hac} illustrates this dependence. The trend is \textit{not} established as different from zero under wider bandwidths. Under Model~B (semiannual cycle), the trend estimate is $+0.0575$~$^{\circ}$C/yr~\cite{NeweyWest1987}, also not established as different from zero at longer bandwidths.
+
+\begin{table}[t]
+  \centering
+  \caption{Baseline Regression and HAC Inference\,(Model A, $N=1826$ daily)}
+  \label{tab:baseline}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Bandwidth} & \textbf{Trend} & \textbf{HAC SE} & \textbf{95\% CI} & \textbf{$p$-value} \\
+    \textbf{(lags)} & \textbf{(°C/yr)} & \textbf{(°C/yr)} & \textbf{(°C/yr)} & \\
+    \midrule
+    8 (default) & +0.0807 & 0.0254 & [0.031, 0.131] & \textbf{0.0015} \\
+    30           & +0.0807 & 0.0435 & [$-$0.005, 0.166] & 0.064 \\
+    60           & +0.0807 & 0.0521 & [$-$0.021, 0.183] & 0.121 \\
+    90           & +0.0807 & 0.0510 & [$-$0.019, 0.181] & 0.113 \\
+    \midrule
+    Model B (8 lags) & +0.0575 & --- & --- & $>0.05$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig3_hac_bandwidth.png}
+  \caption{Baseline trend inference sensitivity to HAC bandwidth. The $p=0.0015$ result at the default 8-lag bandwidth becomes $p=0.064$ at 30 lags and $p>0.10$ at 60 and 90 lags. The trend is not robustly established as different from zero across bandwidth choices.}
+  \label{fig:hac}
+\end{figure}
+
+\subsection{Sensitivity Experiments}
+
+Fig.~\ref{fig:sensitivity} plots the 22 representation comparisons with 90\% CIs. Table~\ref{tab:experiments} summarizes all results.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig2_sensitivity_results.png}
+  \caption{Twenty-two representation comparison results ($\Delta$trend with 90\% CI). Vertical dashed lines mark PROT $= \pm0.010$~$^{\circ}$C/yr. Green points: STABLE. Grey points: INCONCLUSIVE. Red $\times$: PHYSICALLY\_UNSUPPORTED.}
+  \label{fig:sensitivity}
+\end{figure}
+
+\begin{table*}[t]
+  \centering
+  \caption{Sensitivity Experiment Results (22 comparisons, Bay of Bengal 2021--2025)}
+  \label{tab:experiments}
+  \footnotesize
+  \begin{tabular}{lllrrrrl}
+    \toprule
+    \textbf{ID} & \textbf{Name} & \textbf{Dimension} & \textbf{$\Delta$ (°C/yr)} & \textbf{SE$_\Delta$} & \textbf{90\% CI} & \textbf{TOST $p$} & \textbf{Status} \\
+    \midrule
+    EXP\_T01 & Weekly cadence & Temporal res. & $-$0.00153 & 0.0818 & [$-$0.136, 0.133] & 0.459 & INCONCLUSIVE \\
+    EXP\_T02 & Monthly cadence & Temporal res. & $+$0.00108 & 0.0785 & [$-$0.128, 0.130] & 0.455 & INCONCLUSIVE \\
+    EXP\_T03 & Fortnightly & Temporal res. & $-$0.00370 & 0.0798 & [$-$0.135, 0.128] & 0.469 & INCONCLUSIVE \\
+    \textbf{EXP\_S01} & \textbf{0.50° coarsening} & \textbf{Spatial res.} & $-$0.0000342 & 0.0000536 & [$-$0.000122, 0.0000539] & \textbf{0.000} & \textbf{STABLE} \\
+    \textbf{EXP\_S02} & \textbf{1.00° coarsening} & \textbf{Spatial res.} & $+$0.0000099 & 0.0000928 & [$-$0.000143, 0.000163] & \textbf{0.000} & \textbf{STABLE} \\
+    \textbf{EXP\_S03} & \textbf{2.00° coarsening} & \textbf{Spatial res.} & $-$0.0000069 & 0.000234 & [$-$0.000392, 0.000378] & \textbf{0.000} & \textbf{STABLE} \\
+    EXP\_W01 & Early window (2021--23) & Temporal win. & $-$0.0441 & 0.136 & [$-$0.268, 0.179] & 0.599 & INCONCLUSIVE \\
+    EXP\_W02 & Late window (2023--25) & Temporal win. & $+$0.0452 & 0.127 & [$-$0.164, 0.254] & 0.609 & INCONCLUSIVE \\
+    EXP\_W03 & 4-yr window (2021--24) & Temporal win. & $+$0.0725 & 0.0986 & [$-$0.0897, 0.235] & 0.737 & INCONCLUSIVE \\
+    EXP\_D01 & 3-day sampling & Sampling & $+$0.0000230 & 0.0823 & [$-$0.135, 0.135] & 0.452 & INCONCLUSIVE \\
+    EXP\_D02 & 5-day sampling & Sampling & $-$0.00102 & 0.0809 & [$-$0.134, 0.132] & 0.456 & INCONCLUSIVE \\
+    EXP\_D03 & 10-day sampling & Sampling & $-$0.00812 & 0.0820 & [$-$0.143, 0.127] & 0.491 & INCONCLUSIVE \\
+    EXP\_M01 & 15\% cloud dropout & Missing data & $+$0.000977 & 0.0820 & [$-$0.134, 0.136] & 0.456 & INCONCLUSIVE \\
+    EXP\_M02 & 30\% cloud dropout & Missing data & $-$0.00116 & 0.0827 & [$-$0.137, 0.135] & 0.457 & INCONCLUSIVE \\
+    EXP\_SUB01 & SW Monsoon (Jun--Sep) & Obs. subset & $-$0.0400 & 0.0632 & [$-$0.144, 0.0639] & 0.682 & INCONCLUSIVE \\
+    EXP\_SUB02 & NE Monsoon (Nov--Feb) & Obs. subset & $-$0.00729 & 0.0692 & [$-$0.121, 0.107] & 0.484 & INCONCLUSIVE \\
+    EXP\_SUB03 & Coastal (80--84°E) & Obs. subset & $+$0.01511 & 0.01059 & [$-$0.00231, 0.0325] & 0.685 & INCONCLUSIVE \\
+    EXP\_SUB04 & Open ocean (85--90°E) & Obs. subset & $-$0.01252 & 0.00740 & [$-$0.0247, $-$0.000354] & 0.633 & INCONCLUSIVE \\
+    EXP\_DEP01 & Depth (surface only) & Depth regime & --- & --- & --- & --- & PHYS\_UNSUP. \\
+    EXP\_INT01 & 1°$\times$Monthly & Interaction & $+$0.00109 & 0.0785 & [$-$0.128, 0.130] & 0.455 & INCONCLUSIVE \\
+    EXP\_INT02 & 3yr$\times$5-day & Interaction & $-$0.0438 & 0.132 & [$-$0.262, 0.174] & 0.601 & INCONCLUSIVE \\
+    EXP\_INT03 & 1°$\times$Open ocean & Interaction & $-$0.01252 & 0.00740 & [$-$0.0247, $-$0.000354] & 0.633 & INCONCLUSIVE \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{RSI}
+
+The provisional RSI (Option A, 4 canonical representations) is \textbf{0.5996}. It is computed as the arithmetic mean of four scores:
+
+\begin{center}
+\small
+\begin{tabular}{lcc}
+  \toprule
+  Representation & Label & Score $S_k$ \\
+  \midrule
+  REP\_1 (weekly) & INCONCLUSIVE & 0.2000 \\
+  REP\_2 (monthly) & INCONCLUSIVE & 0.2000 \\
+  REP\_3 (0.50°) & STABLE & 0.9986 \\
+  REP\_4 (1.00°) & STABLE & 0.9996 \\
+  \midrule
+  RSI & & \textbf{0.5996} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+The \textit{design ceiling} of this RSI is approximately 0.60: with weekly and monthly comparisons permanently INCONCLUSIVE at five years of data (independent SE $\approx 0.08$~$^{\circ}$C/yr $\gg$ PROT), $S_{\text{REP1}} = S_{\text{REP2}} = 0.20$ regardless of the spatial results. RSI~0.5996 is therefore near the ceiling; it does not indicate moderate scientific confidence.
+
+\subsection{Equivalence Margin Sensitivity}
+
+Table~\ref{tab:margin} shows that the classification of all 21 evaluable comparisons is unchanged for PROT from 0.001 to 0.020~$^{\circ}$C/yr. The three STABLE experiments (spatial coarsenings) have $|\Delta_k| \leq 3.5 \times 10^{-5}$~$^{\circ}$C/yr---far below any plausible margin. The INCONCLUSIVE experiments have SE~$\geq 0.06$~$^{\circ}$C/yr, requiring a margin $> 0.10$~$^{\circ}$C/yr to reach STABLE.
+
+\begin{table}[t]
+  \centering
+  \caption{Stability Labels vs.\ Equivalence Margin PROT}
+  \label{tab:margin}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{PROT (°C/yr)} & \textbf{STABLE} & \textbf{INCONCLUSIVE} & \textbf{UNSTABLE} \\
+    \midrule
+    0.001 & 3 & 18 & 0 \\
+    0.005 & 3 & 18 & 0 \\
+    0.010 & 3 & 18 & 0 \\
+    0.020 & 3 & 18 & 0 \\
+    0.030 & 5 & 16 & 0 \\
+    0.050 & 6 & 15 & 0 \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1mm}
+  \footnotesize{(Depth dimension excluded; $N=21$ evaluable experiments.)}
+\end{table}
+
+\subsection{Synthetic Benchmark}
+
+Fig.~\ref{fig:benchmark} and Table~\ref{tab:benchmark} summarize the 1,400 synthetic evaluation results.
+
+\begin{table}[t]
+  \centering
+  \caption{Synthetic Benchmark Performance (1,400 evaluations)}
+  \label{tab:benchmark}
+  \small
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Metric} & \textbf{Value} & \textbf{Denominator} \\
+    \midrule
+    Total evaluations & 1,400 & 14 scenarios $\times$ 100 seeds \\
+    Decided (not inconclusive) & 1,204 & \\
+    Coverage & 86.0\% & 1,204/1,400 \\
+    \midrule
+    Accuracy (decided subset) & 97.3\% & 1,172/1,204 \\
+    Sensitivity (TPR) & 99.5\% & 652/655 \\
+    Specificity (TNR) & 94.7\% & 520/549 \\
+    False-stable rate & 0.46\% & 3/655 \\
+    Attribution accuracy$^\dagger$ & 100\% & 1,400/1,400 \\
+    Naive t-test detection & 0.0\% & 0/14 scenarios \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1mm}
+  \footnotesize{$^\dagger$Single-factor scenarios only. Joint-effect (Case C) is not included in this benchmark; it is a known limitation documented separately.}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig5_benchmark.png}
+  \caption{Synthetic benchmark: (a) confusion matrix for decided cases ($N=1{,}204$); (b) decision coverage across all 1,400 evaluations. 14.0\% of evaluations are inconclusive (196/1,400).}
+  \label{fig:benchmark}
+\end{figure}
+
+\subsection{Calibration Gate}
+
+Fig.~\ref{fig:calibration} shows the calibration results. The MA(1) $\theta=+0.40$ scenario gives a 1.507\% rejection rate (60/3,982 evaluated), with Wilson 95\% CI [1.172\%, 1.934\%], exceeding the pre-declared upper bound of 1.5\%.
+
+\begin{table}[t]
+  \centering
+  \caption{Seasonal Diagnostic Calibration Results ($B=4{,}999$ sieve bootstrap)}
+  \label{tab:calibration}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Scenario} & $n$ & \textbf{Rejections} & \textbf{Rate} & \textbf{Wilson 95\% CI} \\
+    \midrule
+    White Noise & 3,990 & 42 & 1.05\% & [0.78\%, 1.42\%] \\
+    AR(1) $\rho=0.30$ & $\approx$3,982 & $\approx$39 & $\approx$0.98\% & [0.73\%, 1.31\%] \\
+    AR(1) $\rho=0.60$ & $\approx$3,982 & $\approx$42 & $\approx$1.05\% & [0.78\%, 1.42\%] \\
+    \textbf{MA(1) $\theta=+0.40$} & 3,982 & 60 & \textbf{1.507\%} & \textbf{[1.17\%, 1.93\%]} \\
+    \midrule
+    Corridor & & & [0.5\%, 1.5\%] & --- \\
+    \textbf{Verdict} & & & \multicolumn{2}{c}{\textbf{CALIBRATION\_NOT\_ACCEPTED}} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{1mm}
+  \footnotesize{(AR(1)/AR(2) values are from the held-out simulation; see calibration JSON for exact counts.)}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig4_calibration.png}
+  \caption{Seasonal diagnostic calibration results. The pre-declared acceptance corridor is [0.5\%, 1.5\%]. MA(1) $\theta=+0.40$ yields 1.507\% (Wilson 95\% CI [1.17\%, 1.93\%]), exceeding the upper bound. The gate is not accepted.}
+  \label{fig:calibration}
+\end{figure}
+
+\subsection{ARGO Descriptive Colocation}
+
+Table~\ref{tab:argo} reports the January 2024 ARGO--OISST colocation summary. No trend inference or stability label is computed from this data.
+
+\begin{table}[t]
+  \centering
+  \caption{ARGO--OISST Descriptive Colocation (January 2024)}
+  \label{tab:argo}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Metric} & \textbf{Value} \\
+    \midrule
+    Co-location pairs & 294 \\
+    Unique dates & 23 \\
+    ARGO platforms & 18 \\
+    Platform-day clusters & 57 \\
+    Coverage (days) & 30.4 (8.3\% of annual cycle) \\
+    Mean $\Delta$ (ARGO$-$OISST) & $+0.0704$~$^{\circ}$C \\
+    SD $\Delta$ & 0.248~$^{\circ}$C \\
+    RMSE & 0.257~$^{\circ}$C \\
+    Trend inference & \textbf{UNSUPPORTED} \\
+    TOST performed & No \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+%------------------------------------------------------------------
+
+\subsection{Why 18 of 22 Comparisons Are Inconclusive}
+
+The preponderance of INCONCLUSIVE results reflects a fundamental statistical limit, not evidence of stability or instability. For cross-cadence comparisons (weekly, monthly), the independent standard error $\text{SE}_{\Delta} \approx 0.08$~$^{\circ}$C/yr---more than eight times the PROT margin of 0.010~$^{\circ}$C/yr---prevents the TOST from achieving significance at $\alpha = 0.05$. Achieving STABLE for weekly comparisons would require a record of approximately 50 years at this variance level. INCONCLUSIVE is an honest description of statistical power, not a finding about ocean stability.
+
+The temporal window and sampling experiments show similarly large SEs because they compare the full baseline against a subset. The key distinction from the spatial experiments is sample size: spatial coarsenings maintain $N=1826$ timesteps (same daily cadence), while cross-cadence and window comparisons reduce $N$.
+
+\subsection{What the Three STABLE Results Mean}
+
+The three STABLE results (EXP\_S01--S03: spatial coarsenings to 0.50$^{\circ}$, 1.00$^{\circ}$, 2.00$^{\circ}$) indicate that the Bay of Bengal regional mean SST trend is insensitive to spatial grid resolution at these scales. This is physically plausible for a 10$^{\circ}\times10^{\circ}$ domain: finer versus coarser area-weighted averaging of the same underlying OISST field produces nearly identical regional means. The delta values ($|\Delta_k| \leq 3.5 \times 10^{-5}$~$^{\circ}$C/yr) are essentially numerical precision. These results survive any margin choice from 0.001 to 0.020~$^{\circ}$C/yr.
+
+Spatial stability does not imply temporal stability, sampling stability, or overall scientific validation.
+
+\subsection{The RSI Design Ceiling}
+
+With the Option A specification (REP\_1=weekly, REP\_2=monthly, REP\_3=0.50$^{\circ}$, REP\_4=1.00$^{\circ}$), the maximum achievable RSI at five years is $(0.20 + 0.20 + 1.0 + 1.0)/4 = 0.60$. The reported RSI of 0.5996 represents near-perfect spatial stability combined with inevitable inconclusive cadence comparisons. This ceiling is a property of the design, not of the ocean.
+
+\subsection{Bandwidth Sensitivity and the Warming Trend Claim}
+
+The baseline $p=0.0015$ applies at the default 8-lag Bartlett bandwidth. This bandwidth corresponds to an autocorrelation persistence of approximately 8 days. The residual autocorrelation at lag 30 is 0.39, indicating that longer-range dependence remains. At 30 lags ($p=0.064$), the warming trend is not statistically established. No claim should be made that OceanX confirms warming in the Bay of Bengal; the finding is INCONCLUSIVE at the overall governance level.
+
+\subsection{Failed Calibration Gate}
+
+The MA(1) $\theta=+0.40$ scenario represents a time series with positive moving-average innovation dependence. The sieve bootstrap over-rejects under this process (1.507\% vs.\ 1.5\% ceiling), indicating that the method is slightly over-sized for MA-type short-range dependence. This failure means the seasonal stability diagnostic cannot be used as a decision gate without methodological revision. The result is preserved as a limitation.
+
+%------------------------------------------------------------------
+\section{Threats to Validity and Limitations}
+\label{sec:threats}
+%------------------------------------------------------------------
+
+\textbf{Short record length.} Five years is insufficient for climate trend detection. At the observed HAC SE of 0.025--0.052~$^{\circ}$C/yr, 95\% confidence intervals span $\pm0.05$--$0.10$~$^{\circ}$C/yr---comparable to or larger than the trend estimate itself. Conclusions apply only to the 2021--2025 period.
+
+\textbf{Single region and product.} Results are specific to the Bay of Bengal domain and NOAA OISST v2.1. OISST is itself an Optimal Interpolation product~\cite{Reynolds2007}; OceanX adds no further interpolation, but the upstream processing introduces assumptions not evaluated here.
+
+\textbf{Exploratory margin.} PROT $= \pm0.010$~$^{\circ}$C/yr has no peer-reviewed derivation for this application. The margin sensitivity analysis (Table~\ref{tab:margin}) shows that the three STABLE labels are robust, but the INCONCLUSIVE results depend on this margin being small relative to the CI half-width.
+
+\textbf{Calibration not accepted.} CALIBRATION\_NOT\_ACCEPTED means the seasonal diagnostic cannot currently be used as an acceptance gate. No stability label derived from the seasonal bootstrap should be treated as calibrated.
+
+\textbf{Depth and source composition.} Two of seven representation dimensions are not executable end-to-end. EXP\_DEP01 is physically unsupported; source composition lacks sufficient multi-year independent in-situ data.
+
+\textbf{Synthetic benchmark scope.} The 1,400 evaluations assess single-factor perturbations in isolation. Joint-effect (Case C) attribution---where two dimensions are simultaneously perturbed---is a known failure mode: the attribution algorithm assigns 100\% of the signal to one dimension, missing the joint structure. The 100\% attribution accuracy applies to single-factor cases only.
+
+\textbf{HAC bandwidth floor.} The floor of 7 lags for daily data is implementation-specific, not from Newey and West~\cite{NeweyWest1987}. This floor affects inference for smaller sample sizes; at $N=1826$ it has no effect ($m=8>7$).
+
+\textbf{SCIENTIFICALLY\_VALIDATED = 0.} The governance classification is INCONCLUSIVE. No scientific claim about Bay of Bengal warming has been validated by this study.
+
+%------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+%------------------------------------------------------------------
+
+OceanX implements a systematic, reproducible framework for testing whether satellite SST trend claims survive changes in analytical representation. Applied to five years of NOAA OISST v2.1 data over the Bay of Bengal, the framework reveals that spatial coarsenings produce STABLE results while temporal, window, sampling, and geographic subset comparisons remain INCONCLUSIVE---primarily due to insufficient statistical power at five years of data, not evidence of instability.
+
+The provisional RSI of 0.5996 is near its design ceiling ($\approx 0.60$) and must not be interpreted as a measure of scientific confidence. The trend estimate of $+0.0807$~$^{\circ}$C/yr (8-lag HAC) is not established as different from zero at longer bandwidths. The seasonal diagnostic calibration gate is not accepted.
+
+The synthetic benchmark demonstrates that the TOST classifier achieves 97.3\% accuracy on decided cases and identifies the perturbed dimension in 100\% of single-factor evaluations, while a naive $t$-test detects none of the 14 ground-truth instabilities.
+
+Future work should extend the record length (target $\geq$15 years for temporal representability), validate with independent in-situ data beyond descriptive colocation, revisit the seasonal diagnostic for MA-type processes, and apply the framework to other ocean basins and SST products.
+
+%------------------------------------------------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+%------------------------------------------------------------------
+
+\end{document}

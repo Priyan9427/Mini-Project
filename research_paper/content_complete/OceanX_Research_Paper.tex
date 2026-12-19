@@ -54,7 +54,7 @@ Representation Stability Index (RSI).
 Applied to five years (2021--2025) of NOAA OISST v2.1 daily data over the Bay
 of Bengal (5--15$^\circ$N, 80--90$^\circ$E), OceanX evaluated 22 sensitivity
 experiments across five of seven planned representation dimensions.  Of these,
-3 experiments (spatial coarsening to 0.5$^\circ$ and 1.0$^\circ$) yielded
+3 experiments (spatial-resolution coarsenings to 0.5$^\circ$, 1.0$^\circ$, and 2.0$^\circ$) yielded
 \textsc{stable} classifications within the exploratory margin PROT\,$=\pm$0.010\,\degCyr;
 18 were \textsc{inconclusive}; none were \textsc{unstable}.  The provisional
 RSI (Option~A) is 0.5996, close to the design ceiling imposed by the
@@ -160,10 +160,13 @@ HAC-consistent standard errors for time-series regression were formalised by
 Newey-West estimator with an observation-count floor that is an implementation
 choice, not a standard result (Section~\ref{sec:hac}).
 
-\paragraph{Block bootstrap for dependent series.}
+\paragraph{Block bootstrap and sieve bootstrap for dependent series.}
 \citet{Kunsch1989} and \citet{LiuSingh1992} introduced the moving block bootstrap
 (MBB) for dependent data.  OceanX uses circular MBB with Politis-White automated
-block-length selection \citep{PattonPolitisWhite2009}.
+block-length selection \citep{PattonPolitisWhite2009}.  For the seasonal
+misspecification diagnostic, OceanX uses a null-imposed autoregressive sieve
+bootstrap \citep{Buhlmann1997,DavisonHinkley1997}, which fits an AR($p$) model
+to the residuals and generates synthetic series under the null hypothesis.
 
 \paragraph{SST analysis.}
 OISST v2.1 \citep{Huang2021} improved on the original optimal interpolation product
@@ -649,17 +652,22 @@ the range of standard errors.
 \subsection{Representation Stability Index}
 
 The RSI is computed from the four pre-specified representations REP\_1--REP\_4
-(weekly, monthly, 0.5$^\circ$, 1.0$^\circ$):
+(weekly, monthly, 0.5$^\circ$, 1.0$^\circ$).  In this study $k_{\rm valid} = k_{\rm expected} = 4$,
+so the coverage factor in Eq.~\eqref{eq:rsi} equals 1 and RSI reduces to the simple mean:
 \begin{equation}
   \RSI = \frac{S_{\mathrm{T1}} + S_{\mathrm{T2}} + S_{\mathrm{S1}} + S_{\mathrm{S2}}}{4}
        = \frac{0.200 + 0.200 + 0.9986 + 0.9996}{4} = 0.5996.
   \label{eq:rsi_computed}
 \end{equation}
-The design ceiling for this configuration is approximately 0.60: since weekly and
-monthly comparisons cannot exceed $S_k = 0.50$ (the INCONCLUSIVE cap), the maximum
-possible RSI from these four representations is $(0.50 + 0.50 + 1.00 + 1.00)/4 = 0.75$
-in the best case---but under five years of daily data, cadence alternatives are
-always INCONCLUSIVE.  The observed RSI of 0.5996 is \emph{near the ceiling imposed
+The cadence scores of $S = 0.200$ arise from the INCONCLUSIVE scoring branch:
+$S_k = 0.5\max(0.4,\,\PROT/W_{90,k})$.  With a CI half-width of 0.135\,\degCyr\ for
+EXP\_T01 (13.5$\times$ the PROT margin), $\PROT/W_{90} = 0.074 \ll 0.4$, so
+$S = 0.5 \times 0.4 = 0.200$.  The theoretical maximum $S_k$ for any INCONCLUSIVE
+comparison is 0.50 (attained only when $W_{90} = \PROT$); in practice, cadence
+comparisons under five years of daily data always yield the floor value of 0.200.
+The design ceiling for this configuration is therefore approximately 0.60:
+$(0.200 + 0.200 + 1.00 + 1.00)/4 = 0.600$.
+The observed RSI of 0.5996 is \emph{near the ceiling imposed
 by the data record length and representation design}, not an indication of moderate
 stability.
 
@@ -727,7 +735,8 @@ spatial correlation not fully replicated in simulation.
 \section{Calibration Evaluation}
 \label{sec:calibration}
 
-The seasonal diagnostic sieve bootstrap uses a pre-registered calibration gate:
+The seasonal diagnostic uses a null-imposed autoregressive sieve bootstrap
+\citep{DavisonHinkley1997,Buhlmann1997} with a pre-registered calibration gate:
 the conditional type-I error rate under each null scenario must remain within
 [0.5\%, 1.5\%] with 95\% Wilson confidence.
 
@@ -891,6 +900,22 @@ the method assigns 100\% attribution to one dimension because it has no mechanis
 to detect joint contributions.  This is a disclosed design limitation, not a bug.
 Attribution shares must be presented as associational statistics, not causal
 claims.
+
+\subsection{Guidance for practitioners}
+
+An INCONCLUSIVE OceanX result does not mean the underlying trend is unreliable---it
+means the available data are insufficient to decide whether two specific representations
+agree within the chosen margin.  Practitioners should interpret INCONCLUSIVE as
+\emph{underpowered}, not as \emph{ambiguous evidence of stability}.  Concretely:
+(1) if only spatial-resolution alternatives are STABLE, that tells you the trend is
+robust to grid coarsening but nothing about temporal aggregation;
+(2) an INCONCLUSIVE temporal comparison requires more years of data, not more
+experiments at the same record length;
+(3) a STABLE classification at margin $\PROT = 0.010$\,\degCyr\ does not imply the
+trend itself is correct---it only implies that this particular representation change
+does not shift the estimate beyond $\pm$0.010\,\degCyr.
+The INCONCLUSIVE dominance in this study is a property of the five-year Bay of Bengal
+dataset, not a universal property of SST series.
 
 %%==========================================================
 \section{Threats to Validity and Limitations}

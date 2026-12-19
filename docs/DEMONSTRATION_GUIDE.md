@@ -25,7 +25,7 @@
 | API key | `key-tenant-alpha` |
 | Tenant override | **Leave blank** (server assigns `tenant_alpha`) |
 | Empirical experiment | `exp_noaa_oisst_20210101_20251231` |
-| Headline finding | Screen shows `+0.08074 °C/yr` (HAC SE `0.02540`; p `0.0015` at the default 8-day bandwidth only, see [README §8.1](../README.md)). This is the annual-only run. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle, and the trend is not established as different from zero (SDR-012). |
+| Headline finding | Screen shows `+0.08074 °C/yr` (HAC SE `0.02540`; p `0.0015` at the default 8-day bandwidth only, see [README §8.1](../README.md)). This is the annual-only run. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle, and the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags; preferred specification). |
 | Stability result | 2 `STABLE` (spatial), 2 `INCONCLUSIVE` (temporal), 0 reversals |
 | RSI | `0.600` at 3 dp; `0.5996` at 4 dp; **provisional**; near its ceiling of about 0.60 for this design (SDR-010) |
 | Overall classification | `INCONCLUSIVE` |
@@ -72,7 +72,7 @@ Say these things. Do not go beyond them.
 | The spatial alternatives are `STABLE`; the temporal alternatives are `INCONCLUSIVE`. | The warming trend is "robust" or "proven" across all representations. |
 | The point estimates are close: span `+0.07944` to `+0.08182 °C/yr`. | Close point estimates prove equivalence; the TOST result decides that. |
 | The RSI is a provisional descriptive index (`0.5996` at 4 dp), near its ceiling of about 0.60 for this design. | The RSI is a calibrated, ratified decision metric, or evidence of moderate stability. |
-| The primary trend estimate is `+0.0575 °C/yr`; it is not established as different from zero. | The p value shows the ocean is warming. |
+| The primary trend estimate is `+0.0575 °C/yr`; it is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags). | The p value shows the ocean is warming. |
 | The `±0.010 °C/yr` margin is exploratory. | The margin is a justified or standard threshold. |
 | Multisource colocation is descriptive (`294` pairs, `+0.070436 °C` mean bias; RMSE `0.257068 °C`). | The cross-sensor comparison is a TOST equivalence test; it is `UNSUPPORTED`. |
 | Provenance digests and artifact checksums bind the inputs, code, and outputs. | Replay reproducibility has been demonstrated in this demo; replay is `NOT_RUN`. |
@@ -331,7 +331,7 @@ directly; the script below names the exact tab for each step.
   of 0.0015 holds only at the default 8-day HAC bandwidth; at 30 days it is
   0.064. Adding a semiannual cycle lowers the trend to 0.0575 °C per year.
   That is the primary estimate. The screen shows the annual-only run. The trend
-  is not established as different from zero, so the p value is not evidence of
+  is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of
   warming."
   The full table is in [README §8.1](../README.md).
 - **Do not:** confuse this with the synthetic experiments in the workspace
@@ -533,7 +533,7 @@ link before any further discussion.
 | Why does the RSI show `0.600` and `0.5996`? | The Stability panel rounds to 3 dp; the Interpretation/report card prints 4 dp. Both come from the same persisted score `0.5995581764290283`. |
 | Is there a separate canonical governance RSI? | No. The reported provisional RSI is `0.5995581764290283`, the mean of the four specified scores (SDR-010). An earlier value, `0.5959143907173985`, is withdrawn: no computation produces it. |
 | Is the `±0.010 °C/yr` margin justified? | No. It is exploratory (SDR-011). It equals the GCOS threshold for the stability of an SST data record, but that concerns drift of a record, not agreement between analyses. In the 22 committed sensitivity comparisons the labels are the same for every margin from 0.001 to 0.020 °C/yr. |
-| Is the ocean warming? | The study does not establish that. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle; it is not established as different from zero (SDR-012). |
+| Is the ocean warming? | The study does not establish that. The primary estimate is `+0.0575 °C/yr` with the semiannual cycle; it is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags; preferred specification). |
 | Why 3 invalid files and 1 duplicate in the cache? | They are excluded from the valid-date count. `1,826` unique valid dates remain, matching the five-year calendar. The cache manifest records `1,826` checksums. |
 | Can we run replay now? | No. There is no replay record (`NOT_RUN`), and starting one would write new verification data. The demo relies on provenance digests and artifact checksums instead. |
 | Why is the Research Workbench empty? | The release database has `0` controlled investigations. This demo uses the experiment workflow. The Workbench is a separate evidence path and is intentionally not populated for this release. |

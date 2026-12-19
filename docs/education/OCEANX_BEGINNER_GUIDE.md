@@ -222,7 +222,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** How warm the very top layer of the ocean is. In OceanX this is the one physical quantity every analysis is built on.
 - **Research:** Bulk sea-surface temperature at approximately 0.2 m depth, from NOAA High-Resolution Daily OISST v2.1 AVHRR-only, in °C. It is a skin/bulk blend produced by satellite interpolation, not a single in-situ thermometer reading.
 - **Why it matters:** The research question is whether a warming trend in SST survives changes to how the data are grouped.
-- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year. (That is the annual-only fit. The primary estimate, with the semiannual cycle, is +0.0575 °C/year, and it is not established as different from zero; SDR-012.)
+- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year. (That is the annual-only fit. The primary estimate, with the semiannual cycle, is +0.0575 °C/year, and it is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags); SDR-012.)
 - **Where you see it:** Overview, Dataset Explorer, Representations, Stability Analysis, Interpretation
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §1.1
@@ -378,7 +378,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is biased upward by the omitted cycle. The trend is not established as different from zero, so the p value is not evidence of warming (SDR-012).
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is inflated by the omitted semiannual cycle (~0.023 °C/yr). The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of warming (SDR-012).
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1

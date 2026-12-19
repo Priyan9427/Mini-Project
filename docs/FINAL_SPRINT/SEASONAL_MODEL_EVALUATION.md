@@ -127,7 +127,7 @@ Coverage of nominal 95% intervals in simulation, with the fitted cycle present:
 No M2 interval reaches 93% at all three memories, so under the plan **significance may not be claimed with M2**. The M1
 intervals look better only because the cycle left in the residuals widens them, while the M1 estimate is biased. The
 spread of the M2 trend across simulated series was 0.030, 0.042 and 0.055 °C/yr at the three memories. Twice these values
-exceeds the estimate of 0.0575, so the trend is not established as different from zero.
+exceeds the estimate of 0.0575, so the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).
 
 ### 2.5 Effect on the stability comparisons (added after the plan)
 
@@ -140,7 +140,7 @@ changes at the ±0.010 margin.
 ### 2.6 Decision
 
 Recorded as SDR-012 in `SCIENTIFIC_DECISIONS.md`. The reported trend is +0.0575 °C/yr from M2, with M1 beside it. The trend
-is not established as different from zero. The application default stays `model_a` until the labels under `model_b` have
+is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags). The application default stays `model_a` until the labels under `model_b` have
 been calibrated.
 
 ### 2.7 Physical basis

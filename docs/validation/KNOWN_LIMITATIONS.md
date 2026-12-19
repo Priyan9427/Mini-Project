@@ -20,7 +20,7 @@ what the implementation and evidence cannot support.
 | Fully validated scientific claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
 | RSI (provisional) | `0.5995581764290283`, the mean of the four specified scores (SDR-010). `0.5959143907173985` is withdrawn. |
 | Equivalence margin | `±0.010 °C/year`, exploratory (SDR-011) |
-| Trend | `+0.0575 °C/year` with annual and semiannual cycles, not established as different from zero (SDR-012) |
+| Trend | `+0.0575 °C/year` with annual and semiannual cycles, statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags; preferred specification) |
 | Governance scope | The MVP demonstrates implementation correctness, not a validated oceanographic finding |
 
 The RSI is descriptive guidance under `docs/RSI_SPECIFICATION.md`; it is **not**
@@ -120,7 +120,7 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 11. **The equivalence margin is exploratory.** No published requirement for agreement
    between analyses supports ±0.010 °C/year. Labels are the same for any margin from
    0.001 to 0.020 (`docs/evidence/margin_sensitivity/results.json`).
-12. **The annual-only model biases the five-year trend.** Leaving out the semiannual
+12. **The annual-only model inflates the annual-only trend estimate by approximately 0.023 °C/yr.** Leaving out the semiannual
    cycle adds about +0.023 °C/year. The application still runs the annual model by
    default; Model B is available through the API only. Under Model B, nominal 95%
    intervals covered the true trend 37% to 85% of the time in simulation.

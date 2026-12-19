@@ -490,8 +490,12 @@ negative autocorrelation present in Model~A residuals at lags 60 ($-0.274$) and
 eliminated under Model~B (lag-60: $+0.173$; lag-90: $+0.338$).  Unlike Model~A,
 Model~B inference is statistically established across all tested bandwidths:
 
-\medskip
-\noindent
+\begin{table}[htbp]
+\centering
+\caption{Model~B bandwidth sensitivity (trend\,=\,$+0.057467$\,\degCyr,
+         $R^2 = 0.818$, semiannual amplitude $0.6789$\,\degC).
+         Source: \texttt{docs/evidence/trend\_robustness/results.json}.}
+\label{tab:modelb}
 \begin{tabular}{lrrl}
 \toprule
 Bandwidth (lags) & HAC SE (\degCyr) & $p$-value & \\
@@ -502,7 +506,7 @@ Bandwidth (lags) & HAC SE (\degCyr) & $p$-value & \\
 90            & 0.02556 & 0.02468            & $p < 0.05$ \\
 \bottomrule
 \end{tabular}
-\medskip
+\end{table}
 
 The 0.023\,\degCyr\ difference from Model~A reflects the annual-only specification
 absorbing part of the semiannual cycle variation into the linear trend term; it
@@ -621,6 +625,8 @@ The 18 \textsc{inconclusive} outcomes therefore do not indicate that the tested
 representations are approximately equivalent; they indicate that the test has
 insufficient power to decide in either direction at the selected margin and
 five-year record length.
+See Figure~\ref{fig:power} for the full TOST equivalence power curve across
+the range of standard errors.
 
 \subsection{Representation Stability Index}
 

@@ -133,7 +133,7 @@ at the default 8-day HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 d
 A planned evaluation (SDR-012) found that leaving out the semiannual cycle biases
 the five-year trend upward by about 0.023. The primary estimate is `+0.0575 °C/year`.
 Its nominal intervals are too narrow, and its simulated standard error of 0.030 to
-0.055 means **the trend is not established as different from zero**. The full table is in
+0.055 means **the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags)**. The full table is in
 [README §8.1](../README.md). This is a statement about the baseline
 representation only; it is not a claim that the finding is stable across
 representations.

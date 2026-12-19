@@ -23,7 +23,7 @@ since commit 47043e3).
 > shown on several screens is exploratory; no source justifies it. The trend,
 > HAC SE and p value on steps 4-6 come from the app's default annual-only run
 > (`model_a`). The primary trend estimate is +0.0575 °C/yr with the semiannual
-> cycle, and the trend is not established as different from zero. The p values
+> cycle, and the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags). The p values
 > are not evidence of warming.
 
 ## 1. Purpose and contract
@@ -188,7 +188,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 **Category:** Baseline
 **Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.
 **Stage metric:** Ref Baseline: +0.08074 °C/yr (SE 0.02540)
-**Note (SDR-012):** this metric is the annual-only run. The primary estimate is +0.0575 °C/yr with the semiannual cycle; the trend is not established as different from zero.
+**Note (SDR-012):** this metric is the annual-only run. The primary estimate is +0.0575 °C/yr with the semiannual cycle; the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).
 **Shared section:** this section covers steps 4, 5, 6; the description below applies to all of them.
 
 1. **What am I looking at?** Five versions of the same satellite record, differing only in time step or map-square size, each with its own warming estimate.

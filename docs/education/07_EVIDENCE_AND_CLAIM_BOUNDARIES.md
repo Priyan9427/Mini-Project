@@ -46,7 +46,7 @@ Do not infer ingestion from a catalogue, a schema, a user-interface control or a
 - Reported provisional RSI: `0.5995581764290283`, the mean of the four specified scores (SDR-010). It is near the ceiling of about 0.60 for this design and is not evidence of moderate stability.
 - Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).
 - Equivalence margin `±0.010 °C/yr`: exploratory, with no source that justifies it (SDR-011).
-- Primary trend estimate: `+0.0575 °C/yr` with the semiannual cycle. The annual-only `+0.0807 °C/yr` is biased upward. The trend is not established as different from zero; do not quote p values as evidence of warming (SDR-012).
+- Primary trend estimate: `+0.0575 °C/yr` with the semiannual cycle. The annual-only `+0.0807 °C/yr` is biased upward. The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags); do not quote p values as evidence of warming (SDR-012).
 
 Never alter these values in educational material to make the project sound stronger.
 

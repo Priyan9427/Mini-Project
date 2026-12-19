@@ -18,7 +18,7 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Sampling density | How many observations are available in an area or period. | Observation count or spatial/temporal sampling intensity. |
 | Representation | The way the observations are arranged for analysis. | A defined transformation, aggregation, selection or encoding of evidence. |
 | Evidence configuration | One specified setup for preparing evidence. | Representation plus composition choices for an analysis. |
-| Composition | Which observations or sources are included. | Selection of data records or source subsets. Current source-composition capability is `SCHEMA_ONLY`: compositions can be described and validated, but no path runs a composition change; cross-sensor trend/TOST/stability inference is unsupported. |
+| Composition | Which observations or sources are included. | Selection of data records or source subsets. Current source-composition capability is `PARTIALLY_IMPLEMENTED`: independence checks, feasibility assessments, and API routes operate, but no end-to-end comparison runs — archive sources are insufficient or non-independent; cross-sensor trend/TOST/stability inference is unsupported. |
 | Baseline | The reference result used for comparison. | Finding generated from a designated reference configuration; not automatically truth. |
 | Alternative representation | Another defensible way to arrange the evidence. | A controlled configuration differing along a specified dimension. |
 | Spatial scale | The size of geographic areas used for grouping. | Spatial aggregation/resolution choice. |
@@ -59,6 +59,6 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 - Five of seven representation dimensions: fully executable.
 - Temporal window: fully executable within limits (daily cadence only, more than one calendar month, and a span of at least 365.25 days).
 - Depth regime: partial (descriptive ingestion/QC/binning executes; cross-depth inference unsupported).
-- Source composition: schema only (described and validated; no path runs a composition change).
+- Source composition: partially implemented (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs).
 - Scientific validation: not established (`SCIENTIFICALLY_VALIDATED = 0`).
 - Calibration: `CALIBRATION_NOT_ACCEPTED`.

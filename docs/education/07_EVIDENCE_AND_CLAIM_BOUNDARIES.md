@@ -14,7 +14,7 @@ Current project governance records:
 - Five of seven representation dimensions fully executable.
 - Temporal window: fully executable within limits (daily cadence only, more than one calendar month, and a span of at least 365.25 days).
 - Depth regime: partial (descriptive ingestion/QC/binning executes; cross-depth inference unsupported).
-- Source composition: schema only (described and validated; no path runs a composition change).
+- Source composition: partially implemented (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs — sources insufficient or non-independent).
 
 Use backend capability metadata and the current code as the authority for exact executable behavior.
 

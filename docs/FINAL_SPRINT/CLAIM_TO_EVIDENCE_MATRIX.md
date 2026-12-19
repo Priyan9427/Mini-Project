@@ -3,6 +3,12 @@
 Audit date: 2026-12-17. Wording corrections applied 2026-12-18 in `docs/` and frontend text (section 4). No code, test or
 evidence file was changed by this work. No row is waiting for a result.
 
+**Correction 2026-12-19:** `source_composition` is `PARTIALLY_IMPLEMENTED` (commit `47043e3`, 2026-12-18 added the
+composition pipeline, independence checks, and API routes). Rows in this matrix that say "schema only" or `SCHEMA_ONLY`
+for source_composition describe the state at audit time (2026-12-17); the current code and documentation say
+`PARTIALLY_IMPLEMENTED` with no end-to-end comparison. Active documents (`README.md`, `SCIENTIFIC_VALIDATION.md`,
+`SCIENTIFIC_METHODOLOGY.md`, education guides) have been updated.
+
 Governing status, unchanged by this audit: operational result `INCONCLUSIVE`; calibration
 `CALIBRATION_NOT_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`; RSI provisional.
 

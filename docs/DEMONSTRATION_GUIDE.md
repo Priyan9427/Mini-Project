@@ -89,7 +89,7 @@ in-situ observations including ARGO profiles. ARGO–OISST agreement is therefor
 **Scope limitations:** surface-only OISST (nominal ~0.2 m), one region, one
 five-year period, five of seven representation dimensions fully executable
 (`depth_regime` is partial, with descriptive slices only; `source_composition` is
-`SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED`), Docker unavailable on this host.
+`PARTIALLY_IMPLEMENTED` (independence checks, feasibility API, and composition pipeline operational; no end-to-end comparison runs); cross-depth/cross-sensor statistical inference is `UNSUPPORTED`), Docker unavailable on this host.
 
 ---
 
@@ -496,7 +496,7 @@ No new screen is required. State:
    for this demo.
 6. Claim boundary: surface-only OISST, one region and period, five of seven
    representation dimensions fully executable, `depth_regime` partial
-   (descriptive slices only), `source_composition` `SCHEMA_ONLY`,
+   (descriptive slices only), `source_composition` `PARTIALLY_IMPLEMENTED` (independence checks/feasibility API operational; no end-to-end comparison),
    cross-depth/cross-sensor statistical inference `UNSUPPORTED`, RSI provisional. ARGO–OISST agreement is not independent
    source validation.
 

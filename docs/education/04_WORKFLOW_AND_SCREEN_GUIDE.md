@@ -66,7 +66,7 @@ This guide explains the scientific journey at a beginner level. The actual 13-st
 ### Steps 10–11: Multisource exploration and assessment
 **What:** Examine available source information and any supported source-related assessment.
 **Why:** Findings can depend on which observations are included.
-**Remember:** Source composition is `SCHEMA_ONLY`: compositions are described and validated, but no path runs a composition change. Sources can be colocated descriptively, but cross-sensor trend/TOST/stability inference and source-removal trend stability are `UNSUPPORTED`. Do not claim source-removal results without verified execution evidence.
+**Remember:** Source composition is `PARTIALLY_IMPLEMENTED`: independence checks, feasibility assessments, and API routes operate, but no end-to-end comparison runs — archive sources are insufficient or non-independent. Sources can be colocated descriptively, but cross-sensor trend/TOST/stability inference and source-removal trend stability are `UNSUPPORTED`. Do not claim source-removal results without verified execution evidence.
 
 ### Step 13: Provenance and reporting
 **What:** Inspect where the evidence came from and how the result was produced.

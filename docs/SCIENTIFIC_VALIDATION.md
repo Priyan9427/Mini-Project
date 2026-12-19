@@ -18,7 +18,7 @@ dataset, or result.
 | Seasonal calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
 | Count of fully validated scientific claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
 | Core statistical machinery | Implemented and covered by tests |
-| Representation dimensions fully executable | **5 of 7** (`depth_regime` is `PARTIALLY_IMPLEMENTED`, descriptive slices only; `source_composition` is `SCHEMA_ONLY`; cross-depth/cross-sensor statistical inference is `UNSUPPORTED`) |
+| Representation dimensions fully executable | **5 of 7** (`depth_regime` is `PARTIALLY_IMPLEMENTED`, descriptive slices only; `source_composition` is `PARTIALLY_IMPLEMENTED`, pipeline and feasibility API operational but no end-to-end comparison runs; cross-depth/cross-sensor statistical inference is `UNSUPPORTED`) |
 | Full NOAA archive in CI | **No** — CI uses an 11-day subset |
 | CI success treated as scientific validation | **No** |
 
@@ -180,11 +180,11 @@ The seven declared representation dimensions have the following capability map:
 | `sampling_density` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`) |
 | `temporal_window` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`; limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days; other windows are refused) |
 | `spatial_subdomain` | Fully executable (`IMPLEMENTED_AND_EXECUTABLE`; nested-subdomain estimand qualification preserved) |
-| `source_composition` | `SCHEMA_ONLY` — compositions are described and validated, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference is `UNSUPPORTED` |
+| `source_composition` | `PARTIALLY_IMPLEMENTED` — independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs (archive sources insufficient or non-independent); cross-sensor trend/TOST/stability/RSI inference is `UNSUPPORTED` |
 | `depth_regime` | `PARTIALLY_IMPLEMENTED` — genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive slices execute; cross-depth inference against surface-only OISST is `UNSUPPORTED` and OISST subsurface values are never fabricated |
 
-Five of the seven dimensions are fully executable end to end, one is partial and
-one is schema only. Statistical inference is blocked for the last two. This is a capability statement,
+Five of the seven dimensions are fully executable end to end, two are partially
+implemented (pipeline and API operational; no end-to-end comparison runs). Statistical inference is blocked for the last two. This is a capability statement,
 not a scientific validation claim. Legacy API keys `in_situ_argo`,
 `depth_representation`, and `multi_sensor_satellite` remain `UNSUPPORTED`.
 
@@ -353,8 +353,9 @@ subset and is not a substitute for multi-year scientific validation.
    ceiling; do not describe the seasonal diagnostic as calibrated or approved.
 3. **Five of seven representation dimensions are fully executable.**
    `depth_regime` is `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and
-   descriptive slices only). `source_composition` is `SCHEMA_ONLY`: it is validated
-   but never run. Cross-depth and cross-sensor statistical inference remains
+   descriptive slices only). `source_composition` is `PARTIALLY_IMPLEMENTED`:
+   independence checks, feasibility assessments, and API routes operate, but
+   no end-to-end comparison runs. Cross-depth and cross-sensor statistical inference remains
    `UNSUPPORTED`. Temporal windows are limited to daily cadence, more than one
    calendar month and a span of at least 365.25 days. OISST is surface-only (~0.2 m) and subsurface OISST
    values are never fabricated.

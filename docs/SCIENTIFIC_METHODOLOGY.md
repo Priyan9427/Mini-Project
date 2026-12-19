@@ -252,10 +252,11 @@ dimensions, as are a cadence change and a study-window change.
 | `temporal_window` | Selected time interval or analysis window | `IMPLEMENTED_AND_EXECUTABLE` (daily cadence only, more than one calendar month, and a span of at least 365.25 days) |
 | `spatial_subdomain` | Geographic area or spatial subset | `IMPLEMENTED_AND_EXECUTABLE` |
 | `depth_regime` | Depth or vertical representation | `PARTIALLY_IMPLEMENTED` (genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices; cross-depth inference `UNSUPPORTED` because OISST is surface-only ~0.2 m) |
-| `source_composition` | Included/excluded/combined data sources | `SCHEMA_ONLY` (compositions are described and validated, but no path runs a composition change; cross-sensor trend/TOST/stability/RSI inference `UNSUPPORTED`) |
+| `source_composition` | Included/excluded/combined data sources | `PARTIALLY_IMPLEMENTED` (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs — archive sources are insufficient or non-independent; cross-sensor trend/TOST/stability/RSI inference `UNSUPPORTED`) |
 
 Five dimensions are `IMPLEMENTED_AND_EXECUTABLE`, `depth_regime` is partial
-(descriptive slices only) and `source_composition` is schema only. Statistical
+(descriptive slices only) and `source_composition` is partially implemented
+(pipeline and feasibility API operational; no comparison executes). Statistical
 inference is blocked for both. OISST subsurface temperatures are never fabricated, and blocked
 statistical experiments are retained with reasons rather than hidden or
 relabelled as `INCONCLUSIVE`. The capability map is authoritative in

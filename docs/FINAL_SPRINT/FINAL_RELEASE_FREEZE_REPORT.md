@@ -112,19 +112,22 @@ All pass in isolation. Pre-documented in `PROJECT_TAKEOVER_STATUS.md §9`.
 
 ---
 
-## 5. Database migration readiness — READY / AWAITING AUTHORIZATION
+## 5. Database migration — EXECUTED AND VERIFIED
 
 | Check | Status |
 |---|---|
-| Production DB path identified | `C:\Users\admin\Desktop\Mini-Project\data\oceanx_experiments.db` |
-| Current schema version | **v6** |
-| Required schema version | **v7** |
-| Dry-run result | `would_migrate: true`, `ok: true`, `integrity_check: ok`, `fk_violations: 0` |
-| Backup destination | `C:\Users\admin\Desktop\Mini-Project\data\backups\oceanx_experiments\` |
-| Migration plan documented | `docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md` |
-| Migration rehearsed on copy | Yes — v6→v7 MIGRATED, integrity ok (prior session) |
-| Handover instructions | `docs/FINAL_SPRINT/PRODUCTION_HANDOVER.md §2` |
-| Authorization received | **NO — awaiting owner** |
+| Production DB path | `C:\Users\admin\Desktop\Mini-Project\data\oceanx_experiments.db` |
+| Schema version after migration | **v7** ✓ |
+| Migration result | `migrated: true`, `ok: true` |
+| Pre-migration integrity | `ok`, 0 FK violations |
+| Post-migration integrity | `ok`, 0 FK violations |
+| Backup created | `oceanx_experiments__v6_to_v7__20261219T115401963786Z__pid28620__792950b76f59.db` |
+| Backup SHA-256 | `7f55ca65ca54aa38fa99199640f350441ea0e50f5e13aea3702b765a6ccdc995` |
+| Backup size | 21,352,448 bytes (~20 MB) |
+| Data preserved | 286 experiments, 1,410 representations, 1,128 comparisons, 282 provenance, 2,517 artifacts |
+| O1 fix confirmed | `transformation_records` DDL: composite `PRIMARY KEY (tenant_id, transformation_id)` ✓ |
+| App smoke test (post-migration) | Health: 200, auth: 401/200, schema_version: 7, composition: UNSUPPORTED, depth: UNSUPPORTED ✓ |
+| Authorization | **Received from project owner — EXECUTED 2026-12-19T11:54Z** |
 
 ---
 
@@ -140,20 +143,20 @@ All pass in isolation. Pre-documented in `PROJECT_TAKEOVER_STATUS.md §9`.
 
 ---
 
-## 7. Git delivery readiness — READY / AWAITING AUTHORIZATION
+## 7. Git delivery — EXECUTED
 
 | Check | Status |
 |---|---|
 | Branch | `reconcile/local-improvements` |
-| Release commit | `349ebd9` |
-| Commits ahead of `origin/main` | 54 |
-| Commit history coherent | Yes — linear progression from initial release through audit, reconciliation, verification |
+| Release commit (at freeze) | `349ebd9` |
+| Current HEAD (after handover docs) | `81c7443` |
+| Commits ahead of `origin/main` at push | 57 |
+| Branch pushed to `origin` | ✓ — `34f9315..81c7443 reconcile/local-improvements -> reconcile/local-improvements` |
+| Pull request created | ✓ — **https://github.com/Priyan9427/Mini-Project/pull/1** |
+| PR target branch | `main` |
 | No secrets in diff | Verified |
-| No accidentally large files | None found |
 | No .env committed | Verified |
-| Proposed target | `origin/main` |
-| Push authorized | **NO — awaiting owner** |
-| PR authorized | **NO — awaiting owner** |
+| Authorization | **Received from project owner — EXECUTED 2026-12-19** |
 
 ---
 
@@ -211,13 +214,22 @@ No new risks were identified during the final freeze verification. All findings 
 
 ### SOFTWARE RELEASE: GO
 
-No software-level blocker exists. All test suites pass. Scientific governance is intact. Security hardening is verified. Code quality, documentation, and test coverage are acceptable.
+No software-level blocker exists. All test suites pass. Scientific governance is intact. Security hardening is verified. Database migrated to v7. Branch pushed. PR opened.
 
 ### PRODUCTION GO-LIVE: CONDITIONAL GO
 
-Go-live requires three authorized operator steps:
-1. Database migration v6→v7 (documented, dry-run passed, plan at `PRODUCTION_HANDOVER.md`)
-2. `OCEANX_CORS_ORIGINS` configured to production SPA origin
-3. `OCEANX_API_KEYS` configured via approved secret management
+✓ **COMPLETED:** Database migration v6→v7 — executed and verified  
+✓ **COMPLETED:** Branch pushed to origin  
+✓ **COMPLETED:** PR opened at https://github.com/Priyan9427/Mini-Project/pull/1
 
-After those steps, run the deployment verification checklist in `PRODUCTION_HANDOVER.md §5`. Once all checks pass, the system is in production.
+**OUTSTANDING (operator-only actions):**
+1. `OCEANX_CORS_ORIGINS` — requires production SPA origin URL (not held by this session)
+2. `OCEANX_API_KEYS` — requires production secrets (must not be generated or committed by this session)
+3. Container deployment — Docker unavailable on authoring host; requires separate deployment environment
+
+After those steps, run the deployment verification checklist in `PRODUCTION_HANDOVER.md §5`.
+
+**Minimum to complete production go-live:**
+- Provide `OCEANX_CORS_ORIGINS=<your-production-domain>` and `OCEANX_API_KEYS=<json-key-array>` to the deployment environment
+- Start the container or run `uvicorn` directly
+- Confirm `GET /api/v1/health` → 200 and authenticated request → 200

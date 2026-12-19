@@ -1,10 +1,28 @@
 # OceanX Implementation Tracker
 
 **Branch:** `reconcile/local-improvements`
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-19 (minor issues resolution session)
+**HEAD after minor issues pass:** `a652835`
 
 This document tracks every item from the continuing backlog audit. Update each entry
 after completing work and running tests.
+
+## Minor Issues Pass (2026-12-19 final session)
+
+Additional work completed after the initial backlog. See
+`docs/FINAL_SPRINT/MINOR_ISSUES_RESOLUTION_REPORT.md` for full details.
+
+| ID | Issue | Status |
+|---|---|---|
+| MI-01 | Frontend test timeouts under CPU load | FIXED — `vitest.config.ts: testTimeout: 10000` |
+| MI-02 | `test_01_and_02` OLD polling (9 s COMPLETED-only) | FIXED — updated to 30 s `is_terminal` loop |
+| MI-03 | StarletteDeprecationWarning in every backend run | FIXED — `pyproject.toml` filter added |
+| MI-04 | `source_composition` labeled `SCHEMA_ONLY` in 10 active docs | FIXED — 10 files updated |
+| MI-05–10 | O-finding documentation corrections | FIXED (prior go-live session) |
+
+**Updated release assessment: GO** — all software-level blockers resolved.
+Two operator prerequisites remain: authorized DB migration (v6→v7) and
+production environment configuration (`OCEANX_CORS_ORIGINS`, `OCEANX_API_KEYS`).
 
 ---
 

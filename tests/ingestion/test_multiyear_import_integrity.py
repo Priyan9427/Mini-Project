@@ -1,6 +1,6 @@
 """Integrity of the multi-year ingestor's path from download to production cache.
 
-Covers two defects reproduced on 2026-12-17 (docs/FINAL_SPRINT/NETCDF_REGRESSION_REPORT.md):
+Covers two defects reproduced on 2026-12-17:
 
 1. A day that failed scientific validation was left in ``staging/verified`` and
    then imported into the cache as verified.

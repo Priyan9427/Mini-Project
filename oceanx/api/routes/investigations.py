@@ -127,6 +127,13 @@ def export_controlled_investigation(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> Response:
+    """Export the full investigation report as JSON, CSV, or Markdown.
+
+    JSON and Markdown return the structured 11-section report. CSV returns one
+    row per representation run with traceability columns (run ID, hashes, replay
+    tier).  The ``format`` query parameter accepts ``json``, ``csv``, ``markdown``,
+    or ``md``.
+    """
     try:
         pkg = service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -260,6 +267,7 @@ def get_controlled_investigation_stability_profile(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> MultidimensionalStabilityProfile:
+    """Compute a multidimensional stability profile summarising lag-bandwidth, regional, and source sensitivity attribution."""
     try:
         return service.get_controlled_investigation_stability_profile(
             investigation_id,
@@ -281,6 +289,7 @@ def get_controlled_investigation(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Retrieve a single investigation by ID, including its current status and results."""
     try:
         return service.get_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -297,6 +306,7 @@ def cancel_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Cancel a running investigation."""
     try:
         return service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -313,6 +323,7 @@ def resume_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Resume a paused or failed investigation."""
     try:
         return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -332,6 +343,7 @@ def replay_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> InvestigationReplayVerification:
+    """Replay an investigation with the same parameters and a new seed."""
     try:
         return service.replay_controlled_investigation(
             investigation_id,
@@ -354,6 +366,7 @@ def list_controlled_investigation_replays(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> List[InvestigationReplayVerification]:
+    """List all replay runs for the given investigation."""
     try:
         return service.list_controlled_investigation_replays(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:

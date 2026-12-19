@@ -132,6 +132,7 @@ def get_source_catalog(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Return the full source catalog listing available datasets and their metadata."""
     entries = service.get_source_catalog()
     return {"sources": [e.model_dump() for e in entries]}
 
@@ -141,6 +142,7 @@ def list_source_datasets(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """List all datasets currently registered in the archive."""
     records = service.list_datasets(tenant_id=tenant.tenant_id)
     return {"datasets": [r.model_dump() for r in records]}
 
@@ -151,6 +153,7 @@ def get_source_dataset(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Retrieve metadata for a single dataset by ID."""
     try:
         return service.get_dataset(source_dataset_id, tenant_id=tenant.tenant_id).model_dump()
     except KeyError:
@@ -166,6 +169,7 @@ def get_source_observations(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Return a page of observations for the given dataset."""
     try:
         return service.get_observations(
             source_dataset_id,
@@ -184,6 +188,7 @@ def ingest_argo_dataset(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Ingest ARGO float profiles into the archive."""
     record = service.ingest_argo(
         mode=req.mode,
         start_date=req.start_date,
@@ -209,6 +214,7 @@ def ingest_rama_dataset(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Ingest RAMA mooring observations into the archive."""
     record = service.ingest_rama(
         feed=req.feed,
         start_date=req.start_date,
@@ -234,6 +240,7 @@ def evaluate_source_compatibility_endpoint(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Evaluate whether a dataset is compatible with the OceanX experiment framework."""
     try:
         return service.evaluate_compatibility(
             baseline_dataset_id=req.baseline_dataset_id,
@@ -398,6 +405,7 @@ def preview_multisource_experiment_plan(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Generate an experiment plan for a dataset, listing applicable sensitivity experiments."""
     try:
         return service.preview_multisource_experiment(
             baseline_dataset_id=req.baseline_dataset_id,

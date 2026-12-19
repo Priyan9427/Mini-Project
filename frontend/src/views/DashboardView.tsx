@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { ExperimentSummary, RepresentationCapabilities, RepresentationInfo, WorkspaceSummary } from '../api/client';
 import { extractFastApiErrorMessage } from '../api/client';
+import type { ActiveTab } from '../components/Navigation';
 import { WorkflowStepBanner } from '../components/WorkflowStepBanner';
 import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
@@ -27,7 +28,7 @@ interface DashboardViewProps {
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string, tab?: 'monitor' | 'stability' | 'representations' | 'reports' | 'interpretation') => void;
   representations: RepresentationInfo[];
-  onNavigate: (tab: any) => void;
+  onNavigate: (tab: ActiveTab) => void;
   workspaceSummary?: WorkspaceSummary | null;
   activeStep?: WorkflowStep | null;
   onNavigateStep?: (step: WorkflowStep) => void;

@@ -26,7 +26,7 @@ Mathematical and Statistical Principles:
    - Nuisance Parameter Estimation: An AR(p) sieve model is fitted to augmented residuals
      e_{1,t} = y_t - X_1 * beta_hat_1 to isolate disturbance dynamics without signal leakage from
      an omitted semiannual harmonic.
-   - Sieve Order Selection: AR order p in {0, ..., p_max} is selected via BIC using degrees-of-freedom
+   - Sieve Order Selection: AR order p in {0, ..., p_max} is selected via AICc using degrees-of-freedom
      corrected innovation variance: sigma_eta^2(p) = (1 / (N_pairs - p)) * sum(eta_t^2).
    - Stationarity & Red-Noise Safeguards: Companion matrix spectral radius rho is verified (rho < 0.98).
      If rho >= max_spectral_radius (default 0.80) or N_eff < 60, evaluation terminates as
@@ -277,6 +277,22 @@ def fit_restricted_ar_sieve(
         except Exception as ex:
             logger.debug(f"AR({p}) fit exception: {ex}")
             continue
+
+    # Minimum AR(1) enforcement: prevent AR(0) under-fitting for positive short-memory processes.
+    # MA(1) θ>0 produces lag-1 AC ≈ θ/(1+θ²); AR(0) sieve misses this and over-rejects.
+    if best_p == 0 and max_p_cand >= 1 and n_common >= max(30, 2 * max_p_cand + 5):
+        lag1_ac = float(np.corrcoef(res_centered[:-1], res_centered[1:])[0, 1]) if len(res_centered) > 2 else 0.0
+        if lag1_ac > 0.15:
+            R_ar1 = res_centered[max_p_cand - 1 : N - 1][common].reshape(-1, 1)
+            try:
+                phi_ar1, _, _, _ = np.linalg.lstsq(R_ar1, y_target_common, rcond=None)
+                ar1_spec_rad = abs(float(phi_ar1[0]))
+                if ar1_spec_rad < stationarity_tolerance:
+                    best_p = 1
+                    best_phi = phi_ar1
+                    best_spec_rad = ar1_spec_rad
+            except Exception:
+                pass
 
     if best_p > 0:
         # Re-estimate selected order on all valid consecutive pairs for maximum efficiency

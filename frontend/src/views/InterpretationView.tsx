@@ -19,12 +19,13 @@ import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { getRSITextColor } from '../utils/rsiPresentation';
 import { useQueryScope } from '../api/queryScope';
+import type { ActiveTab } from '../components/Navigation';
 
 interface InterpretationViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
-  onNavigate: (tab: any) => void;
+  onNavigate: (tab: ActiveTab) => void;
   capabilities?: RepresentationCapabilities | null;
   capabilitiesLoading?: boolean;
   capabilitiesError?: unknown;

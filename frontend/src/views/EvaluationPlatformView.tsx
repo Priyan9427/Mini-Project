@@ -93,7 +93,7 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
       <div className="border-b border-slate-800 pb-4">
         <div className="flex items-center space-x-2 text-xs font-mono text-purple-400">
           <BarChart3 className="w-4 h-4" />
-          <span>SCIENTIFIC VALIDATION &amp; EVALUATION PLATFORM</span>
+          <span>SYNTHETIC BENCHMARK &amp; EVALUATION PLATFORM</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
           Synthetic Benchmark Evaluation vs. Empirical Investigation Telemetry

@@ -15,19 +15,22 @@ export const SCIENTIFIC_GOVERNANCE = Object.freeze({
   overallStatus: 'INCONCLUSIVE',
   calibrationStatus: 'CALIBRATION_NOT_ACCEPTED',
   scientificallyValidated: 0,
-  canonicalRsi: 0.5959143907173985,
-  fourScoreMeanRsi: 0.5995581764290283,
-  canonicalRsiLabel: 'Canonical provisional RSI (SDR-008 Option A governance value)',
-  fourScoreMeanLabel: 'Four-score arithmetic mean (descriptive; not the canonical value)',
+  /** SDR-010: mean of the four scores defined in docs/RSI_SPECIFICATION.md. */
+  reportedRsi: 0.5995581764290283,
+  /** SDR-010: withdrawn. No committed computation produces this value. */
+  withdrawnRsi: 0.5959143907173985,
+  reportedRsiLabel:
+    'Reported provisional RSI (mean of the four specified alternatives, SDR-010)',
+  withdrawnRsiLabel: 'Withdrawn value: no traceable origin (SDR-010)',
   methodA: 'Method A (independent standard errors)',
   methodB: 'Method B (common-calendar Moving Block Bootstrap)',
 });
 
 export const RSI_GOVERNANCE = Object.freeze({
-  canonical: SCIENTIFIC_GOVERNANCE.canonicalRsi,
-  fourScoreMean: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi,
-  canonicalText: SCIENTIFIC_GOVERNANCE.canonicalRsi.toFixed(16),
-  fourScoreMeanText: SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi.toFixed(16),
+  reported: SCIENTIFIC_GOVERNANCE.reportedRsi,
+  withdrawn: SCIENTIFIC_GOVERNANCE.withdrawnRsi,
+  reportedText: SCIENTIFIC_GOVERNANCE.reportedRsi.toFixed(16),
+  withdrawnText: SCIENTIFIC_GOVERNANCE.withdrawnRsi.toFixed(16),
 });
 
 /**
@@ -70,7 +73,7 @@ export const INFORMATION_CLASSES = Object.freeze([
 export type InformationClassId = (typeof INFORMATION_CLASSES)[number]['id'];
 
 export const RSI_DISTINCTION =
-  'The canonical provisional RSI is the SDR-008 Option A governance value. The four-score mean is the arithmetic mean of the four committed representation scores (REP_1–REP_4) and is descriptive only. The canonical value is not reproducible from that arithmetic; the difference is a disclosed limitation. Neither value establishes calibration acceptance or scientific validation.';
+  'The reported RSI is the mean of the four scores defined in the RSI specification (REP_1–REP_4). It is provisional. For these four alternatives the RSI cannot exceed about 0.60 with five years of data, because weekly and monthly averaging cannot be labelled stable. 0.5996 is therefore near the ceiling and is not evidence of moderate stability. The value 0.5959143907173985 was used earlier, but no computation produces it, so it is withdrawn (SDR-010). The reported RSI does not establish calibration acceptance or scientific validation.';
 
 export const METHOD_PURPOSE = Object.freeze({
   methodA:
@@ -109,9 +112,9 @@ export const SAMPLING_DEFAULTS = Object.freeze({
 });
 
 export const DEPTH_CAPABILITY = Object.freeze({
-  executionCapability: 'UNSUPPORTED',
+  executionCapability: 'PARTIALLY_IMPLEMENTED',
   disclosure:
-    'Depth regime is UNSUPPORTED for representation-stability inference. Surface OISST (~0.2 m) cannot establish subsurface representation robustness. Any depth observations shown elsewhere are descriptive inspection only.',
+    'Depth regime is PARTIALLY_IMPLEMENTED: genuine ARGO/RAMA ingestion, QC accounting, pressure-to-depth conversion, vertical binning and descriptive depth slices execute. Cross-depth representation-stability/TOST inference is UNSUPPORTED because surface OISST (~0.2 m) cannot establish subsurface representation robustness; OISST subsurface values are never fabricated.',
 });
 
 export const MULTISOURCE_DISCLOSURE = Object.freeze({
@@ -122,10 +125,11 @@ export const MULTISOURCE_DISCLOSURE = Object.freeze({
     'ARGO 0–5 m temperature is not identical to OISST foundation SST. A near-surface colocation compares different measurands and is not sensor equivalence or fusion.',
   points: [
     'Public/tenant catalogue availability and dataset metadata are not proof that empirical records were ingested.',
-    'Descriptive depth inspection is not depth-stability inference.',
+    'Descriptive depth slicing is not depth-stability inference.',
     'Geographic colocation is not sensor fusion.',
     'ARGO 0–5 m temperature is not identical to OISST foundation SST; near-surface colocation is descriptive and does not establish sensor equivalence.',
-    'Schema support is not empirical multisource integration.',
+    'NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO; ARGO–OISST agreement is NOT independent source validation.',
+    'Source composition is SCHEMA_ONLY: compositions are described and validated, but no execution path materializes a composition change, and cross-sensor statistical fusion and stability inference are UNSUPPORTED.',
     'A successful API response is not scientific validation.',
     'Formal cross-sensor TOST is UNSUPPORTED; any empirical count must trace to ingested records and provenance.',
   ],
@@ -168,10 +172,10 @@ const DOCUMENTED_CAPABILITY_PROFILE: Record<CanonicalDimension, string> = {
   spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
   temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
   sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
-  temporal_window: 'PARTIALLY_IMPLEMENTED',
+  temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
   spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-  depth_regime: 'UNSUPPORTED',
-  source_composition: 'SCHEMA_ONLY',
+  depth_regime: 'PARTIALLY_IMPLEMENTED',
+  source_composition: 'PARTIALLY_IMPLEMENTED',
 };
 
 export interface CapabilityDimensionView {
@@ -241,8 +245,8 @@ export function documentedCapabilitySummary(): CapabilitySummary {
   return buildSummary('documented_profile', DOCUMENTED_CAPABILITY_PROFILE);
 }
 
-export function isCanonicalRsiDisplayed(value: number | null | undefined): boolean {
-  return value != null && Math.abs(value - SCIENTIFIC_GOVERNANCE.canonicalRsi) < 1e-15;
+export function isReportedRsiDisplayed(value: number | null | undefined): boolean {
+  return value != null && Math.abs(value - SCIENTIFIC_GOVERNANCE.reportedRsi) < 1e-15;
 }
 
 export function formatProvisionalRsi(value: number): string {

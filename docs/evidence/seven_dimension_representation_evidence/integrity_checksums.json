@@ -1,0 +1,77 @@
+{
+  "algorithm": "sha256",
+  "bundle_canonicalization": "SHA-256 over UTF-8 bytes of json.dumps({files, inputs}, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False); excludes integrity_checksums.json itself.",
+  "bundle_sha256": "30880f71db414b19dfe5912027f4b19f516317e763e6907adb338984c922d56c",
+  "files": {
+    "README.md": "7b2f8a0324271bf84c5502392eec645989630b1ec280a704506c5ba5a9f15c11",
+    "experiment_manifest.json": "03103f342f65dbbe4d7797fba5c49a6dc594decaac8df8a1f690ad00e04e0a1d",
+    "failure_exclusion_report.json": "daf30bbf27d3ed3ffc068c6bf0069c3ea0eea710a97054176b71e89bd05367db",
+    "implementation_matrix.json": "27fa2132ad93f3d787dd8e58288e1e119a090ecd42969a52153ff9ea8f9ae4ae",
+    "reproducibility_report.json": "4f4b7794172f26239ab1cd53e485ee9e64d89856a1d73bb99422aa96e0426819",
+    "results.json": "9749bb83f0fc158dc48a19e32ec4fcd0998f7cd37118332fea555bb05dfc4755"
+  },
+  "inputs": {
+    "argo_source_cache_manifest": {
+      "actual_sha256": "3e4ca7583672576431aad163836e23b7870d00d7349cf7016158ecffb9cd9091",
+      "deterministic_projection_excluded_keys": [
+        "cached_at_utc",
+        "created_at",
+        "updated_at_utc"
+      ],
+      "deterministic_projection_sha256": "bc53b0dc407aea21f0b1d81a4cd566d9b9637e76ff33599ae88b9a26462b2cea",
+      "entry_count": 3,
+      "path": "data/sources/argo/source_cache_manifest.json"
+    },
+    "oisst_cache_manifest": {
+      "actual_sha256": "c29e54668de799363ca2650a0d22d1e3e86ae0b867ef0bfe53cb6c76f62be1a5",
+      "deterministic_projection_excluded_keys": [
+        "created_at"
+      ],
+      "deterministic_projection_sha256": "5a864207379746ac9dd7841162cc7af708aaf700d9de69e346f8f1784d85ec99",
+      "entry_count": 1826,
+      "path": "data/cache/cache_manifest.json"
+    },
+    "oisst_source_cache_subset_sha256": "92dc35b3c0a96d75509c0ac6534a347d9a69c3bb7c78974992d68fab23e1e673",
+    "rama_source_cache_manifest": {
+      "actual_sha256": "4256a65fc6e76bbf41d35f274b93fca6679c72c35c280ed27c24cd32a564ac3a",
+      "deterministic_projection_excluded_keys": [
+        "cached_at_utc",
+        "created_at",
+        "updated_at_utc"
+      ],
+      "deterministic_projection_sha256": "0f6cddc9858244d0547e4d8bc5d0f4ef455234155e82ddebd32b546a407b29b8",
+      "entry_count": 2,
+      "path": "data/sources/rama/source_cache_manifest.json"
+    },
+    "script_sha256": "a53cf1b6210e20bede2b64677f92c5034af00d98273b89cd71f7dc2aab9ce23c",
+    "source_netcdf_files": [
+      {
+        "bytes": 28968,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_0.0_5.0.nc",
+        "sha256": "7ced7c68b587e1ba0ce30ce8bfdd6f7ac6ce86a0a1409a840d2237775e6e51eb"
+      },
+      {
+        "bytes": 49228,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_50.0_200.0.nc",
+        "sha256": "160f7522b4c65287a251012cb558da8f4917a15d21b3750da8512776b8d07116"
+      },
+      {
+        "bytes": 210884,
+        "path": "data/sources/argo/argo_2024-01-01_2024-01-31_5.00_15.00_80.00_90.00_all_all.nc",
+        "sha256": "662c54970c63a61d94585544a5925fd3b0c889e0837e640c638e3732e49c7ecd"
+      },
+      {
+        "bytes": 24700,
+        "path": "data/sources/rama/boboa_2021-01-01_2021-04-04.nc",
+        "sha256": "20e558c085adf8c70e5b53abac2c0405cb6e1e5633bebb1c846ad7d854ef7623"
+      },
+      {
+        "bytes": 43644,
+        "path": "data/sources/rama/rama_hourly_2024-01-01_2024-01-03_all_sites.nc",
+        "sha256": "f3523f298b288ef3c352b763f9f9cc0e52ed462097d4d7ba900d2dd891f1a431"
+      }
+    ]
+  },
+  "package_id": "seven_dimension_representation_evidence_v1",
+  "schema_version": "1.0.0"
+}

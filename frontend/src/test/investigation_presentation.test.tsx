@@ -553,8 +553,8 @@ describe('Prompt 2 investigation presentation', () => {
         temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
         sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
         temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
-        spatial_subdomain: 'PARTIALLY_IMPLEMENTED',
-        depth_regime: 'UNSUPPORTED',
+        spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
+        depth_regime: 'PARTIALLY_IMPLEMENTED',
         source_composition: 'SCHEMA_ONLY',
       },
       dimensions: {
@@ -564,10 +564,10 @@ describe('Prompt 2 investigation presentation', () => {
           notes: 'Exact spherical area-weighted coarsening.',
         },
         depth_regime: {
-          status: 'UNSUPPORTED',
-          execution_capability: 'UNSUPPORTED',
-          notes: 'Cross-depth statistical TOST is unsupported.',
-          limitations: 'Surface-only OISST cannot validate subsurface regimes.',
+          status: 'PARTIALLY_IMPLEMENTED',
+          execution_capability: 'PARTIALLY_IMPLEMENTED',
+          notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
+          limitations: 'Cross-depth statistical TOST is unsupported against surface-only OISST.',
         },
       },
       multisource_capabilities: {},
@@ -593,7 +593,10 @@ describe('Prompt 2 investigation presentation', () => {
       'Exact spherical area-weighted coarsening.'
     );
     expect(screen.getByTestId('representation-capability-depth_regime')).toHaveTextContent(
-      'Surface-only OISST cannot validate subsurface regimes.'
+      'PARTIALLY SUPPORTED'
+    );
+    expect(screen.getByTestId('representation-capability-depth_regime')).toHaveTextContent(
+      'Cross-depth statistical TOST is unsupported against surface-only OISST.'
     );
     expect(screen.getByTestId('representation-capability-source_composition')).toHaveTextContent(
       'SCHEMA ONLY'

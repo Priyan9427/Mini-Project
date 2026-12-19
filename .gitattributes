@@ -1,0 +1,6 @@
+# Evidence files whose SHA-256 is quoted in reports or tests: keep LF on every platform.
+docs/evidence/depth_sensitivity_rama_8s67e/** text eol=lf
+docs/evidence/seven_dimension_representation_evidence/** text eol=lf
+docs/evidence/source_experiment_2021_2025/** text eol=lf
+docs/evidence/synthetic_validation/** text eol=lf
+docs/evidence/trend_robustness/** text eol=lf

@@ -20,7 +20,7 @@ the expected outcomes.
 | `REGENERATED_COMPONENT` | A component is recomputed from declared synthetic inputs | Tier 1 benchmarks |
 | `REGENERATED_END_TO_END` | A full pipeline segment is recomputed from synthetic inputs and a declared seed | Tier 2 representation matrix |
 | `EVIDENCE_REPLAY` | A persisted result is re-derived from recorded inputs | Provenance replay (`< 1e-12` target) |
-| `NOT_REPRODUCIBLE` | Disclosed mismatch; never silently "fixed" | Canonical RSI `0.5959143907173985` vs reproducible mean `0.5995581764290283` |
+| `NOT_REPRODUCIBLE` | Disclosed mismatch; never silently "fixed" | (Historical example) The withdrawn value `0.5959143907173985` could not be reproduced from the four committed scores; `0.5995581764290283` is the traceable mean. Withdrawn by SDR-010 (2026-12-18). |
 
 ## 2. Environment
 
@@ -167,7 +167,7 @@ modified during verification. Reproduce the E1 procedure from
 | Tier fingerprint differs, all criteria pass | Environment/library version drift | Record Python/NumPy/SciPy versions; do not edit the committed fingerprint |
 | Tier criterion fails | Real regression or changed declared behaviour | Reproduce the focused test, inspect the diff, do not relax the criterion |
 | `real_noaa` test fails on file count | Cache altered or incomplete | Restore the 1,826-file archive; do not synthesize files |
-| RSI differs from `0.5959143907173985` | Known non-reproducibility | Report the reproducible mean `0.5995581764290283` and the discrepancy; never rewrite the canonical value |
+| RSI differs from `0.5995581764290283` | Computation drift or input change | Report the difference; the reproducible mean `0.5995581764290283` is the current reported provisional RSI (SDR-010). `0.5959143907173985` is withdrawn. |
 | Frontend unit failure | API contract drift | Check the TypeScript client and the backend schema; do not mock away the assertion |
 | E2E failure | Backend not running / port conflict | Follow `MVP_DEMONSTRATION_RUNBOOK.md` §8 |
 

@@ -342,5 +342,9 @@ def test_p1_reconciled_docs_and_frontend_contain_zero_fabricated_values():
     assert "CALIBRATION_NOT_ACCEPTED" in report_doc
     assert "NOT APPROVED" in report_doc
     assert "provisional descriptive guidance" in report_doc
-    assert "98.17%" in report_doc
+    # The old attribution split may only appear as a withdrawn claim: both differences
+    # are below the 0.010 margin, so their ratio supports no conclusion.
+    if "98.17%" in report_doc:
+        sentence = " ".join(report_doc[report_doc.index("98.17%") :][:200].split())
+        assert "withdrawn" in sentence
     assert "1,517" in report_doc

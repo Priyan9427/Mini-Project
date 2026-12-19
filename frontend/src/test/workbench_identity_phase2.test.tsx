@@ -200,7 +200,7 @@ describe('Phase 2 Workbench identity isolation', () => {
         sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
         temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
         spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-        depth_regime: 'UNSUPPORTED',
+        depth_regime: 'PARTIALLY_IMPLEMENTED',
         source_composition: 'SCHEMA_ONLY',
       },
       dimensions: {
@@ -219,9 +219,9 @@ describe('Phase 2 Workbench identity isolation', () => {
           notes: 'Selectable weekly and monthly aggregations.',
         },
         depth_regime: {
-          status: 'UNSUPPORTED',
-          execution_capability: 'UNSUPPORTED',
-          notes: 'Cross-depth statistical TOST inference unsupported.',
+          status: 'PARTIALLY_IMPLEMENTED',
+          execution_capability: 'PARTIALLY_IMPLEMENTED',
+          notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
           limitations: 'Surface-only OISST cannot validate subsurface regimes.',
         },
       },

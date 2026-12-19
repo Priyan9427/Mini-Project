@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import numpy as np
+import pytest
 import xarray as xr
 
 from oceanx.oceanx_engine.ingestion.multisource_cache import MultisourceCache
@@ -99,3 +100,119 @@ def test_boboa_inside_bay_of_bengal_preserves_gaps(tmp_path):
     # Because nothing is admitted, the domain summary cannot claim 2 inside-domain obs.
     assert record.spatial_extent.inside_requested_domain_count == 0
     assert record.depth_range.min_depth_m is None
+
+
+# --- PMEL GTMBA daily files: layout, quality codes, and caller QC policy ---------------
+
+
+def _make_pmel_daily_nccf(path: Path, flags, *, depth_on_timeseries: bool = False) -> Path:
+    """PMEL daily file as ERDDAP ``.ncCF`` writes it (SYNTHETIC values).
+
+    Station metadata lives on ``timeseries`` and ``rowSize`` maps each station to its
+    rows. Two stations, split 1 + (n - 1), so a wrong row-to-station map is visible.
+    """
+    n = len(flags)
+    start = np.datetime64("2015-01-01T12:00:00", "s")
+    temp, qc = ("T_25", "QT_5025") if depth_on_timeseries else ("T_20", "QT_5020")
+    data = {
+        "station": (("timeseries",), np.array(["12n90e", "15n90e"])),
+        "wmo_platform_code": (("timeseries",), np.array([23008, 23009])),
+        "latitude": (("timeseries",), np.array([12.0, 15.0])),
+        "longitude": (("timeseries",), np.array([90.0, 90.0])),
+        "rowSize": (("timeseries",), np.array([1, n - 1])),
+        "time": (("obs",), start + np.arange(n) * np.timedelta64(1, "D")),
+        temp: (("obs",), np.full(n, 28.0)),
+        qc: (("obs",), np.asarray(flags, dtype=float)),
+    }
+    data["depth"] = (("timeseries",), np.array([1.0, 1.5])) if depth_on_timeseries else (("obs",), np.full(n, 20.0))
+    xr.Dataset(data_vars=data).to_netcdf(path)
+    return path
+
+
+def _rama(tmp_path: Path) -> RamaIngestor:
+    return RamaIngestor(cache=MultisourceCache("rama", cache_dir=tmp_path / "cache"))
+
+
+def test_pmel_daily_nccf_maps_rows_to_their_station(tmp_path):
+    nc = _make_pmel_daily_nccf(tmp_path / "t.nc", [1, 1, 2])
+    _, obs = _rama(tmp_path).ingest_netcdf_files([nc], allowed_roots=[tmp_path])
+    assert [(o.platform_or_station_id, o.wmo_platform_code, o.latitude) for o in obs] == [
+        ("12n90e", "23008", 12.0),
+        ("15n90e", "23009", 15.0),
+        ("15n90e", "23009", 15.0),
+    ]
+
+
+def test_pmel_daily_sst_nccf_reads_depth_stored_per_station(tmp_path):
+    nc = _make_pmel_daily_nccf(tmp_path / "sst.nc", [1, 1, 1], depth_on_timeseries=True)
+    _, obs = _rama(tmp_path).ingest_netcdf_files([nc], allowed_roots=[tmp_path])
+    assert [o.depth_m for o in obs] == [1.0, 1.5, 1.5]
+
+
+def test_pmel_daily_row_count_mismatch_is_refused(tmp_path):
+    nc = _make_pmel_daily_nccf(tmp_path / "t.nc", [1, 1, 1])
+    with xr.open_dataset(nc) as ds:
+        broken = ds.load().assign(rowSize=(("timeseries",), np.array([1, 1])))
+    broken.to_netcdf(tmp_path / "broken.nc")
+    with pytest.raises(ValueError, match="rowSize"):
+        _rama(tmp_path).ingest_netcdf_files([tmp_path / "broken.nc"], allowed_roots=[tmp_path])
+
+
+def test_pmel_daily_uses_pmel_quality_codes(tmp_path):
+    """PMEL: 1 highest, 2 default, 3 adjusted; 4 lower quality and 5 failed are bad."""
+    nc = _make_pmel_daily_nccf(tmp_path / "t.nc", [1, 2, 3, 4, 5, 0, -9])
+    record, obs = _rama(tmp_path).ingest_netcdf_files([nc], allowed_roots=[tmp_path])
+    qa = record.qc_accounting
+    assert [(o.qc_flag, o.qc_state, o.is_adjusted) for o in obs] == [
+        ("1", "ACCEPTED_DOCUMENTED", False),
+        ("2", "ACCEPTED_DOCUMENTED", False),
+        ("3", "ACCEPTED_DOCUMENTED", True),
+    ]
+    assert qa.rejected_qc_measurements == 2
+    assert qa.rejected_qc_unavailable == 2
+    assert qa.qc_state_counts["QC_UNKNOWN"] == 1  # -9 asks the user to contact PMEL
+    assert qa.qc_flag_counts["-9"] == 1
+    assert qa.accepted_qc_flags == ["1", "2", "3"]
+    assert "PMEL" in qa.qc_standard
+
+
+def test_oceansites_flag_3_stays_rejected(tmp_path):
+    """The PMEL daily codes must not leak into OceanSITES (Reference Table 2) files."""
+    nc = _make_oceansites_rama_nc(tmp_path / "os.nc")
+    with xr.open_dataset(nc) as ds:
+        changed = ds.load().assign(TEMP_QC=(("obs",), np.array([1, 3, 4, 1])))
+    changed.to_netcdf(tmp_path / "os3.nc")
+    record, obs = _rama(tmp_path).ingest_netcdf_files([tmp_path / "os3.nc"], allowed_roots=[tmp_path])
+    assert [o.qc_flag for o in obs] == ["1"]
+    assert record.qc_accounting.accepted_qc_flags == ["1", "2"]
+
+
+def test_caller_flags_narrow_acceptance_and_are_accounted(tmp_path):
+    nc = _make_oceansites_rama_nc(tmp_path / "os.nc")
+    with xr.open_dataset(nc) as ds:
+        changed = ds.load().assign(TEMP_QC=(("obs",), np.array([1, 2, 4, 1])))
+    changed.to_netcdf(tmp_path / "os2.nc")
+    record, obs = _rama(tmp_path).ingest_netcdf_files(
+        [tmp_path / "os2.nc"], accepted_qc_flags={"1"}, allowed_roots=[tmp_path]
+    )
+    qa = record.qc_accounting
+    assert [o.qc_flag for o in obs] == ["1"]
+    assert qa.accepted_qc_flags == ["1"]
+    assert qa.rejected_qc_measurements == 2  # flag 4, plus flag 2 excluded by the caller
+    assert qa.total_raw_measurements == (
+        qa.accepted_measurements + qa.rejected_qc_measurements + qa.rejected_missing_or_nan
+    )
+
+
+def test_caller_flags_narrow_pmel_daily_acceptance(tmp_path):
+    nc = _make_pmel_daily_nccf(tmp_path / "t.nc", [1, 2, 3])
+    record, obs = _rama(tmp_path).ingest_netcdf_files([nc], accepted_qc_flags={"1", "2"}, allowed_roots=[tmp_path])
+    assert [o.qc_flag for o in obs] == ["1", "2"]
+    assert record.qc_accounting.accepted_qc_flags == ["1", "2"]
+
+
+@pytest.mark.parametrize("flags", [{"1", "3"}, {"0"}, {"9"}])
+def test_caller_flags_cannot_admit_undocumented_or_bad_data(tmp_path, flags):
+    nc = _make_oceansites_rama_nc(tmp_path / "os.nc")
+    with pytest.raises(ValueError, match="accepted_qc_flags"):
+        _rama(tmp_path).ingest_netcdf_files([nc], accepted_qc_flags=flags, allowed_roots=[tmp_path])

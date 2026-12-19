@@ -125,8 +125,10 @@ export const RepresentationCapabilityGuide: React.FC<RepresentationCapabilityGui
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           Only IMPLEMENTED_AND_EXECUTABLE dimensions are offered as executable alternatives.
-          PARTIALLY_IMPLEMENTED dimensions are conditional. UNSUPPORTED and SCHEMA_ONLY
-          dimensions are not executable in this Workbench.
+          PARTIALLY_IMPLEMENTED dimensions have architecture (validation, feasibility checks)
+          but cannot execute end-to-end with the current data archive — depth_regime requires
+          ≥365.25 days of in-situ data; source_composition requires two independent multi-year
+          sources. Both return explicit UNSUPPORTED_INSUFFICIENT_DATA when attempted.
         </span>
       </div>
     </details>

@@ -15,8 +15,9 @@ import { test, expect, type Page } from '@playwright/test';
  * - no viewport from 320 px to 1920 px gains horizontal document overflow.
  */
 
-const CANONICAL_RSI = '0.5959143907173985';
-const FOUR_SCORE_MEAN = '0.5995581764290283';
+// SDR-010: the reported provisional RSI is the four-score mean; the other value is withdrawn.
+const REPORTED_RSI = '0.5995581764290283';
+const WITHDRAWN_RSI = '0.5959143907173985';
 
 const ALL_TABS: Array<[string, string]> = [
   ['Overview', 'dashboard'],
@@ -115,8 +116,8 @@ test('switching the explanation level never refetches or changes a result', asyn
 
   const readGovernance = () =>
     page.evaluate(() => ({
-      canonical: document.querySelector('[data-testid="scientific-scope-canonical-rsi"]')?.textContent,
-      fourScore: document.querySelector('[data-testid="scientific-scope-four-score-rsi"]')?.textContent,
+      reported: document.querySelector('[data-testid="scientific-scope-reported-rsi"]')?.textContent,
+      withdrawn: document.querySelector('[data-testid="scientific-scope-withdrawn-rsi"]')?.textContent,
       status: document.querySelector('[data-testid="scientific-scope-disclosure"]')?.textContent,
       stabilityHeader: document.querySelector('main h1')?.textContent,
       guide: document.querySelector('[data-testid="screen-guide"]')?.textContent,
@@ -144,8 +145,9 @@ test('switching the explanation level never refetches or changes a result', asyn
   const after = await readGovernance();
   page.off('request', countApi);
 
-  expect(after.canonical).toBe(before.canonical);
-  expect(after.fourScore).toBe(before.fourScore);
+  expect(after.reported).toBe(before.reported);
+  expect(after.withdrawn).toBe(before.withdrawn);
+  expect(after.reported).toBe(REPORTED_RSI);
   expect(after.status).toBe(before.status);
   expect(after.stabilityHeader).toBe(before.stabilityHeader);
   expect(apiCalls, 'a presentation-only toggle must not refetch scientific data').toBe(0);
@@ -167,18 +169,18 @@ test('unsupported capabilities stay unsupported in both views', async ({ page })
     await expect(page.getByTestId('screen-guide')).toHaveAttribute('data-view-mode', mode);
 
     const depth = page.getByTestId('scientific-scope-capability-depth_regime');
-    await expect(depth).toHaveAttribute('data-capability', 'UNSUPPORTED');
-    await expect(depth).toContainText('Unsupported');
+    await expect(depth).toHaveAttribute('data-capability', 'PARTIALLY_IMPLEMENTED');
+    await expect(depth).toContainText('Partially executable');
 
     const composition = page.getByTestId('scientific-scope-capability-source_composition');
     await expect(composition).toHaveAttribute('data-capability', 'SCHEMA_ONLY');
     await expect(composition).toContainText('Schema only');
 
     await expect(page.getByTestId('scientific-scope-disclosure')).toContainText(
-      'Depth regime is UNSUPPORTED for representation-stability inference',
+      'Depth regime is PARTIALLY_IMPLEMENTED: genuine ARGO/RAMA ingestion',
     );
     await expect(page.getByTestId('screen-guide-result')).toContainText(
-      'depth stability remains UNSUPPORTED',
+      'depth stability statistical inference remains UNSUPPORTED',
     );
   }
 });
@@ -189,15 +191,18 @@ test('RSI source identities stay distinguishable and missing values stay truthfu
   await signIn(page);
   await openStep(page, 1);
 
-  const canonical = page.getByTestId('scientific-scope-canonical-rsi');
-  const fourScore = page.getByTestId('scientific-scope-four-score-rsi');
-  await expect(canonical).toHaveText(CANONICAL_RSI);
-  await expect(fourScore).toHaveText(FOUR_SCORE_MEAN);
-  await expect(canonical).not.toHaveText(FOUR_SCORE_MEAN);
+  const reported = page.getByTestId('scientific-scope-reported-rsi');
+  const withdrawn = page.getByTestId('scientific-scope-withdrawn-rsi');
+  await expect(reported).toHaveText(REPORTED_RSI);
+  await expect(withdrawn).toHaveText(WITHDRAWN_RSI);
+  await expect(reported).not.toHaveText(WITHDRAWN_RSI);
+  await expect(page.getByTestId('scientific-scope-withdrawn-rsi-box')).toContainText(
+    'Withdrawn value: no traceable origin (SDR-010)'
+  );
 
   const disclosure = page.getByTestId('scientific-scope-disclosure');
-  await expect(disclosure).toContainText('Canonical provisional RSI');
-  await expect(disclosure).toContainText('Four-score mean (separate)');
+  await expect(disclosure).toContainText('Reported provisional RSI');
+  await expect(disclosure).not.toContainText('Canonical provisional RSI');
   await expect(disclosure).toContainText('STATUS: INCONCLUSIVE');
   await expect(disclosure).toContainText('CALIBRATION_NOT_ACCEPTED');
   await expect(disclosure).toContainText('SCIENTIFICALLY_VALIDATED = 0');

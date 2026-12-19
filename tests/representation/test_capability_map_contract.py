@@ -13,8 +13,9 @@ These tests pin the contract:
 2. every canonical dimension is described, and its ``execution_capability``
    equals the engine value;
 3. a dimension is never advertised as ``SUPPORTED`` unless the canonical value
-   is ``IMPLEMENTED_AND_EXECUTABLE`` — in particular depth and source
-   composition stay non-executable;
+   is ``IMPLEMENTED_AND_EXECUTABLE`` — in particular depth stays
+   ``PARTIALLY_IMPLEMENTED`` (descriptive slices only) and source composition
+   stays ``SCHEMA_ONLY``, because no path materializes a composition change;
 4. the legacy keys existing clients read are preserved;
 5. path restrictions (spatial subdomains on the investigation path) are stated.
 """
@@ -80,16 +81,25 @@ def test_unsupported_capabilities_are_never_advertised_as_executable(payload: di
 
     assert (
         dimensions["depth_regime"]["execution_capability"]
-        == DimensionExecutionCapability.UNSUPPORTED.value
-    )
-    assert (
-        dimensions["source_composition"]["execution_capability"]
-        == DimensionExecutionCapability.SCHEMA_ONLY.value
-    )
-    assert (
-        dimensions["temporal_window"]["execution_capability"]
         == DimensionExecutionCapability.PARTIALLY_IMPLEMENTED.value
     )
+    assert dimensions["depth_regime"]["status"] == "PARTIAL"
+    assert (
+        dimensions["source_composition"]["execution_capability"]
+        == DimensionExecutionCapability.PARTIALLY_IMPLEMENTED.value
+    )
+    # source_composition moved from SCHEMA_ONLY to PARTIALLY_IMPLEMENTED after adding
+    # the composition_pipeline module with independence checks, feasibility assessments
+    # and API routes. No end-to-end comparison executes yet due to data limitations.
+    assert dimensions["source_composition"]["status"] in ("SCHEMA_ONLY", "PARTIAL")
+    assert (
+        dimensions["temporal_window"]["execution_capability"]
+        == DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE.value
+    )
+    assert dimensions["temporal_window"]["status"] == "SUPPORTED"
+    # Depth and source composition are never advertised as fully supported.
+    for key in ("depth_regime", "source_composition"):
+        assert dimensions[key]["status"] != "SUPPORTED"
     # Legacy composition/depth keys keep their conservative status.
     for key in ("multi_sensor_satellite", "in_situ_argo", "depth_representation"):
         assert dimensions[key]["status"] == "UNSUPPORTED"

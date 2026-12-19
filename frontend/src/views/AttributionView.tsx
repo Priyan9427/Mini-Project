@@ -180,7 +180,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
         </div>
         <p className="leading-relaxed text-[11px] text-amber-100/90">
           OceanX attributes representation sensitivity strictly from one-factor perturbations anchored to <code className="font-mono">REP_0</code>.
-          Simultaneous cross-factor interactions (<code className="font-mono">spatial &times; temporal &times; sampling</code>) are <strong>not modeled or measured</strong> in this experiment design, and attribution does not establish physical causality. Point-estimate shifts (<code className="font-mono">|&Delta;trend|</code>) are reported separately from inference uncertainty (<code className="font-mono">Effective SE</code>) and TOST classification.
+          Simultaneous cross-factor interactions (<code className="font-mono">spatial &times; temporal &times; sampling</code>) are <strong>not modeled or measured</strong> in this experiment design, and attribution does not establish physical causality. Percentages are shares of observed differences; they are not meaningful when the differences are below the equivalence margin. Point-estimate shifts (<code className="font-mono">|&Delta;trend|</code>) are reported separately from inference uncertainty (<code className="font-mono">Effective SE</code>) and TOST classification.
         </p>
       </div>
 
@@ -194,7 +194,7 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold text-slate-100">Dimensional Point-Estimate Impact (I_d &amp; Relative Share W_d)</h2>
               <span className="px-2.5 py-1 rounded text-xs font-mono font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                Dominant Dimension: {attr.dominant_dimension}
+                Largest among cadence, grid and sampling: {attr.dominant_dimension}
               </span>
             </div>
 
@@ -272,6 +272,43 @@ export const AttributionView: React.FC<AttributionViewProps> = ({
               <p className="text-[11px] font-mono text-amber-300/90 italic">{attr.limitations}</p>
             </div>
           </div>
+
+          {/* All-7-dimension impact summary */}
+          {attr.dimension_impacts && Object.keys(attr.dimension_impacts).length > 0 && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
+              <h3 className="text-sm font-semibold text-slate-200">Mean |Δtrend| Across All 7 Dimensions</h3>
+              <p className="text-[11px] text-slate-400">
+                All evaluated dimensions, not just the RSI sub-index buckets.
+                Shares cover only temporal, spatial-resolution and sampling (three RSI dimensions).
+                Temporal window, subdomain, depth and source are shown below as context only.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs font-mono">
+                {Object.entries(attr.dimension_impacts)
+                  .sort(([, a], [, b]) => (b as number) - (a as number))
+                  .map(([dim, impact]) => (
+                    <div key={dim} className="rounded border border-slate-800 bg-slate-950/60 p-2 space-y-0.5">
+                      <div className="text-[10px] text-slate-400 uppercase">{dim.replace(/_/g, ' ')}</div>
+                      <div className="text-slate-100 font-bold">{(impact as number).toFixed(5)} °C/yr</div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* Interaction effects (Case C pattern) */}
+          {attr.interaction_effects && attr.interaction_effects.length > 0 && (
+            <div className="rounded-xl border border-amber-700/60 bg-amber-950/20 p-4 space-y-2">
+              <h3 className="text-sm font-semibold text-amber-200">
+                Joint Interaction Effects Detected
+              </h3>
+              {attr.interaction_effects.map((ie: Record<string, unknown>) => (
+                <div key={String(ie.combined_rep_id)} className="text-xs text-amber-100 space-y-1 border-t border-amber-800/40 pt-2">
+                  <div className="font-mono font-bold">{String(ie.combined_rep_id)}: {String(ie.interaction_type)}</div>
+                  <p>{String(ie.description)}</p>
+                </div>
+              ))}
+            </div>
+          )}
 
           {/* Explicit Separation: Point-Estimate Shift vs Uncertainty vs Classification */}
           <div className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden">

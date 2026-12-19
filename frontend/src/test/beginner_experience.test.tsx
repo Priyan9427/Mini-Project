@@ -91,8 +91,8 @@ describe('view mode', () => {
     );
 
     const readValues = () => ({
-      canonical: screen.getByTestId('scientific-scope-canonical-rsi').textContent,
-      fourScore: screen.getByTestId('scientific-scope-four-score-rsi').textContent,
+      reported: screen.getByTestId('scientific-scope-reported-rsi').textContent,
+      withdrawn: screen.getByTestId('scientific-scope-withdrawn-rsi').textContent,
       status: SCIENTIFIC_GOVERNANCE.overallStatus,
       calibration: SCIENTIFIC_GOVERNANCE.calibrationStatus,
       validated: SCIENTIFIC_GOVERNANCE.scientificallyValidated,
@@ -103,8 +103,9 @@ describe('view mode', () => {
     const after = readValues();
 
     expect(after).toEqual(before);
-    expect(before.canonical).toBe(SCIENTIFIC_GOVERNANCE.canonicalRsi.toFixed(16));
-    expect(before.fourScore).toBe(SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi.toFixed(16));
+    expect(before.reported).toBe('0.5995581764290283');
+    expect(before.reported).toBe(SCIENTIFIC_GOVERNANCE.reportedRsi.toFixed(16));
+    expect(before.withdrawn).toBe(SCIENTIFIC_GOVERNANCE.withdrawnRsi.toFixed(16));
   });
 });
 
@@ -255,8 +256,8 @@ describe('result interpretation', () => {
 
     render(
       <div>
-        <RsiSourceLabel value={SCIENTIFIC_GOVERNANCE.canonicalRsi} source="canonical_governance" />
-        <RsiSourceLabel value={SCIENTIFIC_GOVERNANCE.fourScoreMeanRsi} source="four_score_mean" />
+        <RsiSourceLabel value={SCIENTIFIC_GOVERNANCE.reportedRsi} source="canonical_governance" />
+        <RsiSourceLabel value={SCIENTIFIC_GOVERNANCE.reportedRsi} source="four_score_mean" />
         <RsiSourceLabel value={null} source="persisted_investigation" />
       </div>,
     );
@@ -267,12 +268,18 @@ describe('result interpretation', () => {
       'four_score_mean',
       'persisted_investigation',
     ]);
-    expect(screen.getAllByTestId('rsi-source-value')[0]).toHaveTextContent('0.5959143907173985');
+    expect(screen.getAllByTestId('rsi-source-value')[0]).toHaveTextContent('0.5995581764290283');
+    expect(labels[0]).toHaveTextContent('Reported provisional RSI');
+    expect(labels[0]).not.toHaveTextContent(/canonical/i);
+    expect(labels[1]).toHaveTextContent('same value as the reported RSI');
     expect(screen.getByText('Not available')).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent('0.5959143907173985');
 
-    // Each of the five identities has its own glossary caveat entry.
+    // The glossary names the reported value and mentions the old value only as withdrawn.
     expect(sources).toHaveLength(5);
-    expect(GLOSSARY.rsi_source.research).toMatch(/0\.5959143907173985/);
-    expect(GLOSSARY.rsi_source.research).toMatch(/0\.5995581764290283/);
+    expect(GLOSSARY.rsi_source.research).toMatch(/reported provisional RSI \(0\.5995581764290283/);
+    expect(GLOSSARY.rsi_source.research).toMatch(/0\.5959143907173985 has no traceable origin and is withdrawn/);
+    expect(GLOSSARY.rsi.example).toContain('0.5995581764290283');
+    expect(GLOSSARY.rsi.example).not.toContain('0.5959143907173985');
   });
 });

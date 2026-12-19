@@ -102,6 +102,10 @@ from oceanx.oceanx_engine.representation.subdomain import (
     bboxes_equal,
     infer_grid_edge_bbox,
 )
+from oceanx.oceanx_engine.representation.temporal_selection import (
+    build_paired_support_summary,
+    sampling_identity,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -359,6 +363,8 @@ class ExperimentRunner:
                     uses_frozen_default = (
                         base_rep_cfg is not None
                         and ev_rep.sampling_density is None
+                        and not ev_rep.temporal_windows
+                        and not ev_rep.seasonal_selections
                         and ev_rep.temporal_resolution == base_rep_cfg.temporal_resolution
                         and abs(float(ev_rep.spatial_resolution) - float(base_rep_cfg.spatial_resolution)) < 1e-6
                         and float(ev_rep.min_valid_fraction) == float(base_rep_cfg.min_valid_fraction)
@@ -401,6 +407,32 @@ class ExperimentRunner:
                             study_period=sp_obj,
                             config=rep_cfg,
                         )  # type: ignore[arg-type]
+
+                    # Apply temporal windows / seasonal selections after the base
+                    # resolution/subdomain/sampling transform. This must run for
+                    # both default and configured representations so an alternative
+                    # is never silently compared as an identical full-record copy.
+                    if ev_rep.temporal_windows or ev_rep.seasonal_selections:
+                        # Lazy imports avoid a circular import between
+                        # evidence.schemas and orchestration.runner.
+                        from oceanx.oceanx_engine.evidence.schemas import TemporalWindowSpec
+                        from oceanx.oceanx_engine.representation.generators.temporal import (
+                            _filter_seasonal_and_windows,
+                        )
+
+                        temporal_windows = [
+                            TemporalWindowSpec.model_validate(w)
+                            for w in ev_rep.temporal_windows
+                        ]
+                        rep_ds = _filter_seasonal_and_windows(
+                            rep_ds,
+                            temporal_windows,
+                            ev_rep.seasonal_selections,
+                        )
+                        rep_ds.attrs["representation_id"] = rep_id
+                        rep_ds.attrs["dimension_role"] = (
+                            ev_rep.dimension_role or "temporal_window"
+                        )
                     rep_datasets[rep_id] = rep_ds
 
                     # Non-imputation verification
@@ -446,6 +478,7 @@ class ExperimentRunner:
                         rep_id=rep_id,
                         min_amplitude=analysis_spec.operational_phase_cutoff,
                         min_observations=analysis_spec.min_observations,
+                        model_specification=getattr(analysis_spec, "model_specification", "model_a"),
                     )
 
                     # D. Moving Block Bootstrap (MBB)
@@ -814,6 +847,7 @@ class ExperimentRunner:
                         n_replications=analysis_spec.bootstrap_replications,
                         random_seed=paired_seed,
                         min_observations=analysis_spec.min_observations,
+                        model_specification=getattr(analysis_spec, "model_specification", "model_a"),
                     )
 
                     # Spatial map comparison (trend, amplitude, phase)
@@ -861,31 +895,7 @@ class ExperimentRunner:
                         if (base_evidence_cfg is not None and alt_evidence_cfg is not None)
                         else ("Matched Support" in (paired_inference.method or ""))
                     )
-                    n_paired_steps = int(
-                        paired_inference.effective_paired_sample_size
-                        if paired_inference.effective_paired_sample_size is not None
-                        else len(times_a_pd)
-                    )
-                    support_relationship = "identical_support"
-                    if base_evidence_cfg is not None and alt_evidence_cfg is not None:
-                        if not bboxes_equal(
-                            base_evidence_cfg.representation.bounding_box,
-                            alt_evidence_cfg.representation.bounding_box,
-                        ):
-                            support_relationship = (
-                                "nested_subdomain"
-                                if alt_evidence_cfg.representation.dimension_role == "spatial_subdomain"
-                                else "different_spatial_domain"
-                            )
                     paired_support_summary: Dict[str, Any] = {
-                        "paired_unit": (
-                            "daily_regional_mean_series"
-                            if same_cadence_flag
-                            else "cross_cadence_regional_mean_series"
-                        ),
-                        "paired_timesteps": n_paired_steps,
-                        "is_same_cadence": bool(same_cadence_flag),
-                        "support_relationship": support_relationship,
                         "shared_cell_day_observations": None,
                         "shared_unique_ocean_cells": None,
                     }
@@ -893,7 +903,9 @@ class ExperimentRunner:
                     ds_a = rep_datasets.get(alt_id)
                     if ds_b is not None and ds_a is not None and "sst" in ds_b and "sst" in ds_a:
                         try:
-                            if ds_b["sst"].shape == ds_a["sst"].shape and ds_b.sizes.get("time") == ds_a.sizes.get("time"):
+                            if ds_b["sst"].shape == ds_a["sst"].shape and np.array_equal(
+                                ds_b["time"].values, ds_a["time"].values
+                            ):
                                 valid_b = np.isfinite(ds_b["sst"].values)
                                 valid_a = np.isfinite(ds_a["sst"].values)
                                 if "geographic_ocean_mask" in ds_b:
@@ -907,6 +919,16 @@ class ExperimentRunner:
                                 ocean_b = np.any(np.isfinite(ds_b["sst"].values), axis=0)
                                 ocean_a = np.any(np.isfinite(ds_a["sst"].values), axis=0)
                                 paired_support_summary["shared_unique_ocean_cells"] = int(np.sum(ocean_b & ocean_a))
+                                if same_cadence_flag:
+                                    # Same grid, different calendar (window or season):
+                                    # count cell-days on the shared days only.
+                                    _, idx_b, idx_a = np.intersect1d(
+                                        ds_b["time"].values, ds_a["time"].values, return_indices=True
+                                    )
+                                    shared_3d = np.isfinite(ds_b["sst"].values[idx_b]) & np.isfinite(
+                                        ds_a["sst"].values[idx_a]
+                                    )
+                                    paired_support_summary["shared_cell_day_observations"] = int(np.sum(shared_3d))
                             elif (
                                 "lat" in ds_b["sst"].dims
                                 and "lon" in ds_b["sst"].dims
@@ -967,6 +989,8 @@ class ExperimentRunner:
                         lineage_trans = "coarsen_spatial_representation"
                     elif comp_spec.changed_dimension == "spatial_subdomain":
                         lineage_trans = "slice_spatial_subdomain"
+                    elif comp_spec.changed_dimension == "temporal_window":
+                        lineage_trans = "filter_seasonal_and_windows"
                     else:
                         lineage_trans = "apply_sampling_density"
                     lineage_info = {
@@ -986,6 +1010,27 @@ class ExperimentRunner:
                         lineage_provenance=lineage_info,
                         is_lineage_verified=True,
                     )
+
+                    same_domain = same_sampling = True
+                    nested_subdomain = False
+                    if base_evidence_cfg is not None and alt_evidence_cfg is not None:
+                        b_rep, a_rep = base_evidence_cfg.representation, alt_evidence_cfg.representation
+                        same_domain = bboxes_equal(b_rep.bounding_box, a_rep.bounding_box)
+                        nested_subdomain = a_rep.dimension_role == "spatial_subdomain"
+                        same_sampling = sampling_identity(b_rep) == sampling_identity(a_rep)
+                    paired_support_summary = {
+                        **build_paired_support_summary(
+                            times_b_pd,
+                            times_a_pd,
+                            is_same_cadence=same_cadence_flag,
+                            is_same_sampling=same_sampling,
+                            is_same_domain=same_domain,
+                            is_nested_subdomain=nested_subdomain,
+                            effective_paired_sample_size=paired_inference.effective_paired_sample_size,
+                            se_method=stability_res.uncertainty_method_selected,
+                        ),
+                        **paired_support_summary,
+                    }
 
                     # Attribution
                     attribution_res = attribute_representation_effect(

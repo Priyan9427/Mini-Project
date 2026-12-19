@@ -706,7 +706,7 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
 
           <div className="p-3 rounded bg-slate-950/70 border border-slate-800 space-y-1.5">
             <div className="text-slate-400 uppercase text-[10px]">Seasonal Windows</div>
-            {['JJAS', 'DJF'].map((s) => (
+            {['JJAS', 'DJF', 'MAM', 'OND'].map((s) => (
               <label key={s} className="flex items-center space-x-2 text-slate-200">
                 <input
                   type="checkbox"

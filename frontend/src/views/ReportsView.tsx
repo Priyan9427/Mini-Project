@@ -403,7 +403,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         </span>
                       </div>
                       <div>Directional Reversals: <span className="text-emerald-300 font-bold">{sec7?.directional_reversals_count ?? 'N/A'}</span></div>
-                      <div>Dominant Factor: <span className="text-purple-300 font-bold">{sec8?.attribution?.dominant_dimension || 'Not available'}</span></div>
+                      <div>Largest among cadence, grid and sampling: <span className="text-purple-300 font-bold">{sec8?.attribution?.dominant_dimension || 'Not available'}</span></div>
                       <div>
                         Report RSI (Option A, not canonical):{' '}
                         <span className="text-cyan-300 font-bold">
@@ -482,7 +482,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                           </div>
                         </div>
                         <div>
-                          <strong>OAT Attribution:</strong>{' '}
+                          <strong>Share of observed differences (not meaningful below the equivalence margin):</strong>{' '}
                           Temporal {sec8?.attribution?.weight_temporal != null ? `${(Number(sec8.attribution.weight_temporal) * 100).toFixed(1)}%` : 'N/A'} (
                           {sec8?.attribution?.temporal_impact != null ? `I_temp=${Number(sec8.attribution.temporal_impact).toFixed(6)}` : 'N/A'}) &bull;{' '}
                           Spatial {sec8?.attribution?.weight_spatial != null ? `${(Number(sec8.attribution.weight_spatial) * 100).toFixed(1)}%` : 'N/A'} (
@@ -765,7 +765,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                       <div>Region: {String(secB.region_name || 'Not available')}</div>
                       <div>Period: {String(secB.start_date || 'N/A')} to {String(secB.end_date || 'N/A')}</div>
                       <div>Baseline Trend: {secC.trend != null ? `${Number(secC.trend).toFixed(6)} °C/yr` : 'Not available'}</div>
-                      <div>Dominant Dimension: {String(secF.dominant_dimension || 'Not available')}</div>
+                      <div>Largest among cadence, grid and sampling: {String(secF.dominant_dimension || 'Not available')}</div>
                     </div>
                   </div>
 

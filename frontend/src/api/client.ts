@@ -518,6 +518,12 @@ export const MultidimensionalAttributionSchema = z.object({
   single_attributions: z.record(z.string(), z.any()).default({}),
   attribution_statement: z.string(),
   limitations: z.string(),
+  /** Mean |Δtrend| per canonical dimension — all 7, not just the 3 RSI sub-indices. */
+  dimension_impacts: z.record(z.string(), z.number()).default({}),
+  dimension_reps_evaluated: z.record(z.string(), z.array(z.string())).default({}),
+  unresolved_rep_ids: z.array(z.string()).default([]),
+  /** Case C interaction effects: multi-dimension alternatives that are UNSTABLE when individuals are STABLE. */
+  interaction_effects: z.array(z.record(z.string(), z.unknown())).default([]),
 });
 export type MultidimensionalAttribution = z.infer<typeof MultidimensionalAttributionSchema>;
 
@@ -653,6 +659,8 @@ export interface ExperimentCreatePayload {
     seasonal_diagnostic_alpha?: number;
     seasonal_diagnostic_bootstraps?: number;
     seasonal_diagnostic_seed?: number;
+    /** Harmonic regression model: 'model_a' (annual, default) or 'model_b' (annual+semiannual, SDR-012). */
+    model_specification?: 'model_a' | 'model_b';
   };
   global_seed?: number;
   use_fast_synthetic?: boolean;
@@ -666,6 +674,8 @@ export interface ExperimentCreatePayload {
   }>;
   sampling_densities?: number[];
   sampling_strategy?: 'stratified_observation' | 'spatial_pixel' | 'temporal_random';
+  /** Seasonal window selections. Each entry is an array of month numbers (1=Jan). E.g. [[6,7,8,9]] for JJAS. */
+  seasonal_selections?: number[][];
   sampling_seed?: number;
 }
 
@@ -1330,6 +1340,38 @@ export const api = {
   }) => {
     const res = await apiClient.post('/sources/compatibility/evaluate', payload);
     return CompatibilityEvaluationResponseSchema.parse(res.data);
+  },
+
+  /** Get current source composition archive status and feasibility summary. */
+  getSourceCompositionStatus: async (): Promise<Record<string, unknown>> => {
+    const res = await apiClient.get('/sources/composition/status');
+    return res.data as Record<string, unknown>;
+  },
+
+  /** Assess feasibility of a source composition experiment for a given set of sources. */
+  assessSourceComposition: async (payload: {
+    sources: Array<{
+      source_system: string;
+      source_dataset_id: string;
+      span_days?: number;
+      n_observations?: number;
+      domain_name?: string;
+      is_in_domain?: boolean;
+    }>;
+    require_independence?: boolean;
+  }): Promise<Record<string, unknown>> => {
+    const res = await apiClient.post('/sources/composition/assess', payload);
+    return res.data as Record<string, unknown>;
+  },
+
+  /** Get depth comparison feasibility for available in-situ sources. */
+  getDepthComparisonFeasibility: async (params?: {
+    source_id?: string;
+    depth_bin_a?: string;
+    depth_bin_b?: string;
+  }): Promise<Record<string, unknown>> => {
+    const res = await apiClient.get('/sources/depth/feasibility', { params });
+    return res.data as Record<string, unknown>;
   },
 
   listEvidenceConfigurations: async (params?: {

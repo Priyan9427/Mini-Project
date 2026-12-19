@@ -15,5 +15,10 @@ export default defineConfig({
     // assertions pass or fail depending on machine speed. Files are isolated,
     // so serial execution is deterministic without weakening any assertion.
     fileParallelism: false,
+    // jsdom environment creation on this host takes 4–8 s normally and can reach
+    // 16 s under heavy load from concurrent backend test suites. The default 5 s
+    // testTimeout is too short in those conditions; 10 s accommodates measured
+    // startup behaviour without hiding genuine test failures.
+    testTimeout: 10000,
   },
 });

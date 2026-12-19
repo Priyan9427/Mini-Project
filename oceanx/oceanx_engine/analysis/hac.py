@@ -358,6 +358,7 @@ def fit_harmonic_regression_with_hac(
     min_amplitude: float = 0.05,
     min_observations: int = 30,
     small_sample_correction: bool = True,
+    model_specification: str = "model_a",
 ) -> HACInferenceResult:
     """
     Fit annual harmonic regression and compute frequency-aware HAC inference.
@@ -380,6 +381,8 @@ def fit_harmonic_regression_with_hac(
         Minimum number of valid observations required to fit.
     small_sample_correction : bool
         Whether to apply finite-sample correction q = N / (N - K) (default: True).
+    model_specification : str
+        'model_a' (annual cycle, default) or 'model_b' (annual and semiannual cycles).
 
     Returns:
     --------
@@ -415,6 +418,7 @@ def fit_harmonic_regression_with_hac(
     fitter = HarmonicRegression(
         min_observations=min_observations,
         min_amplitude=min_amplitude,
+        model_specification=model_specification,
         evaluate_seasonal_diagnostic=False,
     )
 
@@ -432,12 +436,8 @@ def fit_harmonic_regression_with_hac(
             "Cannot compute valid HAC inference."
         )
 
-    beta = np.array([
-        fit_stats["intercept"],
-        fit_stats["trend"],
-        fit_stats["cos_coef"],
-        fit_stats["sin_coef"],
-    ], dtype=np.float64)
+    beta = fitter.coefficient_vector(fit_stats)
+    K = len(beta)
 
     # Valid subset design matrix
     X_full = fitter.construct_design_matrix(t_arr)
@@ -446,16 +446,15 @@ def fit_harmonic_regression_with_hac(
 
     rank_X = np.linalg.matrix_rank(X_v)
     cond_X = float(np.linalg.cond(X_v))
-    if rank_X < 4 or cond_X > 1e12:
+    if rank_X < K or cond_X > 1e12:
         raise ValueError(
-            f"Design matrix is rank-deficient (rank {rank_X} < 4) or ill-conditioned (cond {cond_X:.2e} > 1e12). "
+            f"Design matrix is rank-deficient (rank {rank_X} < {K}) or ill-conditioned (cond {cond_X:.2e} > 1e12). "
             "Cannot compute valid HAC inference."
         )
 
     res_v = y_v - (X_v @ beta)
 
     N_v = len(y_v)
-    K = 4
     df = N_v - K
     df_eff = max(1, df)
 
@@ -519,7 +518,8 @@ def fit_harmonic_regression_with_hac(
     amp = float(np.sqrt(b2**2 + b3**2))
     if amp > 1e-8:
         # grad A = [0, 0, b2/A, b3/A]
-        grad_A = np.array([0.0, 0.0, b2 / amp, b3 / amp])
+        grad_A = np.zeros(K)
+        grad_A[2:4] = b2 / amp, b3 / amp
         var_A = float(grad_A.T @ V_hac @ grad_A)
         amp_se = float(np.sqrt(max(var_A, 1e-16)))
     else:
@@ -528,7 +528,8 @@ def fit_harmonic_regression_with_hac(
     # Delta method for phase: theta = atan2(b3, b2)
     if amp >= min_amplitude and not np.isnan(fit_stats["phase_radians"]):
         # grad theta = [0, 0, -b3 / A^2, b2 / A^2]
-        grad_theta = np.array([0.0, 0.0, -b3 / (amp**2), b2 / (amp**2)])
+        grad_theta = np.zeros(K)
+        grad_theta[2:4] = -b3 / (amp**2), b2 / (amp**2)
         var_theta = float(grad_theta.T @ V_hac @ grad_theta)
         phase_se = float(np.sqrt(max(var_theta, 1e-16)))
     else:

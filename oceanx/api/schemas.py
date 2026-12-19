@@ -156,6 +156,10 @@ class AnalysisSpecificationInput(BaseModel):
     bootstrap_replications: int = Field(default=200, ge=10, le=1000)
     prot_threshold: float = Field(default=0.010, ge=0.001, le=0.100, description="PROT margin in °C/year")
     operational_phase_cutoff: float = Field(default=0.05, ge=0.01, le=0.50, description="Phase cutoff in °C")
+    model_specification: Literal["model_a", "model_b"] = Field(
+        default="model_a",
+        description="Seasonal model: 'model_a' (annual cycle) or 'model_b' (annual and semiannual cycles)",
+    )
     evaluate_seasonal_diagnostic: bool = Field(default=True, description="Execute validated sieve bootstrap seasonal diagnostic")
     seasonal_diagnostic_alpha: float = Field(default=0.01, ge=0.001, le=0.10)
     min_semiannual_amplitude: float = Field(
@@ -234,6 +238,14 @@ class ExperimentCreateRequest(BaseModel):
         default=None,
         ge=0,
         description="Deterministic seed for observational sampling (defaults to global_seed)",
+    )
+    seasonal_selections: Optional[List[List[int]]] = Field(
+        default=None,
+        description=(
+            "Seasonal window selections for temporal_window dimension. Each entry is a list of "
+            "month numbers (1=Jan, 12=Dec). E.g. [[6,7,8,9]] for JJAS, [[12,1,2]] for DJF. "
+            "Each selection produces one alternative representation."
+        ),
     )
     baseline_config_id: Optional[str] = Field(
         default=None,

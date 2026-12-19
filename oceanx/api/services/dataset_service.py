@@ -78,34 +78,48 @@ _ADDITIONAL_DIMENSION_DESCRIPTIONS: Dict[RepresentationDimension, Dict[str, str]
         ),
     },
     RepresentationDimension.TEMPORAL_WINDOW: {
-        "path_scope": "controlled_investigation",
+        "path_scope": "experiment_and_controlled_investigation",
         "notes": (
-            "Seasonal and temporal-window subsets execute inside controlled investigations."
+            "Seasonal and temporal-window subsets materialize through the registered "
+            "ExperimentRunner and controlled investigations, with paired trend inference "
+            "and stability classification."
         ),
         "limitations": (
-            "Registered-experiment runs fail closed for temporal windows/seasons with a pointer "
-            "to controlled investigations; the dimension is only partially implemented."
+            "Restricting the analysis window or season changes the calendar support and "
+            "therefore the scientific estimand; comparisons are qualified as a restricted-"
+            "period/season sensitivity, not an identical-support replicate. Windows and seasons "
+            "run at daily cadence only and must keep more than one calendar month and at least "
+            "365.25 days between the first and last kept day."
         ),
     },
     RepresentationDimension.DEPTH_REGIME: {
-        "path_scope": "source_inspection",
+        "path_scope": "source_inspection_and_descriptive_slices",
         "notes": (
-            "Genuine vertical binning and depth slices are available via /api/v1/sources."
+            "Genuine ARGO/RAMA ingestion, pressure-to-depth conversion, QC accounting, "
+            "vertical binning, and descriptive depth slices execute via /api/v1/sources "
+            "and the representation generators."
         ),
         "limitations": (
-            "Cross-depth TOST equivalence inference is unsupported against the ~0.2 m "
-            "surface-only NOAA OISST product."
+            "PARTIALLY_IMPLEMENTED: cross-depth statistical trend/stability/TOST inference "
+            "is unsupported against the ~0.2 m surface-only NOAA OISST product, and OISST "
+            "depth observations are never fabricated."
         ),
     },
     RepresentationDimension.SOURCE_COMPOSITION: {
-        "path_scope": "none",
+        "path_scope": "validation_and_feasibility_assessment",
         "notes": (
-            "Source composition and leave-one-source-out exist in the schema only; no "
-            "production path materializes composition changes."
+            "Source compositions can be described, validated, and checked for compatibility "
+            "via /api/v1/sources/composition/status and /composition/assess. Independence "
+            "checks and data-sufficiency assessments are operational. No end-to-end comparison "
+            "executes with the current archive: ARGO spans 30 days (need 365.25); "
+            "OISST+ARGO are non-independent (OISST v2.1 bias correction uses ARGO data)."
         ),
         "limitations": (
-            "SCHEMA_ONLY: composition changes are NOT_COMPARABLE and must not be advertised "
-            "as an executable dimension."
+            "PARTIALLY_IMPLEMENTED: independence checks and feasibility assessments run via "
+            "multisource/composition_pipeline.py. No comparison executes end-to-end: current "
+            "archive sources are all data-insufficient or non-independent. Cross-sensor "
+            "statistical trend/stability/TOST inference remains unsupported until multi-year "
+            "in-situ data is ingested."
         ),
     },
 }
@@ -818,11 +832,11 @@ class DatasetService:
             "multi_sensor_satellite": {"status": "UNSUPPORTED", "notes": "Out of scope for NOAA OISST AVHRR-only dataset."},
             "in_situ_argo": {
                 "status": "UNSUPPORTED",
-                "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion & compatibility active via /api/v1/sources.",
+                "notes": "Cross-sensor statistical TOST equivalence inference UNSUPPORTED; genuine ARGO ingestion, descriptive depth slices, and compatibility reports active via /api/v1/sources (canonical depth_regime is PARTIALLY_IMPLEMENTED; source_composition is PARTIALLY_IMPLEMENTED with independence checks and feasibility assessments).",
             },
             "depth_representation": {
                 "status": "UNSUPPORTED",
-                "notes": "Cross-depth statistical TOST equivalence inference UNSUPPORTED against ~0.2m NOAA SST; genuine vertical binning & depth slices active via /api/v1/sources.",
+                "notes": "Cross-depth statistical TOST equivalence inference UNSUPPORTED against ~0.2m NOAA SST; genuine vertical binning, descriptive depth slices, and pressure-to-depth conversion active via /api/v1/sources.",
             },
         }
         for dimension, capability in DIMENSION_CAPABILITIES.items():

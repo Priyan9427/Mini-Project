@@ -29,7 +29,7 @@ export const CLASSIFICATION_MEANINGS: Record<string, ClassificationMeaning> = {
     tone: 'positive',
     headline: 'The alternative analysis agrees with the baseline closely enough.',
     detail:
-      'The difference stays inside the agreed practical tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.',
+      'The difference stays inside the exploratory tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.',
     research:
       'Both TOST nulls rejected at α = 0.05 (p_TOST < 0.05); equivalently the 90% CI for Δβ lies entirely within ±PROT. Individual score S_k ∈ (0.60, 1.00].',
     doesNotMean: [
@@ -106,7 +106,7 @@ export const CLASSIFICATION_MEANINGS: Record<string, ClassificationMeaning> = {
     detail:
       'The system has no valid way to test this, for example depth stability from a surface-only satellite product. It is shown so the gap is visible.',
     research:
-      'Execution capability UNSUPPORTED for the dimension (principally depth_regime). Excluded from stability and instability evidence rather than reported as a null result.',
+      'An analysis/run capability is UNSUPPORTED by the ratified scientific contract (for example cross-depth or cross-sensor trend/TOST/stability inference against surface-only OISST, or legacy API keys such as depth_representation). Unsupported runs are excluded from stability and instability evidence rather than reported as null results.',
     doesNotMean: [
       'It is not INCONCLUSIVE - it was never testable.',
       'It is not evidence of stability or instability.',

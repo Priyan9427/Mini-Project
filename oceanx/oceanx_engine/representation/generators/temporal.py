@@ -13,7 +13,7 @@ Never silently introduces missing periods or mutates the baseline dataset.
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence, Union
+from typing import List, Optional, Sequence, Union
 import numpy as np
 import pandas as pd
 import xarray as xr
@@ -39,39 +39,58 @@ from oceanx.oceanx_engine.representation.generators.base import (
     compute_gridded_coverage_snapshot,
     make_transformation_id,
 )
+from oceanx.oceanx_engine.representation.temporal_selection import temporal_selection_mask
 
 
-SEASON_MONTH_MAP: Dict[str, List[int]] = {
-    "DJF": [12, 1, 2],
-    "MAM": [3, 4, 5],
-    "JJA": [6, 7, 8],
-    "SON": [9, 10, 11],
-    "JJAS": [6, 7, 8, 9],
-    "OND": [10, 11, 12],
-    "ON": [10, 11],
-    "JF": [1, 2],
-    "NDJ": [11, 12, 1],
-}
+def temporal_dimension_role(
+    baseline: TemporalRepresentationSpec, target: TemporalRepresentationSpec
+) -> str:
+    """Name the temporal change: cadence, or which days are analysed."""
+    selection_changed = (
+        target.temporal_windows != baseline.temporal_windows
+        or target.seasonal_selections != baseline.seasonal_selections
+        or (target.start_date, target.end_date) != (baseline.start_date, baseline.end_date)
+    )
+    if selection_changed and target.aggregation == baseline.aggregation:
+        return "temporal_window"
+    return "temporal_resolution"
 
 
-def resolve_seasonal_months(selections: Sequence[Union[int, str]]) -> List[int]:
-    """Expand seasonal codes (e.g. 'JJAS', 'DJF') or integer months into sorted unique calendar months [1..12]."""
-    months: set[int] = set()
-    for item in selections:
-        if isinstance(item, int):
-            if 1 <= item <= 12:
-                months.add(item)
-            else:
-                raise ValueError(f"Invalid calendar month: {item}")
-        else:
-            code = str(item).strip().upper()
-            if code in SEASON_MONTH_MAP:
-                months.update(SEASON_MONTH_MAP[code])
-            elif code.isdigit() and 1 <= int(code) <= 12:
-                months.add(int(code))
-            else:
-                raise ValueError(f"Unknown season code {item!r}.")
-    return sorted(months)
+def _restate_counts_after_filtering(out: xr.Dataset, source: xr.Dataset) -> None:
+    """Make count attributes describe the kept timesteps, not the series before filtering.
+
+    A count that can no longer be derived is removed, so a record shows it as
+    absent rather than wrong.
+    """
+    if "sst" not in out:
+        return
+    finite = np.isfinite(out["sst"].values)
+    per_step = finite.reshape(finite.shape[0], -1)
+    if "n_temporal_bins" in out.attrs:
+        out.attrs["n_temporal_bins"] = int(out.sizes["time"])
+        out.attrs["valid_temporal_bins"] = int(np.sum(per_step.any(axis=1)))
+        for stale in (
+            "contributing_daily_observations_total",
+            "bin_expected_days_min",
+            "bin_expected_days_max",
+        ):
+            out.attrs.pop(stale, None)
+
+    if "retained_observation_count" in out.attrs:
+        retained = int(np.sum(finite))
+        original = int(out.attrs.pop("original_observation_count", 0))
+        out.attrs.pop("realized_retention_fraction", None)
+        out.attrs["retained_observation_count"] = retained
+        out.attrs["retained_timesteps_with_data"] = int(np.sum(per_step.any(axis=1)))
+        out.attrs["retained_unique_ocean_cells"] = int(np.sum(finite.any(axis=0)))
+        # With no gaps before sampling, every eligible cell was observed on every
+        # day, so the pre-sampling count for the kept days is known exactly.
+        if "geographic_ocean_mask" in source:
+            cells = int(np.sum(source["geographic_ocean_mask"].values.astype(bool)))
+            if original == cells * int(source.sizes["time"]):
+                original_kept = cells * int(out.sizes["time"])
+                out.attrs["original_observation_count"] = original_kept
+                out.attrs["realized_retention_fraction"] = float(retained / original_kept)
 
 
 def _filter_seasonal_and_windows(
@@ -80,27 +99,13 @@ def _filter_seasonal_and_windows(
     seasonal_selections: Sequence[Union[int, str]],
 ) -> xr.Dataset:
     """Filter timesteps cleanly to selected temporal windows and/or seasonal months."""
-    out = ds.copy(deep=True)
-    times = pd.to_datetime(out["time"].values)
-    keep_mask = np.ones(len(times), dtype=bool)
-
-    if windows:
-        win_mask = np.zeros(len(times), dtype=bool)
-        for win in windows:
-            s_day = pd.Timestamp(win.start_date).normalize()
-            e_exclusive = pd.Timestamp(win.end_date).normalize() + pd.Timedelta(days=1)
-            naive_t = times.tz_localize(None) if times.tz is not None else times
-            win_mask |= np.asarray((naive_t >= s_day) & (naive_t < e_exclusive), dtype=bool)
-        keep_mask &= win_mask
-
-    if seasonal_selections:
-        allowed_months = set(resolve_seasonal_months(seasonal_selections))
-        season_mask = np.asarray([int(t.month) in allowed_months for t in times], dtype=bool)
-        keep_mask &= season_mask
-
+    times = pd.DatetimeIndex(pd.to_datetime(ds["time"].values))
+    keep_mask = temporal_selection_mask(times, windows, seasonal_selections)
     if not np.any(keep_mask):
         raise CoordinateError("Temporal window/seasonal filtering retained zero observations.")
-    return out.isel(time=keep_mask).copy(deep=True)
+    out = ds.isel(time=keep_mask).copy(deep=True)
+    _restate_counts_after_filtering(out, ds)
+    return out
 
 
 class TemporalRepresentationGenerator:
@@ -140,7 +145,7 @@ class TemporalRepresentationGenerator:
             update={
                 "config_id": None,
                 "name": name or f"Temporal {target_agg} ({target_start}..{target_end})",
-                "dimension_role": "temporal_resolution",
+                "dimension_role": temporal_dimension_role(b_tm, new_tm),
                 "representation": new_rep,
             }
         )
@@ -220,7 +225,7 @@ class TemporalRepresentationGenerator:
             work = _filter_seasonal_and_windows(work, tm.temporal_windows, tm.seasonal_selections)
 
         work.attrs["representation_id"] = out_cfg.config_id
-        work.attrs["dimension_role"] = "temporal_resolution"
+        work.attrs["dimension_role"] = out_cfg.dimension_role
         work.attrs["temporal_resolution"] = tm.aggregation
         out_snap = compute_gridded_coverage_snapshot(work)
 

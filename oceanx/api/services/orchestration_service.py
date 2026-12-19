@@ -79,6 +79,7 @@ from oceanx.oceanx_engine.orchestration.contracts import (
     LifecycleState,
     parse_stored_manifest_strict,
 )
+from oceanx.oceanx_engine.orchestration.replay_parity import ParityCheck
 from oceanx.oceanx_engine.orchestration.investigation_contracts import (
     ControlledInvestigationResult,
     InvestigationReplayVerification,
@@ -298,12 +299,11 @@ def _drain_result_queue_nonblocking(result_queue: Any, current: Any) -> Any:
 
 
 class UnsupportedOnExperimentPathError(ValueError):
-    """A registered configuration uses a representation the experiment runner cannot apply.
+    """Legacy exception type retained for import compatibility.
 
-    ``ExperimentRunner`` applies resolution, bounding box, and sampling only. It
-    does not apply temporal windows or seasonal selections, so accepting them
-    would compute the "alternative" on the full baseline record and report a
-    false STABLE. Controlled investigations apply them and are the supported path.
+    The registered experiment path now applies temporal windows and seasonal
+    selections through ``ExperimentRunner``; it no longer raises this error for
+    those configurations.
     """
 
 
@@ -972,6 +972,7 @@ class OrchestrationService:
                 "bootstrap_replications": req.analysis_spec.bootstrap_replications,
                 "prot_threshold": req.analysis_spec.prot_threshold,
                 "operational_phase_cutoff": req.analysis_spec.operational_phase_cutoff,
+                "model_specification": req.analysis_spec.model_specification,
                 "evaluate_seasonal_diagnostic": req.analysis_spec.evaluate_seasonal_diagnostic,
                 "seasonal_diagnostic_alpha": req.analysis_spec.seasonal_diagnostic_alpha,
                 "min_semiannual_amplitude": req.analysis_spec.min_semiannual_amplitude,
@@ -1027,6 +1028,7 @@ class OrchestrationService:
                 ),
                 sampling_strategy=req.sampling_strategy,
                 sampling_seed=req.sampling_seed if req.sampling_seed is not None else req.global_seed,
+                seasonal_selections=req.seasonal_selections,
             )
             registered_links = self._validate_and_register_manifest_configs(
                 manifest=manifest,
@@ -3579,6 +3581,28 @@ class OrchestrationService:
             _compare_float(comp_id, orig_comp.paired_se, comp_new.get("paired_se"), entry, "paired_se")
             _compare_float(comp_id, orig_comp.tost_p_value, comp_new.get("tost_p_value"), entry, "tost_p_value")
 
+            served = ParityCheck(REPLAY_TOLERANCE)
+            served_numbers = [
+                served.number(f"{comp_id}.{field}", getattr(orig_comp, field), comp_new.get(field))
+                for field in ("effective_se", "independent_se_diff")
+            ] + [
+                served.interval(f"{comp_id}.{field}", getattr(orig_comp, field), comp_new.get(field))
+                for field in ("paired_ci_90", "paired_ci_95")
+            ]
+            served_labels = [
+                served.same(f"{comp_id}.status", orig_comp.status, comp_new.get("status")),
+                served.same(f"{comp_id}.se_method", orig_comp.se_method, comp_new.get("se_method")),
+                served.same(
+                    f"{comp_id}.attribution.dimension",
+                    (orig_comp.attribution or {}).get("dimension"),
+                    comp_new.get("attribution_dimension"),
+                ),
+            ]
+            numerical_ok = numerical_ok and all(served_numbers)
+            classification_ok = classification_ok and all(served_labels)
+            max_diff = max(max_diff, served.max_diff)
+            mismatches.extend(served.mismatches)
+
             orig_eq = orig_comp.tost_result.is_equivalent if orig_comp.tost_result else None
             rep_eq = comp_new.get("is_equivalent")
             eq_match = orig_eq == rep_eq
@@ -3644,11 +3668,25 @@ class OrchestrationService:
                 return _cancelled_during_verification("immediately before final parity persistence")
 
             provenance_ok = scientific_ok is not False
-            final_status = (
-                "VERIFIED"
-                if (numerical_ok and classification_ok and provenance_ok)
-                else "NUMERICAL_MISMATCH"
+            # Two runs that both produced nothing agree trivially. Reporting that as
+            # VERIFIED would present a failed run as a verified finding.
+            has_finding = any(r.regional_trend is not None for r in orig_results.representations.values()) and (
+                not orig_results.comparisons
+                or any(c.stability_status for c in orig_results.comparisons.values())
             )
+            replay_error = scientific_reason if scientific_ok is False else None
+            if not (numerical_ok and classification_ok and provenance_ok):
+                final_status = "NUMERICAL_MISMATCH"
+            elif not has_finding:
+                final_status = "FAILED"
+                numerical_ok = False
+                classification_ok = False
+                replay_error = (
+                    "The original experiment produced no comparable finding, so there is nothing to verify. "
+                    "The replay reproduced the same outcome."
+                )
+            else:
+                final_status = "VERIFIED"
             resp = ReplayVerificationResponse(
                 experiment_id=safe_exp_id,
                 replay_id=replay_id,
@@ -3664,7 +3702,7 @@ class OrchestrationService:
                 comparison_diffs=comp_diffs,
                 rsi_diffs=rsi_diffs,
                 mismatches=mismatches,
-                error_message=scientific_reason if scientific_ok is False else None,
+                error_message=replay_error,
                 worker_pid=worker_out.get("worker_pid"),
                 duration_seconds=worker_out.get("duration_seconds"),
                 expected_scientific_provenance_sha256=expected_scientific_sha,
@@ -3822,6 +3860,10 @@ class OrchestrationService:
             and not bboxes_equal(alt_bbox, baseline_bbox)
         ):
             return format_spatial_subdomain_rep_id(alt_bbox)
+        # The frozen identities below name full-period representations. A window or
+        # season is a different representation, so it must not borrow their IDs.
+        if spec.representation.temporal.temporal_windows or spec.representation.temporal.seasonal_selections:
+            return f"REP_ALT_{idx}"
         if t == "weekly" and abs(s - 0.25) < 1e-6 and d >= 1.0 - 1e-9:
             return "REP_1"
         if t == "monthly" and abs(s - 0.25) < 1e-6 and d >= 1.0 - 1e-9:
@@ -3847,16 +3889,6 @@ class OrchestrationService:
         val_results: List[EvidenceValidationResult],
     ) -> Tuple[ExperimentManifestModel, List[Dict[str, Any]]]:
         """Construct an RFC 8785 verified `ExperimentManifestModel` from registered configs."""
-        for reg in [baseline_reg, *alternative_regs]:
-            tm = reg.config.representation.temporal
-            if tm.temporal_windows or tm.seasonal_selections:
-                raise UnsupportedOnExperimentPathError(
-                    f"Configuration '{reg.config_id}' declares temporal windows or seasonal "
-                    "selections, which the registered experiment runner does not apply; "
-                    "running it would compare the full record against itself. Run windowed "
-                    "or seasonal representations through a controlled investigation "
-                    "(POST /api/v1/investigations) instead."
-                )
         legacy_configs: Dict[str, EvidenceConfiguration] = {
             "REP_0": baseline_reg.config.to_legacy_evidence_configuration(),
         }
@@ -4154,6 +4186,7 @@ class OrchestrationService:
                 "bootstrap_replications": req.analysis_spec.bootstrap_replications,
                 "prot_threshold": req.analysis_spec.prot_threshold,
                 "operational_phase_cutoff": req.analysis_spec.operational_phase_cutoff,
+                "model_specification": req.analysis_spec.model_specification,
                 "evaluate_seasonal_diagnostic": req.analysis_spec.evaluate_seasonal_diagnostic,
                 "seasonal_diagnostic_alpha": req.analysis_spec.seasonal_diagnostic_alpha,
                 "min_semiannual_amplitude": req.analysis_spec.min_semiannual_amplitude,
@@ -4416,6 +4449,7 @@ class OrchestrationService:
             bootstrap_replications=spec_in.bootstrap_replications,
             prot_threshold=spec_in.prot_threshold,
             operational_phase_cutoff=spec_in.operational_phase_cutoff,
+            model_specification=spec_in.model_specification,
             evaluate_seasonal_diagnostic=spec_in.evaluate_seasonal_diagnostic,
             seasonal_diagnostic_alpha=spec_in.seasonal_diagnostic_alpha,
             min_semiannual_amplitude=spec_in.min_semiannual_amplitude,

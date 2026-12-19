@@ -1,0 +1,382 @@
+{
+  "model_a": {
+    "source": "docs/evidence/sensitivity_results.json",
+    "sweep": [
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.001,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.002,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.005,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.01,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.02,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 16,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 5
+        },
+        "margin_c_per_year": 0.03,
+        "stable": [
+          "EXP_INT03",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB04"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 15,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 6
+        },
+        "margin_c_per_year": 0.05,
+        "stable": [
+          "EXP_INT03",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB03",
+          "EXP_SUB04"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 15,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 6
+        },
+        "margin_c_per_year": 0.1,
+        "stable": [
+          "EXP_INT03",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB03",
+          "EXP_SUB04"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 4,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 17
+        },
+        "margin_c_per_year": 0.15,
+        "stable": [
+          "EXP_D01",
+          "EXP_D02",
+          "EXP_D03",
+          "EXP_INT01",
+          "EXP_INT03",
+          "EXP_M01",
+          "EXP_M02",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB01",
+          "EXP_SUB02",
+          "EXP_SUB03",
+          "EXP_SUB04",
+          "EXP_T01",
+          "EXP_T02",
+          "EXP_T03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 4,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 17
+        },
+        "margin_c_per_year": 0.2,
+        "stable": [
+          "EXP_D01",
+          "EXP_D02",
+          "EXP_D03",
+          "EXP_INT01",
+          "EXP_INT03",
+          "EXP_M01",
+          "EXP_M02",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB01",
+          "EXP_SUB02",
+          "EXP_SUB03",
+          "EXP_SUB04",
+          "EXP_T01",
+          "EXP_T02",
+          "EXP_T03"
+        ],
+        "unstable": []
+      }
+    ]
+  },
+  "model_b": {
+    "source": "docs/evidence/seasonal_model_evaluation/comparisons_model_b.json",
+    "sweep": [
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.001,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.002,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.005,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.01,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 18,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 3
+        },
+        "margin_c_per_year": 0.02,
+        "stable": [
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 16,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 5
+        },
+        "margin_c_per_year": 0.03,
+        "stable": [
+          "EXP_INT03",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB04"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 15,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 6
+        },
+        "margin_c_per_year": 0.05,
+        "stable": [
+          "EXP_INT03",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB03",
+          "EXP_SUB04"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 4,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 17
+        },
+        "margin_c_per_year": 0.1,
+        "stable": [
+          "EXP_D01",
+          "EXP_D02",
+          "EXP_D03",
+          "EXP_INT01",
+          "EXP_INT03",
+          "EXP_M01",
+          "EXP_M02",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB01",
+          "EXP_SUB02",
+          "EXP_SUB03",
+          "EXP_SUB04",
+          "EXP_T01",
+          "EXP_T02",
+          "EXP_T03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "INCONCLUSIVE": 2,
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 19
+        },
+        "margin_c_per_year": 0.15,
+        "stable": [
+          "EXP_D01",
+          "EXP_D02",
+          "EXP_D03",
+          "EXP_INT01",
+          "EXP_INT03",
+          "EXP_M01",
+          "EXP_M02",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB01",
+          "EXP_SUB02",
+          "EXP_SUB03",
+          "EXP_SUB04",
+          "EXP_T01",
+          "EXP_T02",
+          "EXP_T03",
+          "EXP_W02",
+          "EXP_W03"
+        ],
+        "unstable": []
+      },
+      {
+        "counts": {
+          "PHYSICALLY_UNSUPPORTED": 1,
+          "STABLE": 21
+        },
+        "margin_c_per_year": 0.2,
+        "stable": [
+          "EXP_D01",
+          "EXP_D02",
+          "EXP_D03",
+          "EXP_INT01",
+          "EXP_INT02",
+          "EXP_INT03",
+          "EXP_M01",
+          "EXP_M02",
+          "EXP_S01",
+          "EXP_S02",
+          "EXP_S03",
+          "EXP_SUB01",
+          "EXP_SUB02",
+          "EXP_SUB03",
+          "EXP_SUB04",
+          "EXP_T01",
+          "EXP_T02",
+          "EXP_T03",
+          "EXP_W01",
+          "EXP_W02",
+          "EXP_W03"
+        ],
+        "unstable": []
+      }
+    ]
+  },
+  "purpose": "Label sensitivity to the exploratory equivalence margin. No production value is changed.",
+  "rule": "oceanx/oceanx_engine/analysis/stability.py, applied to the committed 90% and 95% intervals"
+}

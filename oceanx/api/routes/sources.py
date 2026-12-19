@@ -246,6 +246,152 @@ def evaluate_source_compatibility_endpoint(
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
 
 
+@router.get(
+    "/composition/status",
+    summary="Current source composition archive status and feasibility",
+)
+def get_source_composition_status(
+    tenant: TenantContext = Depends(get_current_tenant),
+) -> Dict[str, Any]:
+    """
+    Return a diagnostic summary of why source composition experiments cannot currently
+    execute and what data would be required to enable them.
+
+    The response includes per-source span and feasibility verdicts, the OISST/ARGO
+    non-independence constraint, and the path to enabling composition experiments.
+    This endpoint never modifies state.
+    """
+    from oceanx.oceanx_engine.multisource.composition_pipeline import (
+        describe_current_archive_composition_status,
+    )
+    return describe_current_archive_composition_status()
+
+
+@router.post(
+    "/composition/assess",
+    summary="Assess feasibility of a source composition experiment",
+)
+def assess_source_composition(
+    request: Dict[str, Any],
+    tenant: TenantContext = Depends(get_current_tenant),
+) -> Dict[str, Any]:
+    """
+    Assess whether a requested source composition is scientifically admissible.
+
+    The body must include:
+    - ``sources``: list of source records with ``source_system``, ``source_dataset_id``,
+      ``span_days``, ``n_observations``, ``domain_name``, and ``is_in_domain``.
+    - ``require_independence`` (optional, default true): enforce source independence.
+
+    Returns a CompositionFeasibilityReport with verdict, reasons, and recommendations.
+    Rejects OISST+ARGO combinations as non-independent by default.
+    """
+    from oceanx.oceanx_engine.multisource.composition_pipeline import (
+        CompositionFeasibilityReport,
+        SourceRecord,
+        assess_composition_feasibility,
+    )
+    try:
+        source_records = [
+            SourceRecord(
+                source_system=s["source_system"],
+                source_dataset_id=s["source_dataset_id"],
+                span_days=float(s.get("span_days", 0)),
+                n_observations=int(s.get("n_observations", 0)),
+                domain_name=s.get("domain_name", "unknown"),
+                is_in_domain=bool(s.get("is_in_domain", True)),
+            )
+            for s in request.get("sources", [])
+        ]
+    except (KeyError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid source record: {exc}")
+
+    if not source_records:
+        raise HTTPException(status_code=422, detail="At least one source record is required.")
+
+    require_independence = bool(request.get("require_independence", True))
+    report = assess_composition_feasibility(source_records, require_independence=require_independence)
+    return report.model_dump() if hasattr(report, "model_dump") else vars(report)
+
+
+@router.get(
+    "/depth/feasibility",
+    summary="Assess depth-regime comparison feasibility for available in-situ sources",
+)
+def get_depth_comparison_feasibility(
+    source_id: Optional[str] = None,
+    depth_bin_a: Optional[str] = None,
+    depth_bin_b: Optional[str] = None,
+    tenant: TenantContext = Depends(get_current_tenant),
+) -> Dict[str, Any]:
+    """
+    Return a feasibility assessment for depth-regime comparison.
+
+    Without parameters, returns the general status (current archive is insufficient
+    for all depth comparisons).  With ``source_id``, ``depth_bin_a``, and ``depth_bin_b``
+    specified, returns a specific feasibility verdict for that comparison.
+
+    The ratified estimand requires ≥ 365.25 days per depth layer.  Current in-situ
+    archives (ARGO: 30 days, RAMA: 3 days) cannot support this requirement.
+    """
+    from oceanx.oceanx_engine.analysis.depth_comparison import (
+        TREND_ESTIMAND_MIN_DAYS,
+        MIN_DAILY_MEANS_REQUIRED,
+    )
+    from oceanx.oceanx_engine.representation.depth import DEFAULT_DEPTH_BINS
+
+    available_bins = {b.bin_id: b.label for b in DEFAULT_DEPTH_BINS}
+
+    base_response: Dict[str, Any] = {
+        "estimand_requirement_days": TREND_ESTIMAND_MIN_DAYS,
+        "minimum_daily_means_required": MIN_DAILY_MEANS_REQUIRED,
+        "available_depth_bins": available_bins,
+        "current_archive_status": {
+            "argo_jan_2024": {
+                "span_days": 30.4,
+                "verdict": "UNSUPPORTED_INSUFFICIENT_ANNUAL_CYCLE",
+                "note": "30 days available; 365.25 days required.",
+            },
+            "rama_2024": {
+                "verdict": "UNSUPPORTED_DOMAIN_MISMATCH",
+                "note": "8°S 65°E — outside Bay of Bengal domain.",
+            },
+            "rama_2021": {
+                "verdict": "UNSUPPORTED_INSUFFICIENT_OBSERVATIONS",
+                "note": "0 QC-accepted observations.",
+            },
+        },
+        "note": (
+            "Depth comparison compares two depth layers from the same in-situ source "
+            "at the same location. This is a depth-sensitivity test, not same-estimand "
+            "stability. Different depths are different physical estimands."
+        ),
+    }
+
+    # Validate any specified bin names independently (not just when both are present)
+    if depth_bin_a and depth_bin_a not in available_bins:
+        raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_a}'")
+    if depth_bin_b and depth_bin_b not in available_bins:
+        raise HTTPException(status_code=422, detail=f"Unknown depth bin: '{depth_bin_b}'")
+
+    if depth_bin_a and depth_bin_b:
+        base_response["requested_comparison"] = {
+            "source_id": source_id,
+            "depth_bin_a": depth_bin_a,
+            "depth_bin_a_label": available_bins[depth_bin_a],
+            "depth_bin_b": depth_bin_b,
+            "depth_bin_b_label": available_bins[depth_bin_b],
+            "verdict": "UNSUPPORTED_INSUFFICIENT_DATA",
+            "reason": (
+                "No in-situ source in the current archive has sufficient span "
+                f"(≥ {TREND_ESTIMAND_MIN_DAYS:.1f} days) for a depth comparison. "
+                "ARGO (30 days) and RAMA (0–3 QC-accepted days) are both insufficient."
+            ),
+        }
+
+    return base_response
+
+
 @router.post("/experiment-plan", summary="Evaluate multisource & depth experiment feasibility and inference support")
 def preview_multisource_experiment_plan(
     req: MultisourcePlanRequest,

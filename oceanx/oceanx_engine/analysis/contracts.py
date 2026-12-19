@@ -322,8 +322,9 @@ class AttributionResult(BaseModel):
         "spatial_subdomain",
         "depth_regime",
         "source_composition",
+        "multi_dimension",  # COMB-DIM: combined multi-factor alternatives not attributable to one axis
     ] = Field(
-        description="Isolated canonical representation dimension"
+        description="Isolated canonical representation dimension, or 'multi_dimension' for combined-factor alternatives"
     )
     factor_level_baseline: str = Field(description="e.g. 'daily' or '0.25 degree'")
     factor_level_alternative: str = Field(description="e.g. 'weekly' or '0.50 degree'")
@@ -369,6 +370,50 @@ class MultidimensionalAttributionResult(BaseModel):
     limitations: str = Field(
         default="Observational representation sensitivity; does not imply physical causality. Spatio-temporal interactions unmodeled."
     )
+    interaction_effects: List["InteractionEffect"] = Field(
+        default_factory=list,
+        description=(
+            "Detected joint interactions: combined multi-dimension alternatives whose instability "
+            "cannot be attributed to any individual dimension tested alone. "
+            "Empty when no such pattern is found or when individual dimension tests were not registered."
+        ),
+    )
+
+
+class InteractionEffect(BaseModel):
+    """
+    A detected joint interaction between two or more representation dimensions.
+
+    An interaction effect is detected when a combined multi-dimension alternative is UNSTABLE
+    or DIRECTIONAL_REVERSAL, but every individually-tested alternative for the same dimensions
+    is STABLE or INCONCLUSIVE.  This indicates that the instability requires the simultaneous
+    application of multiple changes and cannot be attributed to any single dimension.
+
+    Naming: Synthetic Case C is the canonical example — subdomain + spatial resolution
+    together cause instability, but neither alone does.
+    """
+    combined_rep_id: str = Field(description="Rep ID for the alternative that changes multiple dimensions simultaneously")
+    component_dimensions: List[str] = Field(description="Canonical dimension names involved in the combined change")
+    combined_status: StabilityStatus = Field(description="Stability status of the combined multi-dimension alternative")
+    individual_statuses: Dict[str, Optional[StabilityStatus]] = Field(
+        description=(
+            "Stability status of the individually-tested alternative for each component dimension, "
+            "keyed by dimension name. None if no individual test for that dimension was found."
+        )
+    )
+    interaction_type: Literal["MASKING_INTERACTION", "AMPLIFYING_INTERACTION"] = Field(
+        description=(
+            "MASKING_INTERACTION: combined change is UNSTABLE/REVERSAL but all individually-tested "
+            "components are STABLE or INCONCLUSIVE (instability masked when tested one at a time). "
+            "AMPLIFYING_INTERACTION: combined |delta| substantially exceeds the sum of individual "
+            "|delta| values (synergistic amplification)."
+        )
+    )
+    combined_delta: float = Field(description="|delta_trend| of the combined alternative (°C/yr)")
+    individual_deltas: Dict[str, Optional[float]] = Field(
+        description="|delta_trend| for each individually-tested component dimension (°C/yr). None if not tested."
+    )
+    description: str = Field(description="Human-readable explanation of the detected interaction")
 
 
 class RSIResult(BaseModel):

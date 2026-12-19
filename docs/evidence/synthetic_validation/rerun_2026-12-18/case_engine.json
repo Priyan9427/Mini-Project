@@ -1,0 +1,119 @@
+{
+ "case": "engine",
+ "is_synthetic": true,
+ "registration": "docs/FINAL_SPRINT/SYNTHETIC_VALIDATION_REPORT.md Part 1, commit 43e6a35",
+ "result": {
+  "error": null,
+  "overall_stability": "INCONCLUSIVE",
+  "rsi_all_alternatives": 0.730827,
+  "runs": [
+   {
+    "changed_dimensions": [],
+    "config_rep": "REP_0",
+    "delta": 0.0,
+    "engine_rep_id": "REP_0",
+    "error": null,
+    "outcome": "SUCCESS",
+    "se_method": null,
+    "se_used": null,
+    "stability_status": "BASELINE_REFERENCE",
+    "trend": 0.107731
+   },
+   {
+    "changed_dimensions": [
+     "temporal_resolution"
+    ],
+    "config_rep": "REP_1",
+    "delta": 0.00115963,
+    "engine_rep_id": "REP_ALT_1",
+    "error": null,
+    "outcome": "STATISTICAL_INCONCLUSIVE",
+    "se_method": "independent",
+    "se_used": 0.0498073,
+    "stability_status": "INCONCLUSIVE",
+    "trend": 0.10889
+   },
+   {
+    "changed_dimensions": [
+     "temporal_resolution"
+    ],
+    "config_rep": "REP_2",
+    "delta": -0.000402379,
+    "engine_rep_id": "REP_ALT_2",
+    "error": null,
+    "outcome": "STATISTICAL_INCONCLUSIVE",
+    "se_method": "independent",
+    "se_used": 0.0432356,
+    "stability_status": "INCONCLUSIVE",
+    "trend": 0.107328
+   },
+   {
+    "changed_dimensions": [
+     "spatial_resolution"
+    ],
+    "config_rep": "REP_3",
+    "delta": -2.77556e-17,
+    "engine_rep_id": "REP_ALT_3",
+    "error": null,
+    "outcome": "SUCCESS",
+    "se_method": "paired",
+    "se_used": 1.00022e-15,
+    "stability_status": "STABLE",
+    "trend": 0.107731
+   },
+   {
+    "changed_dimensions": [
+     "spatial_resolution"
+    ],
+    "config_rep": "REP_4",
+    "delta": -8.74301e-16,
+    "engine_rep_id": "REP_ALT_4",
+    "error": null,
+    "outcome": "SUCCESS",
+    "se_method": "paired",
+    "se_used": 1.84569e-15,
+    "stability_status": "STABLE",
+    "trend": 0.107731
+   },
+   {
+    "changed_dimensions": [
+     "sampling_density"
+    ],
+    "config_rep": "REP_SAMP_50",
+    "delta": 1.70027e-05,
+    "engine_rep_id": "REP_ALT_5",
+    "error": null,
+    "outcome": "SUCCESS",
+    "se_method": "paired",
+    "se_used": 5.63573e-05,
+    "stability_status": "STABLE",
+    "trend": 0.107727
+   },
+   {
+    "changed_dimensions": [
+     "spatial_subdomain"
+    ],
+    "config_rep": "REP_SUBDOMAIN",
+    "delta": -0.000358967,
+    "engine_rep_id": "REP_ALT_6",
+    "error": null,
+    "outcome": "SUCCESS",
+    "se_method": "paired",
+    "se_used": 0.000163087,
+    "stability_status": "STABLE",
+    "trend": 0.107372
+   }
+  ],
+  "seed": 20261217,
+  "seed_index": 0,
+  "status": "COMPLETED"
+ },
+ "source_state": {
+  "commit": "6a4568cbf476263c4203f514dbf46ac36af735d4",
+  "loaded_module_count": 83,
+  "loaded_modules_changed_during_run": [],
+  "loaded_modules_sha256": "f89491665a029dba88578b3a15a7eb3714e280f8fc6235b728b6bf0357fd8d7e",
+  "oceanx_git_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "other_files_changed_during_run": []
+ }
+}

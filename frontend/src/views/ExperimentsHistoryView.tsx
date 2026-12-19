@@ -424,7 +424,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                   ))}
                 </tr>
                 <tr>
-                  <td className="py-2 px-3 text-slate-400">Dominant Dimension</td>
+                  <td className="py-2 px-3 text-slate-400">Largest among cadence, grid and sampling</td>
                   {selectedForCompare.map((e) => (
                     <td key={e.experiment_id} className="py-2 px-3">{e.dominant_dimension ?? 'Not available'}</td>
                   ))}
@@ -473,7 +473,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                       <th className="py-2.5 px-3">Experiment &amp; Basis</th>
                       <th className="py-2.5 px-3">Horizon</th>
                       <th className="py-2.5 px-3">Classification</th>
-                      <th className="py-2.5 px-3">Persisted RSI / Dominant</th>
+                      <th className="py-2.5 px-3">Persisted RSI / Largest among cadence, grid and sampling</th>
                       <th className="py-2.5 px-3">Replay</th>
                       <th className="py-2.5 px-3 text-right">Inspect</th>
                     </tr>

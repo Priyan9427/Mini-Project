@@ -482,7 +482,66 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     await waitFor(() => expect(screen.getByTestId('replay-verification-panel')).toBeInTheDocument());
     expect(startReplaySpy).toHaveBeenCalledWith('exp-p-1');
     expect(pollReplaySpy).toHaveBeenCalledWith('exp-p-1', 'rep_abc');
-    expect(screen.getByTestId('replay-verification-panel')).toHaveTextContent('VERIFIED');
+    expect(screen.getByRole('heading', { name: /Parity Verification: VERIFIED$/ })).toBeInTheDocument();
+  });
+
+  it('ProvenanceView never presents a replay with nothing to verify as verified or as diverged', async () => {
+    const message =
+      'The original experiment produced no comparable finding, so there is nothing to verify. The replay reproduced the same outcome.';
+    const job = (mismatches: string[]) => ({
+      replay_id: 'rep_empty',
+      experiment_id: 'exp-empty',
+      status: 'FAILED' as const,
+      stage: 'FAILED',
+      stage_label: 'Failed — replay verification halted',
+      is_terminal: true,
+      started_at_utc: '2026-01-01T00:00:00Z',
+      updated_at_utc: '2026-01-01T00:00:01Z',
+      completed_at_utc: '2026-01-01T00:00:01Z',
+      elapsed_seconds: 1,
+      cleanup_pending: false,
+      result: {
+        experiment_id: 'exp-empty',
+        replay_id: 'rep_empty',
+        replay_status: 'FAILED' as const,
+        manifest_hash_verified: true,
+        expected_manifest_hash: 'a'.repeat(64),
+        computed_manifest_hash: 'a'.repeat(64),
+        numerical_parity_verified: false,
+        classification_parity_verified: false,
+        tolerance: 1e-12,
+        max_numerical_diff: 0,
+        representation_diffs: {},
+        comparison_diffs: {},
+        rsi_diffs: {},
+        mismatches,
+        error_message: message,
+        executed_at_utc: '2026-01-01T00:00:00Z',
+      },
+    });
+    vi.spyOn(api, 'getProvenance').mockRejectedValue(new Error('no provenance'));
+    vi.spyOn(api, 'listArtifacts').mockResolvedValue([]);
+    const list = vi.spyOn(api, 'listReplayJobs').mockResolvedValue([job([])]);
+    const status = vi.spyOn(api, 'getReplayJobStatus').mockResolvedValue(job([]));
+
+    const first = renderWithQuery(
+      <ProvenanceView experimentId="exp-empty" recentExperiments={[]} onSelectExperiment={() => {}} />,
+    );
+    expect(await screen.findByRole('heading', { name: /Parity Verification: FAILED$/ })).toBeInTheDocument();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    expect(screen.getByTestId('replay-numerical-parity')).toHaveTextContent('NOT ASSESSED');
+    expect(screen.getByTestId('replay-classification-parity')).toHaveTextContent('NOT ASSESSED');
+    const panel = screen.getByTestId('replay-verification-panel');
+    expect(panel).not.toHaveTextContent(/DIVERGED|MISMATCHED|0\.000e\+0/);
+    expect(panel.className).not.toContain('emerald');
+    first.unmount();
+
+    // A FAILED replay that does list mismatches still reports them as a divergence.
+    list.mockResolvedValue([job(['REP_0.regional_trend differs'])]);
+    status.mockResolvedValue(job(['REP_0.regional_trend differs']));
+    renderWithQuery(<ProvenanceView experimentId="exp-empty" recentExperiments={[]} onSelectExperiment={() => {}} />);
+    expect(await screen.findByTestId('replay-numerical-parity')).toHaveTextContent('DIVERGED');
+    expect(screen.getByTestId('replay-classification-parity')).toHaveTextContent('MISMATCHED');
   });
 
   it('OceanXApp syncs active tab and experiment ID in URL state across popstate back/forward navigation', async () => {
@@ -1710,6 +1769,10 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
         single_attributions: {},
         attribution_statement: 'Finding discrepancy driven by SAMPLING DENSITY.',
         limitations: 'Observational sensitivity only.',
+        dimension_impacts: { sampling_density: 0.001 },
+        dimension_reps_evaluated: { sampling_density: ['REP_SAMP_50'] },
+        unresolved_rep_ids: [],
+        interaction_effects: [],
       },
     });
 
@@ -1919,6 +1982,10 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
         single_attributions: {},
         attribution_statement: 'Point-estimate shift driven by TEMPORAL AGGREGATION.',
         limitations: 'OAT design; unmodeled interactions.',
+        dimension_impacts: { temporal_resolution: 0.0012, spatial_resolution: 0.0001, sampling_density: 0.0002 },
+        dimension_reps_evaluated: { temporal_resolution: ['REP_1'], spatial_resolution: ['REP_3'], sampling_density: ['REP_SAMP_50'] },
+        unresolved_rep_ids: [],
+        interaction_effects: [],
       },
     });
 
@@ -2147,7 +2214,11 @@ describe('DatasetExplorer, Representations, Stability, Provenance & Execution Mo
     await waitFor(() => expect(screen.getByText(/Temporal 98\.2%/)).toBeInTheDocument());
     expect(screen.getByText(/Spatial 1\.8%/)).toBeInTheDocument();
     expect(screen.getByText(/Weekly \(W-MON\) · 0\.25°/)).toBeInTheDocument();
-    expect(screen.getByText(/0\.5996/)).toBeInTheDocument();
+    // The live RSI is shown in its source-labelled value; the governance
+    // disclosure also mentions 0.5996 in prose, so scope the query.
+    expect(
+      screen.getAllByTestId('rsi-source-value').some((node) => /0\.5996/.test(node.textContent ?? '')),
+    ).toBe(true);
     expect(screen.getByText(/Representation-Sensitive \(Provisional guidance\)/)).toBeInTheDocument();
   });
 

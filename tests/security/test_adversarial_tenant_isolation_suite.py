@@ -102,12 +102,22 @@ def test_01_and_02_two_tenant_experiment_creation_and_physical_partitioning(isol
     assert r_beta.status_code == 202
     exp_beta_id = r_beta.json()["experiment_id"]
 
-    for _ in range(30):
-        sa = client.get(f"/api/v1/experiments/{exp_alpha_id}/status", headers=headers_alpha).json().get("status")
-        sb = client.get(f"/api/v1/experiments/{exp_beta_id}/status", headers=headers_beta).json().get("status")
-        if sa == "COMPLETED" and sb == "COMPLETED":
+    # Use is_terminal so the loop exits as soon as both experiments reach a
+    # terminal state (COMPLETED or FAILED), not only on COMPLETED.  The older
+    # COMPLETED-only check needed 9 s max (30 × 0.3 s); the same file's newer
+    # tests use is_terminal with 30 s max (60 × 0.5 s) for robustness under load.
+    # This test checks physical isolation of artifact directories, not experiment
+    # success: _save_artifact writes the regional time-series JSON before HAC runs,
+    # so the tenant artifact directory is created even if the experiment later fails.
+    pa, pb = {}, {}
+    for _ in range(60):
+        pa = client.get(f"/api/v1/experiments/{exp_alpha_id}/status", headers=headers_alpha).json()
+        pb = client.get(f"/api/v1/experiments/{exp_beta_id}/status", headers=headers_beta).json()
+        if pa.get("is_terminal") and pb.get("is_terminal"):
             break
-        time.sleep(0.3)
+        time.sleep(0.5)
+    assert pa.get("is_terminal"), f"Alpha did not reach a terminal state: {pa.get('status')}"
+    assert pb.get("is_terminal"), f"Beta did not reach a terminal state: {pb.get('status')}"
 
     dir_alpha = art_dir / "tenant_alpha" / exp_alpha_id
     dir_beta = art_dir / "tenant_beta" / exp_beta_id

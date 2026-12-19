@@ -51,7 +51,10 @@ from oceanx.oceanx_engine.representation.generators.base import (
     make_transformation_id,
 )
 from oceanx.oceanx_engine.representation.generators.spatial import _slice_spatial_subdomain
-from oceanx.oceanx_engine.representation.generators.temporal import _filter_seasonal_and_windows
+from oceanx.oceanx_engine.representation.generators.temporal import (
+    _filter_seasonal_and_windows,
+    temporal_dimension_role,
+)
 from oceanx.oceanx_engine.representation.sampling import apply_sampling_density
 
 
@@ -137,6 +140,28 @@ def materialize_gridded_configuration(
         raise ValueError(
             f"Cannot materialize rejected configuration '{target_config.config_id}' "
             f"({val_res.overall_outcome.value}): {val_res.primary_reason}"
+        )
+
+    # Explicit guards: this gridded materializer only transforms spatial,
+    # temporal (cadence/window/season), and sampling axes of the same source
+    # composition at the same depth regime. Composition or depth changes must
+    # never silently fall through to a baseline-only transform.
+    if target_config.composition_hash() != baseline_config.composition_hash():
+        raise ValueError(
+            "materialize_gridded_configuration cannot change source composition: "
+            "gridded materialization supports only transformations within one fixed evidence composition."
+        )
+    if target_config.representation.depth != baseline_config.representation.depth:
+        raise ValueError(
+            "materialize_gridded_configuration cannot change depth regime; "
+            "use genuine point-profile depth tooling for in-situ observations."
+        )
+    if (
+        target_config.representation.depth.depth_scope != DepthScope.SATELLITE_SURFACE
+        or not target_config.representation.depth.surface_only
+    ):
+        raise ValueError(
+            "materialize_gridded_configuration supports only surface (~0.2 m) NOAA OISST configurations."
         )
 
     in_snap = compute_gridded_coverage_snapshot(baseline_ds)
@@ -406,12 +431,17 @@ class ControlledRepresentationGenerator:
                 )
             )
         for tm_s in temporal_specs:
+            tm_role = temporal_dimension_role(b_tm, tm_s)
+            tm_label = tm_s.aggregation
+            if tm_role == "temporal_window":
+                kept = [str(s) for s in tm_s.seasonal_selections] + [w.label for w in tm_s.temporal_windows]
+                tm_label = f"window {', '.join(kept)}"[:100]
             _add_candidate(
                 baseline.model_copy(
                     update={
                         "config_id": None,
-                        "name": f"1D Temporal ({tm_s.aggregation})",
-                        "dimension_role": "temporal_resolution",
+                        "name": f"1D Temporal ({tm_label})",
+                        "dimension_role": tm_role,
                         "representation": baseline.representation.model_copy(update={"temporal": tm_s}),
                     }
                 )

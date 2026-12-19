@@ -15,6 +15,7 @@ from oceanx.oceanx_engine.analysis.contracts import (
     AttributionResult,
     BootstrapResult,
     HACInferenceResult,
+    InteractionEffect,
     PairedInferenceResult,
     RegionalTimeSeriesResult,
     RegionalTrendResult,
@@ -65,6 +66,7 @@ __all__ = [
     "SpatialComparisonResult",
     "StabilityClassificationResult",
     "AttributionResult",
+    "InteractionEffect",
     "DEFAULT_PROT_THRESHOLD",
     # Regional
     "compute_regional_sst_series",

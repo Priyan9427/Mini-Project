@@ -51,6 +51,24 @@ from oceanx.oceanx_engine.ingestion.sources_contracts import (
 PMEL_RAMA_HOURLY_TEMP_BASE = "https://data.pmel.noaa.gov/pmel/erddap/tabledap/rama_hourly_temp.ncCF"
 PMEL_BOBOA_MOORING_BASE = "https://data.pmel.noaa.gov/pmel/erddap/tabledap/pmel_co2_moorings_ee12_e5fb_4537.ncCF"
 _ACCEPTED_QC_DEFAULT = {"1", "2"}
+
+# PMEL GTMBA quality codes (QT_5020 / QT_5025), used only for PMEL daily files. They are
+# NOT Reference Table 2: 3 means "Adjusted Data" here but "probably bad" there. Published at
+# https://www.pmel.noaa.gov/gtmba/data-quality-control/ :
+#   1 highest quality, 2 default quality, 3 adjusted data, 4 lower quality (could not be
+#   confidently adjusted), 5 sensor or tube failed.
+# The ERDDAP pmelTaoDyT metadata adds 0 = missing data and -9 = contact PMEL, and
+# recommends 1-3 for "probably valid data".
+PMEL_GTMBA_QUALITY_CODES: Dict[str, QCState] = {
+    "1": QCState.ACCEPTED_DOCUMENTED,
+    "2": QCState.ACCEPTED_DOCUMENTED,
+    "3": QCState.ACCEPTED_DOCUMENTED,
+    "4": QCState.REJECTED_DOCUMENTED,
+    "5": QCState.REJECTED_DOCUMENTED,
+    "0": QCState.QC_UNAVAILABLE,
+    "-9": QCState.QC_UNKNOWN,
+}
+_PMEL_ACCEPTED_QC = {k for k, v in PMEL_GTMBA_QUALITY_CODES.items() if v is QCState.ACCEPTED_DOCUMENTED}
 _TEMP_MIN_C, _TEMP_MAX_C = -2.5, 40.0
 
 
@@ -72,6 +90,30 @@ def _norm_qc(val: Any) -> str:
     if s.endswith(".0"):
         s = s[:-2]
     return s[0]
+
+
+def _norm_pmel_qc(val: Any) -> str:
+    """PMEL quality code as text; a missing value is code 0 (missing data)."""
+    s = _decode_str(val)
+    if not s:
+        return "0"
+    return s[:-2] if s.endswith(".0") else s
+
+
+def _resolve_accepted_flags(requested: Optional[Set[str]], documented: Set[str]) -> Set[str]:
+    """Apply a caller's QC choice to one file's documented acceptable flags.
+
+    A caller may be stricter than the source's table but never more lenient.
+    """
+    if not requested:
+        return set(documented)
+    asked = {str(f).strip() for f in requested}
+    if not asked <= documented:
+        raise ValueError(
+            f"accepted_qc_flags {sorted(asked - documented)} are not documented as acceptable for this "
+            f"product; choose from {sorted(documented)}."
+        )
+    return asked
 
 
 def _iso_utc(val: Any) -> Optional[str]:
@@ -196,7 +238,7 @@ class RamaIngestor:
         if not file_paths:
             raise ValueError("At least one RAMA/mooring NetCDF file is required.")
 
-        qc_allow = set(accepted_qc_flags or _ACCEPTED_QC_DEFAULT)
+        requested_flags = set(accepted_qc_flags) if accepted_qc_flags else None
         all_obs: List[PointProfileObservation] = []
         seen_keys: Set[Tuple[str, str, float]] = set()
         qc_stats = {
@@ -212,6 +254,8 @@ class RamaIngestor:
             "qc_flag_counts": {},
             "qc_state_counts": {state.value: 0 for state in QCState},
             "qc_standard": "OceanSITES Reference Table 2",
+            # Flags actually applied, filled in per file because PMEL daily files use other codes.
+            "applied_flags": set(),
         }
         cached_file_meta: List[Dict[str, Any]] = []
         file_hashes: List[str] = []
@@ -224,7 +268,7 @@ class RamaIngestor:
             self._parse_single_netcdf(
                 safe_fp,
                 sha,
-                qc_allow=qc_allow,
+                requested_flags=requested_flags,
                 depth_min_m=depth_min_m,
                 depth_max_m=depth_max_m,
                 seen_keys=seen_keys,
@@ -235,7 +279,7 @@ class RamaIngestor:
         record = self._build_dataset_record(
             all_obs=all_obs,
             qc_stats=qc_stats,
-            qc_allow=qc_allow,
+            qc_allow=qc_stats["applied_flags"] or requested_flags or set(_ACCEPTED_QC_DEFAULT),
             requested_bbox=requested_bbox,
             cached_file_meta=cached_file_meta,
             file_hashes=file_hashes,
@@ -251,7 +295,7 @@ class RamaIngestor:
         self,
         path: Path,
         file_sha: str,
-        qc_allow: Set[str],
+        requested_flags: Optional[Set[str]],
         depth_min_m: Optional[float],
         depth_max_m: Optional[float],
         seen_keys: Set[Tuple[str, str, float]],
@@ -260,11 +304,11 @@ class RamaIngestor:
     ) -> None:
         with NETCDF_IO_LOCK, xr.open_dataset(path) as ds:
             if "TEMP" in ds and ("site_code" in ds or "station" in ds):
-                self._parse_oceansites_rama(ds, path.name, file_sha, qc_allow, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
+                self._parse_oceansites_rama(ds, path.name, file_sha, requested_flags, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
             elif "SST" in ds and "station_id" in ds:
                 self._parse_boboa_mooring(ds, path.name, file_sha, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
             elif ("T_20" in ds or "T_25" in ds) and ("station" in ds or "wmo_platform_code" in ds):
-                self._parse_pmel_tao_daily(ds, path.name, file_sha, qc_allow, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
+                self._parse_pmel_tao_daily(ds, path.name, file_sha, requested_flags, depth_min_m, depth_max_m, seen_keys, all_obs, qc_stats)
             else:
                 raise ValueError(
                     f"Unrecognized RAMA/mooring NetCDF schema in {path.name}: vars={list(ds.variables)}"
@@ -275,13 +319,15 @@ class RamaIngestor:
         ds: xr.Dataset,
         filename: str,
         file_sha: str,
-        qc_allow: Set[str],
+        requested_flags: Optional[Set[str]],
         depth_min_m: Optional[float],
         depth_max_m: Optional[float],
         seen_keys: Set[Tuple[str, str, float]],
         all_obs: List[PointProfileObservation],
         qc_stats: Dict[str, Any],
     ) -> None:
+        qc_allow = _resolve_accepted_flags(requested_flags, _ACCEPTED_QC_DEFAULT)
+        qc_stats["applied_flags"] |= qc_allow
         n_obs = int(ds.sizes["obs"]) if "obs" in ds.sizes else int(len(ds["TEMP"]))
         row_sizes = np.asarray(ds["rowSize"].values, dtype=int) if "rowSize" in ds else np.array([n_obs], dtype=int)
         ts_idx_arr = np.asarray(ds["timeseriesIndex"].values, dtype=int) if "timeseriesIndex" in ds else None
@@ -342,6 +388,10 @@ class RamaIngestor:
             if not is_acceptable(qc_state):
                 # No documented QC decision: the value must not enter analysis.
                 qc_stats["rejected_qc_unavailable"] += 1
+                continue
+            if qc not in qc_allow:
+                # Documented as good, but excluded by the caller's stricter policy.
+                qc_stats["rejected_qc"] += 1
                 continue
             if not (_TEMP_MIN_C <= t_val <= _TEMP_MAX_C and 0.0 <= d_val <= 6000.0):
                 qc_stats["rejected_bounds"] += 1
@@ -435,12 +485,22 @@ class RamaIngestor:
             # analysis and accounted separately.
             qc_stats["rejected_qc_unavailable"] += 1
 
+    @staticmethod
+    def _station_index_per_row(ds: xr.Dataset, n_obs: int, filename: str) -> np.ndarray:
+        """Map each row to its station in an ERDDAP ``.ncCF`` file (all 0 for a flat file)."""
+        if "rowSize" not in ds:
+            return np.zeros(n_obs, dtype=int)
+        row_sizes = np.atleast_1d(np.asarray(ds["rowSize"].values, dtype=int))
+        if int(row_sizes.sum()) != n_obs:
+            raise ValueError(f"{filename}: rowSize sums to {int(row_sizes.sum())} but the file has {n_obs} rows.")
+        return np.repeat(np.arange(len(row_sizes)), row_sizes)
+
     def _parse_pmel_tao_daily(
         self,
         ds: xr.Dataset,
         filename: str,
         file_sha: str,
-        qc_allow: Set[str],
+        requested_flags: Optional[Set[str]],
         depth_min_m: Optional[float],
         depth_max_m: Optional[float],
         seen_keys: Set[Tuple[str, str, float]],
@@ -448,30 +508,40 @@ class RamaIngestor:
         qc_stats: Dict[str, Any],
     ) -> None:
         qc_stats["qc_standard"] = "PMEL GTMBA Daily Quality Control Table"
+        qc_allow = _resolve_accepted_flags(requested_flags, _PMEL_ACCEPTED_QC)
+        qc_stats["applied_flags"] |= qc_allow
         temp_var = "T_20" if "T_20" in ds else "T_25"
         qc_var = "QT_5020" if "QT_5020" in ds else ("QT_5025" if "QT_5025" in ds else None)
         n_obs = len(ds[temp_var])
+        station_of_row = self._station_index_per_row(ds, n_obs, filename)
+
+        def _per_row(name: str, default: Any) -> np.ndarray:
+            """Values on the row axis, whether the file stores them per row or per station."""
+            if name not in ds:
+                return np.full(n_obs, default)
+            values = np.asarray(ds[name].values)
+            if values.ndim == 0:
+                return np.full(n_obs, values.item())
+            return values[station_of_row] if ds[name].dims[0] == "timeseries" else values
+
         temps = np.asarray(ds[temp_var].values, dtype=float)
-        # Reference Table 2 flag "0" = no QC performed (absence is never acceptance).
+        # No QC variable is treated as code 0 (missing): absence is never acceptance.
         qcs = ds[qc_var].values if qc_var else np.full(n_obs, "0")
-        depths = np.asarray(ds["depth"].values, dtype=float) if "depth" in ds else np.full(n_obs, 1.0)
-        lats = np.asarray(ds["latitude"].values, dtype=float)
-        lons = np.asarray(ds["longitude"].values, dtype=float)
+        depths = _per_row("depth", 1.0).astype(float)
+        lats = _per_row("latitude", np.nan).astype(float)
+        lons = _per_row("longitude", np.nan).astype(float)
         times = ds["time"].values
-        stations = ds["station"].values if "station" in ds else np.full(n_obs, "RAMA")
-        wmos = ds["wmo_platform_code"].values if "wmo_platform_code" in ds else np.full(n_obs, "")
+        stations = _per_row("station", "RAMA")
+        wmos = _per_row("wmo_platform_code", "")
 
         for i in range(n_obs):
             qc_stats["total_raw"] += 1
             site = _decode_str(stations[i]) or "RAMA"
             wmo = _decode_str(wmos[i]) or None
-            lat = float(lats[i] if lats.ndim > 0 else lats)
-            lon = float(lons[i] if lons.ndim > 0 else lons)
-            d_val = float(depths[i] if depths.ndim > 0 else depths)
-            t_val = float(temps[i])
+            lat, lon, d_val, t_val = float(lats[i]), float(lons[i]), float(depths[i]), float(temps[i])
             ts = _iso_utc(times[i])
-            qc = _norm_qc(qcs[i])
-            qc_state = classify_qc_flag(qc)
+            qc = _norm_pmel_qc(qcs[i])
+            qc_state = PMEL_GTMBA_QUALITY_CODES.get(qc, QCState.QC_METADATA_MALFORMED)
             qc_stats["qc_flag_counts"][qc] = qc_stats["qc_flag_counts"].get(qc, 0) + 1
             qc_stats["qc_state_counts"][qc_state.value] += 1
 
@@ -483,6 +553,10 @@ class RamaIngestor:
                 continue
             if not is_acceptable(qc_state):
                 qc_stats["rejected_qc_unavailable"] += 1
+                continue
+            if qc not in qc_allow:
+                # Documented as good, but excluded by the caller's stricter policy.
+                qc_stats["rejected_qc"] += 1
                 continue
             if not (_TEMP_MIN_C <= t_val <= _TEMP_MAX_C and 0.0 <= d_val <= 6000.0):
                 qc_stats["rejected_bounds"] += 1
@@ -517,6 +591,7 @@ class RamaIngestor:
                     units="degree_Celsius",
                     qc_flag=qc,
                     qc_state=qc_state.value,
+                    is_adjusted=(qc == "3"),  # PMEL code 3 is "Adjusted Data"
                     source_file=filename,
                     source_sha256=file_sha,
                 )

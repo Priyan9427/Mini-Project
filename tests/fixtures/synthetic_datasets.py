@@ -364,3 +364,93 @@ def create_synthetic_harmonic_dataset(
 
     return ds, ground_truth
 
+
+#: Ground truth of the opt-in time-varying E2E fixture. ``full_chain.spec.ts`` reads
+#: these numbers from here, so the test and the generator cannot drift apart.
+TREND_ANNUAL_E2E_TRUTH = {
+    "south_trend_degC_per_yr": 0.15,
+    "north_trend_degC_per_yr": 0.25,
+    "split_latitude_degN": 10.0,
+    "annual_amplitude_degC": 1.20,
+    "annual_peak_fraction_of_year": 0.30,
+    "noise_std_degC": 0.05,
+    "noise_ar1": 0.5,
+    "noise_seed": 20261217,
+}
+
+
+def create_synthetic_trend_annual_oisst_dataset(
+    start_date: str = "2021-01-01",
+    num_days: int = 2,
+    lat_range: Tuple[float, float] = (5.125, 14.875),
+    lon_range: Tuple[float, float] = (80.125, 89.875),
+    res: float = 0.25,
+    **base_kwargs,
+) -> xr.Dataset:
+    """
+    Time-varying counterpart of the static synthetic OISST generator.
+
+    SST = static field + zone trend * t + annual cycle + daily AR(1) zone noise, with
+    one trend south of 10N and a larger one north of it. The zone contrast is a planted
+    representation sensitivity: the full domain and a northern subdomain have
+    different, known trends. Coordinates, attributes and auxiliary variables come
+    from :func:`create_synthetic_oisst_dataset`, so only ``sst`` differs. The stock
+    land patch is off by default because the engine applies the official NOAA mask;
+    :func:`trend_annual_true_regional_trend` gives the true trend under that mask.
+    """
+    truth = TREND_ANNUAL_E2E_TRUTH
+    base_kwargs.setdefault("include_land_cells", False)
+    ds = create_synthetic_oisst_dataset(
+        start_date=start_date,
+        num_days=num_days,
+        lat_range=lat_range,
+        lon_range=lon_range,
+        res=res,
+        **base_kwargs,
+    )
+    years = np.arange(num_days, dtype=np.float64) / 365.25
+    annual = truth["annual_amplitude_degC"] * np.cos(
+        2.0 * np.pi * (years - truth["annual_peak_fraction_of_year"])
+    )
+
+    phi = truth["noise_ar1"]
+    innovations = np.random.default_rng(truth["noise_seed"]).normal(
+        0.0, truth["noise_std_degC"] * np.sqrt(1.0 - phi**2), size=(num_days, 2)
+    )
+    noise = np.empty((num_days, 2), dtype=np.float64)
+    previous = np.zeros(2)
+    for i, step in enumerate(innovations):
+        previous = phi * previous + step
+        noise[i] = previous
+
+    zone = (ds["lat"].values.astype(np.float64) > truth["split_latitude_degN"]).astype(int)
+    zone_trend = np.array([truth["south_trend_degC_per_yr"], truth["north_trend_degC_per_yr"]])
+    signal = years[:, np.newaxis] * zone_trend[zone] + annual[:, np.newaxis] + noise[:, zone]
+    sst = ds["sst"].values.astype(np.float64) + signal[:, np.newaxis, :, np.newaxis]
+    ds["sst"] = (ds["sst"].dims, sst.astype(np.float32), ds["sst"].attrs)
+    ds.attrs["synthetic_profile"] = "trend_annual"
+    return ds
+
+
+def trend_annual_true_regional_trend(
+    mask: xr.DataArray,
+    lat_min: float = -90.0,
+    lat_max: float = 90.0,
+) -> float:
+    """
+    Area-weighted true trend of the time-varying fixture over ocean cells of ``mask``.
+
+    Computed from the planted zone trends and cos(latitude) weights only. It does not
+    call any OceanX estimator, so a test can compare the two.
+    """
+    truth = TREND_ANNUAL_E2E_TRUTH
+    lats = mask["lat"].values.astype(np.float64)
+    inside = (lats > lat_min) & (lats < lat_max)
+    ocean_cells = (mask.values == 1).sum(axis=1) * inside
+    weights = np.cos(np.deg2rad(lats)) * ocean_cells
+    zone_trend = np.where(
+        lats > truth["split_latitude_degN"],
+        truth["north_trend_degC_per_yr"],
+        truth["south_trend_degC_per_yr"],
+    )
+    return float((weights * zone_trend).sum() / weights.sum())

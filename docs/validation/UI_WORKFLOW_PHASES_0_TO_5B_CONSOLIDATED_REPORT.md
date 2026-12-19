@@ -1,4 +1,6 @@
 # OceanX — Consolidated Implementation Report
+
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
 ## UI Workflow Stabilization and Controlled-Investigation Database Enablement
 
 **Project:** OceanX  

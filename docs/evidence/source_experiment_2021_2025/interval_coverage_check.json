@@ -1,0 +1,41 @@
+{
+ "description": "Share of synthetic 60-month AR(1) series with zero trend whose nominal 95% interval contains zero. Added after the source experiment results were seen.",
+ "function": "scripts/run_depth_sensitivity_experiment.py::coverage_check with COVERAGE_PERSISTENCE = (0.2, 0.3, 0.45)",
+ "n_series": 200,
+ "n_bootstrap": 500,
+ "seed": 42,
+ "measured_residual_lag1": {
+  "S1": 0.46,
+  "S2": 0.43,
+  "S3": 0.43,
+  "sampling": 0.29,
+  "source": 0.18,
+  "total": 0.33
+ },
+ "coverage": {
+  "0.2": {
+   "hac_default": 0.91,
+   "hac_6_months": 0.89,
+   "hac_12_months": 0.86,
+   "bootstrap_auto_block": 0.915,
+   "bootstrap_12_month_block": 0.86,
+   "headline": 0.925
+  },
+  "0.3": {
+   "hac_default": 0.895,
+   "hac_6_months": 0.89,
+   "hac_12_months": 0.845,
+   "bootstrap_auto_block": 0.88,
+   "bootstrap_12_month_block": 0.865,
+   "headline": 0.915
+  },
+  "0.45": {
+   "hac_default": 0.84,
+   "hac_6_months": 0.825,
+   "hac_12_months": 0.8,
+   "bootstrap_auto_block": 0.845,
+   "bootstrap_12_month_block": 0.785,
+   "headline": 0.885
+  }
+ }
+}

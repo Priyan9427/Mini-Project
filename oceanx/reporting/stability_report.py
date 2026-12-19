@@ -1178,18 +1178,19 @@ class StabilityReportGenerator:
         w_samp = _num(attribution.get("weight_sampling"))
         weight_notes: List[str] = []
         if w_temp is not None:
-            weight_notes.append(f"temporal resolution accounts for {w_temp * 100:.1f}%")
+            weight_notes.append(f"temporal resolution {w_temp * 100:.1f}%")
         if w_spat is not None:
-            weight_notes.append(f"spatial resolution accounts for {w_spat * 100:.1f}%")
+            weight_notes.append(f"spatial resolution {w_spat * 100:.1f}%")
         if w_samp is not None:
-            weight_notes.append(f"sampling density accounts for {w_samp * 100:.1f}%")
+            weight_notes.append(f"sampling density {w_samp * 100:.1f}%")
         if weight_notes:
             attr_text = (
-                f"Point-estimate discrepancy shares (OAT): {'; '.join(weight_notes)}. "
+                f"Shares of the observed point-estimate difference, one change at a time: {'; '.join(weight_notes)}. "
+                "Shares do not show a cause and are not meaningful when the differences are below the margin. "
                 f"RSI Option A = {rsi_str}."
             )
         else:
-            attr_text = f"Dominant factor (OAT): {attribution.get('dominant_dimension', 'Not available')}. RSI Option A = {rsi_str}."
+            attr_text = f"Largest among cadence, grid and sampling changes (window, subdomain and depth are not ranked): {attribution.get('dominant_dimension', 'Not available')}. RSI Option A = {rsi_str}."
 
         coloc_summary_text = (
             f"Near-surface ARGO (0-5m) shows descriptive agreement (ARGO - NOAA bias {coloc_bias:+.4f} °C, RMSE {coloc_rmse:.4f} °C across {sec10['colocated_pairs']} pairs). Formal cross-sensor TOST is UNSUPPORTED."
@@ -1488,7 +1489,7 @@ class StabilityReportGenerator:
 
         # Section F
         md.append("## Section F: Dimension Attribution Analysis\n")
-        md.append(f"- **Dominant Dimension Driving Point-Estimate Sensitivity:** `{attribution['dominant_dimension']}`")
+        md.append(f"- **Largest among cadence, grid and sampling changes (window, subdomain and depth are not ranked):** `{attribution['dominant_dimension']}`")
         md.append(f"- **Mean Spatial $\\Delta_{{\\text{{trend}}}}$ Discrepancy ($I_{{\\text{{spatial}}}}$):** `{_fmt_num(attribution['spatial_impact'], spec='.6f', suffix=' °C/year')}`")
         md.append(f"- **Mean Temporal $\\Delta_{{\\text{{trend}}}}$ Discrepancy ($I_{{\\text{{temporal}}}}$):** `{_fmt_num(attribution['temporal_impact'], spec='.6f', suffix=' °C/year')}`")
         if attribution.get("sampling_impact") is not None:
@@ -1723,8 +1724,8 @@ class StabilityReportGenerator:
         md.append(f"### C. Stability Classifications\nOverall stability classification: **`{overall_stability}`** (directional reversals: `{reversals_md}`).\n")
         md.append(
             f"### D. Multidimensional Attribution & RSI (SDR-008 Option A)\n"
-            f"Dominant univariate (OAT) sensitivity dimension: `{attribution.get('dominant_dimension', 'Not available')}` "
-            f"(temporal weight: {w_temp_str}, spatial weight: {w_spat_str}{w_samp_part}; simultaneous multi-factor interactions unmodeled). "
+            f"Largest among cadence, grid and sampling changes: `{attribution.get('dominant_dimension', 'Not available')}` "
+            f"(temporal weight: {w_temp_str}, spatial weight: {w_spat_str}{w_samp_part}; window, subdomain and depth changes are not ranked; simultaneous multi-factor interactions unmodeled). "
             f"Composite Representation Stability Index (Option A piecewise ratio $r_k = |\\Delta_k|/\\text{{PROT}}$, "
             f"90% interval width $W_{{90,k}} = \\max(|L_{{90,k}}|,|U_{{90,k}}|)$; "
             f"STABLE $= 1 - 0.40\\min(r_k,1)$, INCONCLUSIVE $= 0.50\\max(0.40,\\min(1,\\text{{PROT}}/W_{{90,k}}))$, "

@@ -48,6 +48,25 @@ def _safe_unlink(filepath: Path, max_retries: int = 4, delay: float = 0.1) -> bo
     return True
 
 
+# Windows: "access is denied" and "used by another process". Both are raised when the
+# destination is open elsewhere, and both clear once the other handle is closed.
+_SHARING_WINERRORS = frozenset({5, 32})
+_REPLACE_RETRY_DELAYS = (0.02, 0.04, 0.08, 0.16, 0.25, 0.25)
+
+
+def _replace_with_retry(src: Path, dst: Path) -> None:
+    """os.replace with a short bounded retry (about 0.8 s) for Windows sharing errors only."""
+    for delay in _REPLACE_RETRY_DELAYS:
+        try:
+            os.replace(src, dst)
+            return
+        except OSError as exc:
+            if getattr(exc, "winerror", None) not in _SHARING_WINERRORS:
+                raise
+        time.sleep(delay)
+    os.replace(src, dst)
+
+
 _CACHE_THREAD_LOCKS_GUARD = threading.Lock()
 _CACHE_THREAD_LOCKS: Dict[str, threading.RLock] = {}
 _CACHE_LOCK_DEPTH = threading.local()
@@ -79,6 +98,10 @@ class NetCDFCache:
     - Integrity verification: Datasets are opened and verified before marking as valid.
     - Provenance tracking: Source metadata, SHA-256 checksums, and timestamps are recorded.
     - Thread + cross-process concurrency safety: Serialized read-modify-write manifest updates.
+
+    Lock order: NETCDF_IO_LOCK first, then the cache lock. ``dataset_assembly`` reads
+    manifest metadata while holding NETCDF_IO_LOCK, so taking them the other way
+    round could deadlock.
     """
 
     def __init__(self, cache_dir: Union[str, Path] = "data/cache"):
@@ -368,6 +391,45 @@ class NetCDFCache:
             raise ValueError(f"Path traversal detected: '{key}' resolves outside cache directory '{base_dir}'.")
         return resolved
 
+    def _recheck_or_remove(self, norm_key: str) -> bool:
+        """
+        Decide under both locks whether an entry that just failed a check is really bad.
+
+        Readers check files without holding the cache lock, so a save can swap the file
+        between a reader's steps. That makes a valid entry look corrupt. Returns True if
+        the entry is usable now; removes it only if it is still bad with writers excluded.
+        """
+        target_path = self.get_path(norm_key)
+        with NETCDF_IO_LOCK:
+            with self._acquire_cache_lock():
+                if not target_path.exists():
+                    return False
+                entry = self._sync_manifest_unlocked().get(norm_key)
+                expected_sha256 = entry.get("sha256") if entry else None
+                try:
+                    usable = target_path.stat().st_size > 0 and (
+                        not expected_sha256 or self._calculate_sha256(target_path) == expected_sha256
+                    )
+                except PermissionError as e:
+                    logger.warning(f"Cache entry {norm_key} is in use by another process: {e}. Keeping it.")
+                    return False
+                if usable:
+                    try:
+                        with xr.open_dataset(target_path, engine="netcdf4") as ds:
+                            _ = ds.dims
+                        return True
+                    except Exception as e:
+                        logger.warning(f"Cache entry {norm_key} is still unreadable: {e}. Invalidating.")
+                self.remove(norm_key)
+                return False
+
+    def _hash_or_none(self, path: Path) -> Optional[str]:
+        """Digest of a file, or None if it vanished or could not be opened."""
+        try:
+            return self._calculate_sha256(path)
+        except OSError:
+            return None
+
     def has_valid(self, key: str, verify_checksum: bool = True) -> bool:
         """
         Check if a cache key exists and points to a readable and/or checksum-verified NetCDF file.
@@ -380,18 +442,18 @@ class NetCDFCache:
             return False
 
         if target_path.stat().st_size == 0:
-            logger.warning(f"Cache entry {norm_key} has 0 bytes. Invalidating.")
-            self.remove(norm_key)
-            return False
+            logger.warning(f"Cache entry {norm_key} has 0 bytes.")
+            if not self._recheck_or_remove(norm_key):
+                return False
 
         # NetCDF readability verification: If file on disk is unreadable or truncated NetCDF, invalidate immediately
         try:
             with NETCDF_IO_LOCK, xr.open_dataset(target_path, engine="netcdf4") as ds:
                 _ = ds.dims
         except Exception as e:
-            logger.warning(f"Cache entry {norm_key} is unreadable or corrupted on disk: {e}. Invalidating.")
-            self.remove(norm_key)
-            return False
+            logger.warning(f"Cache entry {norm_key} could not be read: {e}.")
+            if not self._recheck_or_remove(norm_key):
+                return False
 
         # Checksum verification stage
         with self._acquire_cache_lock():
@@ -409,14 +471,14 @@ class NetCDFCache:
                     f"A missing checksum cannot be treated as a verified checksum."
                 )
                 return False
-            actual_sha256 = self._calculate_sha256(target_path)
+            actual_sha256 = self._hash_or_none(target_path)
             if actual_sha256 != expected_sha256:
                 logger.warning(
                     f"Checksum mismatch for cache entry '{norm_key}': expected {expected_sha256[:8]}..., "
-                    f"got {actual_sha256[:8]}... Invalidating cache entry."
+                    f"got {str(actual_sha256)[:8]}..."
                 )
-                self.remove(norm_key)
-                return False
+                if not self._recheck_or_remove(norm_key):
+                    return False
 
         # Update manifest verification states atomically under lock
         if entry is not None or not verify_checksum:
@@ -524,14 +586,29 @@ class NetCDFCache:
                     f"Cannot verify checksum for '{norm_key}': manifest contains no recorded checksum. "
                     f"A missing checksum cannot be treated as a verified checksum."
                 )
-            actual_sha256 = self._calculate_sha256(target_path)
-            if actual_sha256 != expected_sha256:
-                self.remove(norm_key)
+            actual_sha256 = self._hash_or_none(target_path)
+            if actual_sha256 != expected_sha256 and not self._recheck_or_remove(norm_key):
                 raise CacheCorruptionError(
                     f"Checksum verification failed for '{norm_key}': expected {expected_sha256}, got {actual_sha256}"
                 )
 
-        try:
+        def _mark_opened(m: Dict[str, Dict[str, Any]]) -> bool:
+            if norm_key not in m:
+                return False
+            changed = False
+            if not m[norm_key].get("netcdf_readable"):
+                m[norm_key]["netcdf_readable"] = True
+                changed = True
+            if verify_checksum:
+                if not m[norm_key].get("checksum_verified"):
+                    m[norm_key]["checksum_verified"] = True
+                    changed = True
+                if not m[norm_key].get("verified"):
+                    m[norm_key]["verified"] = True
+                    changed = True
+            return changed
+
+        def _load() -> xr.Dataset:
             # Materialize the data while holding the lock and release the file
             # handle. A lazily backed dataset would perform native HDF5 reads
             # later (``.values``/``.load()`` in callers) outside the lock, racing
@@ -540,28 +617,19 @@ class NetCDFCache:
             with NETCDF_IO_LOCK:
                 with xr.open_dataset(target_path, engine="netcdf4", **kwargs) as src:
                     ds = src.load()
-
-            def _mark_opened(m: Dict[str, Dict[str, Any]]) -> bool:
-                if norm_key not in m:
-                    return False
-                changed = False
-                if not m[norm_key].get("netcdf_readable"):
-                    m[norm_key]["netcdf_readable"] = True
-                    changed = True
-                if verify_checksum:
-                    if not m[norm_key].get("checksum_verified"):
-                        m[norm_key]["checksum_verified"] = True
-                        changed = True
-                    if not m[norm_key].get("verified"):
-                        m[norm_key]["verified"] = True
-                        changed = True
-                return changed
-
             self._mutate_manifest(_mark_opened)
             return ds
+
+        try:
+            try:
+                return _load()
+            except Exception as e:
+                logger.warning(f"Could not open cached dataset {norm_key}: {e}")
+                if not self._recheck_or_remove(norm_key):
+                    raise
+            return _load()
         except Exception as e:
             logger.error(f"Failed to open cached dataset {norm_key}: {e}")
-            self.remove(norm_key)
             raise CacheCorruptionError(f"Corrupted cache entry '{norm_key}' at {target_path}: {e}") from e
 
     def atomic_save_dataset(
@@ -614,11 +682,13 @@ class NetCDFCache:
                 metadata.update(extra_metadata)
 
             def _record_entry(m: Dict[str, Dict[str, Any]]) -> bool:
-                os.replace(tmp_path, target_path)
+                _replace_with_retry(tmp_path, target_path)
                 m[norm_key] = metadata
                 return True
 
-            self._mutate_manifest(_record_entry)
+            # No reader in this process may have the target open during the swap.
+            with NETCDF_IO_LOCK:
+                self._mutate_manifest(_record_entry)
             logger.info(f"Successfully cached dataset '{norm_key}' ({size_bytes} bytes, sha256={sha256[:8]}...)")
             return target_path
 
@@ -677,11 +747,12 @@ class NetCDFCache:
                 metadata.update(extra_metadata)
 
             def _record_stream_entry(m: Dict[str, Dict[str, Any]]) -> bool:
-                os.replace(tmp_path, target_path)
+                _replace_with_retry(tmp_path, target_path)
                 m[norm_key] = metadata
                 return True
 
-            self._mutate_manifest(_record_stream_entry)
+            with NETCDF_IO_LOCK:
+                self._mutate_manifest(_record_stream_entry)
             return target_path
 
         except Exception as e:
@@ -689,6 +760,99 @@ class NetCDFCache:
         finally:
             if tmp_path.exists():
                 _safe_unlink(tmp_path)
+
+    def import_files(
+        self,
+        files: Dict[str, Dict[str, Any]],
+        keep_existing: Optional[Callable[[str, Path], bool]] = None,
+        batch_size: int = 50,
+    ) -> List[str]:
+        """
+        Copy already validated NetCDF files into the cache and record them.
+
+        ``files`` maps a cache key to ``{"source": Path, "sha256": str, "metadata": dict}``.
+        Each file is copied to a temporary name, then swapped in and recorded under the
+        same locks as every other save. A cached file that differs from the source is kept
+        if its own manifest digest matches and ``keep_existing(key, path)`` approves it;
+        otherwise it is replaced. Returns the keys whose file was written.
+        """
+        with self._acquire_cache_lock():
+            known = {k: dict(v) for k, v in self._sync_manifest_unlocked().items()}
+
+        written: List[str] = []
+        keys = sorted(files)
+        for start in range(0, len(keys), batch_size):
+            batch: List[Dict[str, Any]] = []
+            try:
+                for key in keys[start : start + batch_size]:
+                    norm_key = self._normalize_key(key)
+                    target = self.get_path(norm_key)
+                    source_sha256 = files[key]["sha256"]
+                    metadata = files[key]["metadata"]
+                    entry = known.get(norm_key) or {}
+                    current = self._hash_or_none(target)
+
+                    item = {"key": norm_key, "target": target, "tmp": None, "seen": entry.get("sha256"),
+                            "sha256": source_sha256, "metadata": metadata}
+                    if current == source_sha256:
+                        if entry.get("sha256") == current and all(entry.get(k) == v for k, v in metadata.items()):
+                            continue
+                    else:
+                        if (
+                            current is not None
+                            and entry.get("sha256") == current
+                            and keep_existing is not None
+                            and keep_existing(norm_key, target)
+                        ):
+                            continue
+                        item["tmp"] = self.cache_dir / f"{target.stem}.tmp.{uuid.uuid4().hex}.nc"
+                    batch.append(item)
+                    if item["tmp"] is not None:
+                        shutil.copy2(files[key]["source"], item["tmp"])
+                        if self._calculate_sha256(item["tmp"]) != source_sha256:
+                            raise CacheCorruptionError(f"Copy of '{norm_key}' does not match its source.")
+
+                if not batch:
+                    continue
+                batch_written: List[str] = []
+
+                def _record_batch(m: Dict[str, Dict[str, Any]]) -> bool:
+                    changed = False
+                    for item in batch:
+                        # Another writer recorded this key since it was inspected; theirs stands.
+                        if (m.get(item["key"]) or {}).get("sha256") != item["seen"]:
+                            continue
+                        if item["tmp"] is not None:
+                            try:
+                                _replace_with_retry(item["tmp"], item["target"])
+                            except PermissionError as e:
+                                logger.warning(f"Could not import '{item['key']}', file in use: {e}")
+                                continue
+                        digest = self._hash_or_none(item["target"])
+                        if digest != item["sha256"]:
+                            logger.warning(f"Not recording '{item['key']}': file changed during import.")
+                            continue
+                        m[item["key"]] = {
+                            "key": item["key"],
+                            "filename": item["target"].name,
+                            "size_bytes": item["target"].stat().st_size,
+                            "sha256": digest,
+                            "created_at": datetime.now(timezone.utc).isoformat(),
+                            **item["metadata"],
+                        }
+                        changed = True
+                        if item["tmp"] is not None:
+                            batch_written.append(item["key"])
+                    return changed
+
+                with NETCDF_IO_LOCK:
+                    self._mutate_manifest(_record_batch)
+                written.extend(batch_written)
+            finally:
+                for item in batch:
+                    if item["tmp"] is not None and item["tmp"].exists():
+                        _safe_unlink(item["tmp"])
+        return written
 
     def get_metadata(self, key: str) -> Optional[Dict[str, Any]]:
         """Retrieve manifest metadata for a cached key (synchronizing with disk updates under lock)."""
@@ -702,24 +866,24 @@ class NetCDFCache:
         """Remove an entry from disk and the manifest atomically under lock."""
         norm_key = self._normalize_key(key)
         target_path = self.get_path(norm_key)
-        removed = False
-        if target_path.exists():
-            try:
-                target_path.unlink()
-                removed = True
-            except Exception as e:
-                logger.warning(f"Could not delete {target_path}: {e}")
-
-        was_removed = [removed]
+        was_removed = [False]
 
         def _del_entry(m: Dict[str, Dict[str, Any]]) -> bool:
+            # Unlink under the lock, or a concurrent save could lose its new entry.
+            if target_path.exists():
+                try:
+                    target_path.unlink()
+                    was_removed[0] = True
+                except Exception as e:
+                    logger.warning(f"Could not delete {target_path}: {e}")
             if norm_key in m:
                 del m[norm_key]
                 was_removed[0] = True
                 return True
             return False
 
-        self._mutate_manifest(_del_entry)
+        with NETCDF_IO_LOCK:
+            self._mutate_manifest(_del_entry)
         return was_removed[0]
 
     def clear(self) -> int:

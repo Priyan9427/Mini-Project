@@ -4,6 +4,10 @@
 **Version:** 1.0.0
 **Date:** 2026-12-14
 **Status:** AUDIENCE GUIDE (describes implemented behaviour; changes no science)
+**Content sync:** 2026-12-17 — capability and multisource wording aligned with
+`scientificGovernance.ts` and the seven-dimension evidence package.
+**Content sync:** 2026-12-18 — RSI value, margin and trend wording aligned with
+SDR-010 to SDR-012 in `../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`.
 **Audience:** readers who are new to oceanography, statistics or this codebase
 **Companion documents:** `OCEANX_SCREEN_EXPLANATION_MAP.md`,
 `../validation/BEGINNER_FRIENDLY_EXPERIENCE_DELIVERY.md`
@@ -68,9 +72,11 @@ NOAA OISST v2.1 AVHRR-only daily sea-surface temperature at 0.25°, with 1,517 o
 
 The overall scientific status is **INCONCLUSIVE**. Calibration is
 **CALIBRATION_NOT_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
-canonical provisional RSI is **0.5959143907173985**; the separate four-score
-arithmetic mean is **0.5995581764290283**. These are different values with
-different meanings and are never interchangeable.
+reported provisional RSI is **0.5995581764290283**, the mean of the four
+specified scores (SDR-010). For these four alternatives the RSI cannot exceed
+about 0.60 with five years of data, so this value is not evidence of moderate
+stability. The value 0.5959143907173985 was used earlier, but no computation
+produces it, so it is withdrawn.
 
 OceanX is **not** trying to prove that the ocean is warming, **not** a validated
 climate product, **not** able to test subsurface stability from surface data, and
@@ -101,7 +107,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 
 ### STABLE
 
-**Simple:** The alternative analysis agrees with the baseline closely enough. The difference stays inside the agreed practical tolerance of ±0.010 °C per year, and the equivalence test rejected both "too low" and "too high" hypotheses.
+**Simple:** The alternative analysis agrees with the baseline closely enough. The difference stays inside the practical tolerance of ±0.010 °C per year (an exploratory value with no source that justifies it, SDR-011), and the equivalence test rejected both "too low" and "too high" hypotheses.
 
 **Research:** Both TOST nulls rejected at α = 0.05 (p_TOST < 0.05); equivalently the 90% CI for Δβ lies entirely within ±PROT. Individual score S_k ∈ (0.60, 1.00].
 
@@ -163,7 +169,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 
 **Simple:** This analysis cannot be run with the available data. The system has no valid way to test this, for example depth stability from a surface-only satellite product. It is shown so the gap is visible.
 
-**Research:** Execution capability UNSUPPORTED for the dimension (principally depth_regime). Excluded from stability and instability evidence rather than reported as a null result.
+**Research:** An analysis capability that is UNSUPPORTED, for example cross-depth or cross-sensor trend, TOST or stability inference against surface-only OISST. Excluded from stability and instability evidence rather than reported as a null result.
 
 **It does not mean:**
 
@@ -216,7 +222,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** How warm the very top layer of the ocean is. In OceanX this is the one physical quantity every analysis is built on.
 - **Research:** Bulk sea-surface temperature at approximately 0.2 m depth, from NOAA High-Resolution Daily OISST v2.1 AVHRR-only, in °C. It is a skin/bulk blend produced by satellite interpolation, not a single in-situ thermometer reading.
 - **Why it matters:** The research question is whether a warming trend in SST survives changes to how the data are grouped.
-- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year.
+- **Example:** A trend of +0.08074 °C/year means the fitted surface temperature rises about 0.08 °C each year. (That is the annual-only fit. The primary estimate, with the semiannual cycle, is +0.0575 °C/year, and it is not established as different from zero; SDR-012.)
 - **Where you see it:** Overview, Dataset Explorer, Representations, Stability Analysis, Interpretation
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §1.1
@@ -231,14 +237,14 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Where you see it:** Dataset Explorer, Multisource, Stability Analysis
 - **Implementation status:** Unsupported (`UNSUPPORTED`)
 - **Source:** frontend/src/utils/scientificGovernance.ts DEPTH_CAPABILITY; docs/SCIENTIFIC_METHODOLOGY.md §9
-- **Boundary:** Depth regime is UNSUPPORTED for representation-stability inference. Depth observations shown anywhere are descriptive inspection only.
+- **Boundary:** Depth regime is PARTIALLY_IMPLEMENTED (descriptive slices only); cross-depth representation-stability inference is UNSUPPORTED. Depth observations shown anywhere are descriptive inspection only.
 
 #### ARGO profiling float
 *Simple label: "A drifting robot that measures the deep ocean" · id: `argo_float`*
 
 - **Simple:** An autonomous float that sinks, drifts and rises through the water, recording temperature and salinity at many depths as it climbs.
 - **Research:** An autonomous Lagrangian profiling platform providing temperature/salinity profiles over roughly 0-2,000 m, with quality-control flags per level. Profiles are irregular in space and time, unlike a satellite grid.
-- **Why it matters:** ARGO is the in-situ source used for the descriptive multisource comparison, which is the only cross-source check the project committed.
+- **Why it matters:** ARGO is the in-situ source in the cross-source comparison the application shows: one descriptive ARGO-OISST comparison for January 2024.
 - **Example:** The reference pilot records 57 ARGO profiles and 8,152 accepted quality-controlled levels across the Bay of Bengal domain.
 - **Where you see it:** Multisource, Interpretation, Reports
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
@@ -304,12 +310,12 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "How deep in the water" · id: `depth`*
 
 - **Simple:** The vertical position in the ocean, measured downwards from the surface.
-- **Research:** The vertical coordinate or depth band of an observation. Treating depth as a representation dimension would require depth-resolved evidence, which the OISST pipeline does not have.
-- **Why it matters:** The project explicitly separates a surface finding from a depth claim, so the UI shows the depth dimension as unsupported rather than silently absent.
+- **Research:** The vertical coordinate or depth band of an observation. Genuine ARGO/RAMA profiles support QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices; OISST itself is surface-only, so subsurface OISST values are never fabricated.
+- **Why it matters:** The project explicitly separates a surface finding from a depth claim, so the UI shows the depth dimension as partial rather than implying depth stability.
 - **Where you see it:** Multisource, Stability Analysis, Configure Experiment
-- **Implementation status:** Unsupported (`UNSUPPORTED`)
+- **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** oceanx/oceanx_engine/representation/dimensions.py; DEPTH_CAPABILITY
-- **Boundary:** Surface-only OISST does not establish depth stability under any configuration.
+- **Boundary:** Descriptive depth ingestion and binning are not depth-stability inference. Surface-only OISST does not establish depth stability under any configuration.
 
 #### Sampling
 *Simple label: "Which measurements we actually use" · id: `sampling`*
@@ -372,7 +378,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540 and p = 0.0015.
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is biased upward by the omitted cycle. The trend is not established as different from zero, so the p value is not evidence of warming (SDR-012).
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1
@@ -404,7 +410,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining fine map cells into larger boxes so the data are smoother but less detailed.
 - **Research:** Area-weighted block averaging over nested fine cells, with a 50% valid-ocean-area retention rule and no zero filling. Coarsening reduces noise but can smooth real gradients.
 - **Why it matters:** Coarser grids are cheaper and smoother, so the project must show the finding does not depend on that convenience.
-- **Example:** The reference pilot's spatial sensitivity contribution is about 1.8% of total attribution impact.
+- **Example:** In the reference pilot, coarser grids moved the fitted trend by less than 0.0001 °C/yr, far below the exploratory 0.010 °C/yr margin (SDR-011).
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2.1, §7
@@ -415,7 +421,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Combining daily readings into weekly or monthly values.
 - **Research:** Deterministic linear temporal smoothing into ISO weeks or calendar months with minimum-valid-day rules. It reduces N, changes the autocorrelation structure and interacts with the annual harmonic.
 - **Why it matters:** It is often used to reduce noise, so its effect on the trend must be measured rather than assumed harmless.
-- **Example:** The reference pilot attributes 98.2% of OAT sensitivity to temporal aggregation.
+- **Example:** In the reference pilot, weekly averaging moved the fitted trend by about 0.0013 °C/yr, well below the exploratory 0.010 °C/yr margin (SDR-011).
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2, §6.2, §7
@@ -424,11 +430,11 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Time period being studied" · id: `temporal_window`*
 
 - **Simple:** The start and end dates that define which measurements count.
-- **Research:** The analysis interval, a separate canonical dimension (`temporal_window`, PARTIALLY_IMPLEMENTED). Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.
+- **Research:** The analysis interval or seasonal selection, a separate canonical dimension (`temporal_window`, IMPLEMENTED_AND_EXECUTABLE). A selection is refused if it removes no days, keeps no days, keeps a single calendar month, spans less than 365.25 days, or is combined with weekly or monthly aggregation. Changing the window changes the question - it is not the same intervention as changing cadence within a fixed period.
 - **Why it matters:** A different window is different evidence, so it must never be silently folded into a resolution comparison.
-- **Example:** The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days).
+- **Example:** The reference pilot spans 2021-01-01 to 2025-12-31 (1,826 days). A single-year window such as 2022 is refused because it spans less than 365.25 days.
 - **Where you see it:** Overview, Configure Experiment, Representations
-- **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
+- **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7.1; dimension `temporal_window`
 
 #### Sampling density
@@ -455,29 +461,29 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Which data sources are combined" · id: `source_composition`*
 
 - **Simple:** The mix of satellites, floats and moorings that feed the analysis.
-- **Research:** The set of included or combined physical sources. In the current schema it is `SCHEMA_ONLY`: the structure exists, but empirical multi-source integration into stability inference is not executed.
-- **Why it matters:** Combining sources is the natural next step, and the interface must not imply it already happens.
+- **Research:** The set of included or combined physical sources (`source_composition`, PARTIALLY_IMPLEMENTED). Independence checks, feasibility assessments, and composition pipeline run via API routes. No comparison executes end-to-end: archive sources are insufficient (ARGO 30 days vs 365.25-day minimum) or non-independent (OISST v2.1 uses ARGO in bias correction). Cross-sensor statistical inference remains UNSUPPORTED.
+- **Why it matters:** Combining sources is the natural next step, and the interface must not imply that statistical cross-sensor integration already happens.
 - **Where you see it:** Multisource, Configure Experiment
-- **Implementation status:** Unsupported (`UNSUPPORTED`)
+- **Implementation status:** Partial implementation (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7.1; frontend/src/utils/scientificGovernance.ts
-- **Boundary:** Schema support is not empirical multisource integration. Stability inference remains single-source (OISST).
+- **Boundary:** Validating a composition is not running one. Source validation and descriptive colocation are not cross-sensor fusion, equivalence or stability inference. OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
 #### Multisource evidence
 *Simple label: "Evidence from more than one instrument" · id: `multisource_evidence`*
 
 - **Simple:** Comparing what different instruments say about the same patch of ocean, to see whether they broadly agree.
 - **Research:** Cross-platform comparison (satellite vs ARGO vs mooring) requiring colocation, matching rules and an inferential design. OceanX currently reports only a descriptive ARGO-versus-OISST comparison; formal cross-sensor TOST is UNSUPPORTED.
-- **Why it matters:** Agreement across independent instruments would strengthen the finding; the project must show how far it actually got.
-- **Example:** Reference pilot: ARGO minus NOAA mean bias +0.0729 °C over 294 matched pairs on 23 dates.
+- **Why it matters:** The application shows one descriptive comparison, ARGO against OISST for January 2024. It shows no multisource trend or stability result.
+- **Example:** Genuine re-execution: ARGO minus NOAA mean bias +0.070436 °C (RMSE 0.257068 °C) over 294 matched pairs on 23 dates, 57 platform-day clusters and 18 platforms. The older demo payload displayed +0.0729 °C / 0.2595 °C and is disclosed as historical.
 - **Where you see it:** Multisource, Interpretation, Reports
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §9; docs/SCIENTIFIC_VALIDATION.md §7
-- **Boundary:** Geographic colocation is not sensor fusion, and a descriptive bias is not a validated inter-sensor agreement.
+- **Boundary:** Geographic colocation is not sensor fusion, and a descriptive bias is not a validated inter-sensor agreement. OISST bias correction incorporates in-situ observations including ARGO, so ARGO–OISST agreement is not independent source validation.
 
 #### Representation stability
 *Simple label: "Does the finding stay consistent?" · id: `representation_stability`*
 
-- **Simple:** Whether the warming estimate stays within the agreed practical tolerance when the data are grouped differently.
+- **Simple:** Whether the warming estimate stays within the practical tolerance (an exploratory value, SDR-011) when the data are grouped differently.
 - **Research:** Equivalence of alternative representation trends to the baseline within the predefined corridor PROT = ±0.010 °C/year, established by two one-sided tests at α = 0.05 and reported as STABLE only when both null hypotheses are rejected.
 - **Why it matters:** It is the project's central claim, so it needs a stated tolerance and a stated test rather than a visual impression.
 - **Where you see it:** Stability Analysis, Overview, Interpretation, Reports
@@ -488,9 +494,9 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 #### Representation sensitivity
 *Simple label: "How much the answer moves when grouping changes" · id: `representation_sensitivity`*
 
-- **Simple:** The size of the change in the trend estimate caused by changing the time step or the map-square size.
+- **Simple:** How much the trend estimate differs when the time step or the map-square size is changed.
 - **Research:** The magnitude of Δβ_k = β_k − β_0 across controlled representations, summarised per dimension and in total by the Representation Sensitivity Index.
-- **Why it matters:** Sensitivity is the mechanism behind instability, so it is measured before any stability verdict is claimed.
+- **Why it matters:** The size of the difference is measured before any stability verdict is claimed.
 - **Example:** Reference pilot: trend estimates span +0.07944 to +0.08182 °C/year, max |Δtrend| = 0.00130 °C/yr.
 - **Where you see it:** Representations, Attribution, Stability Analysis
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -510,20 +516,20 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 #### Instability
 *Simple label: "The finding depends on the grouping choice" · id: `instability`*
 
-- **Simple:** The estimate moves outside the agreed tolerance, so the conclusion cannot be carried across scales.
+- **Simple:** The estimate moves outside the configured tolerance, so the conclusion cannot be carried across scales.
 - **Research:** A classification of UNSTABLE (|Δβ| ≥ PROT with a 95% CI excluding zero) or SEVERE INSTABILITY / reversal at the RSI level. It is a statement about representation dependence, not about instrument failure.
 - **Why it matters:** Detecting instability is as valuable as detecting stability; both are legitimate research outcomes.
 - **Where you see it:** Stability Analysis, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3; docs/RSI_SPECIFICATION.md §3
 
-#### Attribution (descriptive OAT decomposition)
-*Simple label: "What may explain the change?" · id: `attribution`*
+#### Attribution (share of observed differences)
+*Simple label: "Which change went with the larger difference?" · id: `attribution`*
 
-- **Simple:** A breakdown showing whether time grouping or area grouping is responsible for most of the movement in the estimate.
+- **Simple:** A comparison of how much the estimate differed when the time grouping changed and when the area grouping changed.
 - **Research:** One-factor-at-a-time decomposition into temporal impact I_temporal and spatial impact I_spatial with relative shares W_d. It is descriptive sensitivity accounting, not causal inference or variance decomposition from a fitted model.
-- **Why it matters:** Knowing which knob matters helps decide what to fix first, and it bounds how the finding may be described.
-- **Example:** Reference pilot: 98.2% temporal (I_temp = 0.001188) and 1.8% spatial (I_spat = 0.000022).
+- **Why it matters:** It shows where the larger differences were observed, and it bounds how the finding may be described.
+- **Example:** Reference pilot: mean difference 0.001188 °C/year for time grouping and 0.000022 °C/year for area grouping. Both are below the ±0.010 °C/year margin, so a percentage split is not meaningful.
 - **Where you see it:** Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §7
@@ -598,13 +604,13 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "How much difference still counts as "the same"" · id: `equivalence_margin`*
 
 - **Simple:** The biggest change in the warming rate we are willing to call practically unimportant - here ±0.010 °C per year.
-- **Research:** A pre-specified practical tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. It is fixed before looking at the results and is never learned from them; changing it changes every classification.
+- **Research:** A pre-specified practical tolerance PROT = ±0.010 °C/year defining the equivalence corridor for Δβ_k. It is fixed before looking at the results and is never learned from them. That does not justify its size: no source supports it, so it is exploratory (SDR-011). It numerically equals the GCOS threshold for the stability of an SST data record, which concerns drift of a data record, not agreement between analyses. In the committed comparisons the labels are the same for every margin from 0.001 to 0.020 °C/year.
 - **Why it matters:** Without a fixed margin, "stable" would just mean "the numbers look close", which is not a scientific statement.
-- **Example:** A trend of +0.08074 vs +0.08182 °C/year differs by 0.00108, well inside the ±0.010 corridor.
+- **Example:** A trend of +0.08074 vs +0.08182 °C/year differs by 0.00108, well inside the ±0.010 corridor. (These are annual-only fits; see SDR-012 for the primary trend.)
 - **Where you see it:** Stability Analysis, Configure Experiment, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3; SAMPLING_DEFAULTS.protThreshold
-- **Boundary:** The margin is a practical convention for this study, not a physical constant.
+- **Boundary:** The margin is an exploratory convention for this study, not a physical constant and not a justified threshold (SDR-011).
 
 #### Practical significance
 *Simple label: "Does the difference matter in the real world?" · id: `practical_significance`*
@@ -769,22 +775,22 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** One number between 0 and 1 summarising how close the alternative versions stay to the original, after penalising missing evidence.
 - **Research:** A normalized index in [0,1]: per-representation scores S_k mapped by classification and discrepancy ratio, averaged, multiplied by a coverage factor C = K_valid/4, then capped at 0.30 if any directional reversal occurs.
 - **Why it matters:** A single index makes experiments comparable, provided its limitations are stated every time it is shown.
-- **Example:** Reference pilot canonical provisional RSI = 0.5959143907173985 (Option A governance value).
+- **Example:** Reference pilot reported provisional RSI = 0.5995581764290283 (mean of the four specified scores, SDR-010).
 - **Where you see it:** Stability Analysis, Overview, Interpretation, References
 - **Implementation status:** Implemented (`IMPLEMENTED`)
-- **Source:** docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.canonicalRsi
+- **Source:** docs/RSI_SPECIFICATION.md §2; SCIENTIFIC_GOVERNANCE.reportedRsi
 - **Boundary:** RSI is not a probability of truth, nor a measure of sensor accuracy, nor a causal claim. Several distinct RSI values exist and must not be substituted for one another.
 
 #### RSI source label
 *Simple label: "Which RSI value am I looking at?" · id: `rsi_source`*
 
 - **Simple:** A tag that says where a particular score came from, because OceanX shows several different RSI numbers that look similar but are not the same.
-- **Research:** Five distinguishable identities: canonical governance RSI (0.5959143907173985), four-score arithmetic mean (0.5995581764290283, descriptive), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment's persisted comparisons.
+- **Research:** Distinguishable identities: the reported provisional RSI (0.5995581764290283, the mean of the four specified scores; the four-score mean label names the same value), persisted investigation RSI, recomputed profile RSI, and RSI recomputed from an experiment's persisted comparisons. The earlier value 0.5959143907173985 has no traceable origin and is withdrawn (SDR-010).
 - **Why it matters:** Mixing these would silently change the project's headline number.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Research Workbench, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** frontend/src/components/RsiSourceLabel.tsx; utils/rsiPresentation.ts
-- **Boundary:** A value is never relabelled to a different source, and the canonical value is never rounded to 4 decimals.
+- **Boundary:** A value is never relabelled to a different source, and the reported value is never rounded to 4 decimals.
 
 #### Stability classification
 *Simple label: "The verdict for one comparison" · id: `stability_classification`*
@@ -812,7 +818,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The evidence was not strong enough to show the finding is the same, and not strong enough to show it is different. It is an honest "don't know yet".
 - **Research:** The 90% CI extends beyond ±PROT while |Δβ| fails to establish both practical breach and 95% significance, so neither equivalence nor non-equivalence is demonstrated. It is a scientific outcome, not an execution failure.
 - **Why it matters:** Reporting an honest non-result prevents the project from overstating what it has shown.
-- **Example:** In the reference pilot the two cross-cadence comparisons are INCONCLUSIVE while both spatial coarsenings are STABLE.
+- **Example:** In the reference pilot the weekly and monthly comparisons are INCONCLUSIVE because equivalence within ±0.010 °C/year is not testable with five years of data. Both spatial coarsenings are STABLE.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §6.3
@@ -837,7 +843,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** Whether a kind of change can really be run today, can only be partly run, cannot be run at all, or exists only as a data structure.
 - **Research:** The engine capability matrix entry per canonical dimension: IMPLEMENTED_AND_EXECUTABLE, PARTIALLY_IMPLEMENTED, UNSUPPORTED or SCHEMA_ONLY, read from canonical API metadata rather than inferred from visible controls.
 - **Why it matters:** A control that exists is not a capability that works; the project states the difference explicitly.
-- **Example:** Spatial resolution, temporal resolution, sampling density and spatial subdomain are executable; temporal window is partial; depth is unsupported; source composition is schema-only.
+- **Example:** Spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain are fully executable; depth is partially implemented because only descriptive slices run; source composition is PARTIALLY_IMPLEMENTED because independence checks and feasibility API are operational but no end-to-end comparison runs. No canonical dimension is currently UNSUPPORTED or SCHEMA_ONLY.
 - **Where you see it:** Configure Experiment, Overview, Representations, Multisource
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** frontend/src/utils/scientificGovernance.ts; ScientificScopeDisclosure
@@ -899,7 +905,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Something the system honestly cannot do" · id: `unsupported_dimension`*
 
 - **Simple:** A kind of analysis the current data or engine cannot perform, shown as unsupported instead of hidden.
-- **Research:** A canonical dimension whose execution capability is UNSUPPORTED, principally `depth_regime` because OISST is surface-only. It is excluded from evidence rather than reported as a null result.
+- **Research:** An analysis or dimension capability that cannot be executed. No canonical dimension is currently UNSUPPORTED or SCHEMA_ONLY: `depth_regime` is PARTIALLY_IMPLEMENTED (genuine ingestion and descriptive slicing run; statistical inference blocked) and `source_composition` is PARTIALLY_IMPLEMENTED (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs). Cross-depth and cross-sensor trend/TOST/stability inference is UNSUPPORTED. It is excluded from evidence rather than reported as a null result.
 - **Why it matters:** A silent gap looks like a passed test; an explicit gap is honest.
 - **Where you see it:** Configure Experiment, Multisource, Stability Analysis, Overview
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -910,7 +916,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "The structure exists, but nothing is run" · id: `schema_only_capability`*
 
 - **Simple:** The database can store this kind of analysis, but the engine does not execute it yet.
-- **Research:** A dimension with persistence support but no execution path, currently `source_composition`. Reported as SCHEMA_ONLY so that future work is visible without being overstated.
+- **Research:** A dimension with persistence support but no execution path. No current canonical dimension has this status: `source_composition` was promoted from SCHEMA_ONLY to PARTIALLY_IMPLEMENTED when the composition pipeline became operational. The concept is retained for future dimensions that may have schema support before execution is wired up.
 - **Why it matters:** It separates "we designed for this" from "we can measure this".
 - **Where you see it:** Configure Experiment, Multisource
 - **Implementation status:** Implemented (`IMPLEMENTED`)
@@ -1061,14 +1067,14 @@ recorded; until then their content is simply unknown.
 
 | Keep separate | Why |
 |---|---|
-| Canonical provisional RSI `0.5959143907173985` vs four-score mean `0.5995581764290283` | Different quantities; only the first is the governance value |
+| Reported provisional RSI `0.5995581764290283` vs persisted or recomputed investigation RSIs | Different quantities; only the first is the governance value. `0.5959143907173985` is withdrawn (SDR-010) |
 | Reference-guide values (documented pilot) vs live results (selected experiment) | Reference values are background, not evidence for the selected run |
 | Configured representation vs executed representation vs completed comparison | Only executed, completed records can contribute evidence |
 | INCONCLUSIVE vs STABLE vs UNSTABLE vs UNSUPPORTED vs MISSING_OR_INELIGIBLE vs FAILED | Six different claims; only the middle four are scientific findings |
 | Statistical significance vs practical significance | Inside a tolerance is a different question from detectable difference |
 | Reproducibility (replay) vs scientific validation | A replay that matches proves repeatability, not correctness |
 | Surface SST vs subsurface temperature | The product is surface-only; depth stability is UNSUPPORTED |
-| Descriptive multisource comparison vs formal cross-sensor equivalence | The project completed only the descriptive comparison |
+| Descriptive multisource comparison vs formal cross-sensor equivalence | The application shows only the descriptive comparison |
 
 ## 10. Maintenance rules
 

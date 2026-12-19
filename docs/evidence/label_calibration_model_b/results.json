@@ -1,0 +1,284 @@
+{
+  "bootstrap_replications": 200,
+  "cells": [
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 2.4240563777057704e-05,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 1.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 2.4470542980582657e-05,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 1.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 0.004997741699671527,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 1.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 0.0049992976318275545,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 1.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 0.019985606641023987,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 1.0
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "grid",
+      "mean_estimated_difference": 0.019986666528397347,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 1.0
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.15,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.0019047783379796167,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.85,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.15
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.13,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.001939872432904154,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.87,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.13
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.14,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.004570180276147496,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.86,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.14
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.18,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.004529861762864023,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.82,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.18
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.020344121904730436,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.59,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.41
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "subdomain",
+      "mean_estimated_difference": 0.020470900659814478,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 0.55,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.45
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 0.00030605180034577685,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 4.669315418791212e-05,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.0
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 0.005368958713355171,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_instability",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 0.005160635849682885,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.005
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 0.020317369295964907,
+      "model": "model_a",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    },
+    {
+      "error_kind": "false_equivalence",
+      "error_rate": 0.0,
+      "form": "monthly",
+      "mean_estimated_difference": 0.020101753587496912,
+      "model": "model_b",
+      "rates": {
+        "DIRECTIONAL_REVERSAL": 0.0,
+        "INCONCLUSIVE": 1.0,
+        "STABLE": 0.0,
+        "UNSTABLE": 0.0
+      },
+      "runs": 100,
+      "true_difference": 0.02
+    }
+  ],
+  "decision": {
+    "C1_false_instability_at_most_5pct": false,
+    "C2_false_equivalence_at_most_5pct": true,
+    "C3_no_worse_than_model_a_by_5_points": true,
+    "default_model": "model_a"
+  },
+  "margin": 0.01,
+  "plan": "docs/FINAL_SPRINT/LABEL_CALIBRATION_MODEL_B.md, Part 1",
+  "seeds_per_cell": 100
+}

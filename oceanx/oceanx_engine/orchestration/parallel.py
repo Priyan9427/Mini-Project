@@ -47,6 +47,7 @@ def _worker_bootstrap_task(args: Dict[str, Any]) -> Dict[str, Any]:
         block_length=block_length,
         random_seed=seed,
         min_observations=min_obs,
+        model_specification=args.get("model_specification", "model_a"),
     )
     return boot_res.model_dump()
 
@@ -81,6 +82,7 @@ def _worker_paired_task(args: Dict[str, Any]) -> Dict[str, Any]:
         block_length=block_len,
         random_seed=seed,
         min_observations=min_obs,
+        model_specification=args.get("model_specification", "model_a"),
     )
     return paired_res.model_dump()
 

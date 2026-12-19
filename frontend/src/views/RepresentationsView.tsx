@@ -631,7 +631,7 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
                   {tost ? `[${tost.ci_90_lower.toFixed(5)}, ${tost.ci_90_upper.toFixed(5)}] °C/yr` : 'Not available'}
                 </div>
                 {cmp.paired_support_summary?.paired_timesteps != null && (
-                  <div>Paired Support: {String(cmp.paired_support_summary.paired_timesteps)} steps ({String(cmp.paired_support_summary.paired_unit || '1D series')})</div>
+                  <div>{cmp.paired_support_summary.is_paired_se === false ? 'Shared Support (SE not paired)' : 'Paired Support'}: {String(cmp.paired_support_summary.paired_timesteps)} steps ({String(cmp.paired_support_summary.paired_unit || '1D series')})</div>
                 )}
               </div>
             </div>

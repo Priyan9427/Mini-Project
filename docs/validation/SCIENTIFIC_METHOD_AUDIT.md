@@ -1,5 +1,7 @@
 # Scientific Method Audit
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 - **Document ID:** `DOC-SCIENTIFIC-METHOD-AUDIT`
 - **Date:** 2026-12-10
 - **Branch:** `reconcile/local-improvements`
@@ -38,7 +40,7 @@ scientific hypothesis, the calibration corridor, or the RSI decision value.
 | Unsupported separation (O6) | Approved decision | `normalizer.py`, `comparator.py`, `profile.py`, `reporting.py`, `investigation_engine.py` | Implemented: `UNSUPPORTED` is distinct from `INCONCLUSIVE` and is excluded from stability/instability evidence |
 | RSI Option A | `docs/RSI_SPECIFICATION.md` | `analysis/rsi.py` | Implemented; canonical governance value remains unreproducible (see §5) |
 | Seasonal calibration gate | `docs/SCIENTIFIC_VALIDATION.md` §6 | calibration evidence + gate | `CALIBRATION_NOT_ACCEPTED`; not altered |
-| Dimension attribution | OAT decomposition | `analysis/attribution.py` | Implemented; 98.17% temporal / 1.83% spatial in committed sensitivity evidence |
+| Dimension attribution | OAT decomposition | `analysis/attribution.py` | Implemented as a share of observed differences. The pilot differences (about `0.001` and `0.00002 °C/yr`) are below the margin, so no percentage split is claimed |
 
 ---
 

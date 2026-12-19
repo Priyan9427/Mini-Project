@@ -1,5 +1,7 @@
 # Mentor Demonstration Runbook — Empirical Representation-Aware Stability
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 - **Document ID:** `DOC-MENTOR-DEMONSTRATION-RUNBOOK`
 - **Date:** 2026-12-12
 - **Branch:** `reconcile/local-improvements`
@@ -9,6 +11,16 @@
   fabricated evidence is used.
 - **Scope:** Research Workbench, controlled investigation
   `inv_21594d304d98`, with backup `inv_37d68b4bb6f3`, against a scratch database.
+
+> **Update 2026-12-17.** Current canonical capability is **5 of 7 fully
+> executable**; `depth_regime` is partial (descriptive slices only) and
+> `source_composition` is `SCHEMA_ONLY`, with cross-depth/cross-sensor inference
+> `UNSUPPORTED`. This runbook's persisted
+> investigation (`inv_21594d304d98`) was generated under the 2026-12-12
+> capability map; where steps below describe persisted capability metadata as
+> "temporal window partial / depth unsupported / source schema only", treat that
+> as the historical persisted snapshot and use the current capability guide in
+> the app plus `REPRESENTATION_DIMENSION_VALIDATION.md` for current status.
 
 > **Data safety.** Every command in this runbook points at
 > `scratch/final_audit/ui_runtime/ui_inspect.db` (schema v7, 24 persisted
@@ -39,11 +51,15 @@
 - Overall scientific status: **`INCONCLUSIVE`**
 - Calibration gate: **`CALIBRATION_NOT_ACCEPTED`**
 - **`SCIENTIFICALLY_VALIDATED = 0`**
-- Canonical provisional RSI: **`0.5959143907173985`**
-- Four-score reproducible mean: **`0.5995581764290283`**
+- Reported provisional RSI: **`0.5995581764290283`**, the mean of the four
+  specified scores (SDR-010 in `docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`). It
+  is near its ceiling of about 0.60 for this design and is not evidence of
+  moderate stability.
+- Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).
+- The `±0.010 °C/yr` margin is exploratory; no source justifies it (SDR-011).
 
 The displayed investigation RSIs (`0.5947…`, `0.5919…`) are per-investigation
-Option A values. They are **not** the canonical governance RSI and must not be
+Option A values. They are **not** the reported governance RSI and must not be
 presented as such.
 
 ---
@@ -90,7 +106,7 @@ Selected because it is independent, empirical, complete, and simpler to explain:
 | Candidate | Why not primary |
 |---|---|
 | `inv_d661db6a2e67` synthetic 5-year study | `is_synthetic=true`; zero-effect baseline; must be labelled synthetic and cannot prove empirical ocean evidence. |
-| `inv_2a82c6c3cc2c` empirical 5-year study | Canonical `+0.0807 °C/yr` baseline, but **no persisted replay** (`NOT RUN`); cannot support the replay step. |
+| `inv_2a82c6c3cc2c` empirical 5-year study | Canonical `+0.0807 °C/yr` baseline (annual-only model; the primary estimate is `+0.0575 °C/yr`, not established as different from zero, SDR-012), but **no persisted replay** (`NOT RUN`); cannot support the replay step. |
 | `inv_d5833e4dee5e` partial failure | `PARTIAL_FAILURE`; incomplete run set. |
 | `inv_7349f5977a2f` 2-year study | Complete, but superseded by the cleaner 3-year primary and the dedicated 2-year backup. |
 | Shorter 6-month `STRESS Concurrent Submission` runs | Only two runs; too little representation coverage. |
@@ -216,11 +232,13 @@ the demonstration script, screenshots, report, or notes.
 - **Expected result:**
   - `REAL NOAA OISST v2.1 EMPIRICAL`
   - Baseline configuration `evcfg_84f6dcbfb0209e97`
-  - Spatial resolution, temporal resolution, sampling density, and spatial
-    subdomain marked `EXECUTABLE` (this investigation exercises the first
-    three; subdomain is executable but not exercised here)
-  - Temporal window marked `PARTIALLY SUPPORTED`
-  - Depth regime `UNSUPPORTED`; source composition `SCHEMA ONLY`
+  - Spatial resolution, temporal resolution, sampling density, temporal window
+    and spatial subdomain marked `EXECUTABLE` (this persisted investigation
+    exercises the first three; subdomain is executable but not exercised here)
+  - Depth regime `PARTIALLY SUPPORTED` and source composition `SCHEMA ONLY` in the
+    current canonical map (the persisted 2026-12-12 investigation recorded
+    `UNSUPPORTED` / `SCHEMA ONLY`; cross-depth/cross-sensor inference remains
+    `UNSUPPORTED`)
   - Banner states the seasonal calibration gate is unresolved.
 - **Supporting evidence:** capability contract tests
   (`tests/representation/test_capability_map_contract.py`); persisted
@@ -343,10 +361,12 @@ the demonstration script, screenshots, report, or notes.
   transformation hashes; `runtime_verification.json`.
 - **Say:** “The baseline configuration and the analysis procedure stay fixed;
   only the declared representation dimensions move.”
-- **Disclose:** Temporal window/season is only partially supported, spatial
-  subdomain is supported elsewhere, depth is unsupported for this surface-only
-  product, and source composition is schema-only. None of those dimensions is
-  being claimed here.
+- **Disclose:** Temporal window now executes (daily cadence, more than one month, span of
+  at least 365.25 days),
+  spatial subdomain is supported elsewhere, depth and source composition are
+  partial (descriptive ingestion/validation only), and cross-depth/cross-sensor
+  statistical inference is `UNSUPPORTED`. None of those dimensions is being
+  claimed here.
 
 ### Step 8 — Inspect the repeated analysis results
 
@@ -460,8 +480,8 @@ the demonstration script, screenshots, report, or notes.
   which dimensions were actually tested and which remain unsupported or
   unassessed.”
 - **Disclose:** `0.5947` is the persisted investigation RSI (Option A), not the
-  canonical governance RSI `0.5959143907173985`. The reproducible four-score
-  mean is `0.5995581764290283`. The temporal axis is `INCONCLUSIVE`, so the
+  reported provisional RSI `0.5995581764290283` (SDR-010). The earlier value
+  `0.5959143907173985` is withdrawn. The temporal axis is `INCONCLUSIVE`, so the
   overall finding cannot be called stable.
 
 ### Step 13 — Demonstrate replay verification
@@ -657,15 +677,15 @@ the demonstration script, screenshots, report, or notes.
 
 | # | Question | Answer | Evidence |
 |---|---|---|---|
-| 1 | What is the actual research contribution? | A representation-aware stability test: hold the evidence and analysis fixed, re-express the data across declared spatial/temporal/sampling choices, compare each alternative to the baseline under a pre-declared equivalence margin, and report stable, inconclusive, unsupported, or reversed outcomes with provenance and replay. | Workbench Sections 2–8; `docs/SCIENTIFIC_METHODOLOGY.md` |
+| 1 | What is the actual research contribution? | A representation-aware stability test: hold the evidence and analysis fixed, re-express the data across declared spatial/temporal/sampling choices, compare each alternative to the baseline under a pre-declared equivalence margin (exploratory, SDR-011), and report stable, inconclusive, unsupported, or reversed outcomes with provenance and replay. | Workbench Sections 2–8; `docs/SCIENTIFIC_METHODOLOGY.md` |
 | 2 | What is a representation? | A concrete configuration of the same evidence — spatial resolution, temporal cadence, sampling density, and related choices — registered as an evidence configuration and transformed from the baseline. | `evcfg_*` records; Section 5 `CHANGED REPRESENTATION` |
 | 3 | Why are alternative representations necessary? | A trend estimate can depend on choices that are often treated as neutral. Alternatives test whether the conclusion survives equally defensible re-expressions instead of relying on one grid and cadence. | Demo Steps 5–9; `docs/SCIENTIFIC_METHODOLOGY.md` |
-| 4 | How does OceanX compare findings? | It computes the trend difference between each alternative and the fixed baseline and applies Schuirmann TOST against `PROT = ±0.010 °C/yr` under a locked harmonic/HAC/MBB procedure. | Section 5 comparison lines; `analysis/tost.py`; analysis lock |
+| 4 | How does OceanX compare findings? | It computes the trend difference between each alternative and the fixed baseline and applies Schuirmann TOST against `PROT = ±0.010 °C/yr` under a locked harmonic/HAC/MBB procedure. The margin is exploratory: no source justifies it. In the 22 committed sensitivity comparisons the labels are the same for every margin from 0.001 to 0.020 °C/yr (SDR-011). | Section 5 comparison lines; `analysis/tost.py`; analysis lock |
 | 5 | How does it distinguish stability from inconclusiveness? | `STABLE` requires the 90% TOST interval for the difference to lie inside `±PROT`. `INCONCLUSIVE` means the interval overlaps the boundary or is too wide; it is not evidence of stability. | Demo Step 9; Section 6 explanation; `RP-*` tests |
 | 6 | How does it attribute instability? | Dimension profiles summarize comparisons by changed axis; attribution reports associations between axes and movement. Here the mode is `none_observed` because no instability was established. | Section 6; stability-profile API `attribution` |
 | 7 | What makes the investigation reproducible? | Persisted configs, transformation hashes, dataset SHA-256, locked analysis parameters, seeds, lineage hashes, and an exact replay (`max_abs_diff=0`). | Step 4; Step 13; `REPRODUCIBILITY_PROTOCOL.md` |
-| 8 | Which dimensions are currently executable? | Four of seven are executable end to end: spatial resolution, temporal resolution, sampling density, and spatial subdomain. This investigation exercises the first three. Temporal window is partially supported; depth regime is unsupported for surface-only OISST; source composition is schema-only. | Section 2 capability guide; `tests/representation/test_capability_map_contract.py` |
-| 9 | Which dimensions remain unsupported? | Depth-regime cross-TOST is unsupported for surface-only OISST; source composition is schema-only; observation subset and temporal window are not assessed in this investigation. | Section 2; Section 6 `NOT_ASSESSED` tiles; `KNOWN_LIMITATIONS.md` |
+| 8 | Which dimensions are currently executable? | Five of seven are fully executable: spatial resolution, temporal resolution, sampling density, temporal window and spatial subdomain. This persisted investigation exercises the first three. Depth regime is partial (descriptive slices only) and source composition is schema only (validated, never run); cross-depth/cross-sensor statistical inference is `UNSUPPORTED`. | Section 2 capability guide; `REPRESENTATION_DIMENSION_VALIDATION.md`; `tests/representation/test_capability_map_contract.py` |
+| 9 | Which dimensions remain unsupported? | Cross-depth and cross-sensor trend/TOST/stability inference is `UNSUPPORTED` (OISST is surface-only; ARGO Jan 2024 spans 30.418 days; RAMA 2021 has 0 QC-accepted observations; RAMA 2024 is outside the domain). OISST subsurface values are never fabricated. Observation subset and temporal window are not assessed in this persisted investigation. | Section 2; Section 6 `NOT_ASSESSED` tiles; `REPRESENTATION_DIMENSION_VALIDATION.md`; `KNOWN_LIMITATIONS.md` |
 | 10 | Why is the current scientific status inconclusive? | Three of six valid comparisons are statistically inconclusive, the temporal axis is inconclusive, and the seasonal calibration gate is not accepted. The baseline interval includes zero. | Steps 9, 11, 12; report §7; `CALIBRATION_NOT_ACCEPTED` |
 | 11 | What does the current prototype demonstrate? | An end-to-end, persisted representation stress test: baseline, alternatives, repeated analysis, equivalence classification, multidimensional profile, attribution, exact replay, and multi-format report. | Demo Steps 3–14 |
 | 12 | What does it not demonstrate? | It does not establish scientific validity across ocean datasets, depth stability, empirical multisource ingestion, causal attribution, or generalization beyond this product/region/period. | Section 11; `KNOWN_LIMITATIONS.md`; `OCEANX_CLAIM_EVIDENCE_REGISTER.md` |
@@ -684,10 +704,12 @@ report overwrite them:
    exceeds the predeclared 0.015 corridor.
 3. **`SCIENTIFICALLY_VALIDATED = 0`.** The prototype is demonstrable; the
    scientific hypothesis is not validated.
-4. **Canonical provisional RSI is `0.5959143907173985`.** The four-score
-   reproducible mean is `0.5995581764290283`. The displayed investigation RSIs
+4. **Reported provisional RSI is `0.5995581764290283`** (SDR-010), the mean of
+   the four specified scores. It is near its ceiling of about 0.60 and is not
+   evidence of moderate stability. `0.5959143907173985` is withdrawn: no
+   computation produces it. The displayed investigation RSIs
    (`0.5947101946403873`, `0.5918686947695138`) are separate persisted Option A
-   values and are not the canonical governance value.
+   values and are not the reported governance value.
 5. **No depth stability.** NOAA OISST is surface-only (~0.2 m); depth is
    `NOT_ASSESSED`. Do not infer subsurface stability.
 6. **No empirical multisource ingestion in this investigation.** The evidence is
@@ -781,7 +803,7 @@ A pristine copy will have a different hash and one replay, not two.
 | The demo replay appends a row, changing the history count. | Expect `(2)` on this DB, `(1)` on a pristine copy; refresh the report before exporting. |
 | Primary is a 3-year study, while the canonical target is 5 years. | Explain that the 5-year empirical investigation has no persisted replay; the 3-year primary was chosen for a complete replay demonstration. |
 | Baseline configuration display name resembles a failed investigation. | Explain the config record name versus the investigation ID; the baseline config is `evcfg_84f6…` and is valid. |
-| Calibration and RSI governance values may invite challenge. | State `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, canonical RSI `0.5959…`, four-score mean `0.5996…` without editing them. |
+| Calibration and RSI governance values may invite challenge. | State `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` and the reported RSI `0.5996…` (SDR-010) without editing them. `0.5959…` is withdrawn. |
 | Browser downloads may be blocked or land in Downloads. | Use the API export recovery command or choose a demo folder; verify filenames. |
 | Replay may take longer than expected on a slow host. | The client timeout is 120 s; click once and wait; use the persisted history if it times out. |
 | Plotly chart first render may be slow. | It is illustrative; the run table and replay/report sections carry the argument. |
@@ -798,3 +820,5 @@ A pristine copy will have a different hash and one replay, not two.
 - `KNOWN_LIMITATIONS.md` — declared scientific and engineering limits.
 - `OCEANX_CLAIM_EVIDENCE_REGISTER.md` — what may and may not be claimed.
 - `docs/SCIENTIFIC_VALIDATION.md` — canonical governance status and RSI.
+- `docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md` — SDR-010 to SDR-012 (RSI value,
+  margin, primary trend).

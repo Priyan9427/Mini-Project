@@ -187,8 +187,14 @@ class ConclusionChangeDetector:
         if is_reversal_flag:
             flips.append(ConclusionFlipType.DIRECTION_REVERSAL)
 
-        # Significance transitions
-        if b_sig is True and a_sig is False:
+        # Significance transitions.
+        # SIG-LOSS fix: only flag SIGNIFICANCE_LOSS when the TREND CHANGE is non-trivial
+        # (|delta| >= noise_floor).  For identical or nearly-identical series (delta ≈ 0),
+        # random bootstrap fluctuations can cause one SE to cross the significance threshold
+        # while the other does not — that is a numerical artefact, not a genuine significance
+        # transition.  When the finding genuinely disappears or weakens (|delta| is non-trivial),
+        # SIGNIFICANCE_LOSS is still flagged correctly.
+        if b_sig is True and a_sig is False and abs(delta) >= self.noise_floor:
             flips.append(ConclusionFlipType.SIGNIFICANCE_LOSS)
         elif b_sig is False and a_sig is True and abs(delta) >= self.prot_threshold:
             flips.append(ConclusionFlipType.EMERGENT_FINDING)

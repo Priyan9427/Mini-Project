@@ -16,8 +16,8 @@ interface RsiSourceLabelProps {
 }
 
 const SOURCE_LABELS: Record<RsiSource, string> = {
-  canonical_governance: 'Canonical provisional governance RSI',
-  four_score_mean: 'Four-score arithmetic mean (descriptive)',
+  canonical_governance: 'Reported provisional RSI (SDR-010)',
+  four_score_mean: 'Four-score mean (same value as the reported RSI)',
   persisted_investigation: 'Persisted investigation RSI',
   recomputed_profile: 'Recomputed profile RSI',
   experiment_comparisons: 'RSI recomputed from this experiment’s persisted comparisons',
@@ -32,8 +32,12 @@ const SOURCE_BADGES: Record<RsiSource, string> = {
 };
 
 /**
- * RSI source label: keeps canonical, four-score mean, persisted-investigation
+ * RSI source label: keeps the reported governance value, persisted-investigation
  * and recomputed values distinguishable everywhere they appear.
+ *
+ * 'canonical_governance' is the reported provisional RSI (SDR-010). Since
+ * SDR-010 the reported RSI is the four-score mean, so 'four_score_mean' names
+ * the same value; it is kept so existing callers keep working.
  */
 export const RsiSourceLabel: React.FC<RsiSourceLabelProps> = ({
   value,
@@ -42,11 +46,11 @@ export const RsiSourceLabel: React.FC<RsiSourceLabelProps> = ({
   className = '',
   showValue = true,
 }) => {
-  const isCanonical = source === 'canonical_governance';
+  const isGovernanceValue = source === 'canonical_governance';
   const formatted =
     value == null
       ? 'Not available'
-      : isCanonical
+      : isGovernanceValue
         ? value.toFixed(16)
         : value.toFixed(precision);
 

@@ -77,4 +77,7 @@ markers = [
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::UserWarning:xarray.*",
+    # starlette>=1.10 warns that httpx should be replaced by httpx2 as the
+    # TestClient backend. The warning is harmless: httpx 0.28 still works.
+    "ignore::starlette.exceptions.StarletteDeprecationWarning",
 ]

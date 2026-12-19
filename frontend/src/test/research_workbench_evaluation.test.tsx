@@ -86,7 +86,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
         sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
         temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
         spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-        depth_regime: 'UNSUPPORTED',
+        depth_regime: 'PARTIALLY_IMPLEMENTED',
         source_composition: 'SCHEMA_ONLY',
       },
       dimensions: {
@@ -105,9 +105,9 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
           notes: 'Selectable weekly and monthly aggregations.',
         },
         depth_regime: {
-          status: 'UNSUPPORTED',
-          execution_capability: 'UNSUPPORTED',
-          notes: 'Cross-depth statistical TOST inference unsupported.',
+          status: 'PARTIALLY_IMPLEMENTED',
+          execution_capability: 'PARTIALLY_IMPLEMENTED',
+          notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
           limitations: 'Surface-only OISST cannot validate subsurface regimes.',
         },
       },
@@ -386,7 +386,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     expect(alternativeCard).toHaveTextContent('STABLE');
 
     const depthCapability = screen.getByTestId('representation-capability-depth_regime');
-    expect(depthCapability).toHaveTextContent('UNSUPPORTED');
+    expect(depthCapability).toHaveTextContent('PARTIALLY SUPPORTED');
     expect(depthCapability).toHaveTextContent(/Surface-only OISST cannot validate subsurface regimes/i);
     expect(screen.getByTestId('representation-capability-source_composition')).toHaveTextContent(
       'SCHEMA ONLY'

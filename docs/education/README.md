@@ -75,18 +75,21 @@ Role-specific routes:
 | Overall scientific status | `INCONCLUSIVE` |
 | Calibration | `CALIBRATION_NOT_ACCEPTED` |
 | Scientific validation | `SCIENTIFICALLY_VALIDATED = 0` |
-| Canonical provisional RSI | `0.5959143907173985` |
-| Reproducible four-score mean | `0.5995581764290283` |
-| Fully executable representation dimensions | 4 of 7 |
-| Temporal window | Partial |
-| Depth regime | Unsupported |
-| Source composition | Schema-only |
+| Reported provisional RSI | `0.5995581764290283` (mean of the four specified scores, SDR-010) |
+| Withdrawn RSI value | `0.5959143907173985` (no traceable origin, SDR-010) |
+| Equivalence margin | `±0.010 °C/yr`, exploratory (SDR-011) |
+| Primary trend estimate | `+0.0575 °C/yr` with the semiannual cycle; not established as different from zero (SDR-012) |
+| Fully executable representation dimensions | 5 of 7 |
+| Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days |
+| Depth regime | Partial; descriptive ingestion/QC/binning, inference unsupported |
+| Source composition | Partial; independence checks, feasibility assessments, and API routes operational; no comparison executes end-to-end (sources insufficient or non-independent) |
 
 Distinctions that must survive every explanation: `UNSUPPORTED` is not
 `INCONCLUSIVE`; `INCONCLUSIVE` is not stability; a failed or ineligible run is not
 evidence of instability; catalogue availability is not ingestion; surface-only
 OISST cannot establish depth stability; software tests are not scientific
-validation. The canonical RSI and the four-score mean are different quantities.
+validation. The reported RSI is near its ceiling of about 0.60 for this design,
+so it is not evidence of moderate stability.
 
 ## 4. Authority and maintenance
 
@@ -99,5 +102,8 @@ validation. The canonical RSI and the four-score mean are different quantities.
   the correction and its evidence in
   `../validation/OCEANX_DOCUMENTATION_INTEGRATION.md` or a later validation
   report; do not silently change a claim.
+- 18 December 2026: the RSI value, margin and trend wording in these guides was
+  corrected to match SDR-010 to SDR-012 in
+  `../FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`, which records the evidence.
 - A statement belongs in these guides only at its true evidence layer: proposal,
   implemented capability, or empirical demonstration.

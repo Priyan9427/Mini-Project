@@ -1,7 +1,9 @@
 # OceanX Claim–Evidence Register
 
+> Note (18 December 2026): this report predates SDR-010 to SDR-012 in docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md. The RSI value 0.5959143907173985 quoted here is withdrawn; the reported value is 0.5995581764290283.
+
 - **Document ID:** `DOC-CLAIM-EVIDENCE-REGISTER`
-- **Date:** 2026-12-10
+- **Date:** 2026-12-17
 - **Branch:** `reconcile/local-improvements`
 - **Scope:** Every material claim this MVP makes, the evidence behind it, and
   the status of that evidence.
@@ -36,13 +38,18 @@ Status vocabulary:
 | # | Claim | Value | Evidence | Status |
 |---|---|---|---|---|
 | E1 | Baseline 5-year Bay of Bengal trend | `+0.08073837867954 °C/yr` (canonical; independent recomputation differs by `1.05e-15`) | `docs/evidence/`, `docs/PROJECT_TAKEOVER_STATUS.md` §9; recomputed from 1,826 raw files | `EVIDENCE-BACKED` |
-| E2 | Baseline HAC SE / p / R² | SE `0.025396`, p `0.001502`, R² `0.4406` | Same as E1 | `EVIDENCE-BACKED` |
+| E2 | Baseline HAC SE / p / R² | SE `0.025396`, R² `0.4406`; p `0.001502` at the default 8-day bandwidth only (`0.064` at 30 days). With a semiannual cycle the trend is `+0.0575 °C/yr` | Same as E1; [README §8.1](../../README.md) | `EVIDENCE-BACKED` |
 | E3 | Reference sensitivity across 5 representations | span `+0.07944` to `+0.08182 °C/yr`; max \|Δtrend\| `0.00130 °C/yr` | `docs/evidence/` representation matrix; demo stage 6 | `EVIDENCE-BACKED` |
-| E4 | TOST classification of the pilot | 2 `STABLE` (spatial grids, paired SE), 2 `INCONCLUSIVE` (temporal aggregation, independent SE), 0 reversals | `docs/evidence/`; benchmark `T1-TOST-BOUNDARY-MATRIX`; `tests/analysis/*` | `EVIDENCE-BACKED` |
+| E4 | TOST classification of the pilot | 2 `STABLE` (spatial grids, paired SE), 2 `INCONCLUSIVE` (weekly and monthly, independent SE; equivalence at this margin is not testable with five years of data), 0 reversals | `docs/evidence/`; benchmark `T1-TOST-BOUNDARY-MATRIX`; `tests/analysis/*` | `EVIDENCE-BACKED` |
 | E5 | RSI Option A in the 5-year pilot | `0.5996` (1.00 coverage, 0 reversals), provisional band | `docs/evidence/`, `T1-RSI-OPTION-A` | `EVIDENCE-BACKED` (provisional, G4) |
-| E6 | Attribution | 98.17% temporal (`I_temp=0.001188`), 1.83% spatial (`I_spat=0.000022`) | `docs/evidence/`; `T1-ATTRIBUTION-DIMENSIONS` | `EVIDENCE-BACKED` |
-| E7 | ARGO–NOAA descriptive colocation bias | `+0.0729 °C` over 294 pairs / 23 dates; TOST `UNSUPPORTED` | `docs/evidence/` multisource diagnostics | `EVIDENCE-BACKED` (descriptive only) |
-| E8 | Multisource inventory | ARGO 18 floats/57 profiles/8,152 QC levels; BOBOA 1/735; RAMA 8s65e 1,141 profiles/16 depths | Demo stage 10; previously ingested evidence | `EVIDENCE-BACKED`, not re-ingested |
+| E6 | Mean observed trend difference by dimension | `I_temp=0.001188`, `I_spat=0.000022` °C/yr. Both are below the `±0.010 °C/yr` margin, so no percentage split is claimed | `docs/evidence/` (`T1-ATTRIBUTION-DIMENSIONS` checks labels only) | `EVIDENCE-BACKED` (descriptive only) |
+| E7 | ARGO–NOAA descriptive colocation bias | mean delta `+0.070436 °C` (cluster mean `+0.073837 °C`, RMSE `0.257068 °C`, MAE `0.166129 °C`) over 294 pairs / 23 dates / 57 platform-day clusters; TOST `UNSUPPORTED`; **not independent source validation** because OISST bias correction incorporates ARGO | `docs/evidence/seven_dimension_representation_evidence/`; deterministic payload SHA-256 `c70948b5...7e09fb3` | `EVIDENCE-BACKED` (descriptive only) |
+| E8 | Genuine in-situ inventory | ARGO combined 8,152 accepted observations (18 platforms, 57 profiles, 23 unique dates, span 30.418 days / 8.328% annual cycle, depth 0.0–2014.696 m; 10159 raw, 11 rejected, 1996 duplicate); RAMA 2021 (BOBOA) 735 rows, 1 finite value, 0 accepted; RAMA 2024 1,141 accepted at 8.0°S, 65.0°E (outside domain) | Seven-dimension evidence package; `data/sources/` source manifests | `EVIDENCE-BACKED`, genuine ingestion executed |
+| E9 | Genuine OISST seven-dimension representation sweep | Baseline `+0.080738 °C/yr`; spatial 0.50/1.00, sampling 0.50, subdomain 6–14°N/82–88°E `STABLE`; weekly/monthly, JJAS, 2022 window `INCONCLUSIVE` (weekly/monthly equivalence not testable with five years of data); 8 alternatives executed and persisted | Seven-dimension evidence package (`results.json`); `integration_checksums.json` bundle SHA-256 `9830d145...ffcd5` | `EVIDENCE-BACKED` |
+| E10 | Deterministic evidence package replay | All 7 package files byte-identical across two independent temporary replays and final copy; bundle SHA-256 `9830d145a01770877f9bfd53a75d460994c457f6b012fb9ede0cc5feaa7ffcd5` | `docs/evidence/seven_dimension_representation_evidence/reproducibility_report.json` | `EVIDENCE-BACKED` |
+| E11 | Source experiment, OISST and ARGO, 2021-2025 (research script, outside the application) | No effect resolved: sampling `-0.010` (`-0.032` to `+0.012`), source `+0.016` (`-0.003` to `+0.035`) °C/yr. With night profiles only, both exclude zero with opposite signs. Not independent validation | `docs/evidence/source_experiment_2021_2025/results.json`; `docs/FINAL_SPRINT/REAL_DATA_EXPERIMENT_REPORT.md` | `EVIDENCE-BACKED` |
+| E12 | Synthetic Cases A to C and three extra scenarios | Predictions met, including predicted failures. They came from studying the code, so this does not validate the method. **Case C fails its pass rule** | `docs/evidence/synthetic_validation/`; `docs/FINAL_SPRINT/SYNTHETIC_VALIDATION_REPORT.md` | `EVIDENCE-BACKED` (synthetic only) |
+| E13 | Depth sensitivity at RAMA 8°S 67°E, 2016-2020 | No trend at seven depths and none of three depth differences resolved. Outside the study box; depth sensitivity, not stability | `docs/evidence/depth_sensitivity_rama_8s67e/results.json`; `docs/FINAL_SPRINT/DEPTH_SENSITIVITY_EXPERIMENT.md` | `EVIDENCE-BACKED` |
 
 ## 3. Method-implementation claims (this work)
 
@@ -59,16 +66,20 @@ Status vocabulary:
 | M9 | Generated subdomain candidates are labelled `spatial_subdomain`, not `spatial_resolution` (O2) | `representation/generators/protocol.py`; `tests/orchestration/test_spatial_subdomain_generation.py` | `VERIFIED BY TEST` |
 | M10 | The canonical capability map is the single source for API/docs/tests (O11) | `representation/dimensions.py`; `dataset_service.capability_report`; `tests/representation/test_capability_map_contract.py` | `VERIFIED BY TEST` |
 | M11 | Source catalogue remains tenant-authenticated; banner is accurate (O12) | `api/routes/sources.py`; `frontend/src/views/MultisourceView.tsx`; API acceptance 401/200 | `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
+| M12 | Registered experiments and controlled investigations materialize temporal windows/seasonal selections; empty windows fail closed; gridded materializer rejects composition and depth mutations | `orchestration/runner.py`, `representation/generators/protocol.py`, `tests/orchestration/test_registered_experiment_window_guard.py`, `tests/orchestration/test_representation_generators.py` | `VERIFIED BY TEST` |
+| M13 | Depth and source-composition statistical inference is explicitly blocked and persisted with reasons; OISST subsurface fabrication is refused | `tests/representation/test_seven_dimension_evidence_package.py`; seven-dimension evidence package; `T1-DEPTH-UNSUPPORTED` | `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
+| M14 | ARGO pressure→depth conversion, QC accounting, explicit vertical bins and coverage are genuine and traceable; 11 accepted observations deeper than 2000 m are disclosed outside explicit bins | Seven-dimension evidence package `results.json` depth section; `tests/representation/test_seven_dimension_evidence_package.py` | `EVIDENCE-BACKED` |
 
 ## 4. Capability claims
 
 | # | Claim | Evidence | Status |
 |---|---|---|---|
-| C1 | Exactly 4 of 7 representation dimensions are fully executable | `DIMENSION_CAPABILITIES`; `REPRESENTATION_DIMENSION_VALIDATION.md` | `VERIFIED IN CODE` + `VERIFIED BY TEST` |
-| C2 | `temporal_window` is partial (controlled investigations only) | Capability map; F4 guard tests | `VERIFIED BY TEST` |
-| C3 | `source_composition` is schema-only and `NOT_COMPARABLE` | Capability map; `tests/api/test_phase4b_multisource.py` | `VERIFIED BY TEST` |
-| C4 | `depth_regime` is unsupported for cross-depth TOST | `T1-DEPTH-UNSUPPORTED`; O6 tests | `VERIFIED BY TEST` |
+| C1 | Exactly 5 of 7 representation dimensions are fully executable; `depth_regime` is `PARTIALLY_IMPLEMENTED` (descriptive slices only) and `source_composition` is `SCHEMA_ONLY` | `DIMENSION_CAPABILITIES`; `REPRESENTATION_DIMENSION_VALIDATION.md`; seven-dimension evidence package | `VERIFIED IN CODE` + `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
+| C2 | `temporal_window` is fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days; other windows are refused | Capability map; `tests/orchestration/test_registered_experiment_window_guard.py`; `tests/representation/test_seven_dimension_evidence_package.py` | `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
+| C3 | `source_composition` is `SCHEMA_ONLY`: configurations are described and validated, but no path runs a composition change; cross-sensor statistical fusion/trend/TOST/stability/RSI inference is `UNSUPPORTED` | Capability map; `tests/api/test_phase4b_multisource.py`; `tests/orchestration/test_representation_generators.py`; seven-dimension evidence package | `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
+| C4 | `depth_regime` partially executes genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices; cross-depth trend/TOST/stability inference against surface-only OISST is `UNSUPPORTED` and OISST subsurface values are never fabricated | `T1-DEPTH-UNSUPPORTED`; O6 tests; seven-dimension evidence package | `VERIFIED BY TEST` + `EVIDENCE-BACKED` |
 | C5 | Spatial subdomain executes on both experiment and controlled-investigation paths | `builder.py`, `investigation_engine.py`, capability detail | `VERIFIED IN CODE` + `VERIFIED BY TEST` |
+| C6 | ARGO–OISST agreement is not independent source validation because NOAA OISST v2.1 bias correction incorporates in-situ observations including ARGO | Seven-dimension evidence package provenance/disclosure; `docs/SCIENTIFIC_VALIDATION.md` §7 | `EVIDENCE-BACKED` |
 
 ## 5. Operational and security claims
 
@@ -89,14 +100,15 @@ Status vocabulary:
 
 | # | Non-claim | Reason |
 |---|---|---|
-| N1 | Depth-resolved warming or stability | OISST is surface-only (~0.2 m) |
-| N2 | Cross-sensor equivalence (ARGO/RAMA/BOBOA vs OISST) | TOST is `UNSUPPORTED`; diagnostics are descriptive |
-| N3 | New ARGO/RAMA/BOBOA ingestion in this acceptance | Not performed |
+| N1 | Depth-resolved warming or stability, or cross-depth TOST | OISST is surface-only (~0.2 m); in-situ span is only 30.418 days (~8.3% of annual cycle) and feasibility is blocked |
+| N2 | Cross-sensor equivalence, sensor fusion, or source-removal trend stability (ARGO/RAMA/BOBOA vs OISST) | TOST/stability/source-composition inference is `UNSUPPORTED`; diagnostics are descriptive |
+| N3 | Independent ARGO validation of OISST | OISST bias correction incorporates in-situ observations including ARGO |
 | N4 | Causal attribution | OAT decomposition is associational |
 | N5 | Validation of the oceanographic hypothesis | Governance remains `INCONCLUSIVE` |
 | N6 | Generalization beyond the Bay of Bengal / 2021–2025 / OISST | Out of scope |
 | N7 | Production readiness under Docker | Docker unavailable; static verification only |
 | N8 | Reproduced canonical RSI `0.5959143907173985` | Not reproducible from committed scores; disclosed |
+| N9 | Upgrading `depth_regime` or `source_composition` to full support | Depth runs descriptive slices only and source composition is validated but never run; statistical inference remains blocked |
 
 ## 7. How to audit a claim
 

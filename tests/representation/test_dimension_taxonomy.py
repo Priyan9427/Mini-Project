@@ -215,17 +215,22 @@ def test_capability_values_match_the_verified_engine_state():
     ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     assert capability_of(
         RepresentationDimension.TEMPORAL_WINDOW
-    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
+    ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     assert capability_of(
         RepresentationDimension.SPATIAL_SUBDOMAIN
     ) is DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
-    # OISST v2.1 is surface-only (~0.2 m); subsurface depth is not supported.
+    # Genuine ARGO/RAMA depth slices execute descriptively, so depth is partial.
+    # Composition changes are validated but no path materializes one, so source
+    # composition is schema only.
     assert capability_of(
         RepresentationDimension.DEPTH_REGIME
-    ) is DimensionExecutionCapability.UNSUPPORTED
+    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
+    # source_composition promoted to PARTIALLY_IMPLEMENTED: independence checks,
+    # feasibility assessments and API routes are operational, though no comparison
+    # executes end-to-end with the current data-insufficient archive.
     assert capability_of(
         RepresentationDimension.SOURCE_COMPOSITION
-    ) is DimensionExecutionCapability.SCHEMA_ONLY
+    ) is DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
 
 
 def test_capability_report_is_complete_and_json_safe():
@@ -237,7 +242,11 @@ def test_capability_report_is_complete_and_json_safe():
         "SCHEMA_ONLY",
         "UNSUPPORTED",
     }
-    assert sum(1 for v in report.values() if v == "IMPLEMENTED_AND_EXECUTABLE") == 4
+    assert sum(1 for v in report.values() if v == "IMPLEMENTED_AND_EXECUTABLE") == 5
+    # depth_regime + source_composition are both PARTIALLY_IMPLEMENTED
+    assert sum(1 for v in report.values() if v == "PARTIALLY_IMPLEMENTED") == 2
+    assert sum(1 for v in report.values() if v == "SCHEMA_ONLY") == 0
+    assert sum(1 for v in report.values() if v == "UNSUPPORTED") == 0
 
 
 # ---------------------------------------------------------------------------

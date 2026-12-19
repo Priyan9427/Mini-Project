@@ -92,6 +92,7 @@ def compute_paired_trend_inference(
     block_length: Optional[int] = None,
     random_seed: int = 42,
     min_observations: int = 30,
+    model_specification: str = "model_a",
 ) -> PairedInferenceResult:
     """
     Perform Synchronized Paired Moving Block Bootstrap inference between baseline
@@ -119,6 +120,9 @@ def compute_paired_trend_inference(
         RNG seed for deterministic reproducibility.
     min_observations : int
         Minimum observations required for valid fit.
+    model_specification : str
+        'model_a' (annual cycle, default) or 'model_b' (annual and semiannual cycles). Both series
+        are always fitted with the same model.
 
     Returns:
     --------
@@ -150,8 +154,16 @@ def compute_paired_trend_inference(
     # regression.harmonic -> analysis.contracts -> analysis.__init__ -> analysis.paired.
     from oceanx.oceanx_engine.regression.harmonic import HarmonicRegression
 
-    fitter_A = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)
-    fitter_B = HarmonicRegression(min_observations=min_observations, evaluate_seasonal_diagnostic=False)
+    fitter_A = HarmonicRegression(
+        min_observations=min_observations,
+        model_specification=model_specification,
+        evaluate_seasonal_diagnostic=False,
+    )
+    fitter_B = HarmonicRegression(
+        min_observations=min_observations,
+        model_specification=model_specification,
+        evaluate_seasonal_diagnostic=False,
+    )
 
     if is_same_cadence:
         # Same temporal cadence (e.g. Daily Baseline vs Daily Coarsened REP_3 / REP_4)
@@ -183,8 +195,8 @@ def compute_paired_trend_inference(
         delta_trend = trend_B - trend_A
 
         X_common = fitter_A.construct_design_matrix(t_common)
-        beta_A = np.array([fit_A["intercept"], fit_A["trend"], fit_A["cos_coef"], fit_A["sin_coef"]])
-        beta_B = np.array([fit_B["intercept"], fit_B["trend"], fit_B["cos_coef"], fit_B["sin_coef"]])
+        beta_A = fitter_A.coefficient_vector(fit_A)
+        beta_B = fitter_B.coefficient_vector(fit_B)
 
         # Full calendar residuals
         res_A_cal = np.full_like(y_A_raw, np.nan)
@@ -313,8 +325,8 @@ def compute_paired_trend_inference(
         X_A_full = fitter_A.construct_design_matrix(t_A_all)
         X_B_full = fitter_B.construct_design_matrix(t_B_all)
 
-        beta_A = np.array([fit_A["intercept"], fit_A["trend"], fit_A["cos_coef"], fit_A["sin_coef"]])
-        beta_B = np.array([fit_B["intercept"], fit_B["trend"], fit_B["cos_coef"], fit_B["sin_coef"]])
+        beta_A = fitter_A.coefficient_vector(fit_A)
+        beta_B = fitter_B.coefficient_vector(fit_B)
 
         res_A = np.full_like(y_A_raw, np.nan)
         res_B = np.full_like(y_B_raw, np.nan)
@@ -341,7 +353,47 @@ def compute_paired_trend_inference(
             )
 
         block_length_A = max(2, min(block_length_A, l_max_A))
-        block_length_B = max(2, min(l_max_B, int(round(block_length_A * (len(y_B_raw) / float(len(y_A_raw)))))))
+
+        # D7 FIX: Block length for the alternative series depends on whether the cadence changed.
+        #
+        # When cadences DIFFER (daily→weekly/monthly), observation density drops so each block
+        # must cover fewer observations to span the same calendar duration as the baseline block.
+        # Scaling by n_B/n_A preserves calendar-duration equivalence.
+        #
+        # When cadences are THE SAME (temporal-window/season selection, same daily step), the
+        # alternative has fewer observations only because it covers a shorter or restricted calendar
+        # period.  Scaling would shrink the block length proportionally to observation count, cutting
+        # it to roughly 1/3 for a JJAS selection (610/1826 ≈ 0.33).  That is too short to capture
+        # the residual autocorrelation present in the alternative's daily series.  Instead, run
+        # Politis-White independently on the alternative residuals, which respects the actual
+        # within-season autocorrelation and the gaps between season blocks.
+        #
+        # Cadence detection: compare median inter-observation intervals.  A ratio outside [0.5, 2]
+        # indicates a genuine cadence change (e.g. weekly ≈ 7×, monthly ≈ 30×).
+        if len(timestamps_alternative) > 1 and len(timestamps_baseline) > 1:
+            dt_A = float(np.median(
+                np.diff(timestamps_baseline).astype("timedelta64[D]").astype(np.float64)
+            ))
+            dt_B = float(np.median(
+                np.diff(timestamps_alternative).astype("timedelta64[D]").astype(np.float64)
+            ))
+            cadence_ratio = dt_B / dt_A if dt_A > 0.0 else 1.0
+        else:
+            cadence_ratio = 1.0
+
+        if 0.5 <= cadence_ratio <= 2.0:
+            # Same cadence: temporal-window or season selection.
+            if block_length is None:
+                block_length_B = max(2, min(l_max_B, select_politis_white_block_length(
+                    res_B, timestamps=timestamps_alternative, min_observations=min_observations
+                )))
+            else:
+                # Caller-specified block length: use it for the alternative too.
+                block_length_B = max(2, min(l_max_B, block_length_A))
+        else:
+            # Different cadence (weekly/monthly aggregation): scale proportional to
+            # observation count so each block spans the same calendar duration.
+            block_length_B = max(2, min(l_max_B, int(round(block_length_A * (len(y_B_raw) / float(len(y_A_raw)))))))
 
         # Build pools
         pool_A = build_contiguous_mbb_block_pool(res_A, seg_A, block_length_A)

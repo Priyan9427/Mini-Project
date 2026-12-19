@@ -17,12 +17,15 @@ from enum import Enum
 import math
 from typing import Any, Dict, List, Optional, Tuple
 import uuid
+
+import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
 
 from oceanx.oceanx_engine.evidence.schemas import (
     DatasetCapabilityContext,
     EvidenceConfigSpec,
     NOAA_BASELINE_DATASET_ID,
+    TemporalRepresentationSpec,
 )
 from oceanx.oceanx_engine.ingestion.compatibility import (
     describe_noaa_oisst_source_record,
@@ -42,6 +45,11 @@ from oceanx.oceanx_engine.representation.depth import DEFAULT_DEPTH_BINS
 from oceanx.oceanx_engine.representation.subdomain import (
     SpatialSubdomainValidationError,
     validate_spatial_subdomain_bbox,
+)
+from oceanx.oceanx_engine.representation.temporal_selection import (
+    MIN_OBSERVATIONAL_SPAN_DAYS,
+    SEASON_MONTH_MAP,
+    temporal_selection_mask,
 )
 
 
@@ -63,7 +71,7 @@ _OUTCOME_SEVERITY: Dict[ValidationOutcome, int] = {
     ValidationOutcome.INVALID: 4,
 }
 
-_KNOWN_SEASON_CODES = frozenset({"DJF", "MAM", "JJA", "SON", "JJAS", "OND", "ON", "JF", "NDJ"})
+_KNOWN_SEASON_CODES = frozenset(SEASON_MONTH_MAP)
 _VALID_BIN_IDS = {b.bin_id: b for b in DEFAULT_DEPTH_BINS}
 _SUBDAILY_FREQS = frozenset({"hourly", "1h", "3h", "6h", "12h", "subdaily", "sub_daily"})
 
@@ -79,6 +87,22 @@ def _parse_iso_date(val: str) -> Optional[date]:
         return date.fromisoformat(str(val).strip())
     except ValueError:
         return None
+
+
+def _keeps_same_days(a: TemporalRepresentationSpec, b: TemporalRepresentationSpec) -> bool:
+    """True when two selections over one study period keep exactly the same days."""
+    if (a.start_date, a.end_date) != (b.start_date, b.end_date):
+        return False
+    start, end = _parse_iso_date(a.start_date), _parse_iso_date(a.end_date)
+    if start is None or end is None or end < start:
+        return False
+    days = pd.date_range(start, end, freq="D")
+    try:
+        masks = [temporal_selection_mask(days, t.temporal_windows, t.seasonal_selections) for t in (a, b)]
+    except ValueError:
+        # An unknown season or malformed window is reported by the temporal rules.
+        return False
+    return bool((masks[0] == masks[1]).all())
 
 
 def _bbox_overlaps(a: Dict[str, float], b: Dict[str, float]) -> bool:
@@ -630,15 +654,11 @@ class ScientificEvidenceValidator:
                             reason=f"Unknown seasonal_selections code {item!r}. Expected months 1..12 or {sorted(_KNOWN_SEASON_CODES)}.",
                         ))
                         return
-            # Subsetting to only 1 month breaks annual harmonic regression identifiability
-            if len(tm.seasonal_selections) == 1 and isinstance(tm.seasonal_selections[0], int):
-                findings.append(ValidationRuleFinding(
-                    rule_id="TEMP_SINGLE_MONTH_SEASON_COLLAPSE",
-                    dimension="temporal",
-                    outcome=ValidationOutcome.INVALID,
-                    reason="Restricting seasonal_selections to a single calendar month eliminates the annual cycle needed for Model A harmonic regression.",
-                ))
-                return
+
+        if (tm.temporal_windows or tm.seasonal_selections) and not self._validate_temporal_selection(
+            tm, start_d, end_d, ctx, findings
+        ):
+            return
 
         # Minimum temporal span gate
         if span_days < ctx.min_required_days_for_trend:
@@ -706,6 +726,79 @@ class ScientificEvidenceValidator:
                 outcome=ValidationOutcome.VALID,
                 reason=f"Temporal domain ({tm.start_date}..{tm.end_date}, {span_days} days, {tm.aggregation}) is valid.",
             ))
+
+    def _validate_temporal_selection(
+        self,
+        tm: TemporalRepresentationSpec,
+        start_d: date,
+        end_d: date,
+        ctx: DatasetCapabilityContext,
+        findings: List[ValidationRuleFinding],
+    ) -> bool:
+        """Refuse a window or season that cannot give a trend, before anything runs.
+
+        The kept days come from the same mask the materializer applies, so this
+        gate and the runtime cannot disagree. Returns False when rejected.
+        """
+
+        def reject(rule_id: str, outcome: ValidationOutcome, reason: str) -> bool:
+            findings.append(ValidationRuleFinding(
+                rule_id=rule_id, dimension="temporal", outcome=outcome, reason=reason,
+            ))
+            return False
+
+        if tm.aggregation in ("weekly", "monthly"):
+            return reject(
+                "TEMP_CADENCE_WITH_SELECTION_UNSUPPORTED",
+                ValidationOutcome.UNSUPPORTED,
+                f"A temporal window or season cannot be combined with {tm.aggregation} aggregation: whole bins are "
+                "kept or dropped by their start date, so a bin that straddles the edge mixes excluded days with "
+                "included ones. Use daily cadence with the window or season, or change cadence in a separate configuration.",
+            )
+
+        # Judge the selection on the days that can exist, not on days outside the archive.
+        av_s = _parse_iso_date(ctx.available_start_date) if ctx.available_start_date else None
+        av_e = _parse_iso_date(ctx.available_end_date) if ctx.available_end_date else None
+        days = pd.date_range(max(start_d, av_s or start_d), min(end_d, av_e or end_d), freq="D")
+        kept = days[temporal_selection_mask(days, tm.temporal_windows, tm.seasonal_selections)]
+
+        if len(kept) == 0:
+            return reject(
+                "TEMP_SELECTION_RETAINS_NOTHING",
+                ValidationOutcome.INVALID,
+                f"The temporal window/season selection retains no days of {tm.start_date}..{tm.end_date}; "
+                "the windows and the seasons do not overlap.",
+            )
+        if len(kept) == len(days):
+            return reject(
+                "TEMP_SELECTION_REMOVES_NOTHING",
+                ValidationOutcome.INVALID,
+                f"The temporal window/season selection removes no days of {tm.start_date}..{tm.end_date}; "
+                "it would compare the full record with itself.",
+            )
+        months = sorted(set(kept.month))
+        if len(months) == 1:
+            return reject(
+                "TEMP_SINGLE_MONTH_SEASON_COLLAPSE",
+                ValidationOutcome.INVALID,
+                f"The temporal window/season selection keeps a single calendar month (month {months[0]}), which "
+                "eliminates the annual cycle needed for Model A harmonic regression.",
+            )
+        elapsed_days = (kept[-1] - kept[0]).days
+        if elapsed_days < MIN_OBSERVATIONAL_SPAN_DAYS:
+            reason = (
+                f"The temporal window/season selection spans {elapsed_days} days from {kept[0].date()} to "
+                f"{kept[-1].date()}; an observational trend needs at least {MIN_OBSERVATIONAL_SPAN_DAYS} days."
+            )
+            if not ctx.is_synthetic:
+                return reject("TEMP_SELECTION_SPAN_TOO_SHORT", ValidationOutcome.INVALID, reason)
+            findings.append(ValidationRuleFinding(
+                rule_id="TEMP_SELECTION_SPAN_TOO_SHORT",
+                dimension="temporal",
+                outcome=ValidationOutcome.WARNING,
+                reason=f"{reason} Accepted for the synthetic demonstration only.",
+            ))
+        return True
 
     def _validate_depth(
         self,
@@ -1064,6 +1157,23 @@ class ScientificEvidenceValidator:
             changed_axes.append("sampling")
         if b_bbox != a_bbox:
             changed_axes.append("spatial_subdomain")
+        a_tm = alternative.representation.temporal
+        if (
+            a_tm.temporal_windows != b_tm.temporal_windows
+            or a_tm.seasonal_selections != b_tm.seasonal_selections
+        ):
+            changed_axes.append("temporal_window")
+            if changed_axes == ["temporal_window"] and _keeps_same_days(a_tm, b_tm):
+                findings.append(ValidationRuleFinding(
+                    rule_id="COMP_SELECTION_SAME_DAYS_AS_BASELINE",
+                    dimension="comparability",
+                    outcome=ValidationOutcome.INVALID,
+                    reason=(
+                        "The alternative window/season selection keeps exactly the same days as the baseline, "
+                        "so the comparison would test the data against itself."
+                    ),
+                ))
+                return True, True
         if len(changed_axes) > 1:
             findings.append(ValidationRuleFinding(
                 rule_id="COMP_MULTIFACTOR_VARIATION_WARNING",

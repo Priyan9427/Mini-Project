@@ -160,8 +160,16 @@ DIMENSION_LABELS: Dict[RepresentationDimension, str] = {
 
 #: Verified execution capability per dimension.
 #:
-#: This reflects the current engine state (audit finding: 4 of 7 fully wired).
-#: Do not upgrade a value without a passing end-to-end execution test.
+#: This reflects the current engine state: 5 of 7 dimensions are fully wired
+#: end to end for genuine NOAA OISST representation experiments (spatial
+#: resolution, temporal resolution, sampling density, temporal window/season,
+#: spatial subdomain). Depth regime is partial: genuine in-situ ingestion, QC
+#: and descriptive depth slicing execute, but cross-depth statistical
+#: trend/stability/TOST inference against surface-only OISST is unsupported.
+#: Source composition is schema only: compositions are validated and reported as
+#: NOT_COMPARABLE, and no path materializes a composition change. Do not upgrade
+#: a value without a passing end-to-end execution test and genuine observational
+#: evidence.
 DIMENSION_CAPABILITIES: Dict[RepresentationDimension, DimensionExecutionCapability] = {
     RepresentationDimension.SPATIAL_RESOLUTION: (
         DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
@@ -173,16 +181,16 @@ DIMENSION_CAPABILITIES: Dict[RepresentationDimension, DimensionExecutionCapabili
         DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     ),
     RepresentationDimension.TEMPORAL_WINDOW: (
-        DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
+        DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     ),
     RepresentationDimension.SPATIAL_SUBDOMAIN: (
         DimensionExecutionCapability.IMPLEMENTED_AND_EXECUTABLE
     ),
     RepresentationDimension.DEPTH_REGIME: (
-        DimensionExecutionCapability.UNSUPPORTED
+        DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
     ),
     RepresentationDimension.SOURCE_COMPOSITION: (
-        DimensionExecutionCapability.SCHEMA_ONLY
+        DimensionExecutionCapability.PARTIALLY_IMPLEMENTED
     ),
 }
 

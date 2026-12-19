@@ -26,7 +26,7 @@ import {
   RSI_GOVERNANCE,
   SCIENTIFIC_GOVERNANCE,
   documentedCapabilitySummary,
-  isCanonicalRsiDisplayed,
+  isReportedRsiDisplayed,
   summarizeCapabilities,
 } from '../utils/scientificGovernance';
 import { RepresentationsView } from '../views/RepresentationsView';
@@ -56,29 +56,28 @@ const CANONICAL_CAPABILITIES: RepresentationCapabilities = {
     spatial_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     temporal_resolution: 'IMPLEMENTED_AND_EXECUTABLE',
     sampling_density: 'IMPLEMENTED_AND_EXECUTABLE',
-    temporal_window: 'PARTIALLY_IMPLEMENTED',
+    temporal_window: 'IMPLEMENTED_AND_EXECUTABLE',
     spatial_subdomain: 'IMPLEMENTED_AND_EXECUTABLE',
-    depth_regime: 'UNSUPPORTED',
+    depth_regime: 'PARTIALLY_IMPLEMENTED',
     source_composition: 'SCHEMA_ONLY',
   },
   dimensions: {
     temporal_window: {
-      status: 'PARTIALLY_IMPLEMENTED',
-      execution_capability: 'PARTIALLY_IMPLEMENTED',
-      notes: 'Seasonal window variants are conditional.',
-      limitations: 'Not every window is executable.',
+      status: 'IMPLEMENTED_AND_EXECUTABLE',
+      execution_capability: 'IMPLEMENTED_AND_EXECUTABLE',
+      notes: 'Window and season variants execute.',
     },
     depth_regime: {
-      status: 'UNSUPPORTED',
-      execution_capability: 'UNSUPPORTED',
-      notes: 'Surface-only product.',
-      limitations: 'No subsurface representation inference.',
+      status: 'PARTIALLY_IMPLEMENTED',
+      execution_capability: 'PARTIALLY_IMPLEMENTED',
+      notes: 'Genuine ARGO/RAMA descriptive depth slicing executes.',
+      limitations: 'Cross-depth representation inference is unsupported against surface-only OISST.',
     },
     source_composition: {
       status: 'SCHEMA_ONLY',
       execution_capability: 'SCHEMA_ONLY',
-      notes: 'Schema support only.',
-      limitations: 'No empirical multisource integration.',
+      notes: 'Compositions are validated but never executed.',
+      limitations: 'Cross-sensor statistical inference is unsupported.',
     },
   },
   multisource_capabilities: { cross_sensor_tost_inference: 'UNSUPPORTED' },
@@ -96,7 +95,7 @@ const EXPERIMENT_RESULTS = {
     manifest_hash: 'a'.repeat(64),
     global_seed: 42,
     overall_stability: 'INCONCLUSIVE',
-    rsi_score: 0.5959,
+    rsi_score: 0.5996,
   },
   representations: {
     REP_0: {
@@ -262,12 +261,18 @@ afterEach(() => {
 });
 
 describe('Phase 3 governance constants and capability metadata', () => {
-  it('keeps canonical and four-score RSI distinct and exact', () => {
-    expect(RSI_GOVERNANCE.canonicalText).toBe('0.5959143907173985');
-    expect(RSI_GOVERNANCE.fourScoreMeanText).toBe('0.5995581764290283');
-    expect(RSI_GOVERNANCE.canonicalText).not.toBe(RSI_GOVERNANCE.fourScoreMeanText);
-    expect(isCanonicalRsiDisplayed(0.5959143907173985)).toBe(true);
-    expect(isCanonicalRsiDisplayed(0.5995581764290283)).toBe(false);
+  it('reports the four-score mean as the provisional RSI and keeps the withdrawn value separate (SDR-010)', () => {
+    expect(RSI_GOVERNANCE.reportedText).toBe('0.5995581764290283');
+    expect(RSI_GOVERNANCE.withdrawnText).toBe('0.5959143907173985');
+    expect(RSI_GOVERNANCE.reportedText).not.toBe(RSI_GOVERNANCE.withdrawnText);
+    // The reported value is the mean of the four committed REP_1–REP_4 scores.
+    const fourScoreMean = (0.2 + 0.2 + 0.9986302550693418 + 0.9996024506467712) / 4;
+    expect(Math.abs(fourScoreMean - RSI_GOVERNANCE.reported)).toBeLessThan(1e-15);
+    expect(isReportedRsiDisplayed(0.5995581764290283)).toBe(true);
+    expect(isReportedRsiDisplayed(0.5959143907173985)).toBe(false);
+    expect(isReportedRsiDisplayed(null)).toBe(false);
+    expect(SCIENTIFIC_GOVERNANCE.reportedRsiLabel).toContain('Reported provisional RSI');
+    expect(SCIENTIFIC_GOVERNANCE.withdrawnRsiLabel).toContain('Withdrawn');
     expect(SCIENTIFIC_GOVERNANCE.overallStatus).toBe('INCONCLUSIVE');
     expect(SCIENTIFIC_GOVERNANCE.calibrationStatus).toBe('CALIBRATION_NOT_ACCEPTED');
     expect(SCIENTIFIC_GOVERNANCE.scientificallyValidated).toBe(0);
@@ -289,9 +294,14 @@ describe('Phase 3 governance constants and capability metadata', () => {
       'Record-level verification is not scientific validation',
     );
     expect(RSI_DISTINCTION).toContain('REP_1–REP_4');
-    expect(RSI_DISTINCTION).toContain('not reproducible from that arithmetic');
+    expect(RSI_DISTINCTION).toContain('provisional');
+    expect(RSI_DISTINCTION).toContain('cannot exceed about 0.60 with five years of data');
+    expect(RSI_DISTINCTION).toContain('not evidence of moderate stability');
+    expect(RSI_DISTINCTION).toContain('0.5959143907173985 was used earlier');
+    expect(RSI_DISTINCTION).toContain('withdrawn (SDR-010)');
+    expect(RSI_DISTINCTION).not.toMatch(/canonical/i);
     expect(RSI_DISTINCTION).toContain(
-      'Neither value establishes calibration acceptance or scientific validation',
+      'does not establish calibration acceptance or scientific validation',
     );
     expect(MULTISOURCE_DISCLOSURE.argoFoundationSst).toContain('ARGO 0–5 m');
     expect(MULTISOURCE_DISCLOSURE.argoFoundationSst).toContain('OISST foundation SST');
@@ -309,12 +319,12 @@ describe('Phase 3 governance constants and capability metadata', () => {
     expect(summary).not.toBeNull();
     expect(summary?.source).toBe('canonical_api');
     expect(summary?.total).toBe(7);
-    expect(summary?.fullyExecutable).toBe(4);
+    expect(summary?.fullyExecutable).toBe(5);
     expect(summary?.partiallyExecutable).toBe(1);
-    expect(summary?.unsupported).toBe(1);
+    expect(summary?.unsupported).toBe(0);
     expect(summary?.schemaOnly).toBe(1);
     expect(summary?.dimensions.find((d) => d.id === 'depth_regime')?.executionCapability).toBe(
-      'UNSUPPORTED',
+      'PARTIALLY_IMPLEMENTED',
     );
     expect(
       summary?.dimensions.find((d) => d.id === 'source_composition')?.executionCapability,
@@ -325,10 +335,10 @@ describe('Phase 3 governance constants and capability metadata', () => {
     expect(summarizeCapabilities(undefined, undefined)).toBeNull();
     const fallback = documentedCapabilitySummary();
     expect(fallback.source).toBe('documented_profile');
-    expect(fallback.fullyExecutable).toBe(4);
-    expect(fallback.partiallyExecutable).toBe(1);
-    expect(fallback.unsupported).toBe(1);
-    expect(fallback.schemaOnly).toBe(1);
+    expect(fallback.fullyExecutable).toBe(5);
+    expect(fallback.partiallyExecutable).toBe(2);
+    expect(fallback.unsupported).toBe(0);
+    expect(fallback.schemaOnly).toBe(0);
   });
 });
 
@@ -410,7 +420,7 @@ describe('Phase 3 six-category stability accounting', () => {
 });
 
 describe('Phase 3 shared scientific scope disclosure', () => {
-  it('uses canonical metadata, exact RSI values, depth UNSUPPORTED and an explicit context note', () => {
+  it('uses canonical metadata, exact RSI values, partial depth/source status and an explicit context note', () => {
     render(
       <ScientificScopeDisclosure
         capabilities={CANONICAL_CAPABILITIES}
@@ -420,25 +430,32 @@ describe('Phase 3 shared scientific scope disclosure', () => {
 
     const disclosure = screen.getByTestId('scientific-scope-disclosure');
     expect(disclosure).toHaveAttribute('data-capability-source', 'canonical_api');
-    expect(screen.getByTestId('scientific-scope-canonical-rsi')).toHaveTextContent(
-      '0.5959143907173985',
-    );
-    expect(screen.getByTestId('scientific-scope-four-score-rsi')).toHaveTextContent(
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).toHaveTextContent(
       '0.5995581764290283',
     );
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).not.toHaveTextContent(
+      '0.5959143907173985',
+    );
+    expect(screen.getByTestId('scientific-scope-withdrawn-rsi')).toHaveTextContent(
+      '0.5959143907173985',
+    );
+    expect(screen.getByTestId('scientific-scope-withdrawn-rsi-box')).toHaveTextContent(
+      'Withdrawn value: no traceable origin (SDR-010)',
+    );
+    expect(disclosure).not.toHaveTextContent(/canonical provisional RSI/i);
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
-      '4/7 fully executable',
+      '5/7 fully executable',
     );
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent('1 partial');
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
-      '1 unsupported',
+      '0 unsupported',
     );
     expect(screen.getByTestId('scientific-scope-capability-counts')).toHaveTextContent(
       '1 schema-only',
     );
     expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveAttribute(
       'data-capability',
-      'UNSUPPORTED',
+      'PARTIALLY_IMPLEMENTED',
     );
     expect(screen.getByTestId('scientific-scope-capability-source_composition')).toHaveAttribute(
       'data-capability',
@@ -467,7 +484,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       screen.getByTestId('scientific-scope-information-class-synthetic_analytical'),
     ).toHaveTextContent('Synthetic / analytical');
     expect(screen.getByTestId('scientific-scope-rsi-distinction')).toHaveTextContent(
-      'not reproducible from that arithmetic',
+      'no computation produces it, so it is withdrawn (SDR-010)',
     );
   });
 
@@ -508,7 +525,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
     );
   });
 
-  it('names partial, unsupported and schema-only dimensions plus inference limits in compact form', () => {
+  it('names partial dimensions plus inference limits in compact form and omits fully executable dimensions', () => {
     render(
       <ScientificScopeDisclosure
         capabilities={CANONICAL_CAPABILITIES}
@@ -517,15 +534,12 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       />
     );
 
-    expect(screen.getByTestId('scientific-scope-capability-temporal_window')).toHaveAttribute(
+    expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveAttribute(
       'data-capability',
       'PARTIALLY_IMPLEMENTED',
     );
-    expect(screen.getByTestId('scientific-scope-capability-temporal_window')).toHaveTextContent(
-      'Temporal window / season: Partially executable',
-    );
     expect(screen.getByTestId('scientific-scope-capability-depth_regime')).toHaveTextContent(
-      'Depth regime: Unsupported',
+      'Depth regime: Partially executable',
     );
     expect(screen.getByTestId('scientific-scope-capability-source_composition')).toHaveTextContent(
       'Source composition: Schema only',
@@ -536,6 +550,9 @@ describe('Phase 3 shared scientific scope disclosure', () => {
     expect(screen.getByTestId('scientific-scope-inference-limits')).toHaveTextContent(
       'deterministic subsets, not independent evidence',
     );
+    expect(
+      screen.queryByTestId('scientific-scope-capability-temporal_window'),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('scientific-scope-capability-spatial_resolution'),
     ).not.toBeInTheDocument();
@@ -550,8 +567,8 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       'Capability metadata loading…',
     );
     expect(screen.getByText('Loading canonical capability metadata…')).toBeInTheDocument();
-    expect(screen.getByTestId('scientific-scope-canonical-rsi')).toHaveTextContent(
-      '0.5959143907173985',
+    expect(screen.getByTestId('scientific-scope-reported-rsi')).toHaveTextContent(
+      '0.5995581764290283',
     );
     expect(screen.getByTestId('scientific-scope-disclosure')).toHaveTextContent(
       'CALIBRATION_NOT_ACCEPTED',
@@ -565,10 +582,10 @@ describe('Phase 3 shared scientific scope disclosure', () => {
 });
 
 describe('Phase 3 RSI source labelling', () => {
-  it('keeps canonical, four-score, persisted and experiment-compared RSI labels distinct', () => {
+  it('keeps reported, four-score, persisted and experiment-compared RSI labels distinct', () => {
     render(
       <div>
-        <RsiSourceLabel value={0.5959143907173985} source="canonical_governance" />
+        <RsiSourceLabel value={0.5995581764290283} source="canonical_governance" />
         <RsiSourceLabel value={0.5995581764290283} source="four_score_mean" />
         <RsiSourceLabel value={0.9} source="persisted_investigation" />
         <RsiSourceLabel value={0.5123} source="experiment_comparisons" />
@@ -582,7 +599,10 @@ describe('Phase 3 RSI source labelling', () => {
       'persisted_investigation',
       'experiment_comparisons',
     ]);
-    expect(labels[0]).toHaveTextContent('0.5959143907173985');
+    expect(labels[0]).toHaveTextContent('Reported provisional RSI (SDR-010)');
+    expect(labels[0]).toHaveTextContent('0.5995581764290283');
+    expect(labels[0]).not.toHaveTextContent(/canonical/i);
+    expect(labels[1]).toHaveTextContent('Four-score mean (same value as the reported RSI)');
     expect(labels[1]).toHaveTextContent('0.5996');
     expect(labels[2]).toHaveTextContent('Persisted investigation RSI');
     expect(labels[3]).toHaveTextContent(
@@ -635,10 +655,10 @@ describe('Phase 3 representation and configuration presentation', () => {
     const guide = screen.getByTestId('representation-capability-guide');
     expect(guide).toHaveTextContent('Representation dimension guide (7)');
     expect(screen.getByTestId('representation-capability-depth_regime')).toHaveTextContent(
-      'UNSUPPORTED',
+      'PARTIALLY SUPPORTED',
     );
     expect(screen.getByTestId('representation-capability-source_composition')).toHaveTextContent(
-      'SCHEMA_ONLY',
+      'SCHEMA ONLY',
     );
   });
 
@@ -902,7 +922,7 @@ describe('Phase 3 disclosure presence in empty, loading and dashboard states', (
     expect(screen.getByText('No Experiment Selected')).toBeInTheDocument();
     const disclosure = screen.getByTestId('scientific-scope-disclosure');
     expect(disclosure).toHaveAttribute('data-context', 'stability');
-    expect(disclosure).toHaveTextContent('Temporal window / season: Partially executable');
+    expect(disclosure).toHaveTextContent('Depth regime: Partially executable');
     expect(screen.getByTestId('scientific-scope-information-classes')).toBeInTheDocument();
     expect(screen.queryByTestId('rsi-source-label')).not.toBeInTheDocument();
   });

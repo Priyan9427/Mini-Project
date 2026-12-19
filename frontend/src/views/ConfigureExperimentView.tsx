@@ -231,6 +231,7 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
         seasonal_diagnostic_alpha: current.seasonalDiagnosticAlpha,
         seasonal_diagnostic_bootstraps: current.seasonalDiagnosticBootstraps,
         seasonal_diagnostic_seed: current.seasonalDiagnosticSeed,
+        model_specification: current.modelSpecification ?? 'model_a',
       },
       global_seed: current.globalSeed,
       use_fast_synthetic: current.useFastSynthetic,
@@ -245,6 +246,12 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
       sampling_densities: current.samplingDensities,
       sampling_strategy: current.samplingStrategy,
       sampling_seed: current.samplingSeed,
+      seasonal_selections: (current.seasonalSelections ?? []).map((s) =>
+        s === 'JJAS' ? [6, 7, 8, 9] :
+        s === 'DJF'  ? [12, 1, 2]   :
+        s === 'MAM'  ? [3, 4, 5]    :
+        s === 'OND'  ? [10, 11, 12] : []
+      ).filter((arr) => arr.length > 0),
     };
 
     try {
@@ -542,6 +549,45 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
             </div>
           </div>
 
+          {/* Harmonic regression model specification (SDR-012 / MODEL-B-UI) */}
+          <div className="pt-3 border-t border-slate-800/80 space-y-2">
+            <div className="text-xs font-semibold text-slate-200">Harmonic Regression Model</div>
+            <div className="flex items-start gap-6 text-xs font-mono">
+              {(['model_a', 'model_b'] as const).map((m) => (
+                <label key={m} className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="modelSpecification"
+                    value={m}
+                    checked={(current.modelSpecification ?? 'model_a') === m}
+                    onChange={() => updateField('modelSpecification', m)}
+                    className="mt-0.5 text-blue-600"
+                  />
+                  <span className="text-slate-200">
+                    {m === 'model_a' ? (
+                      <>
+                        <span className="font-bold">model_a</span>
+                        <span className="text-slate-400 ml-1">(annual cycle · default · SDR-015)</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="font-bold">model_b</span>
+                        <span className="text-slate-400 ml-1">(annual + semiannual · SDR-012 primary estimate · not established as different from zero)</span>
+                      </>
+                    )}
+                  </span>
+                </label>
+              ))}
+            </div>
+            {(current.modelSpecification ?? 'model_a') === 'model_b' && (
+              <p className="text-[10px] text-amber-400 font-sans">
+                Model B: trend +0.0575 °C/yr, not established as different from zero (SDR-012).
+                Nominal 95% intervals covered the true trend in only 37–85% of simulations.
+                The application default is model_a (SDR-015).
+              </p>
+            )}
+          </div>
+
           {/* Supported Seasonal Diagnostic Configuration */}
           <div className="pt-3 border-t border-slate-800/80 space-y-3">
             <div className="flex items-center justify-between">
@@ -753,6 +799,53 @@ export const ConfigureExperimentView: React.FC<ConfigureExperimentViewProps> = (
                           {opt.repId} &bull; {opt.label}
                         </div>
                         <div className="text-[10px] text-slate-400">{opt.desc}</div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Temporal Window — Seasonal Selections */}
+            <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/50 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-slate-200">Temporal Window — Seasonal Selections</span>
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-blue-700 text-blue-400 bg-blue-900/30">
+                  EXECUTABLE
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400">
+                Select one or more seasons to compare against the full-year baseline (temporal_window dimension).
+                Each season is a separate alternative. Daily cadence only; ≥365.25-day span required.
+                INCONCLUSIVE is expected with 5 years of data (insufficient SE for ±0.010 °C/yr margin).
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {(['JJAS', 'DJF', 'MAM', 'OND'] as const).map((s) => {
+                  const months: Record<string, string> = {
+                    JJAS: 'Jun–Sep', DJF: 'Dec–Feb', MAM: 'Mar–May', OND: 'Oct–Dec',
+                  };
+                  const checked = (current.seasonalSelections ?? []).includes(s);
+                  return (
+                    <label
+                      key={s}
+                      className="flex items-center space-x-2 p-2 rounded border border-slate-800/80 bg-slate-900/40 cursor-pointer"
+                    >
+                      <input
+                        type="checkbox"
+                        aria-label={`Season ${s}`}
+                        checked={checked}
+                        onChange={() => {
+                          const cur = current.seasonalSelections ?? [];
+                          updateField(
+                            'seasonalSelections',
+                            checked ? cur.filter((x) => x !== s) : [...cur, s]
+                          );
+                        }}
+                        className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                      />
+                      <div>
+                        <div className="font-mono font-bold text-slate-200 text-xs">{s}</div>
+                        <div className="text-[10px] text-slate-400">{months[s]}</div>
                       </div>
                     </label>
                   );

@@ -18,14 +18,14 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Sampling density | How many observations are available in an area or period. | Observation count or spatial/temporal sampling intensity. |
 | Representation | The way the observations are arranged for analysis. | A defined transformation, aggregation, selection or encoding of evidence. |
 | Evidence configuration | One specified setup for preparing evidence. | Representation plus composition choices for an analysis. |
-| Composition | Which observations or sources are included. | Selection of data records or source subsets. Current source-composition capability is schema-only. |
+| Composition | Which observations or sources are included. | Selection of data records or source subsets. Current source-composition capability is `PARTIALLY_IMPLEMENTED`: independence checks, feasibility assessments, and API routes operate, but no end-to-end comparison runs — archive sources are insufficient or non-independent; cross-sensor trend/TOST/stability inference is unsupported. |
 | Baseline | The reference result used for comparison. | Finding generated from a designated reference configuration; not automatically truth. |
 | Alternative representation | Another defensible way to arrange the evidence. | A controlled configuration differing along a specified dimension. |
 | Spatial scale | The size of geographic areas used for grouping. | Spatial aggregation/resolution choice. |
-| Temporal window | The period of time included in an analysis. | Defined temporal subset or interval. Current support is partial. |
+| Temporal window | The period of time included in an analysis. | Defined temporal subset or interval. Current support is fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days. Other windows are refused. |
 | Temporal aggregation | How observations are grouped over time. | Daily, weekly, monthly or other time aggregation where supported. |
 | Spatial aggregation | Combining nearby observations into geographic groups. | Spatial gridding/binning or aggregation operation. |
-| Depth representation | How measurements are selected or grouped by depth. | Vertical range/level configuration. Current depth dimension is unsupported for stability testing. |
+| Depth representation | How measurements are selected or grouped by depth. | Vertical range/level configuration. Genuine ARGO/RAMA ingestion, QC, pressure→depth conversion, explicit vertical bins and descriptive depth slices execute; cross-depth stability inference is unsupported, and OISST subsurface values are never fabricated. |
 | Observation subset | A selected portion of the available measurements. | A defined subset used in a repeated analysis. |
 | Source removal | Repeating an analysis after excluding a source. | A data-denial/source-dependence test; not currently to be claimed as empirically demonstrated without evidence. |
 | Repeated analysis | Running the same analysis again with another evidence setup. | Re-execution under controlled representation changes. |
@@ -35,7 +35,7 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Unsupported | The system cannot perform that test. | Capability limitation, distinct from a scientific conclusion. |
 | Directional reversal | The direction of a relationship changes. | Sign/direction change relative to the reference finding. |
 | Effect attenuation | The observed relationship becomes weaker. | Reduction in effect magnitude under the defined comparison. |
-| Equivalence margin | The largest difference considered practically small for a specified comparison. | Predefined practical-equivalence threshold; not a value learned from the result. Confirm the exact configured parameter and units in the application. |
+| Equivalence margin | The largest difference considered practically small for a specified comparison. | Predefined practical-equivalence threshold; not a value learned from the result. OceanX's `±0.010 °C/yr` is exploratory: no source justifies it (SDR-011). Confirm the exact configured parameter and units in the application. |
 | Statistical significance | A result meets a specified statistical decision rule. | Depends on the test, assumptions and alpha level; does not by itself measure practical importance. |
 | Bootstrap | Repeatedly resampling observed data to study uncertainty. | Resampling-based inference; exact procedure must be read from implementation. |
 | Bootstrap replications | How many resampling repeats are performed. | Number of bootstrap resamples. |
@@ -53,12 +53,12 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 | Investigation | A broader research context organizing evidence and analyses. | Controlled research unit; distinguish from an individual execution. |
 | Reference guide | General explanatory information. | Documentation or reference content, not a live result for the selected investigation. |
 | Live result | An output from the selected execution/investigation. | Persisted or computed result tied to actual execution context. |
-| RSI | OceanX's reported stability-related index. | Interpret only with its source and definition; do not conflate canonical provisional RSI with the four-score mean or persisted/recomputed variants. |
+| RSI | OceanX's reported stability-related index. | Interpret only with its source and definition; the reported provisional RSI is `0.5995581764290283` (SDR-010); do not conflate it with persisted or recomputed variants. `0.5959143907173985` is withdrawn. |
 
 ## Project-specific capability status
-- Four of seven representation dimensions: fully executable.
-- Temporal window: partial.
-- Depth regime: unsupported.
-- Source composition: schema-only.
+- Five of seven representation dimensions: fully executable.
+- Temporal window: fully executable within limits (daily cadence only, more than one calendar month, and a span of at least 365.25 days).
+- Depth regime: partial (descriptive ingestion/QC/binning executes; cross-depth inference unsupported).
+- Source composition: partially implemented (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs).
 - Scientific validation: not established (`SCIENTIFICALLY_VALIDATED = 0`).
 - Calibration: `CALIBRATION_NOT_ACCEPTED`.

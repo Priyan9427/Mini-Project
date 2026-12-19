@@ -859,8 +859,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <HelpCircle className="w-4 h-4 text-blue-400" />
           <span>Scientific Guardrails & Stability Definition</span>
         </div>
+        <div className="mb-3 p-3 rounded bg-indigo-950/30 border border-indigo-700/40 text-xs">
+          <div className="font-semibold text-indigo-300 mb-1">⚡ TOST Equivalence Power</div>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="text-emerald-300">
+              <span className="font-mono font-bold">~100% power</span>
+              <span className="text-slate-400"> — Paired spatial (EXP_S01–S03): SE&thinsp;≈&thinsp;5×10⁻⁵&thinsp;°C/yr. Decisive evidence of spatial equivalence.</span>
+            </div>
+            <div className="text-amber-300">
+              <span className="font-mono font-bold">~0% power</span>
+              <span className="text-slate-400"> — Cross-cadence temporal (EXP_T01–T03): SE&thinsp;≈&thinsp;0.082&thinsp;°C/yr (20× above threshold). Tests are power-limited at 5 years — not ambiguous, structurally underpowered.</span>
+            </div>
+          </div>
+        </div>
         <p className="text-xs text-slate-400 leading-relaxed">
-          In oceanographic warming studies, empirical trends are often published without testing whether the reported rate is sensitive 
+          In oceanographic warming studies, empirical trends are often published without testing whether the reported rate is sensitive
           to temporal aggregation or spatial re-gridding. OceanX isolates this representational bias. A representation comparison is declared:
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 text-xs">
@@ -880,6 +893,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <span className="font-bold text-amber-400 font-mono">INCONCLUSIVE</span>
             <p className="text-slate-400 text-[11px]">
               The 90% TOST CI overlaps &plusmn;PROT without establishing divergence. Precision is insufficient to claim equivalence or instability.
+            </p>
+            <p className="text-amber-300/70 text-[10px] italic">
+              ⚡ Power-limited: temporal cross-cadence SE (~0.082&thinsp;°C/yr) is 20× above the equivalence threshold. This is not ambiguity — it is a predicted structural outcome.
             </p>
           </div>
           <div className="p-3 rounded bg-rose-950/30 border border-rose-600/50 space-y-1">

@@ -208,7 +208,7 @@ def export_controlled_investigation(
         c["rep_id"]: c
         for c in report["7_stability_classification"].get("comparisons", [])
     }
-    for run in report["6_repeated_analysis_results"]:
+    for run in report.get("6_repeated_analysis_results", []):
         comp = comp_map.get(run["rep_id"], {})
         lineage = run.get("lineage") or {}
         writer.writerow(

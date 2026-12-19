@@ -57,7 +57,10 @@ def get_power_summary() -> PowerSummaryResponse:
     if not _EVIDENCE_PATH.exists():
         raise HTTPException(status_code=503, detail="Sensitivity evidence file not found.")
     with _EVIDENCE_PATH.open(encoding="utf-8") as fh:
-        data = json.load(fh)
+        try:
+            data = json.load(fh)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=503, detail=f"Evidence file is corrupt: {exc}")
 
     items: List[ExperimentPowerItem] = []
     for exp in data.get("experiments", []):

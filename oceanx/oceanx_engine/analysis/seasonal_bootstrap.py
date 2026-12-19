@@ -281,7 +281,16 @@ def fit_restricted_ar_sieve(
     # Minimum AR(1) enforcement: prevent AR(0) under-fitting for positive short-memory processes.
     # MA(1) θ>0 produces lag-1 AC ≈ θ/(1+θ²); AR(0) sieve misses this and over-rejects.
     if best_p == 0 and max_p_cand >= 1 and n_common >= max(30, 2 * max_p_cand + 5):
-        lag1_ac = float(np.corrcoef(res_centered[:-1], res_centered[1:])[0, 1]) if len(res_centered) > 2 else 0.0
+        if np.sum(consecutive_mask) > 5:
+            r_curr = res_centered[1:][consecutive_mask]
+            r_lag = res_centered[:-1][consecutive_mask]
+            std_c, std_l = np.std(r_curr, ddof=1), np.std(r_lag, ddof=1)
+            if std_c > 1e-12 and std_l > 1e-12:
+                lag1_ac = float(np.dot(r_curr - r_curr.mean(), r_lag - r_lag.mean()) / ((len(r_curr) - 1) * std_c * std_l))
+            else:
+                lag1_ac = 0.0
+        else:
+            lag1_ac = 0.0
         if lag1_ac > 0.15:
             R_ar1 = res_centered[max_p_cand - 1 : N - 1][common].reshape(-1, 1)
             try:

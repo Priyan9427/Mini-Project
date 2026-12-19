@@ -88,10 +88,18 @@ If $K_{\text{valid}} = 0$, $\text{RSI}_{\text{final}} = 0.0$ (with status `UNAVA
 
 ## 3. Qualitative Scale & Interpretation Guide
 
+> **Important design-ceiling note:** With the canonical four representations (weekly,
+> monthly, 0.5°, 1.0°), the maximum achievable RSI is approximately 0.75 when all
+> four are STABLE, and approximately 0.60 when only the two spatial comparisons are
+> STABLE and the two temporal comparisons are INCONCLUSIVE (the structural outcome
+> at five years). An RSI near 0.60 therefore reflects the **data-imposed ceiling**
+> for a 5-year pilot, not "moderate stability." Read the RSI alongside the
+> per-experiment TOST power values.
+
 | RSI Range | Classification Category | Oceanographic Interpretation |
 |---|---|---|
-| **0.80 – 1.00** | **Robustly Stable** | Findings are quantitatively invariant across both temporal aggregation and spatial coarsening. High confidence that results do not depend on chosen representation scale. |
-| **0.60 – 0.79** | **Moderately Stable** | Minor numerical drift across scales, but differences remain within the exploratory tolerance ($\pm 0.010^\circ\text{C/yr}$). |
+| **0.80 – 1.00** | **Robustly Stable** | Findings are quantitatively invariant across both temporal aggregation and spatial coarsening. High confidence that results do not depend on chosen representation scale. Requires STABLE results on temporal comparisons — which demands records of many decades at typical SST autocorrelation levels. |
+| **0.60 – 0.79** | **Spatially Stable / Temporally Power-Limited** | Spatial representations are equivalent; temporal comparisons have insufficient power to decide (not evidence of instability). RSI near 0.60 is the structural ceiling for a 5-year pilot with INCONCLUSIVE temporal tests. Do not interpret as "moderately stable." |
 | **0.40 – 0.59** | **Representation-Sensitive** | Substantial scale sensitivity or high observational uncertainty; findings should be reported with scale caveats. |
 | **0.20 – 0.39** | **Unstable** | Statistically significant divergence exceeding practical tolerance. Finding cannot be generalized across scales. |
 | **0.00 – 0.19** | **Severe Instability / Reversal** | Critical scale sensitivity, including directional reversal of warming/cooling. Finding is scale-dependent. |

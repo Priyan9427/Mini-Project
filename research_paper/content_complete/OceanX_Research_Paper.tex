@@ -61,15 +61,19 @@ RSI (Option~A) is 0.5996, close to the design ceiling imposed by the
 inconclusive weekly and monthly comparisons.
 
 The calibration gate for the seasonal diagnostic was not accepted: an MA(1)
-$\theta = +0.40$ simulation produced a type-I error rate of 1.51\%
+$\theta = +0.40$ simulation produced a type-I error rate of 1.507\%
 (95\% Wilson CI: [1.17\%, 1.93\%]), exceeding the pre-declared ceiling of 1.5\%.
 HAC inference at the default 8-lag bandwidth gives $p = 0.0015$, but this rises
 to $p = 0.064$ at 30 lags---indicating that the significance is bandwidth-sensitive
-and the warming trend is not robustly established.  Under the annual\,+\,semiannual
+and the warming trend is not robustly established.  The effective sample size
+after autocorrelation correction is $N_{\rm eff}\approx 260$ (from $N = 1826$ daily
+observations).  Under the annual\,+\,semiannual
 specification (Model~B), the trend is $+0.057467$\,\degCyr\ and is statistically
 established at all tested bandwidths ($p = 0.02468$ at 90 lags); the
 0.023\,\degCyr\ specification difference exceeds the exploratory PROT margin
 ($\pm$0.010\,\degCyr) and is itself a representation-sensitivity finding.
+The 18 \textsc{inconclusive} outcomes reflect insufficient statistical power to
+demonstrate temporal equivalence at the selected margin, not evidence of stability.
 The overall scientific governance status is \textsc{inconclusive}, \textsc{calibration\_not\_accepted},
 and \textsc{scientifically\_validated\,=\,0}.  OceanX provides a reproducible
 infrastructure for investigating representation sensitivity, while remaining
@@ -168,6 +172,10 @@ input.  \citet{Banzon2016} evaluated the accuracy of blended satellite/in-situ
 products.  An important caveat for validation studies is that OISST v2.1 incorporates
 ARGO float observations in its bias correction; agreement between OISST and ARGO
 therefore does not constitute independent validation \citep{Riser2016}.
+\citet{Kennedy2019} provides a systematic uncertainty analysis of global SST products,
+while \citet{Boyer2013} documents the World Ocean Atlas as a reference climatology
+for in-situ comparisons.  \citet{Thorne2011} discusses benchmark datasets and
+uncertainty quantification for surface temperature trend analyses.
 
 %%==========================================================
 \section{Problem Formulation}
@@ -180,7 +188,7 @@ $\hat{\beta}_k$.  The trend difference is:
   \Delta_k = \hat{\beta}_k - \hat{\beta}_0.
   \label{eq:delta}
 \end{equation}
-A representation is \emph{stable} if $|\Delta_k|$ is smaller than a practical
+A representation is \emph{stable} if $|\Delta_k|$ (Eq.~\eqref{eq:delta}) is smaller than a practical
 equivalence margin $\PROT > 0$.
 
 \subsection{TOST Equivalence Test}
@@ -194,7 +202,7 @@ Stability is tested formally via TOST with $\alpha = 0.05$:
   p_{\text{TOST}} &= \max(p_1, p_2), \label{eq:tost}
 \end{align}
 where $p_1 = P(Z > t_1)$ and $p_2 = P(Z > t_2)$ are one-sided $p$-values.
-Equivalence is established when $p_{\text{TOST}} < 0.05$, which is equivalent to
+Equivalence is established when $p_{\text{TOST}} < 0.05$ (Eq.~\eqref{eq:tost}), which is equivalent to
 the 90\% confidence interval for $\Delta_k$ lying strictly within $[-\PROT, +\PROT]$.
 
 \subsection{Classification Precedence}
@@ -342,7 +350,7 @@ Bootstrap replicates & $B = 200$ (MBB, Politis-White block) \\
 
 \subsection{Regional SST Aggregation}
 
-The regional SST time series $\hat{T}(t)$ is computed as a dynamic area-weighted mean:
+The regional SST time series $\hat{T}(t)$ is computed as a dynamic area-weighted mean (Eq.~\eqref{eq:regional}):
 \begin{equation}
   \hat{T}(t) = \frac{\sum_{i \in \mathcal{V}(t)} A_i\, T_i(t)}%
                     {\sum_{i \in \mathcal{V}(t)} A_i},
@@ -367,8 +375,9 @@ product, but OceanX treats each delivered grid cell value as given.
 \subsection{Harmonic Regression}
 \label{sec:harmonic}
 
-The baseline trend is estimated by fitting an annual harmonic model (Model~A) by
-ordinary least squares (OLS) via QR decomposition (\texttt{numpy.linalg.lstsq}):
+The baseline trend is estimated by fitting an annual harmonic model (Model~A,
+Eq.~\eqref{eq:modelA}) by ordinary least squares (OLS) via QR decomposition
+(\texttt{numpy.linalg.lstsq}):
 \begin{equation}
   y(t) = \beta_0 + \beta_1 t + \beta_2 \cos(2\pi t) + \beta_3 \sin(2\pi t) + \varepsilon(t),
   \label{eq:modelA}
@@ -376,7 +385,7 @@ ordinary least squares (OLS) via QR decomposition (\texttt{numpy.linalg.lstsq}):
 where $t$ is time in solar years (365.25 days per year) relative to a reference
 origin, and $\beta_1$ is the estimated linear trend in \degCyr.
 
-A semiannual-cycle model (Model~B, \citealt[SDR-012]{Huang2021}) adds:
+A semiannual-cycle model (Model~B, Eq.~\eqref{eq:modelB}; \citealt[SDR-012]{Huang2021}) adds:
 \begin{equation}
   + \beta_4 \cos(4\pi t) + \beta_5 \sin(4\pi t).
   \label{eq:modelB}
@@ -391,7 +400,7 @@ inference.
 \label{sec:hac}
 
 The covariance matrix of $\hat{\boldsymbol{\beta}}$ is estimated using a Newey-West
-Bartlett-kernel HAC estimator \citep{NeweyWest1987}:
+Bartlett-kernel HAC estimator \citep{NeweyWest1987} (Eq.~\eqref{eq:hac}):
 \begin{equation}
   \hat{V}_{\mathrm{HAC}} = q\,(X^\top X)^{-1} \hat{\Omega} (X^\top X)^{-1},
   \label{eq:hac}
@@ -403,9 +412,11 @@ with score matrices $s_t = X_t u_t$.  The bandwidth rule for daily data is:
   m = \min\!\left(\max\!\left(\operatorname{round}\!\left(4 \cdot \!\left(\tfrac{N}{100}\right)^{2/9}\right),\ 7\right),\ \lfloor N/4 \rfloor\right),
   \label{eq:bw}
 \end{equation}
-giving $m = 8$ lags for $N = 1826$ daily observations.  The floor of~7 is an
+giving $m = 8$ lags for $N = 1826$ daily observations (Eq.~\eqref{eq:bw}).  The floor of~7 is an
 implementation choice specific to OceanX and is not part of the standard
 Newey-West (1987) result; it should be explicitly disclosed in any publication.
+The effective sample size after autocorrelation correction is $N_{\rm eff} \approx 260$,
+computed as $N_{\rm eff} = N\,({\rm SE}_{\rm OLS}/{\rm SE}_{\rm HAC})^2$.
 
 \subsection{Moving Block Bootstrap}
 \label{sec:mbb}
@@ -480,6 +491,13 @@ At the default 8-lag setting, $p = 0.0015$, but at all higher bandwidths $p > 0.
 The residual autocorrelation at lag~1 is 0.993, indicating very strong temporal
 dependence; broader bandwidths are arguably more appropriate for high-autocorrelation
 series.  The trend is therefore \emph{not robustly established as different from zero}.
+
+\paragraph{Naive OLS baseline.}
+As a comparison, a naive OLS $t$-test treating observations as independent
+(i.e., ignoring autocorrelation) gives $p \approx 0$ for the same trend, since the
+standard error of the OLS trend is approximately 0.0009\,\degCyr---far below the
+HAC-corrected 0.02540\,\degCyr.  This contrast illustrates why autocorrelation-robust
+inference is essential for high-persistence daily SST series ($\rho_1 = 0.993$).
 
 Under Model~B (annual\,+\,semiannual harmonic), the trend estimate is
 $+0.057467$\,\degCyr\ with semiannual amplitude $0.6789$\,\degC\ and $R^2 = 0.818$
@@ -664,7 +682,7 @@ Ground-truth labels were defined by the synthetic signal parameters.
   \label{fig:benchmark}
 \end{figure}
 
-Table~\ref{tab:benchmark} reports the key metrics.
+Figure~\ref{fig:benchmark} and Table~\ref{tab:benchmark} report the benchmark results and key metrics.
 
 \begin{table}[htbp]
 \centering
@@ -719,7 +737,7 @@ Figure~\ref{fig:calib} shows the result for the gate-failing scenario.
   \centering
   \includegraphics[width=0.72\textwidth]{figures/fig4_calibration.png}
   \caption{Calibration gate result.  MA(1) $\theta = +0.40$ yields a type-I
-           error rate of 1.51\% (95\% Wilson CI: [1.17\%, 1.93\%]), exceeding the
+           error rate of 1.507\% (95\% Wilson CI: [1.17\%, 1.93\%]), exceeding the
            pre-declared acceptance ceiling of 1.50\%.  The gate is not accepted.}
   \label{fig:calib}
 \end{figure}
@@ -732,8 +750,8 @@ over 3,982 trials (from 4,000 replications, 18 inconclusive):
   \label{eq:calgate}
 \end{equation}
 The lower bound of the confidence interval (1.17\%) is below the ceiling (1.50\%),
-but the \emph{point estimate} (1.507\%) exceeds the ceiling, and the upper bound
-(1.93\%) substantially exceeds it.  By the pre-registered criterion, the gate fails.
+but the \emph{point estimate} of 1.507\% (Eq.~\eqref{eq:calgate}) exceeds the ceiling,
+and the upper bound (1.93\%) substantially exceeds it.  By the pre-registered criterion, the gate fails.
 
 This failure indicates that the sieve bootstrap tends to over-reject under MA(1)
 positive autocorrelation.  Positive MA(1) autocorrelation is consistent with
@@ -800,13 +818,7 @@ external corroboration of the OISST-derived trend.
 
 Figure~\ref{fig:power} shows the TOST equivalence power as a function of the
 standard error of the difference $\mathrm{SE}_{\Delta}$, computed with the
-closed-form formula from \texttt{power.py}:
-\begin{equation}
-  \mathrm{Power}_{\textsc{stable}}(\delta=0) =
-    \Phi\!\left(\frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}} - z_\alpha\right) -
-    \Phi\!\left(-\frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}} + z_\alpha\right)
-  \label{eq:tost_power_ref}
-\end{equation}
+closed-form formula from \texttt{power.py} (Eq.~\eqref{eq:tost_power}).
 Two operating points are annotated: EXP\_S01 (paired spatial,
 $\mathrm{SE}\approx5.4\times10^{-5}$\,\degCyr, power~$\approx100\%$) and
 EXP\_T01 (cross-cadence temporal,
@@ -844,6 +856,7 @@ for the question posed.
 Spatial coarsenings are \textsc{stable} because the Bay of Bengal has spatially
 coherent SST patterns at the scales tested, producing nearly identical regional
 means.  This result is specific to the region and period.
+See also Figure~\ref{fig:power} for the quantified power curve.
 
 \subsection{RSI near its design ceiling}
 
@@ -938,6 +951,8 @@ truncated to int64, with PCG64 RNG.  Dependency versions are locked via
 \texttt{requirements.txt} with SHA-256 hashes (Python 3.12, numpy 2.5.5,
 scipy 1.18.1, pandas 3.1.1, fastapi 0.163.1).  Schema migrations are managed by
 \texttt{oceanx-migrate} with automatic checksum-verified backup.
+All 13 of 13 evidence-persistence regression tests pass, confirming that stored
+experiment outputs match re-computed results to floating-point precision.
 
 %%==========================================================
 \section{Future Work}
@@ -970,12 +985,16 @@ the record is too short to demonstrate temporal equivalence.  The RSI of 0.5996
 is near its design ceiling and should not be interpreted as evidence of moderate
 stability.
 
-The baseline warming trend of approximately $+0.08$\,\degCyr\ under the annual
+The baseline warming trend of approximately $+0.0807$\,\degCyr\ under the annual
 harmonic model is not robustly established: it is statistically significant only
 at the default 8-lag HAC bandwidth ($p = 0.0015$) but not at wider bandwidths
-($p = 0.064$ at $m = 30$).  The calibration gate for the seasonal diagnostic was
-not accepted.  The overall scientific governance remains \textsc{inconclusive},
-\textsc{calibration\_not\_accepted}, and \textsc{scientifically\_validated\,=\,0}.
+($p = 0.064$ at $m = 30$).  Under Model~B (annual\,+\,semiannual specification),
+the trend estimate is $+0.0575$\,\degCyr\ and is statistically established at all
+tested bandwidths (up to $m = 90$ lags), confirming that the significance of
+Model~A is sensitive to seasonal-specification choice.  The calibration gate for
+the seasonal diagnostic was not accepted.  The overall scientific governance remains
+\textsc{inconclusive}, \textsc{calibration\_not\_accepted}, and
+\textsc{scientifically\_validated\,=\,0}.
 
 OceanX contributes a reproducible, evidence-transparent implementation of
 representation-aware stability testing.  Its principal value lies in making

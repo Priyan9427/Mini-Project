@@ -444,6 +444,12 @@ export const OceanXApp: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#0b0f19] text-slate-100 flex flex-col font-sans">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-blue-600 focus:text-white focus:rounded focus:outline-none"
+      >
+        Skip to main content
+      </a>
       <Navigation
         activeTab={activeTab}
         onTabChange={handleTabChange}
@@ -555,7 +561,7 @@ export const OceanXApp: React.FC = () => {
         </div>
       )}
 
-      <main className="flex-1 pb-16">
+      <main id="main-content" className="flex-1 pb-16">
         <ScreenGuide
           tab={activeTab}
           step={currentStep}

@@ -585,8 +585,9 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div className="md:col-span-2 space-y-1">
-            <label className="font-mono text-slate-400">Research Question</label>
+            <label htmlFor="workbench-research-question" className="font-mono text-slate-400">Research Question</label>
             <input
+              id="workbench-research-question"
               type="text"
               value={researchQuestion}
               onChange={(e) => setResearchQuestion(e.target.value)}
@@ -594,8 +595,9 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             />
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-slate-400">Investigation Title</label>
+            <label htmlFor="workbench-investigation-title" className="font-mono text-slate-400">Investigation Title</label>
             <input
+              id="workbench-investigation-title"
               type="text"
               value={invName}
               onChange={(e) => setInvName(e.target.value)}
@@ -607,12 +609,14 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             <div className="flex gap-2">
               <input
                 type="date"
+                aria-label="Start date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="flex-1 px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100 font-mono"
               />
               <input
                 type="date"
+                aria-label="End date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="flex-1 px-2 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100 font-mono"
@@ -622,10 +626,10 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
           <div className="space-y-1">
             <label className="font-mono text-slate-400">Bounding Box (Lat/Lon °)</label>
             <div className="grid grid-cols-4 gap-1 font-mono">
-              <input type="number" step="0.5" value={latMin} onChange={(e) => setLatMin(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="lat_min" />
-              <input type="number" step="0.5" value={latMax} onChange={(e) => setLatMax(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="lat_max" />
-              <input type="number" step="0.5" value={lonMin} onChange={(e) => setLonMin(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="lon_min" />
-              <input type="number" step="0.5" value={lonMax} onChange={(e) => setLonMax(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" title="lon_max" />
+              <input type="number" step="0.5" value={latMin} onChange={(e) => setLatMin(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" aria-label="Minimum latitude" />
+              <input type="number" step="0.5" value={latMax} onChange={(e) => setLatMax(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" aria-label="Maximum latitude" />
+              <input type="number" step="0.5" value={lonMin} onChange={(e) => setLonMin(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" aria-label="Minimum longitude" />
+              <input type="number" step="0.5" value={lonMax} onChange={(e) => setLonMax(Number(e.target.value))} className="px-1.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-slate-100" aria-label="Maximum longitude" />
             </div>
           </div>
           <div className="flex flex-col justify-end gap-2">

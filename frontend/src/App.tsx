@@ -3,6 +3,8 @@ import { QueryClient, QueryClientProvider, useQuery, useMutation, useQueryClient
 import { ShieldAlert, KeyRound } from 'lucide-react';
 import { Navigation, type ActiveTab } from './components/Navigation';
 import { AuthSessionModal } from './components/AuthSessionModal';
+import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { DEFAULT_CONFIG_DRAFT, type ExperimentConfigDraft } from './views/experimentConfig';
 import { DemonstrationStepper } from './components/DemonstrationStepper';
 import {
@@ -131,6 +133,7 @@ export const OceanXApp: React.FC = () => {
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState<boolean>(false);
   const client = useQueryClient();
   // Non-secret partition for every tenant-scoped query key (see api/queryScope.ts).
   const queryScope = useQueryScope();
@@ -340,6 +343,18 @@ export const OceanXApp: React.FC = () => {
     ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(e.status)
   );
 
+  // Keyboard shortcut map — Alt+1..5 for the first five workflow tabs; ? opens help
+  const keyboardShortcuts = React.useMemo(() => ({
+    'alt+1': () => handleTabChange('dashboard'),
+    'alt+2': () => handleTabChange('dataset'),
+    'alt+3': () => handleTabChange('representations'),
+    'alt+4': () => handleTabChange('stability'),
+    'alt+5': () => handleTabChange('attribution'),
+    '?': () => setShortcutsModalOpen(true),
+    'escape': () => setShortcutsModalOpen(false),
+  }), [handleTabChange]);
+  useKeyboardShortcuts(keyboardShortcuts);
+
   // Quick launch mutation
   const quickLaunchMutation = useMutation({
     mutationFn: (useFastSynthetic: boolean) => {
@@ -437,6 +452,7 @@ export const OceanXApp: React.FC = () => {
         isRunning={isRunning}
         authCredentials={authCredentials}
         onOpenAuthModal={() => setAuthModalOpen(true)}
+        onOpenShortcutsModal={() => setShortcutsModalOpen(true)}
       />
 
       {navigation.kind === 'workspace' ? (
@@ -497,6 +513,10 @@ export const OceanXApp: React.FC = () => {
           authNotice={authNotice}
           onCredentialsChanged={handleCredentialsChanged}
         />
+      )}
+
+      {shortcutsModalOpen && (
+        <KeyboardShortcutsModal onClose={() => setShortcutsModalOpen(false)} />
       )}
 
       {/* Global Auth / Error Notice Banner */}

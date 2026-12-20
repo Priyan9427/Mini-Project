@@ -9,6 +9,7 @@ import {
   Database,
   Radio,
   KeyRound,
+  Keyboard,
   Lock,
   History,
   FileText,
@@ -50,6 +51,7 @@ interface NavigationProps {
   isRunning: boolean;
   authCredentials: AuthCredentials | null;
   onOpenAuthModal: () => void;
+  onOpenShortcutsModal?: () => void;
 }
 
 /**
@@ -95,6 +97,7 @@ export const Navigation: React.FC<NavigationProps> = ({
   isRunning,
   authCredentials,
   onOpenAuthModal,
+  onOpenShortcutsModal,
 }) => {
   // Scientific sections follow the canonical workflow order; supporting
   // workspace tools are a separate, visually distinct group.
@@ -291,6 +294,18 @@ export const Navigation: React.FC<NavigationProps> = ({
 
           {/* Health, Auth & Engine Status */}
           <div className="flex min-w-0 shrink-0 items-center space-x-2 sm:space-x-3 text-xs">
+            {onOpenShortcutsModal && (
+              <button
+                type="button"
+                onClick={onOpenShortcutsModal}
+                aria-label="Keyboard shortcuts"
+                title="Keyboard shortcuts (?)"
+                className="hidden sm:flex items-center space-x-1 px-2 py-1 rounded border border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 transition font-mono text-[11px]"
+              >
+                <Keyboard className="w-3.5 h-3.5" />
+                <span>?</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenAuthModal}

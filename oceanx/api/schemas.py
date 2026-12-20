@@ -994,4 +994,43 @@ class ControlledInvestigationCreateRequest(BaseModel):
     run_sync: bool = Field(default=False, description="Block until the investigation completes (for testing); False runs asynchronously")
 
 
+# ---------------------------------------------------------------------------
+# Experiment Comparison / Diff API Schema
+# ---------------------------------------------------------------------------
+
+
+class ExperimentComparisonResponse(BaseModel):
+    """Pairwise comparison of key metrics between two experiments."""
+
+    experiment_a_id: str = Field(description="ID of the first experiment (reference)")
+    experiment_b_id: str = Field(description="ID of the second experiment (comparand)")
+    delta_trend: Optional[float] = Field(
+        default=None,
+        description="Baseline trend difference B - A in °C/yr (None if either experiment has no trend data)",
+    )
+    delta_rsi: Optional[float] = Field(
+        default=None,
+        description="RSI score difference B - A (None if either experiment has no RSI data)",
+    )
+    status_a: str = Field(description="Lifecycle status of experiment A (e.g. COMPLETED, RUNNING)")
+    status_b: str = Field(description="Lifecycle status of experiment B")
+    stability_a: Optional[str] = Field(
+        default=None,
+        description="Overall stability outcome of experiment A (STABLE, INCONCLUSIVE, UNSTABLE, or None)",
+    )
+    stability_b: Optional[str] = Field(
+        default=None,
+        description="Overall stability outcome of experiment B",
+    )
+    baseline_trend_a: Optional[float] = Field(
+        default=None, description="Baseline trend for experiment A in °C/yr"
+    )
+    baseline_trend_b: Optional[float] = Field(
+        default=None, description="Baseline trend for experiment B in °C/yr"
+    )
+    rsi_score_a: Optional[float] = Field(default=None, description="RSI score for experiment A")
+    rsi_score_b: Optional[float] = Field(default=None, description="RSI score for experiment B")
+    summary: str = Field(description="Human-readable comparison summary")
+
+
 

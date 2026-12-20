@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
+    ExperimentComparisonResponse,
     ExperimentCountResponse,
     ExperimentCreateRequest,
     ExperimentCreateResponse,
@@ -205,6 +206,127 @@ def list_experiment_history(
         date_to=date_to,
         sort_by=sort_by,
         sort_dir=sort_dir,
+    )
+
+
+@router.get(
+    "/compare",
+    response_model=ExperimentComparisonResponse,
+    summary="Compare two experiments",
+    description=(
+        "Compare key scientific metrics between two experiments by ID. "
+        "Returns the baseline-trend delta (B − A in °C/yr), RSI delta, lifecycle statuses, "
+        "stability outcomes, and a human-readable summary sentence. "
+        "Both experiments must belong to the authenticated tenant. "
+        "Either experiment may be in any lifecycle state; numerical deltas are omitted when "
+        "result data are not yet available."
+    ),
+    response_description="Pairwise experiment comparison with trend and RSI deltas.",
+    tags=["Experiments"],
+)
+def compare_experiments(
+    experiment_a: str = Query(
+        ...,
+        min_length=1,
+        max_length=200,
+        description="First experiment ID (reference, A)",
+    ),
+    experiment_b: str = Query(
+        ...,
+        min_length=1,
+        max_length=200,
+        description="Second experiment ID (comparand, B)",
+    ),
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ExperimentComparisonResponse:
+    """
+    Fetch both experiments and compute pairwise metric deltas.
+
+    * ``delta_trend`` = baseline_trend_B − baseline_trend_A (°C/yr).
+    * ``delta_rsi``   = rsi_score_B − rsi_score_A.
+
+    Both values are ``None`` when the required metrics are unavailable (e.g. the
+    experiment has not yet completed).  The ``summary`` field always returns a
+    plain-language sentence describing the comparison outcome.
+    """
+    if experiment_a == experiment_b:
+        raise HTTPException(
+            status_code=400,
+            detail="experiment_a and experiment_b must be different experiment IDs.",
+        )
+
+    # Fetch both summaries; raise 404 individually so the caller knows which one failed.
+    try:
+        exp_a = service.get_experiment_summary(experiment_a, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Experiment A '{experiment_a}' not found.",
+        )
+
+    try:
+        exp_b = service.get_experiment_summary(experiment_b, tenant_id=tenant.tenant_id)
+    except KeyError:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Experiment B '{experiment_b}' not found.",
+        )
+
+    # Compute numerical deltas (None-safe)
+    trend_a: Optional[float] = exp_a.baseline_trend
+    trend_b: Optional[float] = exp_b.baseline_trend
+    rsi_a: Optional[float] = exp_a.rsi_score
+    rsi_b: Optional[float] = exp_b.rsi_score
+
+    delta_trend: Optional[float] = (
+        round(trend_b - trend_a, 6)
+        if trend_a is not None and trend_b is not None
+        else None
+    )
+    delta_rsi: Optional[float] = (
+        round(rsi_b - rsi_a, 6)
+        if rsi_a is not None and rsi_b is not None
+        else None
+    )
+
+    stab_a = exp_a.overall_stability or "UNKNOWN"
+    stab_b = exp_b.overall_stability or "UNKNOWN"
+
+    # Build human-readable summary
+    if delta_trend is not None:
+        sign = "+" if delta_trend >= 0 else ""
+        trend_part = f"Experiment B shows {sign}{delta_trend:.4f} °C/yr trend vs A."
+    else:
+        trend_part = "Trend comparison unavailable (one or both experiments lack result data)."
+
+    if stab_a == stab_b:
+        stab_part = f"Both experiments are {stab_a}."
+    else:
+        stab_part = f"Experiment A is {stab_a}; experiment B is {stab_b}."
+
+    if delta_rsi is not None:
+        sign = "+" if delta_rsi >= 0 else ""
+        rsi_part = f"RSI changed by {sign}{delta_rsi:.4f} (B − A)."
+    else:
+        rsi_part = ""
+
+    summary = " ".join(part for part in [trend_part, stab_part, rsi_part] if part)
+
+    return ExperimentComparisonResponse(
+        experiment_a_id=experiment_a,
+        experiment_b_id=experiment_b,
+        delta_trend=delta_trend,
+        delta_rsi=delta_rsi,
+        status_a=exp_a.status,
+        status_b=exp_b.status,
+        stability_a=exp_a.overall_stability,
+        stability_b=exp_b.overall_stability,
+        baseline_trend_a=trend_a,
+        baseline_trend_b=trend_b,
+        rsi_score_a=rsi_a,
+        rsi_score_b=rsi_b,
+        summary=summary,
     )
 
 

@@ -69,7 +69,7 @@ def _probe_database() -> tuple[str, dict]:
     ),
     response_description="System status, database probe result, uptime, and correlation ID.",
 )
-def get_health(request: Request) -> HealthResponse:
+def get_health(request: Request = None) -> HealthResponse:  # type: ignore[assignment]
     """
     Return health status, current UTC time, OceanX system version, and a
     lightweight database connectivity probe.
@@ -86,7 +86,7 @@ def get_health(request: Request) -> HealthResponse:
 
     # Expose the requesting correlation ID in the response body when present so
     # callers can correlate health-check responses with their own traces.
-    correlation_id = getattr(request.state, "request_id", None)
+    correlation_id = getattr(request.state, "request_id", None) if request is not None else None
     details: dict = {**db_details}
     if correlation_id:
         details["request_id"] = correlation_id

@@ -12,6 +12,8 @@ build/
 .pytest_cache/
 .pytest_temp/
 .pytest_temp*/
+.pytest_run/
+.pytest_run*/
 scratch/
 frontend/test-results/
 frontend/playwright-report/

@@ -3,13 +3,17 @@ Experiment execution and lifecycle management endpoints.
 Enforces multi-tenant data isolation and role-based access control (RBAC).
 """
 
+import json
+import math
 import os
 from pathlib import Path
 import threading
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 from oceanx.api.audit import audit_log
+from oceanx.api.cache import power_cache
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
     ExperimentComparisonResponse,
@@ -24,6 +28,7 @@ from oceanx.api.schemas import (
     ReplayVerificationResponse,
     WorkspaceSummaryResponse,
 )
+from oceanx.oceanx_engine.analysis.power import tost_equivalence_power
 from oceanx.api.security.auth import (
     Role,
     TenantContext,
@@ -206,8 +211,8 @@ def list_experiment_history(
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     search: Optional[str] = Query(default=None, max_length=200, description="Free-text search over experiment name and description"),
-    status: Optional[str] = Query(default=None, max_length=50, description="Filter by lifecycle status (e.g. COMPLETED, RUNNING, FAILED)"),
-    stability: Optional[str] = Query(default=None, max_length=50, description="Filter by overall stability outcome (e.g. STABLE, INCONCLUSIVE, UNSTABLE)"),
+    status: Optional[str] = Query(default=None, pattern="^(QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED)?$", description="Filter by lifecycle status (QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED)"),
+    stability: Optional[str] = Query(default=None, pattern="^(STABLE|UNSTABLE|INCONCLUSIVE|DIRECTIONAL_REVERSAL)?$", description="Filter by overall stability outcome (STABLE, UNSTABLE, INCONCLUSIVE, DIRECTIONAL_REVERSAL)"),
     dataset_mode: Optional[str] = Query(default=None, pattern="^(empirical|synthetic|ALL)?$", description="Filter by dataset mode: empirical, synthetic, or ALL"),
     date_from: Optional[str] = Query(default=None, max_length=10, description="Earliest created_at_utc date to include (YYYY-MM-DD)"),
     date_to: Optional[str] = Query(default=None, max_length=10, description="Latest created_at_utc date to include (YYYY-MM-DD)"),
@@ -351,6 +356,87 @@ def compare_experiments(
         rsi_score_b=rsi_b,
         summary=summary,
     )
+
+
+_POWER_EVIDENCE_PATH = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "sensitivity_results.json"
+
+
+class _ExperimentPowerItem(BaseModel):
+    experiment_id: str
+    stability_status: str
+    se_delta: Optional[float]
+    uncertainty_method: Optional[str]
+    power_stable_at_zero: Optional[float]
+    power_label: str
+
+
+class _PowerSummaryResponse(BaseModel):
+    prot_threshold: float
+    alpha: float
+    source: str
+    experiments: List[_ExperimentPowerItem]
+
+
+@router.get(
+    "/power-summary",
+    response_model=_PowerSummaryResponse,
+    summary="TOST equivalence power for all stored sensitivity experiments",
+    description=(
+        "Computes TOST equivalence power (at delta=0) for every sensitivity experiment "
+        "recorded in the committed evidence file. "
+        "This endpoint is read-only and requires no authentication."
+    ),
+)
+def get_power_summary(response: Response) -> _PowerSummaryResponse:
+    """Returns TOST equivalence power (at delta=0) for every sensitivity experiment."""
+    _CACHE_KEY = "power_summary"
+    cached = power_cache.get(_CACHE_KEY)
+    if cached is not None:
+        response.headers["Cache-Control"] = f"max-age={power_cache.default_ttl}"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+    if not _POWER_EVIDENCE_PATH.exists():
+        raise HTTPException(status_code=503, detail="Sensitivity evidence file not found.")
+    with _POWER_EVIDENCE_PATH.open(encoding="utf-8") as fh:
+        try:
+            data = json.load(fh)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=503, detail=f"Evidence file is corrupt: {exc}")
+    items: List[_ExperimentPowerItem] = []
+    for exp in data.get("experiments", []):
+        if not isinstance(exp, dict):
+            continue
+        se = exp.get("se_delta")
+        if se is not None and math.isfinite(float(se)) and float(se) > 0:
+            power = tost_equivalence_power(delta=0.0, se=float(se))
+        else:
+            power = None
+        if power is None:
+            label = "N/A"
+        elif power >= 0.99:
+            label = "~100%"
+        elif power <= 0.01:
+            label = "<1%"
+        else:
+            label = f"{power * 100:.0f}%"
+        items.append(_ExperimentPowerItem(
+            experiment_id=exp.get("experiment_id", ""),
+            stability_status=exp.get("stability_status", "UNKNOWN"),
+            se_delta=float(se) if se is not None else None,
+            uncertainty_method=exp.get("uncertainty_method"),
+            power_stable_at_zero=power,
+            power_label=label,
+        ))
+    result = _PowerSummaryResponse(
+        prot_threshold=0.010,
+        alpha=0.05,
+        source=str(_POWER_EVIDENCE_PATH.relative_to(_POWER_EVIDENCE_PATH.parents[3])),
+        experiments=items,
+    )
+    power_cache.set(_CACHE_KEY, result)
+    response.headers["Cache-Control"] = f"max-age={power_cache.default_ttl}"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @router.get("/{experiment_id}", response_model=ExperimentSummaryResponse, summary="Retrieve experiment summary")

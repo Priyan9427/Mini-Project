@@ -268,11 +268,40 @@ class SpatialSubdomainInput(BaseModel):
         return self
 
 
+_CONTROL_CHAR_RE = None
+
+
+def _reject_control_chars(v: Optional[str], field: str) -> Optional[str]:
+    """Reject strings containing null bytes or Unicode control/formatting characters."""
+    if v is None:
+        return v
+    for c in v:
+        cp = ord(c)
+        # Null byte
+        if cp == 0:
+            raise ValueError(f"{field} must not contain null bytes.")
+        # C0 controls (except tab/newline/CR which are acceptable in descriptions)
+        if cp < 0x20 and cp not in (0x09, 0x0A, 0x0D):
+            raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
+        # C1 controls
+        if 0x7F <= cp <= 0x9F:
+            raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
+        # Unicode BiDi override/isolate characters (visual spoofing)
+        if cp in (0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069):
+            raise ValueError(f"{field} must not contain Unicode BiDi override characters (U+{cp:04X}).")
+    return v
+
+
 class ExperimentCreateRequest(BaseModel):
     """Request to create and execute a representation stability experiment."""
     name: str = Field(default="OceanX Bay of Bengal Stability Experiment", min_length=3, max_length=120)
     description: Optional[str] = Field(default=None, max_length=1000, description="Optional researcher experiment description")
     research_question: Optional[str] = Field(default=None, max_length=500, description="Optional scientific research question")
+
+    @field_validator("name", "description", "research_question", mode="before")
+    @classmethod
+    def reject_control_characters(cls, v: Optional[str], info) -> Optional[str]:
+        return _reject_control_chars(v, info.field_name)
     start_date: str = Field(default="2021-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     lat_min: float = Field(default=5.0, ge=-90.0, le=90.0)
@@ -447,7 +476,17 @@ class ExperimentCreateRequest(BaseModel):
     @field_validator("start_date")
     @classmethod
     def validate_start_date_format(cls, v: str) -> str:
-        date.fromisoformat(v)
+        d = date.fromisoformat(v)
+        if d < date(2000, 1, 1):
+            raise ValueError(
+                f"start_date ({v}) predates any available satellite SST archive. "
+                "NOAA OISST coverage begins 1981; Bay of Bengal archive starts 2021-01-01."
+            )
+        if d > date(2035, 12, 31):
+            raise ValueError(
+                f"start_date ({v}) is implausibly far in the future. "
+                "The Bay of Bengal archive covers 2021-01-01 to 2025-12-31."
+            )
         return v
 
     @field_validator("end_date")

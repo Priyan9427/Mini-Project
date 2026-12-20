@@ -17,6 +17,14 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level named constants
+# ---------------------------------------------------------------------------
+# Maximum worker processes when no explicit limit is given.
+_DEFAULT_MAX_WORKERS: int = 4
+# Minimum worker count — always run at least one worker.
+_MIN_WORKERS: int = 1
+
 
 def _worker_bootstrap_task(args: Dict[str, Any]) -> Dict[str, Any]:
     """
@@ -95,10 +103,10 @@ class ParallelComputeService:
     def __init__(self, max_workers: Optional[int] = None):
         cpu_count = os.cpu_count() or 1
         if max_workers is None:
-            # Default bounded to min(4, cpu_count) to prevent memory saturation
-            self.max_workers = max(1, min(4, cpu_count))
+            # Default bounded to min(_DEFAULT_MAX_WORKERS, cpu_count) to prevent memory saturation
+            self.max_workers = max(_MIN_WORKERS, min(_DEFAULT_MAX_WORKERS, cpu_count))
         else:
-            self.max_workers = max(1, int(max_workers))
+            self.max_workers = max(_MIN_WORKERS, int(max_workers))
 
         self._executor: Optional[ProcessPoolExecutor] = None
         self._is_active = False
@@ -122,7 +130,7 @@ class ParallelComputeService:
         self.start()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         self.shutdown(wait=True)
 
     def run_tasks_parallel(
@@ -140,7 +148,7 @@ class ParallelComputeService:
         assert self._executor is not None
         futures: List[Future] = [self._executor.submit(task_fn, args) for args in task_args_list]
 
-        results = []
+        results: List[Dict[str, Any]] = []
         for future in futures:
             # Re-raises worker exception if any occurred
             results.append(future.result())

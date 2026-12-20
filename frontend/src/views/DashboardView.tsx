@@ -21,6 +21,7 @@ import { StabilityCategorySummary } from '../components/StabilityCategorySummary
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { summarizeCapabilities } from '../utils/scientificGovernance';
 import type { WorkflowStep } from '../components/navigationState';
+import { RsiMeter } from '../components/RsiMeter';
 
 interface DashboardViewProps {
   onQuickLaunch: (useFastSynthetic: boolean) => void;
@@ -122,6 +123,75 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           testId="dashboard-experiments-stale"
         />
       )}
+      {/* KPI Stat Cards — only shown after authentication when data is available */}
+      {isAuthenticated && (expSum || workspaceSummaryLoading) && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {/* Total Experiments */}
+          <div className="rounded-xl border border-slate-700 bg-slate-900/70 p-4 flex items-center space-x-3 hover:border-slate-600 transition">
+            <div className="shrink-0 p-2 rounded-lg bg-slate-800">
+              <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-mono text-slate-500 uppercase">Total Experiments</p>
+              <p className="text-2xl font-bold text-white leading-none mt-0.5">
+                {workspaceSummaryLoading && !expSum ? '…' : expSum?.total ?? '—'}
+              </p>
+            </div>
+            <div className="ml-auto w-1 self-stretch rounded-full bg-blue-500 shrink-0" />
+          </div>
+
+          {/* Stable */}
+          <div className="rounded-xl border border-emerald-800/50 bg-slate-900/70 p-4 flex items-center space-x-3 hover:border-emerald-700/60 transition">
+            <div className="shrink-0 p-2 rounded-lg bg-emerald-950/60">
+              <svg className="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-mono text-slate-500 uppercase">Stable</p>
+              <p className="text-2xl font-bold text-emerald-400 leading-none mt-0.5">
+                {workspaceSummaryLoading && !sciSum ? '…' : sciSum?.stable_count ?? '—'}
+              </p>
+            </div>
+            <div className="ml-auto w-1 self-stretch rounded-full bg-emerald-500 shrink-0" />
+          </div>
+
+          {/* Inconclusive */}
+          <div className="rounded-xl border border-amber-800/50 bg-slate-900/70 p-4 flex items-center space-x-3 hover:border-amber-700/60 transition">
+            <div className="shrink-0 p-2 rounded-lg bg-amber-950/60">
+              <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-mono text-slate-500 uppercase">Inconclusive</p>
+              <p className="text-2xl font-bold text-amber-400 leading-none mt-0.5">
+                {workspaceSummaryLoading && !sciSum ? '…' : sciSum?.inconclusive_count ?? '—'}
+              </p>
+            </div>
+            <div className="ml-auto w-1 self-stretch rounded-full bg-amber-400 shrink-0" />
+          </div>
+
+          {/* Unstable */}
+          <div className="rounded-xl border border-rose-800/50 bg-slate-900/70 p-4 flex items-center space-x-3 hover:border-rose-700/60 transition">
+            <div className="shrink-0 p-2 rounded-lg bg-rose-950/60">
+              <svg className="w-5 h-5 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-mono text-slate-500 uppercase">Unstable</p>
+              <p className="text-2xl font-bold text-rose-400 leading-none mt-0.5">
+                {workspaceSummaryLoading && !sciSum ? '…' : sciSum?.unstable_count ?? '—'}
+              </p>
+            </div>
+            <div className="ml-auto w-1 self-stretch rounded-full bg-rose-500 shrink-0" />
+          </div>
+        </div>
+      )}
+
       {/* Hero / Mission Banner */}
       <div
         className={`relative overflow-hidden rounded-xl border bg-gradient-to-r from-slate-900 via-slate-900/90 to-blue-950/40 p-6 sm:p-8 shadow-xl ${
@@ -536,11 +606,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {sciSum.rsi_category ? ` (${sciSum.rsi_category}, provisional)` : ''}
               </div>
               {sciSum.rsi_final != null && (
-                <RsiSourceLabel
-                  value={sciSum.rsi_final}
-                  source="persisted_investigation"
-                  showValue={false}
-                />
+                <>
+                  <RsiMeter
+                    value={sciSum.rsi_final}
+                    className="pt-1 pb-0.5"
+                    showValue={true}
+                  />
+                  <RsiSourceLabel
+                    value={sciSum.rsi_final}
+                    source="persisted_investigation"
+                    showValue={false}
+                  />
+                </>
               )}
               <div>Largest among cadence, grid and sampling: <span className="text-purple-300">{sciSum.dominant_dimension || 'Not reported'}</span></div>
               <div>
@@ -814,7 +891,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   const isFailed = exp.status === 'FAILED';
 
                   return (
-                    <tr key={exp.experiment_id} className="hover:bg-slate-800/30 transition">
+                    <tr
+                      key={exp.experiment_id}
+                      className={`hover:bg-slate-800/30 transition ${
+                        isDone && exp.overall_stability === 'STABLE'
+                          ? 'border-l-2 border-l-emerald-600/60 bg-emerald-950/10'
+                          : isDone && (exp.overall_stability === 'UNSTABLE' || exp.overall_stability === 'DIRECTIONAL_REVERSAL')
+                          ? 'border-l-2 border-l-rose-600/60 bg-rose-950/10'
+                          : isDone && exp.overall_stability === 'INCONCLUSIVE'
+                          ? 'border-l-2 border-l-amber-600/60 bg-amber-950/10'
+                          : ''
+                      }`}
+                    >
                       <td className="py-3 px-4 whitespace-nowrap">
                         <span className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-bold ${
                           isDone 

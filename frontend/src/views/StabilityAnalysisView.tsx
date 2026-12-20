@@ -27,6 +27,7 @@ import { StabilityCategorySummary, countsFromComparisons } from '../components/S
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { METHOD_B_CLAUSES, METHOD_PURPOSE, SAMPLING_DEFAULTS } from '../utils/scientificGovernance';
 import { getRSIBand, getRSIColor, RSI_QUALITATIVE_BANDS } from '../utils/rsiPresentation';
+import { RsiMeter } from '../components/RsiMeter';
 import { useQueryScope } from '../api/queryScope';
 
 interface StabilityAnalysisViewProps {
@@ -475,6 +476,8 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
               </div>
             </div>
           </div>
+
+          <RsiMeter value={rsi.rsi_final} showValue={true} className="pb-1" />
 
           <div className="p-3 rounded-lg border border-slate-800 bg-slate-950/60 text-[11px] font-mono text-slate-300 space-y-2">
             <div>

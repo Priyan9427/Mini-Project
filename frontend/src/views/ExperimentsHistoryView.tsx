@@ -21,6 +21,7 @@ import {
   type RepresentationCapabilities,
 } from '../api/client';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
+import { StatusBadge } from '../components/StatusBadge';
 import { useQueryScope } from '../api/queryScope';
 
 interface ExperimentsHistoryViewProps {
@@ -39,18 +40,6 @@ function bboxKey(bbox?: Record<string, number> | null): string {
   return `${bbox.lat_min},${bbox.lat_max},${bbox.lon_min},${bbox.lon_max}`;
 }
 
-function getStabilityBadge(status: string | null | undefined) {
-  if (!status) return <span className="text-slate-500">—</span>;
-  const cls =
-    status === 'STABLE'
-      ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-      : status === 'UNSTABLE'
-        ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
-        : status === 'DIRECTIONAL_REVERSAL'
-          ? 'bg-rose-600/20 text-rose-200 border-rose-500/50'
-          : 'bg-amber-500/10 text-amber-300 border-amber-500/30';
-  return <span className={`px-2 py-0.5 rounded border text-[10px] font-mono font-bold ${cls}`}>{status}</span>;
-}
 
 export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   activeExperimentId,
@@ -486,7 +475,17 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                       return (
                         <tr
                           key={exp.experiment_id}
-                          className={`hover:bg-slate-800/30 transition ${isSelected ? 'bg-blue-950/20' : ''}`}
+                          className={`hover:bg-slate-800/30 transition ${
+                            isSelected
+                              ? 'bg-blue-950/20'
+                              : exp.overall_stability === 'STABLE'
+                              ? 'border-l-2 border-l-emerald-600/60 bg-emerald-950/10'
+                              : exp.overall_stability === 'UNSTABLE' || exp.overall_stability === 'DIRECTIONAL_REVERSAL'
+                              ? 'border-l-2 border-l-rose-600/60 bg-rose-950/10'
+                              : exp.overall_stability === 'INCONCLUSIVE'
+                              ? 'border-l-2 border-l-amber-600/60 bg-amber-950/10'
+                              : ''
+                          }`}
                         >
                           <td className="py-2.5 px-3">
                             <input
@@ -527,7 +526,11 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                           <td className="py-2.5 px-3 text-[11px] text-slate-400 whitespace-nowrap">
                             {exp.start_date && exp.end_date ? `${exp.start_date}..${exp.end_date}` : '—'}
                           </td>
-                          <td className="py-2.5 px-3">{getStabilityBadge(exp.overall_stability)}</td>
+                          <td className="py-2.5 px-3">
+                            {exp.overall_stability
+                              ? <StatusBadge status={exp.overall_stability} />
+                              : <span className="text-slate-500">—</span>}
+                          </td>
                           <td className="py-2.5 px-3 text-[11px]">
                             <div>{exp.rsi_score != null ? `Persisted RSI ${exp.rsi_score.toFixed(3)}` : 'Persisted RSI —'}</div>
                             <div className="text-[10px] text-slate-400">{exp.dominant_dimension ?? ''}</div>

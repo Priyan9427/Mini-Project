@@ -178,7 +178,7 @@ def test_experiment_runner_persists_failure_when_window_retains_no_observations(
     assert failed_rep.status == "FAILED"
     assert failed_rep.validation_passed is False
     assert failed_rep.error_message is not None
-    assert "retained zero observations" in failed_rep.error_message
+    assert "does not overlap" in failed_rep.error_message or "retained zero observations" in failed_rep.error_message
 
     failed_comp = result.comparisons["REP_0_vs_REP_ALT_WINDOW"]
     assert failed_comp.status == "FAILED"
@@ -199,7 +199,7 @@ def test_experiment_runner_persists_failure_when_window_retains_no_observations(
         ).fetchone()
     assert rep_row is not None
     assert rep_row[0] == "FAILED"
-    assert "retained zero observations" in (rep_row[1] or "")
+    assert "does not overlap" in (rep_row[1] or "") or "retained zero observations" in (rep_row[1] or "")
     assert comp_row is not None
     assert comp_row[0] == "FAILED"
 

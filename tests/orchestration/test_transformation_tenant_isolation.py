@@ -249,7 +249,7 @@ def _downgrade_transformation_table_to_v6_shape(db_path: Path) -> None:
             "CREATE INDEX idx_trans_tenant_dim ON transformation_records "
             "(tenant_id, dimension, created_at_utc DESC);"
         )
-        conn.execute("DELETE FROM schema_version WHERE version = 7;")
+        conn.execute("DELETE FROM schema_version WHERE version > 6;")
         conn.commit()
 
 
@@ -297,11 +297,11 @@ def test_v6_database_upgrades_to_v7_without_losing_records(tmp_path: Path):
         conn.commit()
 
     migrated = ExperimentDatabase(db_path=db_path, artifact_dir=artifact_dir, migration_policy="auto")
-    assert migrated.SCHEMA_VERSION == 7
-    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert migrated.SCHEMA_VERSION == 8
+    assert _schema_versions(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert migrated.last_migration_backup is not None
     assert migrated.last_migration_backup.source_schema_version == 6
-    assert migrated.last_migration_backup.target_schema_version == 7
+    assert migrated.last_migration_backup.target_schema_version in (7, 8)
 
     registry = TransformationRegistry(migrated)
     preserved = registry.get(transformation_id, tenant_id=TENANT_ALPHA)

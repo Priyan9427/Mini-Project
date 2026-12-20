@@ -346,7 +346,7 @@ def test_posix_zombie_and_api_replay_path_redaction(tmp_path: Path, monkeypatch)
             # Verify /api/v1/health exposes aligned version & HSTS + Referrer-Policy
             h = client.get("/api/v1/health")
             assert h.status_code == 200
-            assert h.json()["version"] == "0.5.0"
+            assert h.json()["version"] == "0.6.0"
             assert h.headers.get("Referrer-Policy") == "no-referrer"
             assert "max-age=31536000" in h.headers.get("Strict-Transport-Security", "")
             # Unknown /api route never falls back to SPA index.html

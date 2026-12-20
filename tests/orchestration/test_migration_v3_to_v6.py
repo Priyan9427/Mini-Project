@@ -538,14 +538,14 @@ def test_future_schema_version_is_rejected(tmp_path):
     ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
     with sqlite3.connect(str(db_path)) as conn:
         conn.execute(
-            "INSERT INTO schema_version (version, applied_at_utc) VALUES (8, '2027-01-01T00:00:00+00:00');"
+            "INSERT INTO schema_version (version, applied_at_utc) VALUES (9, '2028-01-01T00:00:00+00:00');"
         )
 
     tables_before = _table_names(db_path)
     with pytest.raises(SchemaVersionMismatchError, match="newer than the supported"):
         ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
 
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8, 9]
     assert _table_names(db_path) == tables_before
 
 
@@ -601,7 +601,7 @@ def test_backup_created_only_for_real_upgrade_and_identifies_source(v3_env):
     assert backup is not None
     assert backup.backup_path.exists()
     assert backup.metadata_path.exists()
-    assert "__v3_to_v7__" in backup.backup_path.name
+    assert "__v3_to_v8__" in backup.backup_path.name
     assert backup.source_schema_version == 3
     assert backup.target_schema_version == 8
     assert backup.size_bytes == backup.backup_path.stat().st_size
@@ -736,7 +736,7 @@ def test_unwritable_backup_destination_aborts_migration(v3_env, monkeypatch, tmp
 
 
 def test_unique_backup_paths_never_overwrite(tmp_path):
-    candidate = tmp_path / "oceanx_experiments__v3_to_v7__stamp__pid1.db"
+    candidate = tmp_path / "oceanx_experiments__v3_to_v8__stamp__pid1.db"
     candidate.write_text("original", encoding="utf-8")
 
     second = ExperimentDatabase._unique_backup_path(candidate)

@@ -37,10 +37,11 @@ def _bad_test_task(args):
 
 
 def test_worker_exception_propagation():
-    """Verify that exceptions occurring in worker processes propagate to caller."""
+    """Verify that exceptions in worker processes are captured in the result dict."""
     with ParallelComputeService(max_workers=2) as service:
-        with pytest.raises(ValueError, match="Intentional worker computation failure"):
-            service.run_tasks_parallel(_bad_test_task, [{"dummy": 1}])
+        results = service.run_tasks_parallel(_bad_test_task, [{"dummy": 1}], max_retries=0)
+    assert len(results) == 1
+    assert "Intentional worker computation failure" in results[0].get("error", "")
 
 
 def test_sequential_vs_parallel_benchmark_parity():

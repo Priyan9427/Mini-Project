@@ -120,7 +120,7 @@ def _quick_spec(**overrides) -> AnalysisSpecification:
 def test_baseline_contract_immutability_and_procedure_lock(tmp_path: Path):
     """Phase 2 & 3: Verify complete BaselineFindingRecord contract, immutability, and locked estimator."""
     db = ExperimentDatabase(db_path=tmp_path / "ctrl_base.db", artifact_dir=tmp_path / "art")
-    assert db.SCHEMA_VERSION == 7
+    assert db.SCHEMA_VERSION == 8
     reg = EvidenceConfigurationRegistry(db)
     base_spec = _make_baseline("2021-01-01", "2022-12-31")
     b_reg = reg.register_configuration(base_spec, tenant_id="t_base", role="baseline")

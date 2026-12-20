@@ -29,7 +29,7 @@ def test_dataset_metadata_requires_authentication(path: str) -> None:
     with TestClient(create_app()) as client:
         response = client.get(path)
     assert response.status_code == 401
-    assert "Authentication required" in response.json()["detail"]
+    assert "Authentication required" in response.json()["error"]["message"]
 
 
 def test_dataset_metadata_allows_authenticated_reader() -> None:

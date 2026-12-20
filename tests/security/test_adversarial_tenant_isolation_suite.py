@@ -444,7 +444,7 @@ def test_14_valid_api_key_paired_with_mismatched_tenant_header_rejected(isolated
     # Alpha key claiming Beta tenant
     r1 = client.get("/api/v1/experiments", headers={"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_beta"})
     assert r1.status_code == 403
-    assert "not authorized" in r1.json()["detail"].lower()
+    assert "not authorized" in r1.json()["error"]["message"].lower()
 
     # Beta key claiming Alpha tenant
     r2 = client.get("/api/v1/experiments", headers={"X-API-Key": "key-tenant-beta", "X-Tenant-ID": "tenant_alpha"})

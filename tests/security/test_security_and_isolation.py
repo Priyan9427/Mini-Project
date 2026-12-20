@@ -69,7 +69,7 @@ def test_cross_tenant_experiment_isolation(client):
         headers={"X-Tenant-ID": "tenant_beta", "X-API-Key": "key-tenant-beta"},
     )
     assert get_beta.status_code == 404
-    assert "not found" in get_beta.json()["detail"].lower()
+    assert "not found" in get_beta.json()["error"]["message"].lower()
 
     # 4. Tenant Beta attempts to query live status -> 404
     status_beta = client.get(
@@ -155,7 +155,7 @@ def test_tenant_id_traversal_attempts_rejected(client):
             headers={"X-Tenant-ID": evil_tenant},
         )
         assert resp.status_code == 400
-        assert "Invalid tenant_id" in resp.json()["detail"]
+        assert "Invalid tenant_id" in resp.json()["error"]["message"]
 
 
 def test_persistence_artifact_directory_containment(tmp_path: Path):
@@ -196,7 +196,7 @@ def test_auditor_role_mutation_prohibited(client):
         headers={"X-Tenant-ID": "tenant_alpha", "X-API-Key": "key-tenant-auditor"},
     )
     assert resp.status_code == 403
-    assert "Operation requires role" in resp.json()["detail"]
+    assert "Operation requires role" in resp.json()["error"]["message"]
 
     # 2. Auditor attempts to cancel an experiment -> 403 Forbidden
     resp_cancel = client.post(
@@ -204,7 +204,7 @@ def test_auditor_role_mutation_prohibited(client):
         headers={"X-Tenant-ID": "tenant_alpha", "X-API-Key": "key-tenant-auditor"},
     )
     assert resp_cancel.status_code == 403
-    assert "Operation requires role" in resp_cancel.json()["detail"]
+    assert "Operation requires role" in resp_cancel.json()["error"]["message"]
 
 
 def test_invalid_api_key_rejected(client):
@@ -217,7 +217,7 @@ def test_invalid_api_key_rejected(client):
         headers={"X-API-Key": "forged-secret-key-12345"},
     )
     assert resp.status_code == 401
-    assert "Invalid or expired" in resp.json()["detail"]
+    assert "Invalid or expired" in resp.json()["error"]["message"]
 
 
 # --- 4. Security HTTP Headers Tests ---
@@ -250,7 +250,8 @@ def test_error_response_sanitization(client):
     resp_401 = client.get("/api/v1/experiments/non_existent_id")
     assert resp_401.status_code == 401
     body_401 = resp_401.json()
-    assert "detail" in body_401
+    assert "error" in body_401
+    assert "message" in body_401["error"]
     assert "traceback" not in body_401
     assert "File \"" not in str(body_401)
 
@@ -258,7 +259,8 @@ def test_error_response_sanitization(client):
     resp_404 = client.get("/api/v1/experiments/non_existent_id", headers=auth_headers)
     assert resp_404.status_code == 404
     body = resp_404.json()
-    assert "detail" in body
+    assert "error" in body
+    assert "message" in body["error"]
     assert "traceback" not in body
     assert "File \"" not in str(body)
 

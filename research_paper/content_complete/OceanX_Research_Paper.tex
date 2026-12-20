@@ -204,7 +204,10 @@ Stability is tested formally via TOST with $\alpha = 0.05$:
   t_2  = \frac{\PROT - \Delta_k}{\mathrm{SE}(\Delta_k)}, \notag\\
   p_{\text{TOST}} &= \max(p_1, p_2), \label{eq:tost}
 \end{align}
-where $p_1 = P(Z > t_1)$ and $p_2 = P(Z > t_2)$ are one-sided $p$-values.
+where $p_i = P(T_{N-K} > t_i)$ are one-sided $p$-values from the Student-$t$ distribution
+with $N-K$ degrees of freedom ($df = 1822$ for the baseline regression).
+For this dataset with $N = 1826$, the $t_{1822}$ and standard-normal distributions are
+numerically indistinguishable at standard significance levels.
 Equivalence is established when $p_{\text{TOST}} < 0.05$ (Eq.~\eqref{eq:tost}), which is equivalent to
 the 90\% confidence interval for $\Delta_k$ lying strictly within $[-\PROT, +\PROT]$.
 
@@ -678,7 +681,8 @@ stability.
 \label{sec:benchmark}
 
 To assess classification accuracy in controlled conditions, OceanX was evaluated
-on 1,400 synthetic time series (14 scenarios $\times$ 100 seeds, $B = 200$ MBB).
+on 1,400 synthetic time series (14 scenarios $\times$ 100 seeds,
+$B = 150$ MBB for single-factor scenarios; $B = 200$ for Case~G paired-uncertainty scenarios).
 Ground-truth labels were defined by the synthetic signal parameters.
 
 \begin{figure}[htbp]

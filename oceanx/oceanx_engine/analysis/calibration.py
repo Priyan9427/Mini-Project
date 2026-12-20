@@ -168,10 +168,7 @@ def evaluate_conditional_type_i_error(
     min_rate: float = CALIBRATION_GATE_MIN_TYPE_I_ERROR,
     max_rate: float = CALIBRATION_GATE_MAX_TYPE_I_ERROR,
 ) -> CalibrationAcceptance:
-    """Apply the inclusive corridor to one measurement.
-
-    Missing/malformed/non-finite/out-of-range input returns ``INVALID``.
-    """
+    """Apply the inclusive corridor to one measurement."""
     rate = _coerce_rate(value)
     if rate is None:
         return CalibrationAcceptance.INVALID
@@ -200,7 +197,7 @@ def evaluate_scenario(
     elif acceptance is CalibrationAcceptance.ACCEPTED:
         reason = f"{rate!r} lies within the inclusive corridor [{min_rate}, {max_rate}]."
     else:
-        assert rate is not None  # narrowed by the INVALID branch above
+        assert rate is not None
         side = "below" if rate < min_rate else "above"
         bound = min_rate if rate < min_rate else max_rate
         reason = f"{rate!r} is {side} the corridor bound {bound}."
@@ -215,14 +212,9 @@ def evaluate_scenario(
 def _extract_rate(payload: Any) -> Any:
     """Extract the governing rate from a scenario payload.
 
-    Preference order:
-    1. ``unconditional_false_alarm_rate`` — rejections / total_replications.
-       INCONCLUSIVE cases are correct behaviour, not unclassified errors, so the
-       unconditional rate is the operationally meaningful false-alarm probability.
-    2. ``conditional_type_i_error`` — rejections / evaluable_replications.
-       Used as fallback when the unconditional rate is absent (e.g. synthetic
-       scenario payloads that only carry the conditional value).
-    3. The raw payload value if neither key is present.
+    Preference: unconditional_false_alarm_rate > conditional_type_i_error > raw value.
+    INCONCLUSIVE cases are correct behaviour, so the unconditional rate is the
+    operationally meaningful false-alarm probability.
     """
     if not isinstance(payload, Mapping):
         return payload
@@ -248,12 +240,7 @@ def evaluate_calibration_gate(
     min_rate: float = CALIBRATION_GATE_MIN_TYPE_I_ERROR,
     max_rate: float = CALIBRATION_GATE_MAX_TYPE_I_ERROR,
 ) -> CalibrationGateReport:
-    """Aggregate a set of scenario measurements into one gate verdict.
-
-    Empty input is ``INVALID`` (fail closed). Any ``INVALID`` scenario makes the
-    aggregate ``INVALID``; otherwise any ``NOT_ACCEPTED`` scenario makes the
-    aggregate ``NOT_ACCEPTED``; otherwise ``ACCEPTED``.
-    """
+    """Aggregate a set of scenario measurements into one gate verdict."""
     outcomes = tuple(
         evaluate_scenario(name, value, min_rate=min_rate, max_rate=max_rate)
         for name, value in _iter_scenarios(scenarios)
@@ -293,11 +280,7 @@ def evaluate_calibration_evidence(
     min_rate: float = CALIBRATION_GATE_MIN_TYPE_I_ERROR,
     max_rate: float = CALIBRATION_GATE_MAX_TYPE_I_ERROR,
 ) -> CalibrationGateReport:
-    """Evaluate a calibration evidence document (e.g. the committed JSON).
-
-    Only ``SUPPORTED`` null scenarios are gated; unsupported/distractor
-    scenarios are informational by governance definition.
-    """
+    """Evaluate a calibration evidence document. Only SUPPORTED null scenarios are gated."""
     raw = evidence.get(scenarios_key) or {}
     if not isinstance(raw, Mapping):
         return evaluate_calibration_gate({}, min_rate=min_rate, max_rate=max_rate)

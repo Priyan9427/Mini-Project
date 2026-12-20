@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from oceanx._version import __version__
-from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources
+from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources, websocket_progress
 from oceanx.api.security import auth as auth_sec
 from oceanx.api.security.rate_limit import (
     build_default_limiters,
@@ -483,6 +483,7 @@ def create_app() -> FastAPI:
     app.include_router(sources.router, prefix=api_v1_prefix)
     app.include_router(evidence.router, prefix=api_v1_prefix)
     app.include_router(investigations.router, prefix=api_v1_prefix)
+    app.include_router(websocket_progress.router, prefix=api_v1_prefix)
 
     # Optional Static Frontend Mounting resolved through install-safe resource discovery
     frontend_dist = get_frontend_dist_dir()

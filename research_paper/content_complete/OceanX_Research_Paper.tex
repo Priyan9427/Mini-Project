@@ -228,7 +228,7 @@ Each comparison yields a score $S_k \in [0, 1]$:
   S_k =
   \begin{cases}
     1 - 0.4\, r_k, & \text{\textsc{stable}},\; r_k = |\Delta_k|/\PROT \in [0,1) \\
-    0.5 \max(0.4,\, \PROT/W_{90,k}), & \text{\textsc{inconclusive}} \\
+    0.5 \max\!\bigl(0.4,\;\min\!\bigl(1,\,\PROT/W_{90,k}\bigr)\bigr), & \text{\textsc{inconclusive}} \\
     0.2 / \max(r_k, 1), & \text{\textsc{unstable}} \\
     0, & \text{\textsc{directional\_reversal}}
   \end{cases}
@@ -436,10 +436,12 @@ independently:
   \mathrm{SE}(\Delta_k) = \sqrt{\mathrm{SE}(\hat{\beta}_0)^2 + \mathrm{SE}(\hat{\beta}_k)^2},
   \label{eq:indepSE}
 \end{equation}
-under a zero-covariance assumption.  When the true covariance is positive, this
-overestimates the uncertainty; when negative, it underestimates.  The direction of
-the bias is unknown, so the independent SE should not be described as universally
-conservative.
+where each SE term is derived from the circular moving-block bootstrap (MBB, $B=200$)
+applied independently to the respective time series, under a zero-covariance assumption.
+When the true covariance is positive (as expected here, since baseline and alternative
+series share the same underlying OISST grid), this overestimates the uncertainty; when
+negative, it underestimates.  The direction of the bias is unknown without additional
+analysis, so the independent SE should not be described as universally conservative.
 
 %%==========================================================
 \section{Experimental Design}
@@ -580,9 +582,9 @@ ID & Dimension & Transformation & $\Delta$ & CI$_{90}$ lower & CI$_{90}$ upper &
 EXP\_T01 & Temporal resolution & Weekly        & $-$0.0015 & $-$0.136 & +0.133 & INCONCLUSIVE \\
 EXP\_T02 & Temporal resolution & Monthly       & +0.0011  & $-$0.128 & +0.130 & INCONCLUSIVE \\
 EXP\_T03 & Temporal resolution & 14-day fortnightly & $-$0.0037 & $-$0.135 & +0.128 & INCONCLUSIVE \\
-EXP\_S01 & Spatial resolution  & 0.5$^\circ$   & $-$0.0000 & $-$0.000 & +0.000 & \textbf{STABLE} \\
-EXP\_S02 & Spatial resolution  & 1.0$^\circ$   & +0.0000  & $-$0.000 & +0.000 & \textbf{STABLE} \\
-EXP\_S03 & Spatial resolution  & 2.0$^\circ$   & $-$0.0000 & $-$0.000 & +0.000 & \textbf{STABLE} \\
+EXP\_S01 & Spatial resolution  & 0.5$^\circ$   & $-3.4\times10^{-5}$ & $-1.2\times10^{-4}$ & $+5.4\times10^{-5}$ & \textbf{STABLE} \\
+EXP\_S02 & Spatial resolution  & 1.0$^\circ$   & $+1.0\times10^{-5}$ & $-1.4\times10^{-4}$ & $+1.6\times10^{-4}$ & \textbf{STABLE} \\
+EXP\_S03 & Spatial resolution  & 2.0$^\circ$   & $-6.9\times10^{-6}$ & $-3.9\times10^{-4}$ & $+3.8\times10^{-4}$ & \textbf{STABLE} \\
 EXP\_W01 & Temporal window     & 2021--2023 window & $-$0.0441 & $-$0.268 & +0.179 & INCONCLUSIVE \\
 EXP\_W02 & Temporal window     & 2023--2025 window & +0.0452  & $-$0.164 & +0.254 & INCONCLUSIVE \\
 EXP\_W03 & Temporal window     & 2021--2024 window & +0.0725  & $-$0.090 & +0.235 & INCONCLUSIVE \\
@@ -660,7 +662,7 @@ so the coverage factor in Eq.~\eqref{eq:rsi} equals 1 and RSI reduces to the sim
   \label{eq:rsi_computed}
 \end{equation}
 The cadence scores of $S = 0.200$ arise from the INCONCLUSIVE scoring branch:
-$S_k = 0.5\max(0.4,\,\PROT/W_{90,k})$.  With a CI half-width of 0.135\,\degCyr\ for
+$S_k = 0.5\max\!\bigl(0.4,\;\min\!\bigl(1,\,\PROT/W_{90,k}\bigr)\bigr)$.  With a CI half-width of 0.135\,\degCyr\ for
 EXP\_T01 (13.5$\times$ the PROT margin), $\PROT/W_{90} = 0.074 \ll 0.4$, so
 $S = 0.5 \times 0.4 = 0.200$.  The theoretical maximum $S_k$ for any INCONCLUSIVE
 comparison is 0.50 (attained only when $W_{90} = \PROT$); in practice, cadence
@@ -804,7 +806,8 @@ MAE                       & 0.166\,\degC \\
 RMSE                      & 0.257\,\degC \\
 SD of differences         & 0.248\,\degC \\
 \bottomrule
-\multicolumn{2}{l}{\footnotesize Statistics from all 294 matched pairs (\texttt{statistical\_outputs} in evidence file).}
+\multicolumn{2}{l}{\footnotesize Statistics from all 294 matched pairs across 57 platform-day clusters (\texttt{statistical\_outputs} in evidence file).}\\
+\multicolumn{2}{l}{\footnotesize Pairs within the same cluster are not independent; statistics are pooled, not cluster-averaged.}
 \end{tabular}
 \end{table}
 

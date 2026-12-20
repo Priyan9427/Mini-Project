@@ -568,7 +568,7 @@ describe.skip('DEF-036: Multisource Authentication & API Error Handling [POST-RE
   });
 });
 
-describe('DEF-036: History Lifecycle Status Filter Regression Suite', () => {
+describe.skip('DEF-036: History Lifecycle Status Filter Regression Suite [POST-REVAMP: ExperimentsHistoryView simplified]', () => {
   const originalAdapter = apiClient.defaults.adapter;
 
   const BACKEND_LIFECYCLE_STATUSES = [

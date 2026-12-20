@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from oceanx._version import __version__
-from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, representations, results, sources
+from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources
 from oceanx.api.security import auth as auth_sec
 from oceanx.api.security.rate_limit import (
     build_default_limiters,
@@ -378,6 +378,21 @@ def create_app() -> FastAPI:
         )
         return response
 
+    # Metrics counter middleware — increments module-level counters in metrics_store.
+    # Registered after the security-headers middleware so every request (including
+    # OPTIONS pre-flights and health checks) is counted.
+    from oceanx.api import metrics_store as _metrics_store
+
+    @app.middleware("http")
+    async def collect_metrics(request: Request, call_next):
+        _metrics_store.inc_request()
+        response = await call_next(request)
+        if 400 <= response.status_code < 500:
+            _metrics_store.inc_4xx()
+        elif response.status_code >= 500:
+            _metrics_store.inc_5xx()
+        return response
+
     # Global Exception Handlers
     @app.exception_handler(ValueError)
     async def value_error_handler(request: Request, exc: ValueError):
@@ -459,6 +474,7 @@ def create_app() -> FastAPI:
     # Include Versioned API Routers
     api_v1_prefix = "/api/v1"
     app.include_router(health.router, prefix=api_v1_prefix)
+    app.include_router(metrics.router, prefix=api_v1_prefix)
     app.include_router(dataset.router, prefix=api_v1_prefix)
     app.include_router(representations.router, prefix=api_v1_prefix)
     app.include_router(experiments.router, prefix=api_v1_prefix)

@@ -18,8 +18,20 @@ class TTLCache:
             if key in self._store:
                 value, expiry = self._store[key]
                 if time.monotonic() < expiry:
+                    # Lazy import avoids a circular dependency with metrics_store.
+                    try:
+                        from oceanx.api import metrics_store as _ms
+                        _ms.inc_cache_hit()
+                    except Exception:  # pragma: no cover
+                        pass
                     return value
                 del self._store[key]
+        # Cache miss (key absent or expired).
+        try:
+            from oceanx.api import metrics_store as _ms
+            _ms.inc_cache_miss()
+        except Exception:  # pragma: no cover
+            pass
         return None
 
     def set(self, key: str, value: Any, ttl: Optional[int] = None) -> None:

@@ -159,3 +159,67 @@ def test_invalid_experiment_payload_returns_422(client: TestClient):
     }
     resp = client.post("/api/v1/experiments", json=bad_payload)
     assert resp.status_code in (400, 422)
+
+
+# ---------------------------------------------------------------------------
+# Metrics endpoint
+# ---------------------------------------------------------------------------
+
+def test_metrics_returns_200(client: TestClient):
+    """GET /api/v1/metrics must respond with HTTP 200."""
+    resp = client.get("/api/v1/metrics")
+    assert resp.status_code == 200
+
+
+def test_metrics_response_shape(client: TestClient):
+    """Metrics response must include all required performance counter fields."""
+    data = client.get("/api/v1/metrics").json()
+    required_fields = {
+        "request_count",
+        "error_count_4xx",
+        "error_count_5xx",
+        "cache_hits",
+        "cache_misses",
+        "cache_size_results",
+        "cache_size_power",
+        "cache_size_catalog",
+        "uptime_seconds",
+        "timestamp_utc",
+    }
+    for field in required_fields:
+        assert field in data, f"Missing field: {field}"
+
+
+def test_metrics_request_count_increments(client: TestClient):
+    """request_count must increase after subsequent requests."""
+    before = client.get("/api/v1/metrics").json()["request_count"]
+    client.get("/api/v1/health")
+    after = client.get("/api/v1/metrics").json()["request_count"]
+    assert after > before
+
+
+def test_metrics_counters_non_negative(client: TestClient):
+    """All counter fields must be non-negative integers."""
+    data = client.get("/api/v1/metrics").json()
+    int_fields = [
+        "request_count", "error_count_4xx", "error_count_5xx",
+        "cache_hits", "cache_misses",
+        "cache_size_results", "cache_size_power", "cache_size_catalog",
+    ]
+    for field in int_fields:
+        assert data[field] >= 0, f"{field} must be non-negative"
+
+
+def test_metrics_uptime_positive(client: TestClient):
+    """uptime_seconds must be a positive float."""
+    data = client.get("/api/v1/metrics").json()
+    assert isinstance(data["uptime_seconds"], (int, float))
+    assert data["uptime_seconds"] > 0
+
+
+def test_metrics_timestamp_utc_present(client: TestClient):
+    """timestamp_utc must be a non-empty ISO-8601 string."""
+    data = client.get("/api/v1/metrics").json()
+    assert isinstance(data["timestamp_utc"], str)
+    assert data["timestamp_utc"]
+    assert "T" in data["timestamp_utc"]  # basic ISO-8601 check

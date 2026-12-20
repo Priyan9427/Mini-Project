@@ -234,13 +234,13 @@ Bandwidth (lags) & HAC SE (\degCyr) & $p$-value & Status \\
 \subsection{Sensitivity Experiments (22 Runs)}
 Table~\ref{tab:experiments} and Fig.~\ref{fig:forest} present the complete results across all 22 sensitivity experiments. Three of 22 are \textsc{stable} (all spatial coarsenings, $\mathrm{SE}_{\Delta} \approx 5.4 \times 10^{-5}$\,\degCyr, near-100\% TOST power), 18 are \textsc{inconclusive}, 0 are \textsc{unstable} or \textsc{directional\_reversal}, and 1 (EXP\_DEP01) is \textsc{physically\_unsupported}.
 
-\begin{table}[htbp]
+\begin{table*}[tp]
 \caption{Complete 22 Sensitivity Experiment Results ($\Delta$ in \degCyr)}
 \label{tab:experiments}
 \centering
 \scriptsize
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{@{}llrrl@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrp{1.8cm}@{}}
 \toprule
 ID & Transformation & $\Delta$ & 90\% CI & Status \\
 \midrule
@@ -267,9 +267,9 @@ EXP\_INT01 & 1.0$^\circ$ $\times$ monthly & $+$0.0011 & [$-$0.128, $+$0.130] & I
 EXP\_INT02 & 2021--23 $\times$ 5-day & $-$0.0438 & [$-$0.262, $+$0.174] & INCONCL. \\
 EXP\_INT03 & 1.0$^\circ$ $\times$ open ocean & $-$0.0125 & [$-$0.025, $-$0.000] & INCONCL. \\
 \bottomrule
-\multicolumn{5}{@{}l}{\scriptsize *Estimand-changing subdomain tests. STABLE: 90\% CI $\subset [\pm 0.010]$\,\degCyr.}
+\multicolumn{5}{@{}l}{\scriptsize *Estimand-changing subdomain tests (geographic estimand changes). STABLE: 90\% CI $\subset [\pm 0.010]$\,\degCyr.}
 \end{tabular}
-\end{table}
+\end{table*}
 
 \begin{figure}[htbp]
   \centering
@@ -285,7 +285,7 @@ Using the pre-specified four representations (T01, T02, S01, S02), aggregate $\R
 \subsection{Synthetic Benchmark ($N = 1{,}400$)}
 Table~\ref{tab:benchmark} and Fig.~\ref{fig:benchmark} summarize performance across 14 synthetic scenarios (100 seeds each).
 
-\begin{table}[htbp]
+\begin{table}[t]
 \caption{Synthetic Benchmark Performance (14 Scenarios $\times$ 100 Seeds)}
 \label{tab:benchmark}
 \centering

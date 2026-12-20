@@ -132,6 +132,29 @@ the framework's operation on real data and to honestly characterise what five ye
 of daily SST data can and cannot support.  It is not intended as a climatological
 attribution claim.
 
+The principal contributions of this paper are:
+\begin{enumerate}
+  \item A formal framework for representation-aware stability testing using
+    TOST equivalence tests and the Representation Stability Index (RSI), with
+    explicit treatment of same-cadence versus cross-cadence comparisons and a
+    principled classification hierarchy.
+  \item A complete empirical evaluation on five years of NOAA OISST v2.1 over
+    the Bay of Bengal, with 22 sensitivity comparisons spanning five of seven
+    planned representation dimensions.
+  \item A synthetic benchmark of 1,400 ground-truth evaluations characterising
+    classifier accuracy (97.3\%), coverage, and attribution performance.
+  \item A comprehensive calibration study confirming 14 of 15 supported null
+    scenarios pass the pre-registered gate; only MA(1) $\theta = +0.40$ fails
+    (1.507\% vs.\ 1.5\% ceiling).
+  \item Quantified statistical power analysis showing that temporal-cadence
+    equivalence at $\pm$0.010\,\degCyr\ requires $\approx$37 years of data under
+    asymptotic scaling, while two spatial-subdomain experiments (EXP\_SUB03--04)
+    are within 8--10 years of becoming \textsc{stable}.
+  \item An honest account of all unresolved limitations: the failed calibration
+    gate, bandwidth-sensitive HAC inference, the exploratory equivalence margin,
+    and the INCONCLUSIVE dominance explained structurally, not ambiguously.
+\end{enumerate}
+
 This paper is organised as follows.  Section~\ref{sec:related} reviews related work.
 Section~\ref{sec:formulation} formalises the stability problem.  Section~\ref{sec:system}
 describes the OceanX architecture.  Sections~\ref{sec:dataset}--\ref{sec:methodology}
@@ -889,6 +912,11 @@ not independent source validation.  The comparison should be understood as a
 diagnostic of the OISST--in-situ consistency within the Bay of Bengal, not as
 external corroboration of the OISST-derived trend.
 
+The pooled mean of $+0.070$\,\degC\ (across all 294 pairs) and the
+platform-day cluster-weighted mean of $+0.074$\,\degC\ (across 57 clusters)
+are consistent, confirming the finding is not sensitive to the choice of
+aggregation method.  The small difference reflects variable cluster sizes.
+
 %%==========================================================
 \section{TOST Equivalence Power Analysis}
 \label{sec:power}
@@ -1057,6 +1085,24 @@ dataset, not a universal property of SST series.
 
   \item \textbf{OISST--ARGO non-independence.}  ARGO data are used in OISST's bias
     correction; ARGO--OISST agreement is not independent corroboration.
+
+  \item \textbf{Spatial autocorrelation within the regional mean.}
+    The area-weighted mean $\hat{T}(t)$ aggregates 1,517 ocean cells.
+    The HAC estimator accounts for temporal serial correlation in the aggregated
+    series but does not model cell-to-cell spatial autocorrelation.
+    If neighbouring cells move together (as expected for a 10$^\circ$\,$\times$\,10$^\circ$
+    domain), the effective spatial degrees of freedom are fewer than 1,517.
+    This does not affect HAC-based trend inference on the aggregated series, but
+    any analysis disaggregating results to the cell level would need to account
+    for spatial dependence.
+
+  \item \textbf{Multiple TOST comparisons.}
+    The 22 experiments apply the same PROT margin and are tested separately.
+    TOST's equivalence framing requires active evidence of small differences
+    and is inherently conservative for \textsc{stable} claims; a Bonferroni-style
+    correction would make \textsc{stable} harder to achieve, not easier.
+    The three \textsc{stable} results all have CIs $< 10^{-3}$\,\degCyr,
+    far inside the margin at any reasonable multiple-comparison correction level.
 \end{enumerate}
 
 %%==========================================================

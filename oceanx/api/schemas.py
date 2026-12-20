@@ -489,10 +489,10 @@ class ExperimentCreateRequest(BaseModel):
     @classmethod
     def validate_start_date_format(cls, v: str) -> str:
         d = date.fromisoformat(v)
-        if d < date(2000, 1, 1):
+        if d < date(2021, 1, 1):
             raise ValueError(
-                f"start_date ({v}) predates any available satellite SST archive. "
-                "NOAA OISST coverage begins 1981; Bay of Bengal archive starts 2021-01-01."
+                f"start_date ({v}) is before the Bay of Bengal OISST archive start date (2021-01-01). "
+                "No data is available before 2021-01-01 for this study domain."
             )
         if d > date(2035, 12, 31):
             raise ValueError(

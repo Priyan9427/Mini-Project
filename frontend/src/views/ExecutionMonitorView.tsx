@@ -20,6 +20,9 @@ import {
   type ExperimentSummary,
 } from '../api/client';
 import { ControlledOrchestrationPanel } from '../components/ControlledOrchestrationPanel';
+import { ExperimentProgressBar } from '../components/ExperimentProgressBar';
+import { useExperimentProgress } from '../hooks/useExperimentProgress';
+import { getAuthCredentials } from '../api/authSession';
 import { useQueryScope } from '../api/queryScope';
 
 const TERMINAL_STATUSES = new Set(['COMPLETED', 'FAILED', 'PARTIAL_FAILURE', 'CANCELLED']);
@@ -84,6 +87,13 @@ export const ExecutionMonitorView: React.FC<ExecutionMonitorViewProps> = ({
   const queryClient = useQueryClient();
   const queryScope = useQueryScope();
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  // WebSocket live progress — only active while the experiment is RUNNING/VALIDATING/QUEUED.
+  const wsToken = getAuthCredentials()?.apiKey;
+  const { progress: wsProgress, connected: wsConnected, error: wsError } = useExperimentProgress(
+    experimentId ?? undefined,
+    wsToken
+  );
 
   const {
     data: status,
@@ -371,6 +381,25 @@ export const ExecutionMonitorView: React.FC<ExecutionMonitorViewProps> = ({
           </div>
         );
       })()}
+
+      {/* WebSocket live progress bar — shown for all non-terminal states */}
+      {!isStatusTerminal && experimentId && (
+        <ExperimentProgressBar
+          progress={wsProgress}
+          connected={wsConnected}
+          error={wsError}
+          fallbackStatus={currentStatus}
+        />
+      )}
+      {/* Show final progress bar snapshot after terminal state so user can see 100% / end state */}
+      {isStatusTerminal && wsProgress && (
+        <ExperimentProgressBar
+          progress={wsProgress}
+          connected={false}
+          error={null}
+          fallbackStatus={currentStatus}
+        />
+      )}
 
       {cancelMutation.isError && (
         <div role="alert" className="p-3 rounded-lg border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono">

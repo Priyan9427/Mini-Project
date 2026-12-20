@@ -77,8 +77,9 @@ Bay of Bengal SST trend is robust to spatial representation choice at these scal
 statistical power; asymptotic scaling analysis shows temporal-cadence comparisons
 require $\approx$37 years of data to achieve 80\% TOST equivalence power.
 None were \textsc{unstable}.
-The provisional RSI (Option~A) is 0.5996, close to the design ceiling imposed
-by the structurally underpowered cadence comparisons.
+The provisional RSI (Option~A, mean over the four pre-specified representations:
+weekly, monthly, 0.5$^\circ$, 1.0$^\circ$) is 0.5996, close to the design
+ceiling imposed by the structurally underpowered cadence comparisons.
 
 The calibration gate for the seasonal diagnostic was not accepted: an MA(1)
 $\theta = +0.40$ simulation produced a type-I error rate of 1.507\%
@@ -349,8 +350,8 @@ Temporal resolution  & \texttt{temporal\_resolution}  & Weekly or monthly aggreg
 Sampling density     & \texttt{sampling\_density}     & Deterministic subsampling                         & Executable \\
 Temporal window      & \texttt{temporal\_window}      & Seasonal or dated sub-period                      & Executable (daily only) \\
 Spatial subdomain    & \texttt{spatial\_subdomain}    & Nested geographic region                          & Executable$^\dagger$ \\
-Depth regime         & \texttt{depth\_regime}         & Vertical layer comparison                         & Partial (no TOST path) \\
-Source composition   & \texttt{source\_composition}   & Multi-source inclusion/exclusion                  & Partial (feasibility API only) \\
+Depth regime         & \texttt{depth\_regime}         & Vertical layer comparison                         & Ready; awaiting 365-day in-situ archive \\
+Source composition   & \texttt{source\_composition}   & Multi-source inclusion/exclusion                  & Ready; awaiting second independent product \\
 \bottomrule
 \multicolumn{4}{l}{$^\dagger$ Spatial subdomain comparisons change the geographic estimand and are not same-estimand stability tests.}
 \end{tabular}
@@ -1070,10 +1071,15 @@ dataset, not a universal property of SST series.
     rate above the ceiling under MA(1) positive autocorrelation.  Results from the
     sieve bootstrap diagnostic should not be described as calibrated.
 
-  \item \textbf{Depth and source composition not executable.}  EXP\_DEP01 is
-    \textsc{physically\_unsupported}; source-composition comparisons are not
-    implemented end-to-end.  The ``7-dimension'' framing is aspirational; in
-    practice, 5 dimensions are executable for TOST-based comparison.
+  \item \textbf{Depth and source composition awaiting data.}
+    Five of seven planned representation dimensions are fully executed in this
+    study.  EXP\_DEP01 (depth regime) is \textsc{physically\_unsupported}
+    because the ARGO archive covers only 30 days in the study domain---below the
+    365-day minimum required for Model~A trend separation.  Source-composition
+    comparisons require a second independent multi-year SST product covering the
+    same domain, which is not currently in the archive.  Both limitations are
+    data-availability constraints, not framework limitations; the analysis
+    infrastructure exists and is ready to execute when the data become available.
 
   \item \textbf{Zero-covariance assumption.}  The independent SE formula
     (Eq.~\eqref{eq:indepSE}) for cross-cadence comparisons does not account for

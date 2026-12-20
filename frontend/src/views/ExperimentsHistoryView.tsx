@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
   History,
@@ -12,7 +12,9 @@ import {
   ChevronRight,
   Layers,
   RefreshCw,
+  Download,
 } from 'lucide-react';
+import { exportToCSV, exportToJSON } from '../utils/exportData';
 import {
   api,
   extractFastApiErrorMessage,
@@ -87,6 +89,8 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   const pageLimit = pageSize;
   const [jumpInput, setJumpInput] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef<HTMLDivElement>(null);
   const queryScope = useQueryScope();
 
   const { data, isLoading, isFetching, isPlaceholderData, error, refetch } = useQuery<PaginatedExperimentHistory>({
@@ -228,6 +232,48 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
     );
   };
 
+  // Close export menu when clicking outside of it.
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target as Node)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [exportMenuOpen]);
+
+  const handleExportCSV = useCallback(() => {
+    setExportMenuOpen(false);
+    const rows = items.map((e) => ({
+      experiment_id: e.experiment_id,
+      name: e.name,
+      status: e.status,
+      overall_stability: e.overall_stability ?? '',
+      rsi_score: e.rsi_score ?? '',
+      baseline_trend: e.baseline_trend ?? '',
+      baseline_hac_se: e.baseline_hac_se ?? '',
+      prot_threshold: e.prot_threshold ?? '',
+      start_date: e.start_date ?? '',
+      end_date: e.end_date ?? '',
+      execution_mode: e.execution_mode ?? '',
+      dominant_dimension: e.dominant_dimension ?? '',
+      n_representations: e.n_representations ?? '',
+      n_comparisons: e.n_comparisons ?? '',
+      created_at_utc: e.created_at_utc,
+      completed_at_utc: e.completed_at_utc ?? '',
+      duration_seconds: e.duration_seconds ?? '',
+      latest_replay_status: e.latest_replay_status ?? '',
+    }));
+    exportToCSV(rows, `oceanx-experiments-${Date.now()}`);
+  }, [items]);
+
+  const handleExportJSON = useCallback(() => {
+    setExportMenuOpen(false);
+    exportToJSON(items, `oceanx-experiments-${Date.now()}`);
+  }, [items]);
+
   return (
     <div
       className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8"
@@ -260,13 +306,48 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
             Search, filter, group, and compare persisted SQLite experiments with strict methodological compatibility warnings.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onNavigateConfigure}
-          className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition self-start sm:self-auto"
-        >
-          Configure New Experiment
-        </button>
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          {/* Export dropdown */}
+          <div className="relative" ref={exportMenuRef}>
+            <button
+              type="button"
+              onClick={() => setExportMenuOpen((o) => !o)}
+              disabled={items.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition disabled:opacity-40"
+              aria-haspopup="true"
+              aria-expanded={exportMenuOpen}
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export
+            </button>
+            {exportMenuOpen && (
+              <div className="absolute right-0 mt-1 w-40 rounded-lg border border-slate-700 bg-slate-900 shadow-lg z-20 py-1 text-xs font-mono">
+                <button
+                  type="button"
+                  onClick={handleExportCSV}
+                  className="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-200"
+                >
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportJSON}
+                  className="w-full text-left px-3 py-2 hover:bg-slate-800 text-slate-200"
+                >
+                  Export JSON
+                </button>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onNavigateConfigure}
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition"
+          >
+            Configure New Experiment
+          </button>
+        </div>
       </div>
 
       <ScientificScopeDisclosure

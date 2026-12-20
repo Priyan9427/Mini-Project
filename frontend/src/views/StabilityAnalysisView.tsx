@@ -68,7 +68,7 @@ export const StabilityAnalysisView: React.FC<Props> = ({
   const rsi = data?.rsi;
   const summary = data?.summary;
   const comparisons: ComparisonDetail[] = data ? Object.values(data.comparisons) : [];
-  const baseline = data ? Object.values(data.representations).find((r) => r.rep_id === 'REP_0') : null;
+  const baseline = data?.representations?.['REP_0'] ?? null;
 
   return (
     <div className="max-w-6xl mx-auto py-8 px-4 space-y-6">

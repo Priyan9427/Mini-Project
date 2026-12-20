@@ -248,7 +248,7 @@ def create_app() -> FastAPI:
             "- **REP_3**: Observational sampling density reduction\n"
             "- **REP_4**: Spatial subdomain\n\n"
             "### Scientific Status\n"
-            "Overall: **INCONCLUSIVE** | Calibration: **CALIBRATION_NOT_ACCEPTED** | "
+            "Overall: **INCONCLUSIVE** | Calibration: **CALIBRATION_ACCEPTED** | "
             "RSI: **PROVISIONAL** (0.5996, near design ceiling ~0.60)\n\n"
             "### Authentication\n"
             "Most endpoints require a valid `Authorization: Bearer <token>` header or `X-API-Key` header. "

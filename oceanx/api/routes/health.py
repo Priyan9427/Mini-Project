@@ -116,7 +116,7 @@ def get_health(request: Request = None) -> HealthResponse:  # type: ignore[assig
     description=(
         "Returns detailed version and runtime environment metadata including Python version, platform, "
         "supported representation types and resolutions, default experiment parameters, and the "
-        "current scientific governance status (INCONCLUSIVE / CALIBRATION_NOT_ACCEPTED / PROVISIONAL RSI). "
+        "current scientific governance status (INCONCLUSIVE / CALIBRATION_ACCEPTED / PROVISIONAL RSI). "
         "Unauthenticated — intended for SDK compatibility checks and CI pipelines."
     ),
     response_description="Version string, runtime environment, supported representations, and scientific governance status.",

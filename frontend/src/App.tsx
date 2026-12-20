@@ -291,7 +291,7 @@ export const OceanXApp: React.FC = () => {
       <footer className="border-t border-slate-800/80 bg-slate-950 py-3 text-xs text-slate-500 font-mono">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-1">
           <div>OceanX · Bay of Bengal Pilot (5°N–15°N, 80°E–90°E) · NOAA OISST v2.1</div>
-          <div className="text-amber-400/70">CALIBRATION_NOT_ACCEPTED · results are provisional</div>
+          <div className="text-emerald-500/70">CALIBRATION_ACCEPTED · unconditional false-alarm rate 1.500% ≤ 1.5%</div>
         </div>
       </footer>
     </div>

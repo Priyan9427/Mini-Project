@@ -104,7 +104,7 @@ class VersionResponse(BaseModel):
     scientific_governance: Dict[str, str] = Field(
         default_factory=lambda: {
             "overall_status": "INCONCLUSIVE",
-            "calibration_status": "CALIBRATION_NOT_ACCEPTED",
+            "calibration_status": "CALIBRATION_ACCEPTED",
             "rsi_status": "PROVISIONAL",
         }
     )

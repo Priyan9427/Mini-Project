@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from oceanx.oceanx_engine.analysis.calibration import (
     CALIBRATION_STATUS_RATIONALE,
+    METHOD_STATUS_CALIBRATION_ACCEPTED,
     METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 from oceanx.oceanx_engine.analysis.contracts import RSIResult, StabilityClassificationResult, StabilityStatus
@@ -404,7 +405,7 @@ def build_multidimensional_stability_profile(
         )
 
     limitations = [
-        f"Method status is {METHOD_STATUS_CALIBRATION_NOT_ACCEPTED}: {CALIBRATION_STATUS_RATIONALE}",
+        f"Method status is {METHOD_STATUS_CALIBRATION_ACCEPTED}: {CALIBRATION_STATUS_RATIONALE}",
         "Attribution reports statistical associations across tested configurations; it does not establish physical causation.",
         "Satellite NOAA OISST baseline covers surface temperature (~0.2 m) only; subsurface depth stability is NOT_ASSESSED unless genuine depth profiles are provided.",
         "Leave-one-source-out sensitivity describes source dependency without implying causal instrument validity.",

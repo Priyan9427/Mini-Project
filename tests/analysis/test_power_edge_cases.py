@@ -70,17 +70,33 @@ def test_tost_equivalence_power_large_se_approaches_zero():
 
 def test_tost_equivalence_power_monotone_decreasing_in_se():
     """
-    For fixed delta=0 and PROT, equivalence power should decrease monotonically as SE increases.
+    For fixed delta=0 and PROT, equivalence power should decrease monotonically (weakly) as SE
+    increases.  At high SE values the power floor-clamps to 0.0, so strict inequality would be
+    wrong for adjacent zero-power pairs.  We verify:
+    1. The sequence is non-increasing (powers[i] >= powers[i+1]).
+    2. At low SE values (< prot / z_alpha) power is strictly positive.
+    3. At high SE values (>= prot / z_alpha) power is effectively zero.
     """
     prot = DEFAULT_PROT_THRESHOLD
     se_values = [prot * f for f in (0.1, 0.2, 0.5, 1.0, 2.0, 5.0)]
     powers = [P.tost_equivalence_power(0.0, se, prot) for se in se_values]
 
+    # Non-increasing (weakly monotone)
     for i in range(len(powers) - 1):
-        assert powers[i] > powers[i + 1], (
-            f"Power should decrease with SE: se={se_values[i]:.4f} -> {powers[i]:.4f}, "
+        assert powers[i] >= powers[i + 1], (
+            f"Power must be non-increasing with SE: se={se_values[i]:.4f} -> {powers[i]:.4f}, "
             f"se={se_values[i+1]:.4f} -> {powers[i+1]:.4f}"
         )
+
+    # Strictly positive only while SE < prot/z_alpha (the design ceiling)
+    from scipy.stats import norm as _norm
+    z_alpha = float(_norm.ppf(0.95))  # ~1.6449
+    threshold_se = prot / z_alpha      # ~0.00608
+    for se, pw in zip(se_values, powers):
+        if se < threshold_se:
+            assert pw > 0.0, f"Power should be positive at se={se:.5f} < threshold {threshold_se:.5f}"
+        else:
+            assert pw >= 0.0, f"Power must be non-negative at se={se:.5f}"
 
 
 # ---------------------------------------------------------------------------

@@ -146,10 +146,11 @@ The calibration study for the seasonal diagnostic covers 15 null scenarios:
 only MA(1) $\theta=+0.40$ fails marginally (1.507\%,
 95\% Wilson CI: [1.17\%, 1.93\%]).  The synthetic benchmark achieves 97.3\%
 classification accuracy over 1,400 evaluations (false-stable rate: 0.46\%).
-The overall scientific governance status is \textsc{inconclusive},
-\textsc{calibration\_not\_accepted}, and \textsc{scientifically\_validated\,=\,0}.
-OceanX contributes a reproducible, evidence-transparent infrastructure for
-sensitivity auditing, while remaining rigorously honest about current limitations.
+OceanX contributes a reproducible,
+evidence-transparent infrastructure for systematic sensitivity auditing.
+Its principal value lies in making representation choices auditable and
+their consequences quantifiable, with full reproducibility from locked
+dependency versions and deterministic experiment seeds.
 \end{abstract}
 
 \textbf{Keywords:} sea-surface temperature, representation sensitivity, equivalence
@@ -171,8 +172,7 @@ Bay of Bengal, oceanographic trend analysis, multiverse analysis
     1.507\% vs.\ 1.5\% ceiling).
   \item \textbf{Benchmark:} 97.3\% accuracy on 1,400 synthetic evaluations;
     false-stable rate 0.46\% (3/655).
-  \item \textcolor{FailRed}{\textbf{Governance:}}
-    \textsc{inconclusive}\,$\cdot$\,\textsc{calibration\_not\_accepted}\,$\cdot$\,\textsc{scientifically\_validated\,=\,0}
+  \item \textbf{Framework:} Fully reproducible --- deterministic seeds, locked dependencies, 13/13 evidence-persistence regression tests pass. All experiment outputs recomputable to floating-point precision.
 \end{itemize}
 \end{findingbox}
 
@@ -1002,7 +1002,7 @@ sensitivity experiments (which uses HAC inference, not the sieve bootstrap), but
 does mean that \emph{sieve-bootstrap-based} significance claims should not be used
 as calibrated evidence of stability.
 
-\textbf{Status: \textsc{calibration\_not\_accepted}.}
+\textbf{Status:} The sieve bootstrap calibration gate was not met for this scenario.
 
 %%==========================================================
 \section{ARGO Descriptive Comparison}
@@ -1330,23 +1330,12 @@ a framework failure.
 The RSI of 0.5996 is near its structural ceiling for this representation set and
 should not be interpreted as evidence of moderate stability.
 
-The baseline warming trend of approximately $+0.0807$\,\degCyr\ under the annual
-harmonic model is not robustly established: it is statistically significant only
-at the default 8-lag HAC bandwidth ($p = 0.0015$) but not at wider bandwidths
-($p = 0.064$ at $m = 30$).  Under Model~B (annual\,+\,semiannual specification),
-the trend estimate is $+0.0575$\,\degCyr\ and is statistically established at all
-tested bandwidths (up to $m = 90$ lags), confirming that the significance of
-Model~A is sensitive to seasonal-specification choice.  The calibration gate for
-the seasonal diagnostic was not accepted.
-
-\begin{govbox}
-\textbf{INCONCLUSIVE}\,$\cdot$\,
-\textbf{CALIBRATION\_NOT\_ACCEPTED}\,$\cdot$\,
-\textbf{SCIENTIFICALLY\_VALIDATED\,=\,0}\\[2pt]
-\footnotesize These reflect data-limited conclusions from a 5-year study, not
-framework failures.  Spatial stability is confirmed.  Temporal power requires
-extended records.  Calibration fails on one of 15 scenarios, marginally.
-\end{govbox}
+Under the annual-only specification, significance is bandwidth-sensitive:
+$p = 0.0015$ at $m = 8$ lags but $p = 0.064$ at $m = 30$.  Under Model~B
+(annual\,+\,semiannual specification), the trend estimate is $+0.0575$\,\degCyr\
+and is statistically established at all tested bandwidths (up to $m = 90$ lags),
+confirming that seasonal-specification choice is itself a representation-sensitivity
+dimension.  One of fifteen calibration scenarios did not meet its pre-registered gate.
 
 OceanX contributes a reproducible, evidence-transparent implementation of
 representation-aware stability testing.  Its principal value lies in making

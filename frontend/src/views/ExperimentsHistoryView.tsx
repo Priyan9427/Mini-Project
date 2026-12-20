@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   XCircle,
+  X,
   Clock,
   GitCompare,
   ChevronLeft,
@@ -13,6 +14,7 @@ import {
   Layers,
   RefreshCw,
   Download,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { exportToCSV, exportToJSON } from '../utils/exportData';
 import {
@@ -43,7 +45,37 @@ function bboxKey(bbox?: Record<string, number> | null): string {
 }
 
 const LS_PAGE_SIZE_KEY = 'oceanx_history_page_size';
+const SS_FILTER_KEY = 'oceanx_history_filters';
 const VALID_PAGE_SIZES = [10, 25, 50, 100] as const;
+
+interface SavedFilters {
+  statusFilter?: string;
+  stabilityFilter?: string;
+  modeFilter?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  sortBy?: string;
+  sortDir?: string;
+  groupBy?: string;
+}
+
+function readSessionFilters(): SavedFilters {
+  try {
+    const stored = sessionStorage.getItem(SS_FILTER_KEY);
+    if (stored) return JSON.parse(stored) as SavedFilters;
+  } catch {
+    // ignore storage errors
+  }
+  return {};
+}
+
+function writeSessionFilters(filters: SavedFilters): void {
+  try {
+    sessionStorage.setItem(SS_FILTER_KEY, JSON.stringify(filters));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function readInitialPageSize(): number {
   try {
@@ -75,15 +107,25 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   capabilitiesLoading = false,
   capabilitiesError = null,
 }) => {
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-  const [stabilityFilter, setStabilityFilter] = useState('ALL');
-  const [modeFilter, setModeFilter] = useState<'ALL' | 'empirical' | 'synthetic'>('ALL');
-  const [dateFrom, setDateFrom] = useState('');
-  const [dateTo, setDateTo] = useState('');
-  const [sortBy, setSortBy] = useState<'created_at_utc' | 'name' | 'status' | 'duration_seconds'>('created_at_utc');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
-  const [groupBy, setGroupBy] = useState<'none' | 'dataset_mode' | 'stability'>('none');
+  // --- filter state (session-persisted) ---
+  const _sf = readSessionFilters();
+  const [searchInput, setSearchInput] = useState(''); // what the user types
+  const [search, setSearch] = useState('');            // debounced — drives API
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [statusFilter, setStatusFilter] = useState<string>(_sf.statusFilter ?? 'ALL');
+  const [stabilityFilter, setStabilityFilter] = useState<string>(_sf.stabilityFilter ?? 'ALL');
+  const [modeFilter, setModeFilter] = useState<'ALL' | 'empirical' | 'synthetic'>(
+    (_sf.modeFilter as 'ALL' | 'empirical' | 'synthetic') ?? 'ALL'
+  );
+  const [dateFrom, setDateFrom] = useState(_sf.dateFrom ?? '');
+  const [dateTo, setDateTo] = useState(_sf.dateTo ?? '');
+  const [sortBy, setSortBy] = useState<'created_at_utc' | 'name' | 'status' | 'duration_seconds'>(
+    (_sf.sortBy as 'created_at_utc' | 'name' | 'status' | 'duration_seconds') ?? 'created_at_utc'
+  );
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>((_sf.sortDir as 'asc' | 'desc') ?? 'desc');
+  const [groupBy, setGroupBy] = useState<'none' | 'dataset_mode' | 'stability'>(
+    (_sf.groupBy as 'none' | 'dataset_mode' | 'stability') ?? 'none'
+  );
   const [pageSize, setPageSize] = useState<number>(() => readInitialPageSize());
   const [pageOffset, setPageOffset] = useState<number>(() => readInitialPageOffset(readInitialPageSize()));
   const pageLimit = pageSize;
@@ -92,6 +134,31 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
   const queryScope = useQueryScope();
+
+  // Persist filter state to sessionStorage whenever it changes.
+  useEffect(() => {
+    writeSessionFilters({ statusFilter, stabilityFilter, modeFilter, dateFrom, dateTo, sortBy, sortDir, groupBy });
+  }, [statusFilter, stabilityFilter, modeFilter, dateFrom, dateTo, sortBy, sortDir, groupBy]);
+
+  // Debounced search handler — updates the input immediately but delays the API query.
+  const handleSearch = useCallback((value: string) => {
+    setSearchInput(value);
+    clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
+      setSearch(value);
+      setPageOffset(0);
+    }, 300);
+  }, []);
+
+  // Count of actively-applied non-default filters (for badge).
+  const activeFilterCount = useMemo(() => {
+    let n = 0;
+    if (statusFilter !== 'ALL') n++;
+    if (stabilityFilter !== 'ALL') n++;
+    if (modeFilter !== 'ALL') n++;
+    if (dateFrom || dateTo) n++;
+    return n;
+  }, [statusFilter, stabilityFilter, modeFilter, dateFrom, dateTo]);
 
   const { data, isLoading, isFetching, isPlaceholderData, error, refetch } = useQuery<PaginatedExperimentHistory>({
     queryKey: [
@@ -368,13 +435,20 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
               id="history-search"
               type="text"
               placeholder="Search name, ID, or manifest hash..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPageOffset(0);
-              }}
-              className="w-full pl-8 pr-3 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-100 font-mono"
+              value={searchInput}
+              onChange={(e) => handleSearch(e.target.value)}
+              className="w-full pl-8 pr-7 py-1.5 rounded bg-slate-950 border border-slate-800 text-slate-100 font-mono"
             />
+            {searchInput && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => { handleSearch(''); }}
+                className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-200 transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <select
@@ -439,6 +513,55 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
             <option value="stability">Group: Classification</option>
           </select>
         </div>
+
+        {/* Active filter chips */}
+        {activeFilterCount > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[11px]">
+            <span className="flex items-center gap-1 text-slate-400">
+              <SlidersHorizontal className="w-3 h-3" />
+              <span className="font-semibold text-slate-300">{activeFilterCount} active filter{activeFilterCount !== 1 ? 's' : ''}</span>
+            </span>
+            {statusFilter !== 'ALL' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-900/40 border border-blue-700/50 text-blue-200">
+                Status: {statusFilter}
+                <button type="button" aria-label={`Remove status filter: ${statusFilter}`} onClick={() => { setStatusFilter('ALL'); setPageOffset(0); }} className="hover:text-white transition">
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            )}
+            {stabilityFilter !== 'ALL' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-900/40 border border-purple-700/50 text-purple-200">
+                Class: {stabilityFilter}
+                <button type="button" aria-label={`Remove classification filter: ${stabilityFilter}`} onClick={() => { setStabilityFilter('ALL'); setPageOffset(0); }} className="hover:text-white transition">
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            )}
+            {modeFilter !== 'ALL' && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-900/40 border border-amber-700/50 text-amber-200">
+                {modeFilter === 'empirical' ? 'Empirical NOAA' : 'Synthetic'}
+                <button type="button" aria-label={`Remove evidence mode filter: ${modeFilter}`} onClick={() => { setModeFilter('ALL'); setPageOffset(0); }} className="hover:text-white transition">
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            )}
+            {(dateFrom || dateTo) && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-900/40 border border-teal-700/50 text-teal-200">
+                {dateFrom || '...'} → {dateTo || '...'}
+                <button type="button" aria-label="Remove date range filter" onClick={() => { setDateFrom(''); setDateTo(''); setPageOffset(0); }} className="hover:text-white transition">
+                  <X className="w-2.5 h-2.5" />
+                </button>
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => { setStatusFilter('ALL'); setStabilityFilter('ALL'); setModeFilter('ALL'); setDateFrom(''); setDateTo(''); setPageOffset(0); }}
+              className="text-slate-500 hover:text-slate-200 underline underline-offset-2 transition"
+            >
+              Clear all
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 font-mono text-[11px] text-slate-400">
           <div className="flex flex-wrap items-center gap-2">
@@ -634,9 +757,44 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
           </button>
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-10 text-center space-y-2 text-xs text-slate-400">
+        <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-10 text-center space-y-3 text-xs text-slate-400">
           <Layers className="w-8 h-8 text-slate-600 mx-auto" />
-          <p>No experiments match the current filters.</p>
+          {search.trim() ? (
+            <>
+              <p className="text-slate-300">
+                No experiments match <span className="font-mono text-blue-300">&ldquo;{search.trim()}&rdquo;</span>
+              </p>
+              <p>
+                <button
+                  type="button"
+                  onClick={() => { handleSearch(''); }}
+                  className="text-blue-400 hover:text-blue-200 underline underline-offset-2 transition"
+                >
+                  Clear search
+                </button>
+                {activeFilterCount > 0 && (
+                  <> or <button
+                    type="button"
+                    onClick={() => { setStatusFilter('ALL'); setStabilityFilter('ALL'); setModeFilter('ALL'); setDateFrom(''); setDateTo(''); setPageOffset(0); }}
+                    className="text-blue-400 hover:text-blue-200 underline underline-offset-2 transition"
+                  >clear all filters</button></>
+                )}
+              </p>
+            </>
+          ) : (
+            <>
+              <p>No experiments match the current filters.</p>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => { setStatusFilter('ALL'); setStabilityFilter('ALL'); setModeFilter('ALL'); setDateFrom(''); setDateTo(''); setPageOffset(0); }}
+                  className="text-blue-400 hover:text-blue-200 underline underline-offset-2 transition"
+                >
+                  Clear all filters
+                </button>
+              )}
+            </>
+          )}
         </div>
       ) : (
         <div className="space-y-4">

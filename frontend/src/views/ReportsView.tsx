@@ -24,6 +24,47 @@ import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
 
+/** Shape of a row in section_6_representation_configurations from the JSON report. */
+interface RepConfigRow {
+  rep_id?: string;
+  name?: string;
+  role?: string;
+  cadence?: string;
+  resolution_deg?: number | null;
+  sampling?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  n_observations?: number | null;
+  dimension?: string;
+}
+
+/** Shape of a row in vertical_bins arrays from the JSON report. */
+interface VerticalBinRow {
+  bin_id?: string;
+  label?: string;
+  min_depth_m?: number;
+  max_depth_m?: number;
+  valid_measurement_count?: number;
+  measurement_count?: number;
+  mean_value?: number | null;
+}
+
+/** Shape of a row in section_7 comparisons from the JSON report. */
+interface ComparisonRow {
+  rep_id?: string;
+  name?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  stability_status?: string;
+  se_method?: string;
+  dimension?: string;
+}
+
+/** Shape of an unsupported-inference disclosure entry. */
+type DisclosureEntry = string | { claim_tested?: string; rationale?: string };
+
 interface ReportsViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
@@ -414,7 +455,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
                     {Array.isArray(sec6) && sec6.length > 0 && (() => {
                       const compRows = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
-                      const compById: Record<string, any> = {};
+                      const compById: Record<string, ComparisonRow> = {};
                       for (const row of compRows) {
                         if (row?.rep_id) compById[row.rep_id] = row;
                       }
@@ -433,8 +474,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
-                              {sec6.map((r: any) => {
-                                const cRow = compById[r.rep_id] || {};
+                              {sec6.map((r: RepConfigRow) => {
+                                const cRow: ComparisonRow = compById[r.rep_id ?? ''] ?? {};
                                 const trendVal = r.trend ?? cRow.trend;
                                 const hacVal = r.hac_se ?? cRow.hac_se;
                                 const nObsVal = r.n_obs ?? r.n_observations ?? cRow.n_obs;
@@ -517,7 +558,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         const acceptedLevels = sec9?.accepted_levels ?? sec9?.qc_accepted_levels;
                         const vbins = Array.isArray(sec9?.vertical_bins) ? sec9.vertical_bins : [];
                         const binsCount = vbins.length > 0 ? vbins.length : sec9?.depth_bins_count;
-                        const binnedSum = vbins.reduce((acc: number, b: any) => acc + Number(b?.valid_measurement_count ?? b?.measurement_count ?? 0), 0);
+                        const binnedSum = vbins.reduce((acc: number, b: VerticalBinRow) => acc + Number(b?.valid_measurement_count ?? b?.measurement_count ?? 0), 0);
                         const deeperLevels =
                           sec9?.unbinned_gt_2000m_levels != null
                             ? sec9.unbinned_gt_2000m_levels
@@ -545,7 +586,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-800/40">
-                                    {vbins.map((b: any, idxB: number) => (
+                                    {vbins.map((b: VerticalBinRow, idxB: number) => (
                                       <tr key={b.bin_id || b.label || idxB}>
                                         <td className="py-0.5 pr-2">
                                           [{b.min_depth_m ?? 0}, {b.max_depth_m ?? 0}{idxB === vbins.length - 1 ? ']' : ')'} m
@@ -605,7 +646,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                           <div><strong>DISCLOSURE:</strong> Formal cross-sensor TOST equivalence is strictly UNSUPPORTED.</div>
                           {Array.isArray(sec14) && sec14.length > 0 && (
                             <div className="text-[10px] text-amber-300/90">
-                              Active Warnings: {sec14.map((d: any) => typeof d === 'string' ? d : d.claim_tested || d.rationale).join(' • ')}
+                              Active Warnings: {sec14.map((d: DisclosureEntry) => typeof d === 'string' ? d : d.claim_tested || d.rationale).join(' • ')}
                             </div>
                           )}
                         </div>

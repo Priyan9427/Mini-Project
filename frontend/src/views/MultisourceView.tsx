@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Waves,
 } from 'lucide-react';
+import type { Data } from 'plotly.js';
 import {
   api,
   extractFastApiErrorMessage,
@@ -241,7 +242,7 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
   });
 
   // Build map traces: NOAA OISST base + ARGO / RAMA overlay markers
-  const mapTraces: any[] = [];
+  const mapTraces: Data[] = [];
   if (gridQ.data) {
     const g = gridQ.data;
     const zVals = g.sst_available && g.sample_sst ? g.sample_sst : g.ocean_mask;
@@ -253,8 +254,8 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
       colorscale: g.sst_available ? 'Thermal' : [[0, '#0f172a'], [1, '#1d4ed8']],
       opacity: 0.78,
       name: g.sst_available ? `NOAA OISST (${g.sample_date || 'sample'})` : 'NOAA Ocean Mask',
-      colorbar: { title: g.sst_available ? '°C' : 'Mask', thickness: 12 },
-    });
+      colorbar: { title: { text: g.sst_available ? '°C' : 'Mask' }, thickness: 12 },
+    } as Data);
   }
 
   const insituPoints = obsQ.data?.observations ?? [];
@@ -285,24 +286,24 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
         color: activeDataset.source_system === 'argo' ? '#38bdf8' : '#fbbf24',
         line: { width: 1.5, color: '#020617' },
       },
-    });
+    } as Data);
   }
 
   // Build vertical depth profile plot if bins exist
   const validBins = (activeDataset?.vertical_bins ?? []).filter((b) => b.valid_measurement_count > 0);
-  const depthTraces: any[] =
+  const depthTraces: Data[] =
     validBins.length > 0
       ? [
           {
             type: 'scatter',
             mode: 'lines+markers',
-            x: validBins.map((b) => b.mean_value),
+            x: validBins.map((b) => b.mean_value ?? null),
             y: validBins.map((b) => 0.5 * (b.min_depth_m + b.max_depth_m)),
             text: validBins.map((b) => `${b.label}: mean=${b.mean_value}°C (n=${b.valid_measurement_count})`),
             name: 'Depth-Bin Mean Temp (°C)',
             line: { color: '#38bdf8', width: 2 },
             marker: { size: 8, color: '#a855f7' },
-          },
+          } as Data,
         ]
       : [];
 

@@ -21,6 +21,44 @@ import { getRSITextColor } from '../utils/rsiPresentation';
 import { useQueryScope } from '../api/queryScope';
 import type { ActiveTab } from '../components/Navigation';
 
+/** Shape of a row in section_6_representation_configurations from the JSON report. */
+interface RepConfigRow {
+  rep_id?: string;
+  name?: string;
+  cadence?: string;
+  resolution_deg?: number | null;
+  sampling?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  n_observations?: number | null;
+  delta_trend?: number | null;
+}
+
+/** Shape of a row in section_7 comparisons from the JSON report. */
+interface ComparisonRow {
+  rep_id?: string;
+  name?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  delta_trend?: number | null;
+  stability_status?: string;
+  se_method?: string;
+  dimension?: string;
+  role?: string;
+}
+
+/** Shape of a TOST comparison entry from the JSON report. */
+interface TostCompRow {
+  comparison_id?: string;
+  status?: string;
+  effective_se?: number | null;
+  ci_90_lower?: number | null;
+  ci_90_upper?: number | null;
+  se_method?: string;
+}
+
 interface InterpretationViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
@@ -127,16 +165,16 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
   const sec17 = Array.isArray(jsonRep.section_17_scientific_limitations) ? jsonRep.section_17_scientific_limitations : [];
   const isSynthetic = report.execution_mode === 'synthetic';
 
-  const compRows: any[] = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
-  const compById: Record<string, any> = {};
+  const compRows: ComparisonRow[] = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
+  const compById: Record<string, ComparisonRow> = {};
   for (const row of compRows) {
     if (row?.rep_id) compById[row.rep_id] = row;
   }
 
   const mergedReps =
     sec6.length > 0
-      ? sec6.map((cfg: any) => {
-          const c = compById[cfg.rep_id] || {};
+      ? sec6.map((cfg: RepConfigRow) => {
+          const c: ComparisonRow = compById[cfg.rep_id ?? ''] ?? {};
           return {
             rep_id: cfg.rep_id,
             label:
@@ -153,7 +191,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                     (cfg.trend != null && sec5?.trend != null ? Number(cfg.trend) - Number(sec5.trend) : null)),
           };
         })
-      : compRows.map((c: any) => ({
+      : compRows.map((c: ComparisonRow) => ({
           rep_id: c.rep_id,
           label: c.name ?? c.rep_id,
           n_observations: c.n_obs ?? null,
@@ -162,7 +200,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           delta_trend: c.rep_id === 'REP_0' ? 0 : (c.delta_trend ?? null),
         }));
 
-  const tostComps: any[] = Array.isArray(sec7?.tost_evaluations?.comparisons)
+  const tostComps: TostCompRow[] = Array.isArray(sec7?.tost_evaluations?.comparisons)
     ? sec7.tost_evaluations.comparisons
     : [];
   const protVal: number | null =

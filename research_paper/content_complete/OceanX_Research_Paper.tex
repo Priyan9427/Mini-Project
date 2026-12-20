@@ -24,17 +24,31 @@
 \newcommand{\degC}{$^\circ$C}
 \newcommand{\degCyr}{$^\circ$C\,yr$^{-1}$}
 
+%% ========== PDF metadata ==========
+\hypersetup{%
+  pdftitle={Representation-Aware Stability Testing for Sea-Surface Temperature Trend Claims: The OceanX Framework},
+  pdfauthor={Varun A, Saileshwaran Ganesan, Priyan A},
+  pdfsubject={Oceanographic Trend Analysis},
+  pdfkeywords={sea-surface temperature, representation sensitivity, TOST, HAC, RSI, equivalence testing, NOAA OISST}
+}
+
 %% ========== Document metadata ==========
 \title{%
   \textbf{Representation-Aware Stability Testing for Sea-Surface\\
   Temperature Trend Claims: The OceanX Framework}%
 }
 \author{%
-  [Author name(s) to be confirmed]\\[0.3em]
-  \small [Institution(s) to be confirmed]\\
-  \small [Contact email to be confirmed]
+  Varun~A\,$^{1}$,\quad Saileshwaran~Ganesan\,$^{2}$,\quad Priyan~A\,$^{3}$\\[0.5em]
+  \small
+  $^{1}$Dept.\ of AI and Machine Learning,\quad
+  $^{2}$Dept.\ of AI and Data Science,\quad
+  $^{3}$Dept.\ of Computer Science and Engineering\\[0.2em]
+  \small Saveetha Engineering College, Chennai, India\\[0.3em]
+  \small Correspondence: Saileshwaran Ganesan
+  \texttt{[saileshwaran.ganesan@saveetha.ac.in]}%
+  % TODO: confirm email before final submission
 }
-\date{Manuscript prepared \today}
+\date{December 2026}
 
 %%==========================================================
 \begin{document}
@@ -175,7 +189,7 @@ input.  \citet{Banzon2016} evaluated the accuracy of blended satellite/in-situ
 products.  An important caveat for validation studies is that OISST v2.1 incorporates
 ARGO float observations in its bias correction; agreement between OISST and ARGO
 therefore does not constitute independent validation \citep{Riser2016}.
-\citet{Kennedy2019} provides a systematic uncertainty analysis of global SST products,
+\citet{Kennedy2014} provides a systematic uncertainty analysis of global SST products,
 while \citet{Boyer2013} documents the World Ocean Atlas as a reference climatology
 for in-situ comparisons.  \citet{Thorne2011} discusses benchmark datasets and
 uncertainty quantification for surface temperature trend analyses.
@@ -1033,6 +1047,36 @@ representation-aware stability testing.  Its principal value lies in making
 sensitivity auditable, not in providing validated oceanographic conclusions.
 Extending the record length, formalising the equivalence margin, and broadening
 the geographic scope are the principal prerequisites for stronger scientific claims.
+
+%%==========================================================
+\section*{Data and Code Availability}
+
+The NOAA OISST v2.1 daily data used in this study are publicly available from the
+NOAA National Centers for Environmental Information
+(\url{https://www.ncei.noaa.gov/products/optimum-interpolation-sst}).
+The OceanX framework source code, all sensitivity experiment evidence files, and
+calibration results are available in the accompanying repository.
+All experiment outputs are deterministically reproducible from the stored seeds and
+locked dependency versions (\texttt{requirements.txt} with SHA-256 hashes).
+
+%%==========================================================
+\section*{Acknowledgements}
+
+The authors thank the NOAA National Centers for Environmental Information for
+providing open access to the OISST v2.1 daily gridded product.
+This work was carried out as part of a research project at Saveetha Engineering
+College, Chennai, India.  No external funding was received for this study.
+
+\smallskip
+\noindent\textbf{Conflict of interest.}
+The authors declare no conflict of interest.
+
+\smallskip
+\noindent\textbf{Author contributions.}
+V.A.\ led the system architecture and API design.
+S.G.\ led the statistical engine, calibration methodology, and manuscript preparation.
+P.A.\ led the frontend implementation and evidence traceability pipeline.
+All authors contributed to experimental design, result interpretation, and manuscript review.
 
 %%==========================================================
 \bibliographystyle{plainnat}

@@ -93,6 +93,11 @@ def compute_tost_equivalence(
             inference_limitations=lim,
         )
 
+    logger.debug(
+        "TOST inputs: delta=%.6f, SE=%.6f, PROT=±%.4f, alpha=%.3f, df=%s, se_method=%s",
+        delta_val, se_val, prot, alpha, df, se_method,
+    )
+
     t1 = (delta_val + prot) / se_val
     t2 = (prot - delta_val) / se_val
 
@@ -110,6 +115,12 @@ def compute_tost_equivalence(
 
     tost_p = max(p1, p2)
     is_equiv = bool(tost_p < alpha)
+
+    logger.debug(
+        "TOST computed: t1=%.4f (p1=%.4f), t2=%.4f (p2=%.4f) => tost_p=%.4f, "
+        "is_equivalent=%s, distribution=%s",
+        t1, p1, t2, p2, tost_p, is_equiv, "t" if use_t else "normal",
+    )
 
     ci_90_low = delta_val - crit_90 * se_val
     ci_90_high = delta_val + crit_90 * se_val
@@ -336,6 +347,13 @@ def classify_finding_stability(
     b_A = float(paired_result.trend_baseline)
     b_B = float(paired_result.trend_alternative)
 
+    logger.debug(
+        "classify_finding_stability: baseline=%s, alternative=%s, "
+        "b_A=%.6f, b_B=%.6f, delta=%.6f, prot=%.4f, se_choice=%s",
+        paired_result.baseline_id, paired_result.alternative_id,
+        b_A, b_B, delta_beta, prot_threshold, se_choice,
+    )
+
     if empirical_covariance is None:
         empirical_covariance = getattr(paired_result, "covariance", None)
 
@@ -420,6 +438,11 @@ def classify_finding_stability(
         se_alt=getattr(paired_result, "se_alternative", None),
         noise_floor=noise_floor,
         min_delta=min_reversal_delta,
+    )
+
+    logger.debug(
+        "Reversal check: is_reversal=%s, reason=%s",
+        is_reversal, reversal_reason,
     )
 
     # Precedence Step 1: DIRECTIONAL_REVERSAL

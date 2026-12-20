@@ -24,8 +24,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
+import logging
 import math
 from typing import Any, Dict, Iterable, Mapping, Optional, Tuple, Union
+
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -244,6 +247,16 @@ def evaluate_calibration_gate(
         acceptance = CalibrationAcceptance.NOT_ACCEPTED
     else:
         acceptance = CalibrationAcceptance.ACCEPTED
+
+    logger.debug(
+        "CalibrationGate verdict: %s — %d scenarios evaluated (%d failed, %d invalid), "
+        "corridor=[%.3f, %.3f]",
+        acceptance.value,
+        len(outcomes),
+        sum(1 for o in outcomes if o.acceptance is CalibrationAcceptance.NOT_ACCEPTED),
+        sum(1 for o in outcomes if o.acceptance is CalibrationAcceptance.INVALID),
+        min_rate, max_rate,
+    )
 
     return CalibrationGateReport(
         acceptance=acceptance,

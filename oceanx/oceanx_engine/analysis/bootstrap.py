@@ -11,6 +11,7 @@ Implements:
 
 import logging
 import math
+import time
 from typing import List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
@@ -584,11 +585,25 @@ def run_moving_block_bootstrap(
             f"Cannot form blocks without crossing missing-data gaps."
         )
 
+    logger.info(
+        "MBB parameters: rep_id=%s, B=%d, block_length=%d (%s), n_valid=%d, n_segments=%d",
+        rep_id, n_replications, block_length, block_method, n_valid, len(segments),
+    )
+
+    n4 = n_valid // 4
+    if block_length > n4:
+        logger.warning(
+            "MBB [%s]: block_length=%d exceeds N/4=%d (n_valid=%d). "
+            "Bootstrap variance estimates may be unstable with long blocks relative to series length.",
+            rep_id, block_length, n4, n_valid,
+        )
+
     # 2. Build valid block pool
     block_pool = build_contiguous_mbb_block_pool(residuals, segments, block_length)
 
     # 3. Bootstrap Loop
     rng = np.random.default_rng(random_seed)
+    _boot_start = time.monotonic()
 
     boot_trends: List[float] = []
     boot_amplitudes: List[float] = []
@@ -624,6 +639,12 @@ def run_moving_block_bootstrap(
         else:
             failed_replicates += 1
 
+    _boot_elapsed = time.monotonic() - _boot_start
+    logger.debug(
+        "bootstrap loop completed in %.3fs for B=%d replicates (%d succeeded, %d failed)",
+        _boot_elapsed, n_replications, len(boot_trends), failed_replicates,
+    )
+
     if len(boot_trends) < (n_replications * 0.50):
         raise RuntimeError(
             f"Excessive bootstrap failures: {failed_replicates}/{n_replications} replications failed."
@@ -634,6 +655,13 @@ def run_moving_block_bootstrap(
 
     trend_mean = float(np.mean(trends_arr))
     trend_se = float(np.std(trends_arr, ddof=1))
+
+    logger.info(
+        "MBB complete: rep_id=%s, B=%d, block_length=%d, trend_mean=%.6f, trend_SE=%.6f, "
+        "elapsed=%.3fs, failed=%d/%d",
+        rep_id, n_replications, block_length, trend_mean, trend_se,
+        _boot_elapsed, failed_replicates, n_replications,
+    )
 
     # Percentile confidence intervals
     ci_90_lower = float(np.percentile(trends_arr, 5.0))

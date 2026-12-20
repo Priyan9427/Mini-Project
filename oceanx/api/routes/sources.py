@@ -10,7 +10,7 @@ from datetime import date
 import threading
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from oceanx.api.security.auth import Role, TenantContext, get_current_tenant, require_role
 from oceanx.api.services.multisource_service import MultisourceService, NOAA_BASELINE_ID
@@ -84,8 +84,22 @@ class ArgoIngestRequest(BaseModel):
     depth_max_m: Optional[float] = Field(default=None, ge=0.0, le=12000.0)
     allow_raw_fallback: bool = True
     force_refresh: bool = False
-    local_files: Optional[List[str]] = None
+    local_files: Optional[List[str]] = Field(
+        default=None,
+        max_length=50,
+        description="Local file paths (at most 50 entries). Each path must be under 1024 characters.",
+    )
     dataset_label: Optional[str] = Field(default=None, max_length=160)
+
+    @field_validator("local_files")
+    @classmethod
+    def validate_local_file_paths(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return None
+        for path in v:
+            if len(path) > 1024:
+                raise ValueError(f"local_files entry exceeds 1024-character limit: {path[:80]!r}…")
+        return v
 
     @model_validator(mode="after")
     def validate_bounds_and_dates(self) -> "ArgoIngestRequest":
@@ -105,8 +119,22 @@ class RamaIngestRequest(BaseModel):
     depth_min_m: Optional[float] = Field(default=None, ge=0.0, le=6000.0)
     depth_max_m: Optional[float] = Field(default=None, ge=0.0, le=6000.0)
     force_refresh: bool = False
-    local_files: Optional[List[str]] = None
+    local_files: Optional[List[str]] = Field(
+        default=None,
+        max_length=50,
+        description="Local file paths (at most 50 entries). Each path must be under 1024 characters.",
+    )
     dataset_label: Optional[str] = Field(default=None, max_length=160)
+
+    @field_validator("local_files")
+    @classmethod
+    def validate_local_file_paths(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return None
+        for path in v:
+            if len(path) > 1024:
+                raise ValueError(f"local_files entry exceeds 1024-character limit: {path[:80]!r}…")
+        return v
 
     @model_validator(mode="after")
     def validate_bounds_and_dates(self) -> "RamaIngestRequest":

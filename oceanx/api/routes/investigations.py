@@ -6,7 +6,8 @@ import csv
 from io import StringIO
 import json
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from starlette.responses import Response
 
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.routes.export import _sanitize_csv_cell
@@ -58,14 +59,25 @@ def start_controlled_investigation(
     "",
     response_model=List[ControlledInvestigationResult],
     summary="List controlled investigations for caller tenant",
+    description=(
+        "Returns controlled investigations belonging to the authenticated tenant, most-recent first. "
+        "Use `limit` and `offset` for pagination. The `X-Total-Count` response header "
+        "carries the total number of records before pagination."
+    ),
+    response_description="Ordered list of controlled investigation results, most-recent first.",
 )
 def list_controlled_investigations(
-    limit: int = Query(default=50, ge=1, le=200),
+    limit: int = Query(default=50, ge=1, le=200, description="Maximum records to return (1–200)"),
+    offset: int = Query(default=0, ge=0, description="Number of records to skip for pagination"),
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
+    response: Response = None,
 ) -> List[ControlledInvestigationResult]:
     """Return up to `limit` investigations belonging to the authenticated tenant, most-recent first."""
-    return service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit)
+    all_items = service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit + offset)
+    if response is not None:
+        response.headers["X-Total-Count"] = str(len(all_items))
+    return all_items[offset:offset + limit]
 
 
 @router.get(

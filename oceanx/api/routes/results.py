@@ -46,7 +46,18 @@ class PowerSummaryResponse(BaseModel):
 _EVIDENCE_PATH = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "sensitivity_results.json"
 
 
-@router.get("/power-summary", response_model=PowerSummaryResponse, summary="TOST equivalence power for all stored sensitivity experiments")
+@router.get(
+    "/power-summary",
+    response_model=PowerSummaryResponse,
+    summary="TOST equivalence power for all stored sensitivity experiments",
+    description=(
+        "Computes TOST equivalence power (at delta=0) for every sensitivity experiment "
+        "recorded in the committed evidence file (`docs/evidence/sensitivity_results.json`). "
+        "Power is computed with `tost_equivalence_power(delta=0, se=se_delta, prot=0.010, alpha=0.05)`. "
+        "This endpoint is read-only and requires no authentication."
+    ),
+    response_description="Per-experiment TOST power with PROT=0.010 and alpha=0.05.",
+)
 def get_power_summary() -> PowerSummaryResponse:
     """
     Returns the TOST equivalence power (at delta=0) for every sensitivity
@@ -100,7 +111,19 @@ def get_power_summary() -> PowerSummaryResponse:
     )
 
 
-@router.get("/{experiment_id}/results", response_model=ExperimentResultsResponse, summary="Retrieve complete experiment results")
+@router.get(
+    "/{experiment_id}/results",
+    response_model=ExperimentResultsResponse,
+    summary="Retrieve complete experiment results",
+    description=(
+        "Returns the full scientific result package for a completed experiment: "
+        "per-representation statistics (trend, HAC SE, p-value, bootstrap uncertainty), "
+        "paired comparison outcomes (TOST, stability status, attribution), "
+        "RSI dimensional decomposition, and multidimensional attribution. "
+        "Only available for experiments with status `COMPLETED` or `PARTIAL_FAILURE`."
+    ),
+    response_description="Complete scientific results including representations, comparisons, RSI, and attribution.",
+)
 def get_experiment_results(
     experiment_id: str,
     tenant: TenantContext = Depends(get_current_tenant),

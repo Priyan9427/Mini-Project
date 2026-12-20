@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import threading
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
@@ -78,7 +78,19 @@ def reset_orchestration_service() -> None:
         _service_owned_by_lifespan = False
 
 
-@router.post("", response_model=ExperimentCreateResponse, status_code=202, summary="Create and enqueue an experiment")
+@router.post(
+    "",
+    response_model=ExperimentCreateResponse,
+    status_code=202,
+    summary="Create and enqueue an experiment",
+    description=(
+        "Enqueue a new stability experiment across all five representations for the authenticated tenant. "
+        "The experiment executes asynchronously in a background thread. "
+        "Poll `GET /experiments/{experiment_id}/status` for progress. "
+        "Requires `admin` or `researcher` role."
+    ),
+    response_description="Experiment enqueued successfully. Use the returned `experiment_id` to track progress.",
+)
 def create_experiment(
     req: ExperimentCreateRequest,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
@@ -91,17 +103,45 @@ def create_experiment(
     return service.submit_experiment(req, tenant_id=tenant.tenant_id)
 
 
-@router.get("", response_model=List[ExperimentSummaryResponse], summary="List all experiments")
+@router.get(
+    "",
+    response_model=List[ExperimentSummaryResponse],
+    summary="List all experiments",
+    description=(
+        "Retrieve summary records for all historical and active experiments belonging to the "
+        "authenticated tenant. Results are ordered most-recent first. "
+        "Use `limit` and `offset` for pagination. "
+        "For richer filtering, sorting, and search, use `GET /experiments/history`."
+    ),
+    response_description="Ordered list of experiment summaries, most-recent first.",
+)
 def list_experiments(
-    limit: int = Query(default=50, ge=1, le=200),
+    limit: int = Query(default=50, ge=1, le=200, description="Maximum records to return (1–200)"),
+    offset: int = Query(default=0, ge=0, description="Number of records to skip for pagination"),
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
+    response: Response = None,
 ) -> List[ExperimentSummaryResponse]:
     """Retrieve historical and active experiments for the calling tenant from SQLite WAL persistence."""
-    return service.list_experiments(limit=limit, tenant_id=tenant.tenant_id)
+    # Fetch with generous limit then apply offset client-side so total count is available
+    all_items = service.list_experiments(limit=limit + offset, tenant_id=tenant.tenant_id)
+    if response is not None:
+        response.headers["X-Total-Count"] = str(len(all_items))
+    return all_items[offset:offset + limit]
 
 
-@router.get("/workspace-summary", response_model=WorkspaceSummaryResponse, summary="Workspace dataset, lifecycle, and scientific overview")
+@router.get(
+    "/workspace-summary",
+    response_model=WorkspaceSummaryResponse,
+    summary="Workspace dataset, lifecycle, and scientific overview",
+    description=(
+        "Returns a combined overview including dataset coverage quality, experiment lifecycle counts "
+        "(total, completed, failed, running), and the latest scientific findings from the most-recent "
+        "completed experiment (RSI, stability status, baseline trend). "
+        "This is the primary dashboard endpoint for the OceanX frontend."
+    ),
+    response_description="Authoritative workspace snapshot combining dataset, lifecycle, and scientific metrics.",
+)
 def get_workspace_summary(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),

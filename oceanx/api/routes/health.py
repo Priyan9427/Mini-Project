@@ -55,7 +55,18 @@ def _probe_database() -> tuple[str, dict]:
         return "unavailable", {"reason": str(exc)[:120]}
 
 
-@router.get("/health", response_model=HealthResponse, summary="System health check")
+@router.get(
+    "/health",
+    response_model=HealthResponse,
+    summary="System health check",
+    description=(
+        "Lightweight liveness and readiness probe. Performs a read-only SQLite connectivity check "
+        "and reports `healthy` (database reachable) or `degraded` (database unavailable). "
+        "This endpoint is not rate-limited so liveness probes cannot be blocked. "
+        "The response includes the correlation ID when an `X-Request-ID` header was supplied."
+    ),
+    response_description="System status, database probe result, uptime, and correlation ID.",
+)
 def get_health(request: Request) -> HealthResponse:
     """
     Return health status, current UTC time, OceanX system version, and a
@@ -89,7 +100,18 @@ def get_health(request: Request) -> HealthResponse:
     )
 
 
-@router.get("/version", response_model=VersionResponse, summary="API and runtime version metadata")
+@router.get(
+    "/version",
+    response_model=VersionResponse,
+    summary="API and runtime version metadata",
+    description=(
+        "Returns detailed version and runtime environment metadata including Python version, platform, "
+        "supported representation types and resolutions, default experiment parameters, and the "
+        "current scientific governance status (INCONCLUSIVE / CALIBRATION_NOT_ACCEPTED / PROVISIONAL RSI). "
+        "Unauthenticated — intended for SDK compatibility checks and CI pipelines."
+    ),
+    response_description="Version string, runtime environment, supported representations, and scientific governance status.",
+)
 def get_version() -> VersionResponse:
     """
     Return detailed version and runtime environment metadata.

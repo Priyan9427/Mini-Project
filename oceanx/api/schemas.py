@@ -4,7 +4,7 @@ Pydantic API Request and Response Schemas for the OceanX Platform.
 
 from datetime import date
 from typing import Any, Dict, List, Literal, Optional, Tuple
-from oceanx._version import __version__
+from oceanx._version import __version__, __api_version__, __schema_version__
 from oceanx.oceanx_engine.evidence.registry import (
     EvidenceComparisonReport,
     RegisteredEvidenceConfig,
@@ -26,7 +26,7 @@ from oceanx.oceanx_engine.representation.subdomain import (
     SpatialSubdomainValidationError,
     validate_spatial_subdomain_bbox,
 )
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class HealthResponse(BaseModel):
@@ -43,6 +43,8 @@ class HealthResponse(BaseModel):
 class VersionResponse(BaseModel):
     """Detailed version and runtime environment metadata."""
     version: str = __version__
+    api_version: str = __api_version__
+    db_schema_version: int = __schema_version__
     scientific_engine: str = "OceanX V2 Stability Engine"
     api_prefix: str = "/api/v1"
     python_version: str
@@ -182,6 +184,8 @@ class RepresentationsListResponse(BaseModel):
 
 class AnalysisSpecificationInput(BaseModel):
     """User-configurable statistical parameters within approved scientific guardrails."""
+    model_config = ConfigDict(protected_namespaces=())
+
     harmonic_period_days: float = Field(default=365.25, ge=300.0, le=400.0)
     min_observations: int = Field(default=30, ge=4, le=1000)
     bootstrap_replications: int = Field(default=200, ge=10, le=1000)

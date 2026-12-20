@@ -66,6 +66,12 @@ def compute_regional_sst_series(
         - diagnostics: Dict containing daily valid ocean area, cell counts, coverage %
         - summary: Typed RegionalTimeSeriesResult model
     """
+    if min_temporal_availability is not None:
+        if not np.isfinite(min_temporal_availability) or not (0.0 < min_temporal_availability <= 1.0):
+            raise ValueError(
+                f"min_temporal_availability must be a finite float in (0.0, 1.0], got {min_temporal_availability!r}."
+            )
+
     if var_name not in ds.data_vars:
         raise VariableError(f"Variable '{var_name}' not found in dataset.")
 

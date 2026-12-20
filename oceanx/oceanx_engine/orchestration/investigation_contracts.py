@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from oceanx.oceanx_engine.representation.canonicalization import compute_canonical_sha256
 
@@ -55,6 +55,8 @@ class AnalysisProcedureLock(BaseModel):
     Immutable statistical methodology lock guaranteeing every alternative
     representation is evaluated using the exact same core investigation procedure.
     """
+
+    model_config = ConfigDict(protected_namespaces=())
 
     analysis_method: str = "harmonic_regression_hac_mbb"
     model_specification: str = "model_a"
@@ -101,6 +103,8 @@ class BaselineFindingRecord(BaseModel):
 
 class ReproducibilityLineage(BaseModel):
     """Complete deterministic lineage tying configuration, dataset, transformation, and analysis."""
+
+    model_config = ConfigDict(protected_namespaces=())
 
     baseline_config_id: str
     baseline_config_version: int

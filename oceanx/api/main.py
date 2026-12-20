@@ -87,7 +87,16 @@ def _validate_production_configuration() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan context manager handling resource initialization, recovery, and cleanup."""
-    logger.info("Initializing OceanX V2 Scientific API...")
+    import platform as _platform
+    import sys as _sys
+    env_name = os.environ.get("OCEANX_ENV", "development").strip().lower()
+    logger.info(
+        "OceanX V2 Scientific API starting up | version=%s | python=%s | platform=%s | env=%s",
+        __version__,
+        _sys.version.split()[0],
+        _platform.system(),
+        env_name,
+    )
     _validate_production_configuration()
     paths = validate_runtime_environment()
     paths["data_dir"].mkdir(parents=True, exist_ok=True)
@@ -141,6 +150,22 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
         raise
 
+    # Startup self-check: log key configuration values
+    cors_origins = _resolve_cors_origins()
+    dev_mode = auth_sec.is_dev_mode_enabled()
+    logger.info(
+        "OceanX startup complete | db_path=%s | artifact_dir=%s | cors_origins_count=%d | dev_mode=%s",
+        str(paths["db_path"]),
+        str(paths["artifact_dir"]),
+        len(cors_origins),
+        dev_mode,
+    )
+    if dev_mode:
+        logger.warning(
+            "OCEANX_DEV_MODE is enabled — authentication is bypassed. "
+            "Never deploy this configuration to production."
+        )
+
     try:
         yield
     finally:
@@ -193,15 +218,59 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="OceanX Research API",
         description=(
-            "Representation-Aware Stability Analysis Platform for Oceanographic Findings. "
-            "Exposes five canonical representations (REP_0..REP_4) over the Bay of Bengal "
-            "(2021–2025) using NOAA OISST v2.1 AVHRR-only Daily observations."
+            "## OceanX: Representation-Aware SST Stability Testing Platform\n\n"
+            "OceanX is a scientific platform for testing the stability of sea-surface temperature (SST) "
+            "trend claims across multiple observational representations. It systematically evaluates "
+            "whether a reported warming trend (+0.08074 °C/yr over the Bay of Bengal, 2021–2025) "
+            "is robust to changes in temporal resolution, spatial resolution, and sampling density.\n\n"
+            "### Dataset\n"
+            "- **Source**: NOAA OISST v2.1 AVHRR-only Daily (gridded L4 satellite SST)\n"
+            "- **Domain**: Bay of Bengal (5°N–15°N, 80°E–90°E)\n"
+            "- **Period**: 2021-01-01 to 2025-12-31 (five years)\n\n"
+            "### Representations\n"
+            "Five canonical representations are evaluated per experiment:\n"
+            "- **REP_0**: Baseline (daily, 0.25°)\n"
+            "- **REP_1**: Temporal coarsening (weekly or monthly)\n"
+            "- **REP_2**: Spatial coarsening (0.50° or 1.00°)\n"
+            "- **REP_3**: Observational sampling density reduction\n"
+            "- **REP_4**: Spatial subdomain\n\n"
+            "### Scientific Status\n"
+            "Overall: **INCONCLUSIVE** | Calibration: **CALIBRATION_NOT_ACCEPTED** | "
+            "RSI: **PROVISIONAL** (0.5996, near design ceiling ~0.60)\n\n"
+            "### Authentication\n"
+            "Most endpoints require a valid `Authorization: Bearer <token>` header or `X-API-Key` header. "
+            "Development mode (`OCEANX_DEV_MODE=1`) accepts any token. "
+            "Role levels: `admin` > `researcher` > `auditor`.\n\n"
+            "### Rate Limits\n"
+            "General: 120 requests/minute. Expensive (experiment create/replay): 20 requests/minute. "
+            "Exceeded requests receive HTTP 429 with `Retry-After` and `X-RateLimit-*` headers.\n\n"
+            "### Request Tracing\n"
+            "Every response carries `X-Request-ID`. Supply your own `X-Request-ID` header "
+            "(alphanumeric + hyphens, max 64 chars) for end-to-end correlation."
         ),
         version=__version__,
+        contact={
+            "name": "OceanX Research Platform",
+            "url": "https://github.com/oceanx-research/oceanx",
+        },
+        license_info={
+            "name": "Research Use",
+        },
         docs_url="/docs" if expose_interactive_docs else None,
         redoc_url="/redoc" if expose_interactive_docs else None,
         openapi_url="/openapi.json" if expose_interactive_docs else None,
         lifespan=lifespan,
+        openapi_tags=[
+            {"name": "Health", "description": "Liveness and readiness probes, version metadata."},
+            {"name": "Dataset", "description": "NOAA OISST v2.1 Bay of Bengal dataset metadata, coverage, and spatial grid."},
+            {"name": "Representations", "description": "Representation catalog, capability matrix, multidimensional generation, and transformation provenance."},
+            {"name": "Experiments", "description": "Create, monitor, cancel, and replay stability experiments across five representations."},
+            {"name": "Results & Comparisons", "description": "Retrieve full scientific results, paired comparisons, RSI, attribution, and provenance."},
+            {"name": "Export", "description": "Export experiments as JSON, CSV, or Markdown research packages."},
+            {"name": "Multisource Evidence", "description": "ARGO float and RAMA mooring ingestion, source catalog, and compatibility evaluation."},
+            {"name": "Evidence Configuration", "description": "Define, validate, and register immutable EvidenceConfigSpec objects for formal investigations."},
+            {"name": "Controlled Investigations", "description": "Launch and monitor controlled multidimensional stability investigations with replay verification."},
+        ],
     )
 
     # Allowed CORS Origins (local-development defaults; override with OCEANX_CORS_ORIGINS)
@@ -213,7 +282,15 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"],
         allow_headers=["Authorization", "Content-Type", "X-Tenant-ID", "X-API-Key"],
-        expose_headers=["Content-Disposition"],
+        expose_headers=[
+            "Content-Disposition",
+            "X-Request-ID",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+            "X-Total-Count",
+            "Retry-After",
+        ],
     )
 
     general_limiter, expensive_limiter = build_default_limiters()
@@ -307,23 +384,51 @@ def create_app() -> FastAPI:
         msg = str(exc)
         if "MultisourceSecurityError" in type(exc).__name__ or "outside allowed roots" in msg.lower():
             msg = "Requested source resource or path is outside authorized bounds."
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content={"detail": msg, "error_type": "ValidationError"},
+            content={
+                "error": {
+                    "code": "ValidationError",
+                    "message": msg,
+                    "request_id": request_id,
+                },
+                "detail": msg,
+                "error_type": "ValidationError",
+            },
         )
 
     @app.exception_handler(KeyError)
     async def key_error_handler(request: Request, exc: KeyError):
+        msg = str(exc).strip("'")
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
-            content={"detail": str(exc).strip("'"), "error_type": "NotFoundError"},
+            content={
+                "error": {
+                    "code": "NotFoundError",
+                    "message": msg,
+                    "request_id": request_id,
+                },
+                "detail": msg,
+                "error_type": "NotFoundError",
+            },
         )
 
     @app.exception_handler(PermissionError)
     async def permission_error_handler(request: Request, exc: PermissionError):
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN,
-            content={"detail": "Access denied.", "error_type": "ForbiddenError"},
+            content={
+                "error": {
+                    "code": "ForbiddenError",
+                    "message": "Access denied.",
+                    "request_id": request_id,
+                },
+                "detail": "Access denied.",
+                "error_type": "ForbiddenError",
+            },
         )
 
     @app.exception_handler(Exception)
@@ -340,6 +445,11 @@ def create_app() -> FastAPI:
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
+                "error": {
+                    "code": "InternalServerError",
+                    "message": "An internal server error occurred. Please contact the system administrator.",
+                    "request_id": correlation_id,
+                },
                 "detail": "An internal server error occurred. Please contact the system administrator.",
                 "error_type": "InternalServerError",
                 "correlation_id": correlation_id,

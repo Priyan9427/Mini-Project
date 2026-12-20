@@ -1022,6 +1022,10 @@ experiment outputs match re-computed results to floating-point precision.
   \item Evaluate OceanX on other oceanographic regions and SST products to assess
     geographic generalisability.
   \item Develop a calibrated sieve-bootstrap variant that passes the MA(1) gate.
+    The current 1.507\% over-rejection arises under MA(1) $\theta = +0.40$ even
+    though the AICc sieve already selects AR($\geq$2) in 99\% of such trials,
+    suggesting the cause is AR-sieve finite-sample calibration bias at high orders
+    rather than AR(0) under-fitting.
   \item Formalise the detection and reporting of multi-factor joint effects for
     multi-dimension attribution.
 \end{itemize}

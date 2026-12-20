@@ -135,10 +135,14 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
    substantially lower.
 15. **Minimum AR(1) enforcement in sieve bootstrap.** The null-imposed AICc sieve AR
    selection (`seasonal_bootstrap.py`) now enforces a minimum of AR(1) when the
-   residual lag-1 autocorrelation exceeds 0.15, to prevent under-fitting for MA(1)-like
-   positive short-memory processes (which caused the calibration gate to fail at
-   1.507% > 1.5% ceiling). This is a heuristic correction; re-running the holdout
-   calibration is needed to verify the gate passes (C2, pending).
+   residual lag-1 autocorrelation exceeds 0.15, as a safeguard against AR(0) under-fitting
+   for positive short-memory processes. However, verification against the holdout
+   calibration evidence shows this enforcement does NOT fire for the gate-failing
+   scenario (MA(1) θ=+0.40): AICc already selects AR(2)+ in 99% of those trials
+   (AR order distribution: AR(1)=40, AR(2)=2517, AR(3)=896 of 3982 evaluated).
+   The 1.507% over-rejection has a different root cause (AR sieve finite-sample
+   calibration bias at high orders). Re-running the holdout calibration is needed
+   to identify and fix the actual cause (C2, pending).
 
 ## 4. Operational and environment limits
 

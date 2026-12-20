@@ -1375,6 +1375,72 @@ available.  Extending the record length and formalising the equivalence margin a
 the remaining prerequisites for stronger scientific claims.
 
 %%==========================================================
+\appendix
+\section{HAC Bandwidth Rule Derivation}
+\label{app:hac}
+
+The default HAC bandwidth for OceanX daily data is derived from a modified
+Newey-West rule.  For a series of length $N$, the standard rule gives:
+\begin{equation}
+  m_{\rm NW} = \operatorname{round}\!\left(4 \cdot \!\left(\frac{N}{100}\right)^{2/9}\right).
+\end{equation}
+For $N = 1826$ daily observations, $m_{\rm NW} = 7.86 \approx 8$.
+OceanX applies a floor of~7 and a ceiling of $\lfloor N/4 \rfloor = 456$:
+\begin{equation}
+  m = \min\!\left(\max\!\left(m_{\rm NW},\ 7\right),\ \lfloor N/4 \rfloor\right) = 8.
+  \label{eq:bw_app}
+\end{equation}
+The floor of~7 is an implementation choice; it is not part of the standard
+Newey-West (1987) formula and must be disclosed in any publication using
+OceanX inference results.
+
+%%==========================================================
+\section{TOST Equivalence Power Derivation}
+\label{app:power_deriv}
+
+The closed-form TOST equivalence power when the true difference $\delta = 0$ is:
+\begin{equation}
+  \mathrm{Power}(\delta=0, \mathrm{SE}) =
+    \Phi\!\left(\frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}} - z_\alpha\right)
+    - \Phi\!\left(-\frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}} + z_\alpha\right),
+\end{equation}
+where $\Phi$ is the standard normal CDF, $z_\alpha = 1.645$ at $\alpha = 0.05$,
+and $\Delta_{\mathrm{PROT}} = 0.010$\,\degCyr.
+
+For this to equal 80\%, we require:
+\begin{align}
+  \frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}^*} - z_\alpha &= z_{0.80} = 0.842, \notag\\
+  \mathrm{SE}^* &= \frac{0.010}{0.842 + 1.645} = 0.004018\,\text{\degCyr}.
+\end{align}
+Under the asymptotic trend-regression SE scaling $\mathrm{SE} \propto T^{-3/2}$:
+\begin{equation}
+  T^* = T_0 \cdot \!\left(\frac{\mathrm{SE}(T_0)}{\mathrm{SE}^*}\right)^{2/3}.
+\end{equation}
+For EXP\_T01 at $T_0 = 5$ years with $\mathrm{SE}(T_0) = 0.0818$\,\degCyr:
+$T^* = 5 \times (0.0818/0.004018)^{2/3} \approx 37$ years.
+
+%%==========================================================
+\section{RSI Score Function Properties}
+\label{app:rsi_props}
+
+The RSI score function (Eq.~\eqref{eq:sk}) has an intentional discontinuity
+at the \textsc{stable}/\textsc{unstable} boundary:
+\begin{equation}
+  \lim_{r_k \to 1^-} S_k^{\textsc{stable}} = 1 - 0.4 \cdot 1 = 0.60,
+  \qquad
+  S_k^{\textsc{unstable}}(r_k = 1) = \frac{0.2}{\max(1,1)} = 0.20.
+\end{equation}
+This discontinuity is intentional: a result that just barely passes TOST
+(high $r_k$) should score substantially higher than one that just barely
+fails, reflecting the binary nature of the equivalence decision.
+The magnitude of the jump (0.60 $\to$ 0.20) is a design parameter.
+
+The \textsc{inconclusive} floor score of 0.200 arises because
+$S_k = 0.5 \cdot \max(0.4, \min(1, \PROT/W_{90,k}))$.
+When $W_{90,k} \gg \PROT$ (as for all temporal comparisons in this study),
+$\PROT/W_{90,k} \to 0$, $\max(0.4, \cdot) = 0.4$, and $S_k = 0.5 \times 0.4 = 0.200$.
+
+%%==========================================================
 \section*{Data, Code, and Reproducibility}
 
 The NOAA OISST v2.1 daily data are publicly available from NOAA NCEI

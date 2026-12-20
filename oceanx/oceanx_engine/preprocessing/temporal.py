@@ -129,9 +129,21 @@ def extract_temporal_subset(
     if check_cadence:
         validate_temporal_subset(subset, study_period=study_period, check_cadence=True)
 
-    logger.debug(
-        f"Extracted temporal subset: {len(subset.time)} daily observations from "
-        f"{subset.time.values.min()} to {subset.time.values.max()}"
+    n_kept = int(len(subset.time))
+    subset_start = pd.Timestamp(subset.time.values.min())
+    subset_end = pd.Timestamp(subset.time.values.max())
+    duration_days = (subset_end - subset_start).days + 1
+
+    # Compute overlap fraction with the requested study period.
+    sp_start = pd.Timestamp(study_period.start_date).normalize()
+    sp_end = pd.Timestamp(study_period.end_date).normalize()
+    sp_days = (sp_end - sp_start).days + 1
+    overlap_frac = duration_days / sp_days if sp_days > 0 else 0.0
+
+    logger.info(
+        "Extracted temporal subset: %d observations, %s to %s "
+        "(duration=%d days, overlap_fraction_with_study_period=%.3f)",
+        n_kept, subset_start.date(), subset_end.date(), duration_days, overlap_frac,
     )
 
     return subset

@@ -58,9 +58,19 @@ class VersionResponse(BaseModel):
     supported_spatial_resolutions: List[float] = Field(
         default_factory=lambda: [0.25, 0.50, 1.00]
     )
-    default_prot_threshold: float = 0.010
-    default_bootstrap_replications: int = 200
+    default_prot_threshold: float = Field(
+        default=0.010,
+        description="Default PROT stability threshold (±°C/yr).  Overridable via OCEANX_PROT_THRESHOLD.",
+    )
+    default_bootstrap_replications: int = Field(
+        default=200,
+        description="Default number of bootstrap replications.  Overridable via OCEANX_BOOTSTRAP_B.",
+    )
     default_model_specification: str = "model_a"
+    dev_mode: bool = Field(
+        default=False,
+        description="Whether the server is running with development credentials enabled.",
+    )
     scientific_governance: Dict[str, str] = Field(
         default_factory=lambda: {
             "overall_status": "INCONCLUSIVE",

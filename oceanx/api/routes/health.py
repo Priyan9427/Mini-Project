@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Request
 from oceanx._version import __version__
 from oceanx.api.cache import catalog_cache, power_cache, results_cache
+from oceanx.api.config import settings as api_settings
 from oceanx.api.schemas import HealthResponse, VersionResponse
 
 logger = logging.getLogger(__name__)
@@ -132,4 +133,7 @@ def get_version() -> VersionResponse:
         version=__version__,
         python_version=sys.version.split()[0],
         platform=platform.system(),
+        default_prot_threshold=api_settings.default_prot_threshold,
+        default_bootstrap_replications=api_settings.default_bootstrap_b,
+        dev_mode=api_settings.dev_mode,
     )

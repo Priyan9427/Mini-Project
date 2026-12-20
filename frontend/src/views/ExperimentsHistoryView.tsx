@@ -426,7 +426,38 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
 
       {/* Paginated History Listing */}
       {isLoading ? (
-        <div className="p-8 text-center text-xs font-mono text-slate-400">Loading historical experiment catalog...</div>
+        <div
+          className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden"
+          role="status"
+          aria-label="Loading experiment history"
+        >
+          {/* Table header skeleton */}
+          <div className="bg-slate-950/60 border-b border-slate-800 px-3 py-2.5 grid grid-cols-8 gap-2">
+            {[12, 16, 32, 20, 20, 24, 16, 12].map((w, i) => (
+              <div key={i} className={`skeleton h-2.5 w-${w} rounded`} />
+            ))}
+          </div>
+          {/* Row skeletons */}
+          {[0, 1, 2, 3, 4, 5].map((i) => (
+            <div
+              key={i}
+              className="px-3 py-3 border-b border-slate-800/60 grid grid-cols-8 gap-2 items-center"
+            >
+              <div className="skeleton h-3 w-5 rounded" />
+              <div className="skeleton h-5 w-20 rounded-full" />
+              <div className="space-y-1">
+                <div className="skeleton h-3 w-28 rounded" />
+                <div className="skeleton h-2.5 w-20 rounded" />
+              </div>
+              <div className="skeleton h-3 w-24 rounded" />
+              <div className="skeleton h-5 w-20 rounded-full" />
+              <div className="skeleton h-3 w-24 rounded" />
+              <div className="skeleton h-5 w-14 rounded" />
+              <div className="skeleton h-6 w-16 rounded" />
+            </div>
+          ))}
+          <span className="sr-only">Loading experiment history…</span>
+        </div>
       ) : error ? (
         <div role="alert" className="p-4 rounded-xl border border-rose-800 bg-rose-950/30 text-rose-200 text-xs font-mono flex flex-wrap items-center justify-between gap-3">
           <span>Failed loading history: {extractFastApiErrorMessage(error)}</span>

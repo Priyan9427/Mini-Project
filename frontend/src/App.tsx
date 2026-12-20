@@ -64,6 +64,9 @@ const ResearchWorkbenchView = React.lazy(() =>
 const EvaluationPlatformView = React.lazy(() =>
   import('./views/EvaluationPlatformView').then((m) => ({ default: m.EvaluationPlatformView })),
 );
+const AboutView = React.lazy(() =>
+  import('./views/AboutView').then((m) => ({ default: m.AboutView })),
+);
 import {
   api,
   extractFastApiErrorMessage,
@@ -89,6 +92,7 @@ const WORKSPACE_TAB_LABELS: Record<WorkspaceTab, string> = {
   reports: 'Reports',
   workbench: 'Research Workbench',
   evaluation: 'Evaluation',
+  about: 'About OceanX',
 };
 
 function canonicalUrl(search: string): string {
@@ -748,6 +752,8 @@ export const OceanXApp: React.FC = () => {
             onRequestAuth={() => setAuthModalOpen(true)}
           />
         )}
+
+        {activeTab === 'about' && <AboutView />}
         </Suspense>
         </ViewErrorBoundary>
       </main>

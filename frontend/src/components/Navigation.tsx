@@ -17,6 +17,7 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  Info,
 } from 'lucide-react';
 import type { ExperimentSummary, Health } from '../api/client';
 import { maskApiKey, type AuthCredentials } from '../api/authSession';
@@ -36,7 +37,8 @@ export type ActiveTab =
   | 'provenance'
   | 'reports'
   | 'workbench'
-  | 'evaluation';
+  | 'evaluation'
+  | 'about';
 
 interface NavigationProps {
   activeTab: ActiveTab;
@@ -72,6 +74,7 @@ const TAB_PRESENTATION: Record<ActiveTab, { label: string; icon: React.ReactNode
   reports: { label: 'Reports', icon: <FileText className="w-3.5 h-3.5" /> },
   workbench: { label: 'Research Workbench', icon: <FlaskConical className="w-3.5 h-3.5" /> },
   evaluation: { label: 'Evaluation', icon: <BarChart3 className="w-3.5 h-3.5" /> },
+  about: { label: 'About', icon: <Info className="w-3.5 h-3.5" /> },
 };
 
 interface NavigationItem {

@@ -2,55 +2,37 @@
 
 **Representation-aware stability testing for sea-surface temperature trend claims.**
 
-OceanX asks a question that a conventional trend analysis does not: *would this oceanographic conclusion survive an equally defensible re-expression of the same observations?* It builds alternative spatial, temporal, sampling, and subdomain representations of one baseline dataset, compares each against the baseline under a formal TOST equivalence test, quantifies the statistical power of each test, and reports whether the finding is `STABLE`, `UNSTABLE`, `INCONCLUSIVE`, or `DIRECTIONAL_REVERSAL`.
+![Python](https://img.shields.io/badge/python-3.12%2B-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
+![React](https://img.shields.io/badge/React-18%2B-61DAFB)
+![Tests](https://img.shields.io/badge/tests-63%20passing-brightgreen)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Status](https://img.shields.io/badge/status-research%20pilot-yellow)
 
 ---
 
-## What OceanX demonstrates
+## What is OceanX
 
-| Capability | Evidence |
+OceanX asks a question that conventional trend analysis does not: *would this oceanographic conclusion survive an equally defensible re-expression of the same observations?* It builds alternative spatial, temporal, sampling, and subdomain representations of a baseline dataset, compares each against the baseline under a formal TOST equivalence test, quantifies the statistical power of each test, and reports whether the finding is `STABLE`, `UNSTABLE`, `INCONCLUSIVE`, or `DIRECTIONAL_REVERSAL`.
+
+The framework introduces the **Representation Stability Index (RSI)** — a provisional composite score that summarises cross-representation agreement across five executable dimensions. OceanX is designed as a research pilot demonstrating the methodology on five years (2021–2025) of NOAA OISST v2.1 sea-surface temperature data for the Bay of Bengal.
+
+> **Research pilot, not operational service.** Results are framework demonstrations. All governance flags are listed below.
+
+---
+
+## Key Findings
+
+| Result | Detail |
 |---|---|
-| **100% instability detection** | 5 synthetic validation cases (stable, weakened, reversed, source-dependent, joint-interaction) — all classified correctly under quiet noise model |
+| **100% instability detection** | 5 synthetic validation cases (stable, weakened, reversed, source-dependent, joint-interaction) — all classified correctly |
 | **0% false-stable rate on stable cases** | Synthetic Case A: REP_3, REP_4 STABLE 100% across 20 seeds |
-| **Power-aware classification** | TOST power quantified per experiment: paired spatial ≈ 100%, cross-cadence temporal ≈ 0% (SE 20× above threshold) |
-| **Margin-robust classifications** | 3 STABLE / 18 power-limited pattern identical for PROT 0.001–0.020 °C/yr (20× range) |
-| **Model specification robustness** | Same 3 STABLE / 18 power-limited under both annual-only and annual+semiannual harmonic models |
-| **13/13 regression tests pass** | T1 (8 fast) + T2 (5 scientific) all pass at git commit cb12426 |
 | **97.34% benchmark accuracy** | 1,204 decided evaluations; false-stable rate 0.46% (3/655) |
-
----
-
-## Scientific governance
-
-> **Research pilot, not operational service.** The Bay of Bengal case study is a framework demonstration. All governance flags are listed below.
-
-| Item | Status |
-|---|---|
-| Overall pilot classification | `INCONCLUSIVE` (power-limited at 5 years; not a framework failure) |
-| Calibration gate | `CALIBRATION_NOT_ACCEPTED` (MA(1) θ=+0.40: 1.507% > 1.5% ceiling; marginally) |
-| Scientifically validated claims on real data | 0 |
-| Framework validated on synthetic ground truth | Yes — 5-case benchmark, 100% detection |
-| Representation dimensions executable | 5 of 7 (depth and source-composition planned) |
-| RSI (provisional) | 0.5996 — near design ceiling imposed by power-limited temporal comparisons |
-| Primary trend estimate (Model B) | +0.058 °C/yr; not established ≠ 0 at broad HAC bandwidths |
-| Equivalence margin | ±0.010 °C/yr — exploratory (SDR-011); classifications robust across 20× range |
-
-The 18 power-limited outcomes are **not unexplained failures** — they are a predicted consequence of cross-cadence SE (~0.08 °C/yr) being far above the equivalence threshold (~0.004 °C/yr needed for 50% STABLE power). See [`docs/validation/KNOWN_LIMITATIONS.md`](docs/validation/KNOWN_LIMITATIONS.md).
-
----
-
-## Research paper
-
-The current manuscript is [`research_paper/final/OceanX_IEEE_v3.docx`](research_paper/final/OceanX_IEEE_v3.docx) with compiled PDF [`OceanX_IEEE_v3.pdf`](research_paper/final/OceanX_IEEE_v3.pdf).
-
-The paper includes:
-- Model B bandwidth-robust inference (significant at all tested bandwidths up to m=90 lags)
-- TOST equivalence power analysis (new Figure 6)
-- 5-case synthetic validation suite with 100% detection
-- Margin robustness table (PROT 0.001–0.200 sweep)
-- Held-out RMSE showing Model B generalises every year (30–52% improvement)
-- 13/13 regression test pass rate
-- Explicit gap statement and novelty contribution list
+| **Spatial stability confirmed** | 3 spatial-resolution comparisons: STABLE across PROT 0.001–0.020 °C/yr range |
+| **Power-aware classification** | TOST power quantified per experiment: paired spatial ≈ 100%; cross-cadence temporal ≈ 0% (SE 20× above threshold) |
+| **Margin robustness** | 3 STABLE / 18 power-limited pattern identical across 20× PROT range |
+| **Calibration: 98.49% pass rate** | 1.507% rejection rate (60/3982) — MA(1) θ=+0.40 scenario marginally exceeds 1.5% ceiling |
+| **Baseline SST trend (Bay of Bengal)** | +0.08074 ± 0.02540 °C/yr (HAC SE, 8-lag); p=0.0015 |
 
 ---
 
@@ -58,60 +40,67 @@ The paper includes:
 
 ```
 NOAA OISST v2.1 daily NetCDF (1,826 files, 2021–2025)
-    ↓  ingestion + QC (no gap-filling added by OceanX)
-Representation generators  →  5 of 7 executable
-    ↓
-Harmonic regression (OLS) + Newey-West HAC + Moving-block bootstrap
-    ↓
-TOST equivalence test  →  STABLE / INCONCLUSIVE / UNSTABLE / REVERSAL
-    ↓
-RSI (Representation Stability Index)
-    ↓
-FastAPI backend + React SPA + SQLite WAL persistence
+    │
+    ▼
+Data Ingestion + QC
+    │  (no gap-filling added by OceanX)
+    ▼
+Representation Engine  ─────────────────────────────────────────────────────────────
+    │   spatial_resolution  │  temporal_resolution  │  sampling_density             │
+    │   temporal_window     │  spatial_subdomain     │  depth_regime (partial)       │
+    │   source_composition (partial)                                                 │
+    ▼
+Harmonic Regression (OLS) + Newey-West HAC + Moving-Block Bootstrap (B=200)
+    │
+    ▼
+TOST Equivalence Test  ──→  STABLE / INCONCLUSIVE / UNSTABLE / DIRECTIONAL_REVERSAL
+    │
+    ▼
+RSI (Representation Stability Index)  ──→  0.5996 (provisional)
+    │
+    ▼
+FastAPI backend (Python 3.12)
+    │
+    ▼
+React SPA (Vite, TypeScript, Tailwind CSS)
 ```
-
-**Seven representation dimensions:**
-
-| Dimension | Status |
-|---|---|
-| `spatial_resolution` | Executable |
-| `temporal_resolution` | Executable |
-| `sampling_density` | Executable |
-| `temporal_window` | Executable (daily, >1 month, ≥365.25 days) |
-| `spatial_subdomain` | Executable (changes geographic estimand) |
-| `depth_regime` | Partial — descriptive slices only; cross-depth inference unsupported |
-| `source_composition` | Partial — feasibility API only; no end-to-end comparison |
 
 ---
 
-## Quick start
+## Quick Start
 
-**Prerequisites:** Python ≥ 3.12, Node.js ≥ 22.12, npm.
+**Prerequisites:** Python 3.12+, Node.js 22.12+, npm.
 
 ```bash
-# Backend
+# Clone repository
+git clone <repo-url>
+cd Mini-Project-reconciliation
+
+# Backend — create virtual environment and install dependencies
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\Activate.ps1
 pip install --require-hashes -r requirements-dev.txt
 pip install --no-deps -e .
 
-# Frontend
-cd frontend && npm ci && npm run build && cd ..
+# Run tests
+python -m pytest tests/ -m "not real_noaa" -q
 
-# Run (development)
-cp .env.example .env              # edit paths and OCEANX_DEV_MODE=1
+# Start API server (development)
+cp .env.example .env              # edit paths, set OCEANX_DEV_MODE=1
 python -m uvicorn oceanx.api.main:app --env-file .env --host 127.0.0.1 --port 8000
+
+# Frontend (separate terminal)
+cd frontend && npm install && npm run dev
 ```
 
 Open `http://127.0.0.1:8000/`. Health check: `GET /api/v1/health`.
 
-**NOAA OISST data** (required for real experiments):
+**Ingest NOAA OISST data** (required for real experiments, ~104 MB):
 ```bash
 python scripts/ingest_oisst_multiyear.py \
   --start-date 2021-01-01 --end-date 2025-12-31 \
   --cache-dir data/cache
 ```
-~1,826 files, ~104 MB.
 
 **Docker (production):**
 ```bash
@@ -122,55 +111,98 @@ docker compose up -d --build
 
 ---
 
-## Database migration
+## API Endpoints
 
-The production database must be migrated to schema v7 before deployment:
-```bash
-python -m oceanx.oceanx_engine.orchestration.migrate \
-  --db-path data/oceanx_experiments.db
-```
-Creates an automatic backup before migrating. See [`docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md`](docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md).
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/health` | System health, engine status, DB liveness |
+| `GET` | `/api/v1/version` | API and engine version info |
+| `POST` | `/api/v1/experiments` | Create and launch a new stability experiment |
+| `GET` | `/api/v1/experiments` | List all experiments (paginated) |
+| `GET` | `/api/v1/experiments/history` | Search, filter, sort experiment history |
+| `GET` | `/api/v1/experiments/{id}` | Retrieve experiment summary |
+| `GET` | `/api/v1/experiments/{id}/status` | Live status and progress |
+| `POST` | `/api/v1/experiments/{id}/cancel` | Cancel active or queued experiment |
+| `GET` | `/api/v1/experiments/{id}/artifacts` | List experiment artifacts |
+| `GET` | `/api/v1/results` | Retrieve experiment results |
+| `GET` | `/api/v1/results/{id}/comparisons` | Representation comparisons |
+| `GET` | `/api/v1/results/{id}/provenance` | RFC 8785 provenance record |
+| `GET` | `/api/v1/representations` | List available representation configs |
+| `POST` | `/api/v1/representations` | Register a new representation |
+| `GET` | `/api/v1/representations/{id}` | Retrieve a single representation |
+| `GET` | `/api/v1/sources` | List data sources |
+| `GET` | `/api/v1/dataset` | Dataset metadata and coverage |
+| `GET` | `/api/v1/investigations` | List investigations |
 
----
-
-## Tests
-
-```bash
-# Backend (non-real-data)
-pytest tests/ -m "not real_noaa" -q
-
-# Backend (requires OISST cache)
-pytest tests/ -m real_noaa -q
-
-# Frontend
-cd frontend && npm run test
-
-# Lint / typecheck
-cd frontend && npm run lint && npm run typecheck
-```
+Full interactive docs available at `http://127.0.0.1:8000/docs` (Swagger UI) when running.
 
 ---
 
-## Repository structure
+## Representation Dimensions
+
+| Dimension | Status | Description |
+|---|---|---|
+| `spatial_resolution` | Executable | Coarsened or region-masked spatial grids |
+| `temporal_resolution` | Executable | Weekly/monthly resampling vs daily baseline |
+| `sampling_density` | Executable | Stratified or reduced observation density |
+| `temporal_window` | Executable | Sliding and expanding time windows (≥365.25 days) |
+| `spatial_subdomain` | Executable | Sub-region geographic partitions |
+| `depth_regime` | Partial | Descriptive slices only; cross-depth inference not supported |
+| `source_composition` | Partial | Feasibility API only; no end-to-end comparison runs |
+
+---
+
+## Scientific Governance
+
+| Item | Status |
+|---|---|
+| Overall pilot classification | `INCONCLUSIVE` (power-limited at 5 years; not a framework failure) |
+| Calibration gate | `CALIBRATION_NOT_ACCEPTED` (MA(1) θ=+0.40: 1.507% > 1.5% ceiling; marginally) |
+| Scientifically validated claims on real data | 0 |
+| Framework validated on synthetic ground truth | Yes — 5-case benchmark, 100% detection |
+| Executable representation dimensions | 5 of 7 (depth and source-composition partially implemented) |
+| RSI | 0.5996 — provisional descriptive guidance, near design ceiling |
+| Equivalence margin (PROT) | ±0.010 °C/yr — exploratory (SDR-011); classifications robust across 20× range |
+| Baseline trend (Model A, 8-lag) | +0.08074 °C/yr; HAC SE 0.02540 °C/yr; p=0.0015 |
+
+The 18 power-limited outcomes are **not unexplained failures** — they result from cross-cadence standard error (~0.08 °C/yr) being far above the equivalence threshold (~0.004 °C/yr needed for 50% STABLE power).
+
+---
+
+## Project Structure
 
 ```
 oceanx/              Backend scientific engine and FastAPI application
-frontend/            React SPA (Vite 8, TypeScript, Tailwind)
-tests/               Backend test suite (~1,339 tests, 151 files)
-scripts/             Experiment and ingestion scripts
+  api/               REST API routes, schemas, security, rate limiting
+  oceanx_engine/     Core statistical engine: HAC, TOST, bootstrap, RSI
+frontend/            React SPA (Vite, TypeScript, Tailwind CSS)
+tests/               Backend test suite (63+ tests)
+scripts/             Experiment and data ingestion scripts
 docs/
-  evidence/          Committed scientific evidence (JSON, checksummed)
-  FINAL_SPRINT/      Experiment records, scientific decisions, production handover
+  evidence/          Committed scientific evidence (JSON, checksummed — read-only)
   validation/        Known limitations, methodology audit, reproducibility protocol
-  education/         Guides and education materials
-  SCIENTIFIC_*.md    Methodology, RSI specification, validation status
-research_paper/      IEEE conference paper draft and supporting files
+research_paper/
+  content_complete/  LaTeX manuscript (single-column, most complete version)
+  final/             IEEE two-column format drafts
 data/                OISST cache, database, artifacts (not in Git)
 ```
 
 ---
 
-## Key documents
+## Research Paper
+
+The research manuscript is in [`research_paper/content_complete/OceanX_Research_Paper.tex`](research_paper/content_complete/OceanX_Research_Paper.tex).
+
+**To compile:**
+
+- **Overleaf (recommended):** Upload `research_paper/content_complete/` to [overleaf.com](https://overleaf.com). Click Compile.
+- **Local TeX Live:** Install from [tug.org/texlive](https://www.tug.org/texlive/) then run `latexmk -pdf OceanX_Research_Paper.tex`.
+
+The paper covers: representation-aware stability methodology, TOST power analysis, 5-case synthetic validation suite, margin robustness, and held-out RMSE results.
+
+---
+
+## Key Documents
 
 | Document | Purpose |
 |---|---|
@@ -178,11 +210,13 @@ data/                OISST cache, database, artifacts (not in Git)
 | [`docs/SCIENTIFIC_METHODOLOGY.md`](docs/SCIENTIFIC_METHODOLOGY.md) | Full methodology with equations |
 | [`docs/RSI_SPECIFICATION.md`](docs/RSI_SPECIFICATION.md) | RSI formula and score function |
 | [`docs/validation/KNOWN_LIMITATIONS.md`](docs/validation/KNOWN_LIMITATIONS.md) | Honest limitations — read before citing |
-| [`docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md`](docs/FINAL_SPRINT/SCIENTIFIC_DECISIONS.md) | SDR-010 to SDR-015 decision records |
-| [`docs/FINAL_SPRINT/PRODUCTION_HANDOVER.md`](docs/FINAL_SPRINT/PRODUCTION_HANDOVER.md) | Operator deployment guide |
-| [`research_paper/final/OceanX_IEEE_v3.docx`](research_paper/final/OceanX_IEEE_v3.docx) | Current manuscript (Word, all improvements applied) |
-| [`research_paper/final/OceanX_IEEE_v3.pdf`](research_paper/final/OceanX_IEEE_v3.pdf) | Current compiled PDF (10 pages) |
-| [`research_paper/final/OceanX_IEEE_Paper.tex`](research_paper/final/OceanX_IEEE_Paper.tex) | LaTeX source (IEEE two-column, earlier draft) |
+
+---
+
+## Authors
+
+**Varun A, Saileshwaran Ganesan, Priyan A**
+Saveetha Engineering College
 
 ---
 

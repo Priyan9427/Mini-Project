@@ -51,8 +51,27 @@ frontend/dist/
 frontend/.vite/
 node_modules/
 
+# Type-checker and linter caches
+.mypy_cache/
+.ruff_cache/
+.pytype/
+
+# Coverage reports
+coverage.xml
+*.lcov
+
+# Log files
+*.log
+logs/
+
+# macOS metadata
+__MACOSX/
+
 # IDE and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini
+*.swp
+*~

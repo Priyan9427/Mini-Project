@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from oceanx._version import __version__
 
@@ -256,6 +256,11 @@ class StudyPeriod(BaseModel):
 
 class OceanXSettings(BaseModel):
     """Global configuration settings for OceanX scientific ingestion and processing."""
+
+    # Suppress pydantic's false-positive warning about fields that begin with
+    # "model_" (e.g. model_specification in AnalysisSpecificationInput).
+    model_config = ConfigDict(protected_namespaces=())
+
     # Scientific Specification
     dataset_name: str = "NOAA Daily Optimum Interpolation SST (OISST) v2.1"
     dataset_version: str = "v02r01"
@@ -285,6 +290,18 @@ class OceanXSettings(BaseModel):
     retry_backoff_factor: float = 1.5
     user_agent: str = f"OceanX-V2/{__version__} (Oceanographic Stability Research)"
     allow_remote_downloads: bool = Field(default=True, description="Whether to allow remote HTTP downloads from NOAA NCEI")
+
+    @field_validator("base_url")
+    @classmethod
+    def validate_base_url(cls, v: str) -> str:
+        """Reject obviously invalid endpoint URLs caught early at configuration time."""
+        stripped = v.strip()
+        if not (stripped.startswith("https://") or stripped.startswith("http://")):
+            raise ValueError(
+                f"base_url must start with 'https://' or 'http://', got: {stripped!r}. "
+                "NOAA NCEI endpoints use HTTPS; check OCEANX_BASE_URL if you have overridden it."
+            )
+        return stripped
 
 
 # Default singleton instance

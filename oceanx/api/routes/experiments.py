@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import FileResponse
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
+    ExperimentCountResponse,
     ExperimentCreateRequest,
     ExperimentCreateResponse,
     ExperimentStatusResponse,
@@ -128,6 +129,32 @@ def list_experiments(
     if response is not None:
         response.headers["X-Total-Count"] = str(len(all_items))
     return all_items[offset:offset + limit]
+
+
+@router.get(
+    "/count",
+    response_model=ExperimentCountResponse,
+    summary="Lightweight experiment lifecycle counts",
+    description=(
+        "Return total, running, completed, and failed experiment counts for the "
+        "authenticated tenant.  Executes a single aggregating SQL query without "
+        "loading per-experiment records, making it suitable for high-frequency "
+        "dashboard polling and status badge updates."
+    ),
+    response_description="Experiment counts by lifecycle state.",
+)
+def get_experiment_count(
+    tenant: TenantContext = Depends(get_current_tenant),
+    service: OrchestrationService = Depends(get_orchestration_service),
+) -> ExperimentCountResponse:
+    """Return lightweight experiment lifecycle counts for the calling tenant."""
+    counts = service.count_experiments(tenant_id=tenant.tenant_id)
+    return ExperimentCountResponse(
+        total=counts["total"],
+        running=counts["running"],
+        completed=counts["completed"],
+        failed=counts["failed"],
+    )
 
 
 @router.get(

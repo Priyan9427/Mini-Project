@@ -485,6 +485,19 @@ class PaginatedExperimentHistoryResponse(BaseModel):
     has_more: bool
 
 
+class ExperimentCountResponse(BaseModel):
+    """Lightweight experiment lifecycle counts for dashboard polling.
+
+    Returned by ``GET /experiments/count`` without loading full experiment
+    records.  Useful for real-time dashboard badges and status polling loops.
+    """
+
+    total: int = Field(description="Total experiments owned by the authenticated tenant")
+    running: int = Field(description="Experiments currently in an active lifecycle state (CREATED/QUEUED/RUNNING/CANCELLING)")
+    completed: int = Field(description="Experiments that reached COMPLETED or PARTIAL_FAILURE")
+    failed: int = Field(description="Experiments in a terminal failure state (FAILED/CANCELLED)")
+
+
 class WorkspaceDatasetSummary(BaseModel):
     """Dataset-level quality and coverage overview grounded in DatasetService."""
     dataset_id: str

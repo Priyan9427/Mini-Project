@@ -73,8 +73,20 @@ def get_power_summary() -> PowerSummaryResponse:
         except json.JSONDecodeError as exc:
             raise HTTPException(status_code=503, detail=f"Evidence file is corrupt: {exc}")
 
+    raw_experiments = data.get("experiments", [])
+    if not isinstance(raw_experiments, list):
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "Evidence file is structurally invalid: 'experiments' key is present "
+                f"but is not a list (got {type(raw_experiments).__name__!r})."
+            ),
+        )
+
     items: List[ExperimentPowerItem] = []
-    for exp in data.get("experiments", []):
+    for exp in raw_experiments:
+        if not isinstance(exp, dict):
+            continue  # skip non-dict entries defensively
         eid = exp.get("experiment_id", "")
         status = exp.get("stability_status", "UNKNOWN")
         se = exp.get("se_delta")

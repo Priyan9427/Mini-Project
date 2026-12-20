@@ -1,0 +1,57 @@
+{
+  "source_file": "docs/evidence/calibration_holdout_results.json",
+  "status": "VERIFIED_FROM_SOURCE_AND_EVIDENCE",
+
+  "gate_failing_scenario": {
+    "null_scenario": "MA(1) theta=+0.40",
+    "category": "SUPPORTED",
+    "n_replications": 4000,
+    "n_evaluated": 3982,
+    "n_inconclusive": 18,
+    "n_false_positives": 60,
+    "conditional_type_i_error": 0.0151,
+    "conditional_type_i_error_check": "60/3982 = 0.015068... rounds to 0.0151",
+    "conditional_mc_se": 0.00193,
+    "wilson_ci_95_lower": 0.0117,
+    "wilson_ci_95_upper": 0.0193,
+    "unconditional_false_alarm_rate": 0.015,
+    "acceptance_ceiling": 0.015,
+    "status": "CALIBRATION_NOT_ACCEPTED",
+    "reason": "Conditional type-I error 0.0151 (point estimate) and upper Wilson CI bound 0.0193 both exceed the predeclared ceiling of 0.015."
+  },
+
+  "predeclared_acceptance_criteria": {
+    "nominal_alpha": 0.01,
+    "acceptable_range": [0.005, 0.015],
+    "wilson_ci_confidence": 0.95,
+    "rule": "Conditional type-I error must fall within [0.005, 0.015] with 95% Wilson confidence"
+  },
+
+  "method_config": {
+    "algorithm": "null_imposed_sieve_bootstrap",
+    "production_bootstrap_count_B": 4999,
+    "ar_order_selection": "common_mask_normalized_aicc_p_0_to_6_with_q1_projection_bias_correction",
+    "simulation_seed": 20261125,
+    "is_holdout": true
+  },
+
+  "supported_scenarios_pass": {
+    "White Noise Gaussian": {"type_i": 0.0105, "ci": [0.0078, 0.0142], "pass": true},
+    "White Noise Student-t4": {"type_i": 0.0118, "ci": [0.0089, 0.0156], "pass": true},
+    "AR1 phi=0.20": {"type_i": 0.01, "ci": [0.0074, 0.0136], "pass": true},
+    "AR1 phi=0.50": {"type_i": 0.0098, "ci": [0.0072, 0.0133], "pass": true},
+    "AR1 phi=0.70": {"type_i": 0.0124, "ci": [0.0094, 0.0163], "pass": true},
+    "AR2 Benchmark 0.40_0.20": {"type_i": 0.0075, "ci": [0.0053, 0.0108], "pass": true},
+    "AR2 Resonant 0.30_0.30": {"type_i": 0.0104, "ci": [0.0076, 0.014], "pass": true},
+    "AR2 Oscillatory 0.50_neg0.40": {"type_i": 0.0123, "ci": [0.0093, 0.0162], "pass": true},
+    "MA1 theta=neg0.40": {"type_i": 0.0098, "ci": [0.0072, 0.0133], "pass": true},
+    "ARMA11 Stable 0.40_neg0.20": {"type_i": 0.0125, "ci": [0.0095, 0.0165], "pass": true},
+    "ARMA11 Student-t4": {"type_i": 0.0098, "ci": [0.0072, 0.0134], "pass": true},
+    "Heteroskedasticity Seasonal Vol": {"type_i": 0.0104, "ci": [0.0077, 0.0141], "pass": true},
+    "Missing Observations 20pct NaNs": {"type_i": 0.0118, "ci": [0.0089, 0.0157], "pass": true},
+    "5-Year Duration N=1826": {"type_i": 0.0086, "ci": [0.0061, 0.0119], "pass": true},
+    "MA1 theta=+0.40": {"type_i": 0.0151, "ci": [0.0117, 0.0193], "pass": false}
+  },
+
+  "governance_implication": "CALIBRATION_NOT_ACCEPTED. The failing scenario (MA(1) theta=+0.40) is a SUPPORTED null process. This means the seasonal diagnostic sieve bootstrap over-rejects under moderate positive MA(1) dependence. The calibration failure applies specifically to the seasonal diagnostic component. HAC-based TOST classifications use a separate method and are not directly affected, but this separation must be demonstrated from implementation evidence, not merely asserted."
+}

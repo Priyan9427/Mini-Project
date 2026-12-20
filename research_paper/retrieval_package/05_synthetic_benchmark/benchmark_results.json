@@ -1,0 +1,52 @@
+{
+  "source_file": "docs/evidence/benchmark_results.json",
+  "status": "VERIFIED_FROM_SOURCE_AND_EVIDENCE",
+
+  "metadata": {
+    "title": "OceanX V2 Phase 7.2 Comprehensive Synthetic Benchmark",
+    "execution_date": "2026-11-22",
+    "git_commit": "cb12426",
+    "total_scenarios": 14,
+    "replications_per_scenario": 100,
+    "total_simulations": 1400,
+    "primary_prot_threshold": 0.01
+  },
+
+  "confusion_matrix": {
+    "TP_true_unstable": 652,
+    "FP_false_unstable": 29,
+    "TN_true_stable": 520,
+    "FN_false_stable": 3,
+    "inconclusive": 196,
+    "decided_total": 1204,
+    "total_evaluations": 1400,
+    "note_decided": "TP+FP+TN+FN = 652+29+520+3 = 1204. Inconclusive = 1400-1204 = 196."
+  },
+
+  "metrics": {
+    "accuracy_decided": 0.973421926910299,
+    "accuracy_note": "(TP+TN)/decided = (652+520)/1204 = 1172/1204 = 0.97342",
+    "sensitivity_unstable_recall": 0.9954198473282443,
+    "sensitivity_note": "TP/(TP+FN) = 652/655 = 0.99542",
+    "specificity_stable_recall": 0.9471766848816029,
+    "specificity_note": "TN/(TN+FP) = 520/549 = 0.94718",
+    "precision_unstable": 0.9574155653450808,
+    "precision_note": "TP/(TP+FP) = 652/681 = 0.95742",
+    "precision_stable": 0.994263862332696,
+    "precision_stable_note": "TN/(TN+FN) = 520/523 = 0.99426",
+    "inconclusive_rate": 0.14,
+    "inconclusive_rate_note": "196/1400 = 0.14000",
+
+    "false_stable_rate_CORRECTED": 0.004580152671755725,
+    "false_stable_rate_formula_CORRECTED": "FN/(TP+FN) = 3/655 = 0.004580",
+    "false_stable_rate_WRONG_formula": "FN/TP = 3/652 = 0.004601 — WRONG DENOMINATOR",
+    "reviewer_finding": "The evidence already stores the CORRECT value 0.004580 = 3/655. If the paper wrote the formula as 3/652, that is a formula error; the displayed percentage 0.46% is approximately correct (rounds to 0.46% from both 0.004580 and 0.004601). The displayed formula in the paper must show 3/655, not 3/652."
+  },
+
+  "attribution": {
+    "total_evaluations": 1400,
+    "correct_attributions": 1400,
+    "overall_accuracy": 1.0,
+    "caveat": "100% accuracy applies to ALL 1400 evaluations in the benchmark. However, the benchmark uses stylised single-factor and multi-factor scenarios. The 20 joint-effect cases (Scenario C) show that OceanX attributes 100% of instability to ONE dimension when TWO are responsible — this is a LIMITATION, not a success. Attribution accuracy in multi-factor real scenarios is unknown."
+  }
+}

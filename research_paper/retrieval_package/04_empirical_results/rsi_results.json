@@ -1,0 +1,42 @@
+{
+  "source_file": "docs/evidence/sensitivity_results.json",
+  "status": "VERIFIED_FROM_SOURCE_AND_EVIDENCE",
+  "rsi_option": "A",
+
+  "four_prespecified_representations": {
+    "REP_1_weekly_T01":  {"score_sk": 0.20000000000000004, "status": "INCONCLUSIVE"},
+    "REP_2_monthly_T02": {"score_sk": 0.20000000000000004, "status": "INCONCLUSIVE"},
+    "REP_3_half_deg_S01": {"score_sk": 0.9986302550693418, "status": "STABLE"},
+    "REP_4_one_deg_S02":  {"score_sk": 0.9996024506467712, "status": "STABLE"}
+  },
+
+  "rsi_computation": {
+    "numerator": "0.20000 + 0.20000 + 0.99863 + 0.99960 = 2.39823",
+    "denominator": 4,
+    "rsi_raw": 0.5995581764290283,
+    "rsi_final": 0.5995581764290283,
+    "reversal_penalty_applied": false,
+    "coverage_ratio": 1.0
+  },
+
+  "design_ceiling": {
+    "explanation": "Weekly and monthly comparisons are always INCONCLUSIVE on 5-year daily record (insufficient power). Their maximum possible score under the INCONCLUSIVE branch formula is 0.50. Thus max RSI from these four reps = (0.50+0.50+1.00+1.00)/4 = 0.75 in theory. Actual formula gives 0.20 for these cases (minimum floor). With INCONCLUSIVE floor=0.20, actual ceiling = (0.20+0.20+1.00+1.00)/4 = 0.60.",
+    "approximate_ceiling": 0.60,
+    "observed_rsi": 0.5995581764290283,
+    "interpretation": "RSI near its design ceiling. Does NOT indicate moderate stability; reflects INCONCLUSIVE cadence experiments dominating the aggregate."
+  },
+
+  "dimension_scores_all_experiments": {
+    "Spatial Resolution": 0.9993192388681879,
+    "Temporal Cadence": 0.20000000000000004,
+    "Temporal Window": 0.20000000000000004,
+    "Sampling_and_Missingness": 0.2,
+    "Observation Subsets": 0.2006409674831339
+  },
+
+  "governance": "INCONCLUSIVE. SCIENTIFICALLY_VALIDATED = 0. RSI is a provisional descriptive composite index, NOT a probability and NOT a calibrated confidence score.",
+
+  "stable_experiments_note": "EXP_S03 (2.0deg, score=0.9997) is STABLE but NOT included in the four prespecified RSI representations REP_1-REP_4. It is an additional experiment outside the RSI aggregate.",
+
+  "abstract_error": "The abstract states '3 experiments (spatial coarsening to 0.5deg and 1.0deg)' implying only 2 resolutions. The correct statement is '3 STABLE experiments: 0.5deg (EXP_S01), 1.0deg (EXP_S02), and 2.0deg (EXP_S03)'. The count of 3 is correct; the described resolutions are incomplete."
+}

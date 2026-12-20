@@ -1,0 +1,54 @@
+test_file,test_type,tests_scientific_calculation,approx_description
+tests/analysis/test_hac.py,statistical,yes,HAC standard error and bandwidth computation
+tests/analysis/test_tost.py,statistical,yes,TOST classification logic and boundary conditions
+tests/analysis/test_rsi.py,statistical,yes,RSI formula and S_k score computation
+tests/analysis/test_bootstrap.py,statistical,yes,MBB block bootstrap CI construction
+tests/analysis/test_calibration_gate.py,statistical,yes,Calibration gate Wilson CI and acceptance logic
+tests/analysis/test_stability_pipeline.py,statistical,yes,End-to-end stability classification pipeline
+tests/analysis/test_stability_classification.py,statistical,yes,STABLE/INCONCLUSIVE/UNSTABLE precedence
+tests/analysis/test_stability_and_attribution.py,statistical,yes,Attribution engine and dimension scoring
+tests/analysis/test_stability_attribution_engine.py,statistical,yes,Multi-dimension attribution
+tests/analysis/test_cross_cadence_uncertainty.py,statistical,yes,Independent SE propagation for cross-cadence
+tests/analysis/test_numerical_independent_verification.py,statistical,yes,Independent numerical verification of key results
+tests/analysis/test_benchmark_suite.py,statistical,yes,Synthetic benchmark evaluation
+tests/analysis/test_phase7_2_synthetic_benchmarks.py,statistical,yes,Phase 7.2 benchmark scenarios
+tests/analysis/test_phase7_3_sensitivity.py,statistical,yes,Phase 7.3 sensitivity experiment results
+tests/analysis/test_trend_robustness_check.py,statistical,yes,HAC bandwidth sensitivity of trend inference
+tests/analysis/test_regional.py,statistical,yes,Area-weighted regional SST aggregation
+tests/analysis/test_paired.py,statistical,yes,Paired MBB for same-cadence comparisons
+tests/analysis/test_attribution.py,statistical,yes,Dimension attribution accuracy
+tests/analysis/test_synthetic_scenarios.py,statistical,yes,Synthetic scenario classification
+tests/analysis/test_uncertainty_aware_reversal.py,statistical,yes,Reversal detection with uncertainty
+tests/analysis/test_seasonal_model_selection.py,statistical,yes,Model A vs B selection criteria
+tests/regression/test_scientific_validity.py,regression,yes,Scientific regression tests for key numerical values
+tests/regression/test_seasonal_diagnostic.py,regression,yes,Seasonal diagnostic sieve bootstrap regression
+tests/regression/test_seasonal_sieve_bootstrap.py,regression,yes,Sieve bootstrap calibration regression
+tests/regression/test_harmonic.py,regression,yes,Harmonic regression Model A and B outputs
+tests/benchmarks/test_scientific_regression_matrix.py,regression,yes,Full scientific regression matrix
+tests/benchmarks/test_phase3_benchmarks.py,regression,yes,Phase 3 benchmark reproducibility
+tests/benchmarks/test_reproducibility_harness.py,regression,yes,Deterministic seed reproducibility
+tests/preprocessing/test_aggregation.py,unit,yes,Spatial and temporal aggregation correctness
+tests/preprocessing/test_masks.py,unit,yes,Land-sea mask construction
+tests/preprocessing/test_missing.py,unit,yes,Missing-value handling
+tests/preprocessing/test_spatial.py,unit,yes,Spatial preprocessing operations
+tests/preprocessing/test_temporal.py,unit,yes,Temporal preprocessing operations
+tests/representation/test_coarsening.py,unit,yes,Spatial coarsening with authalic cell integrals
+tests/representation/test_spherical_areas.py,unit,yes,Spherical area calculations
+tests/representation/test_scientific_invariants.py,unit,yes,Representation scientific invariants
+tests/representation/test_seven_dimension_evidence_package.py,unit,yes,Seven-dimension evidence package integrity
+tests/ingestion/test_oisst.py,unit,no,OISST NetCDF loading and parsing
+tests/ingestion/test_dataset_assembly.py,unit,no,Dataset archive assembly
+tests/ingestion/test_cache.py,unit,no,NetCDF cache operations
+tests/ingestion/test_argo_adapter.py,unit,no,ARGO adapter parsing and QC
+tests/ingestion/test_rama_adapter.py,unit,no,RAMA adapter parsing
+tests/api/test_api_endpoints.py,integration,no,API endpoint integration tests
+tests/integration/test_noaa_real_data_integration.py,integration,yes,Real NOAA data loading integration
+tests/integration/test_impl05_end_to_end_platform.py,integration,yes,End-to-end platform test
+tests/security/test_authentication_matrix.py,security,no,Authentication matrix
+tests/security/test_cors_configuration.py,security,no,CORS configuration
+tests/security/test_security_and_isolation.py,security,no,Security and tenant isolation
+tests/security/test_production_hardening.py,security,no,Production hardening checks
+tests/orchestration/test_persistence.py,integration,no,Database persistence and migration
+tests/orchestration/test_lifecycle.py,integration,no,Experiment lifecycle state machine
+tests/orchestration/test_reproducibility.py,regression,yes,Experiment replay reproducibility
+tests/orchestration/test_e2e_scenarios.py,integration,yes,End-to-end scientific scenarios

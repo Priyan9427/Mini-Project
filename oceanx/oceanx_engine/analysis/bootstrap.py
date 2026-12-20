@@ -471,6 +471,16 @@ def run_moving_block_bootstrap(
     BootstrapResult
         Typed result containing bootstrap standard error, percentiles, and diagnostics.
     """
+    if n_replications < 1:
+        raise ValueError(
+            f"n_replications must be >= 1, got {n_replications}. "
+            "At least one bootstrap replication is required."
+        )
+    if min_observations < 4:
+        raise ValueError(
+            f"min_observations must be >= 4 for meaningful harmonic regression, got {min_observations}."
+        )
+
     y = np.asarray(time_series, dtype=np.float64)
     N = len(y)
 
@@ -480,6 +490,18 @@ def run_moving_block_bootstrap(
     segments = identify_contiguous_segments(y, timestamps)
     n_valid = sum(end - start + 1 for start, end in segments) if segments else 0
     l_max = max((end - start + 1 for start, end in segments), default=0)
+
+    logger.debug(
+        "MBB starting: rep_id=%s, n_total=%d, n_valid=%d, n_replications=%d, "
+        "block_length=%s, cadence=%s, model=%s",
+        rep_id,
+        N,
+        n_valid,
+        n_replications,
+        block_length if block_length is not None else "auto",
+        "inferred",
+        model_specification,
+    )
 
     if n_valid < min_observations:
         raise ValueError(

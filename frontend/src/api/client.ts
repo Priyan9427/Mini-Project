@@ -35,6 +35,20 @@ export function extractFastApiErrorMessage(err: unknown): string {
     return err.detail;
   }
   if (axios.isAxiosError(err)) {
+    const status = err.response?.status;
+
+    // Rate limit: provide actionable retry guidance using the Retry-After header.
+    if (status === 429) {
+      const retryAfter = err.response?.headers?.['retry-after'];
+      if (retryAfter) {
+        const seconds = parseInt(retryAfter, 10);
+        if (!isNaN(seconds) && seconds > 0) {
+          return `Rate limit exceeded. Please retry in ${seconds}s.`;
+        }
+      }
+      return 'Rate limit exceeded. Please wait a moment before retrying.';
+    }
+
     const data = err.response?.data as Record<string, unknown> | undefined;
     if (data && typeof data === 'object' && 'detail' in data) {
       const detail = data.detail;

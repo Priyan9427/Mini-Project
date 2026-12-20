@@ -443,3 +443,62 @@ def test_rsi_coverage_states_full_partial_zero_and_historical_noaa():
     assert noaa_rsi.qualitative_category == "Representation-Sensitive"
 
 
+# ==============================================================================
+# Input Validation Guards (prot_threshold, total_expected_reps)
+# ==============================================================================
+
+
+def test_compute_rsi_invalid_prot_threshold_zero():
+    """compute_rsi must raise ValueError when prot_threshold is exactly zero."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="prot_threshold must be a strictly positive"):
+        compute_rsi(results, prot_threshold=0.0, total_expected_reps=4)
+
+
+def test_compute_rsi_invalid_prot_threshold_negative():
+    """compute_rsi must raise ValueError when prot_threshold is negative."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="prot_threshold must be a strictly positive"):
+        compute_rsi(results, prot_threshold=-0.005, total_expected_reps=4)
+
+
+def test_compute_rsi_invalid_prot_threshold_nan():
+    """compute_rsi must raise ValueError when prot_threshold is NaN."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="prot_threshold must be a strictly positive"):
+        compute_rsi(results, prot_threshold=float("nan"), total_expected_reps=4)
+
+
+def test_compute_rsi_invalid_prot_threshold_inf():
+    """compute_rsi must raise ValueError when prot_threshold is +inf."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="prot_threshold must be a strictly positive"):
+        compute_rsi(results, prot_threshold=float("inf"), total_expected_reps=4)
+
+
+def test_compute_rsi_invalid_total_expected_reps_zero():
+    """compute_rsi must raise ValueError when total_expected_reps is zero."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="total_expected_reps must be a positive integer"):
+        compute_rsi(results, prot_threshold=0.010, total_expected_reps=0)
+
+
+def test_compute_rsi_invalid_total_expected_reps_negative():
+    """compute_rsi must raise ValueError when total_expected_reps is negative."""
+    results = {
+        "REP_1": make_mock_classification("REP_1", StabilityStatus.STABLE, delta=0.001),
+    }
+    with pytest.raises(ValueError, match="total_expected_reps must be a positive integer"):
+        compute_rsi(results, prot_threshold=0.010, total_expected_reps=-1)
+
+

@@ -72,6 +72,20 @@ export const apiClient = axios.create({
   timeout: 45000,
 });
 
+/** Generate a compact UUID-v4-like identifier for request correlation. */
+function generateRequestId(): string {
+  // crypto.randomUUID is available in all modern browsers and Node ≥ 14.17.
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '');
+  }
+  // Fallback: hex string from Math.random (non-cryptographic, sufficient for tracing).
+  return Array.from({ length: 4 }, () =>
+    Math.floor(Math.random() * 0xffffffff)
+      .toString(16)
+      .padStart(8, '0'),
+  ).join('');
+}
+
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const creds = getAuthCredentials();
   if (creds?.apiKey) {
@@ -84,6 +98,11 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   } else {
     config.headers.delete('X-API-Key');
     config.headers.delete('X-Tenant-ID');
+  }
+  // Attach a per-request correlation ID so server logs and client-side errors
+  // share a common identifier for debugging.
+  if (!config.headers.get('X-Request-ID')) {
+    config.headers.set('X-Request-ID', generateRequestId());
   }
   return config;
 });

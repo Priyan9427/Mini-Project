@@ -256,3 +256,94 @@ def test_every_expensive_pattern_matches_a_registered_route() -> None:
     ]
     dead = [p.pattern for p in _EXPENSIVE_PATTERNS if not any(p.match(c) for c in limited)]
     assert not dead, f"expensive patterns matching no rate-limited operation: {dead}"
+
+
+# ==============================================================================
+# X-RateLimit-Reset header (window-expiry epoch)
+# ==============================================================================
+
+
+def test_rate_limit_reset_header_present_on_success(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Successful API responses include a numeric X-RateLimit-Reset epoch header."""
+    monkeypatch.setenv("OCEANX_RATE_LIMIT_PER_MINUTE", "100")
+    monkeypatch.setenv("OCEANX_RATE_LIMIT_EXPENSIVE_PER_MINUTE", "30")
+    with TestClient(create_app()) as client:
+        response = client.get("/api/v1/experiments", headers=ALPHA)
+    assert response.status_code == 200
+    reset_header = response.headers.get("X-RateLimit-Reset")
+    assert reset_header is not None, "X-RateLimit-Reset header must be present"
+    assert reset_header.isdigit(), f"X-RateLimit-Reset must be a numeric Unix epoch, got: {reset_header!r}"
+
+
+def test_rate_limit_reset_header_present_on_429(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Rate-limited (429) responses include the X-RateLimit-Reset epoch header."""
+    monkeypatch.setenv("OCEANX_RATE_LIMIT_PER_MINUTE", "1")
+    monkeypatch.setenv("OCEANX_RATE_LIMIT_EXPENSIVE_PER_MINUTE", "30")
+    with TestClient(create_app()) as client:
+        client.get("/api/v1/experiments", headers=ALPHA)  # consume the 1 allowed request
+        throttled = client.get("/api/v1/experiments", headers=ALPHA)
+    assert throttled.status_code == 429
+    assert throttled.headers.get("X-RateLimit-Reset", "").isdigit()
+
+
+# ==============================================================================
+# X-Request-ID propagation
+# ==============================================================================
+
+
+def test_request_id_echoed_when_supplied(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A well-formed client X-Request-ID is echoed verbatim in the response."""
+    monkeypatch.setenv("OCEANX_RATE_LIMIT_PER_MINUTE", "100")
+    with TestClient(create_app()) as client:
+        response = client.get(
+            "/api/v1/health",
+            headers={"X-Request-ID": "abc-123-XYZ"},
+        )
+    assert response.headers.get("X-Request-ID") == "abc-123-XYZ"
+
+
+def test_request_id_generated_when_absent() -> None:
+    """When no X-Request-ID is supplied, the server generates one."""
+    with TestClient(create_app()) as client:
+        response = client.get("/api/v1/health")
+    request_id = response.headers.get("X-Request-ID")
+    assert request_id is not None and len(request_id) > 0
+
+
+def test_request_id_sanitised_for_unsafe_input() -> None:
+    """An unsafe X-Request-ID (too long or non-alphanumeric) is replaced by a server-generated value."""
+    with TestClient(create_app()) as client:
+        response = client.get(
+            "/api/v1/health",
+            headers={"X-Request-ID": "injected\r\nContent-Type: text/html"},
+        )
+    # Must receive some valid request ID, not the injected one.
+    request_id = response.headers.get("X-Request-ID")
+    assert request_id is not None
+    assert "\r" not in request_id
+    assert "\n" not in request_id
+
+
+# ==============================================================================
+# Health endpoint DB status and uptime fields
+# ==============================================================================
+
+
+def test_health_endpoint_returns_db_status() -> None:
+    """Health endpoint reports a db_status field (ok or unavailable)."""
+    with TestClient(create_app()) as client:
+        response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    body = response.json()
+    assert "db_status" in body
+    assert body["db_status"] in ("ok", "unavailable", "unknown")
+
+
+def test_health_endpoint_returns_uptime() -> None:
+    """Health endpoint reports a non-negative uptime_seconds field."""
+    with TestClient(create_app()) as client:
+        response = client.get("/api/v1/health")
+    body = response.json()
+    assert "uptime_seconds" in body
+    assert isinstance(body["uptime_seconds"], (int, float))
+    assert body["uptime_seconds"] >= 0

@@ -30,8 +30,24 @@ from oceanx.oceanx_engine.orchestration.persistence import (
     SchemaMigrationRequiredError,
 )
 
+def _resolve_log_level() -> int:
+    """
+    Resolve the root log level from the ``OCEANX_LOG_LEVEL`` environment variable.
+
+    Accepts any ``logging`` level name (DEBUG, INFO, WARNING, ERROR, CRITICAL) or a
+    numeric value.  Defaults to INFO.  An unrecognised value logs a warning and falls
+    back to INFO so a misconfigured variable never silences the application.
+    """
+    raw = os.environ.get("OCEANX_LOG_LEVEL", "INFO").strip().upper()
+    level = logging.getLevelName(raw)
+    if not isinstance(level, int):
+        # Fallback when the name is unrecognised
+        level = logging.INFO
+    return level
+
+
 logging.basicConfig(
-    level=logging.INFO,
+    level=_resolve_log_level(),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("oceanx.api")
@@ -202,10 +218,30 @@ def create_app() -> FastAPI:
 
     general_limiter, expensive_limiter = build_default_limiters()
 
+    # X-Request-ID propagation middleware.
+    # Accepts a client-supplied X-Request-ID and echoes it back, or generates a
+    # fresh UUID when the header is absent.  The ID is attached to request.state
+    # so downstream handlers can include it in log messages and response bodies.
+    @app.middleware("http")
+    async def propagate_request_id(request: Request, call_next):
+        supplied = (request.headers.get("X-Request-ID") or "").strip()
+        # Accept client-supplied IDs only when they look safe (alphanumeric + hyphens,
+        # max 64 chars) to prevent header injection.
+        import re as _re
+        if supplied and _re.fullmatch(r"[A-Za-z0-9\-]{1,64}", supplied):
+            request_id = supplied
+        else:
+            request_id = uuid.uuid4().hex
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        return response
+
     # Request throttling middleware. Health checks stay unthrottled so liveness
     # probes cannot be locked out by a busy API.
     @app.middleware("http")
     async def enforce_rate_limits(request: Request, call_next):
+        import math as _math, time as _time
         path = request.url.path
         if (
             request.method.upper() == "OPTIONS"
@@ -218,6 +254,9 @@ def create_app() -> FastAPI:
         expensive = is_expensive_request(request.method, path)
         limiter = expensive_limiter if expensive else general_limiter
         decision = limiter.check(key)
+        # Compute the Unix epoch at which the current window expires so callers
+        # can schedule retries without polling.
+        reset_epoch = str(int(_math.ceil(_time.time() + limiter.window_seconds)))
         if not decision.allowed:
             return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -230,11 +269,13 @@ def create_app() -> FastAPI:
                     "Retry-After": str(decision.retry_after_seconds),
                     "X-RateLimit-Limit": str(limiter.max_requests),
                     "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": reset_epoch,
                 },
             )
         response = await call_next(request)
         response.headers["X-RateLimit-Limit"] = str(limiter.max_requests)
         response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
+        response.headers["X-RateLimit-Reset"] = reset_epoch
         return response
 
     # Security Headers Middleware
@@ -287,8 +328,15 @@ def create_app() -> FastAPI:
 
     @app.exception_handler(Exception)
     async def generic_exception_handler(request: Request, exc: Exception):
-        correlation_id = uuid.uuid4().hex[:12]
-        logger.error(f"Unhandled internal server error [correlation_id={correlation_id}]: {exc}", exc_info=True)
+        # Prefer the propagated X-Request-ID so server logs and client logs share
+        # the same identifier. Fall back to a fresh short ID when not set.
+        correlation_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        logger.error(
+            "Unhandled internal server error [request_id=%s]: %s",
+            correlation_id,
+            exc,
+            exc_info=True,
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={

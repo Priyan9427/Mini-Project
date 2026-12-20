@@ -35,6 +35,9 @@ class HealthResponse(BaseModel):
     timestamp_utc: str
     version: str = __version__
     scientific_engine: str = "OceanX V2 Stability Engine"
+    db_status: Literal["ok", "unavailable", "unknown"] = "unknown"
+    uptime_seconds: Optional[float] = None
+    details: Dict[str, Any] = Field(default_factory=dict)
 
 
 class DatasetVariable(BaseModel):

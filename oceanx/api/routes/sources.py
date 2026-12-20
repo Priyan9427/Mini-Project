@@ -9,9 +9,10 @@ and multisource experiment capability planning.
 from datetime import date
 import threading
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from oceanx.api.cache import catalog_cache
 from oceanx.api.security.auth import Role, TenantContext, get_current_tenant, require_role
 from oceanx.api.services.multisource_service import MultisourceService, NOAA_BASELINE_ID
 
@@ -157,12 +158,24 @@ class MultisourcePlanRequest(BaseModel):
 
 @router.get("/catalog", summary="List supported official observing system adapters and status")
 def get_source_catalog(
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
     """Return the full source catalog listing available datasets and their metadata."""
+    _CACHE_KEY = "source_catalog"
+    cached = catalog_cache.get(_CACHE_KEY)
+    if cached is not None:
+        response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     entries = service.get_source_catalog()
-    return {"sources": [e.model_dump() for e in entries]}
+    result = {"sources": [e.model_dump() for e in entries]}
+    catalog_cache.set(_CACHE_KEY, result)
+    response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @router.get("/datasets", summary="List NOAA baseline and ingested multisource datasets")

@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useMemo, useState, useEffect, useCallback } from 'react';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import {
   History,
   Search,
@@ -40,6 +40,28 @@ function bboxKey(bbox?: Record<string, number> | null): string {
   return `${bbox.lat_min},${bbox.lat_max},${bbox.lon_min},${bbox.lon_max}`;
 }
 
+const LS_PAGE_SIZE_KEY = 'oceanx_history_page_size';
+const VALID_PAGE_SIZES = [10, 25, 50, 100] as const;
+
+function readInitialPageSize(): number {
+  try {
+    const stored = localStorage.getItem(LS_PAGE_SIZE_KEY);
+    const val = Number(stored);
+    if ((VALID_PAGE_SIZES as readonly number[]).includes(val)) return val;
+  } catch {
+    // ignore storage errors
+  }
+  return 25;
+}
+
+function readInitialPageOffset(pageSize: number): number {
+  if (typeof window === 'undefined') return 0;
+  const params = new URLSearchParams(window.location.search);
+  const page = Number(params.get('histPage'));
+  if (Number.isInteger(page) && page >= 1) return (page - 1) * pageSize;
+  return 0;
+}
+
 
 export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   activeExperimentId,
@@ -60,12 +82,14 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   const [sortBy, setSortBy] = useState<'created_at_utc' | 'name' | 'status' | 'duration_seconds'>('created_at_utc');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [groupBy, setGroupBy] = useState<'none' | 'dataset_mode' | 'stability'>('none');
-  const [pageOffset, setPageOffset] = useState(0);
-  const pageLimit = 15;
+  const [pageSize, setPageSize] = useState<number>(() => readInitialPageSize());
+  const [pageOffset, setPageOffset] = useState<number>(() => readInitialPageOffset(readInitialPageSize()));
+  const pageLimit = pageSize;
+  const [jumpInput, setJumpInput] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const queryScope = useQueryScope();
 
-  const { data, isLoading, error, refetch } = useQuery<PaginatedExperimentHistory>({
+  const { data, isLoading, isFetching, isPlaceholderData, error, refetch } = useQuery<PaginatedExperimentHistory>({
     queryKey: [
       'experimentHistory',
       {
@@ -96,7 +120,59 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
         sort_dir: sortDir,
       }),
     enabled: isAuthenticated,
+    placeholderData: keepPreviousData,
   });
+
+  const totalItems = data?.total ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageLimit));
+  const currentPage = pageOffset === 0 ? 1 : Math.floor(pageOffset / pageLimit) + 1;
+
+  // Sync pagination state to URL so the browser back button and sharing work.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    params.set('histPage', String(currentPage));
+    params.set('histSize', String(pageSize));
+    const nextSearch = `?${params.toString()}`;
+    if (nextSearch !== window.location.search) {
+      window.history.replaceState(null, '', `${window.location.pathname}${nextSearch}${window.location.hash}`);
+    }
+  }, [currentPage, pageSize]);
+
+  // Handle page size change — persist to localStorage and reset offset.
+  const handlePageSizeChange = useCallback((newSize: number) => {
+    try {
+      localStorage.setItem(LS_PAGE_SIZE_KEY, String(newSize));
+    } catch {
+      // ignore storage errors
+    }
+    setPageSize(newSize);
+    setPageOffset(0);
+    setJumpInput('');
+  }, []);
+
+  // Jump-to-page handler.
+  const handleJumpToPage = useCallback(() => {
+    const target = Number(jumpInput);
+    if (!Number.isInteger(target) || target < 1 || target > totalPages) return;
+    setPageOffset((target - 1) * pageSize);
+    setJumpInput('');
+  }, [jumpInput, totalPages, pageSize]);
+
+  // Keyboard navigation for the results container.
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+      if (e.key === 'ArrowLeft' && pageOffset > 0) {
+        e.preventDefault();
+        setPageOffset((o) => Math.max(0, o - pageLimit));
+      } else if (e.key === 'ArrowRight' && data?.has_more) {
+        e.preventDefault();
+        setPageOffset((o) => o + pageLimit);
+      }
+    },
+    [pageOffset, pageLimit, data?.has_more]
+  );
 
   const items = useMemo(() => data?.items || [], [data]);
   const selectedForCompare = useMemo(
@@ -153,7 +229,12 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div
+      className="space-y-6 max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8"
+      onKeyDown={handleKeyDown}
+      tabIndex={-1}
+      aria-label="Experiment history — use left/right arrow keys to navigate pages"
+    >
       {!isAuthenticated && (
         <div role="alert" className="rounded-xl border border-amber-700/60 bg-amber-950/30 p-4 flex items-center justify-between text-xs font-mono text-amber-200">
           <span>Authenticate with an API key to view tenant-scoped experiment history.</span>
@@ -425,6 +506,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
       )}
 
       {/* Paginated History Listing */}
+      {/* isLoading = initial load with no data; isFetching+isPlaceholderData = page-change loading */}
       {isLoading ? (
         <div
           className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden"
@@ -477,149 +559,214 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
         </div>
       ) : (
         <div className="space-y-4">
-          {groupedItems.map(([groupTitle, groupRows]) => (
-            <div key={groupTitle} className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden">
-              {groupBy !== 'none' && (
-                <div className="px-4 py-2 bg-slate-950/80 border-b border-slate-800 text-xs font-mono font-bold text-slate-300">
-                  {groupTitle} ({groupRows.length})
-                </div>
-              )}
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs" aria-label="Experiment history records">
-                  <thead className="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
-                    <tr>
-                      <th scope="col" className="py-2.5 px-3">Compare</th>
-                      <th scope="col" className="py-2.5 px-3">Lifecycle</th>
-                      <th scope="col" className="py-2.5 px-3">Experiment &amp; Basis</th>
-                      <th scope="col" className="py-2.5 px-3">Horizon</th>
-                      <th scope="col" className="py-2.5 px-3">Classification</th>
-                      <th scope="col" className="py-2.5 px-3">Persisted RSI / Largest among cadence, grid and sampling</th>
-                      <th scope="col" className="py-2.5 px-3">Replay</th>
-                      <th scope="col" className="py-2.5 px-3 text-right">Inspect</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">
-                    {groupRows.map((exp) => {
-                      const isSelected = exp.experiment_id === activeExperimentId;
-                      const checked = compareIds.includes(exp.experiment_id);
-                      const isSyn = exp.execution_mode === 'synthetic';
-                      return (
-                        <tr
-                          key={exp.experiment_id}
-                          className={`hover:bg-slate-800/30 transition ${
-                            isSelected
-                              ? 'bg-blue-950/20'
-                              : exp.overall_stability === 'STABLE'
-                              ? 'border-l-2 border-l-emerald-600/60 bg-emerald-950/10'
-                              : exp.overall_stability === 'UNSTABLE' || exp.overall_stability === 'DIRECTIONAL_REVERSAL'
-                              ? 'border-l-2 border-l-rose-600/60 bg-rose-950/10'
-                              : exp.overall_stability === 'INCONCLUSIVE'
-                              ? 'border-l-2 border-l-amber-600/60 bg-amber-950/10'
-                              : ''
-                          }`}
-                        >
-                          <td className="py-2.5 px-3">
-                            <input
-                              type="checkbox"
-                              aria-label={`Select ${exp.name} for comparison`}
-                              checked={checked}
-                              onChange={() => toggleCompare(exp.experiment_id)}
-                              className="rounded border-slate-700 bg-slate-900 text-blue-600"
-                            />
-                          </td>
-                          <td className="py-2.5 px-3 whitespace-nowrap">
-                            {(() => {
-                              const statusLabel =
-                                typeof exp.status === 'string' && exp.status.trim() ? exp.status.trim() : 'UNKNOWN';
-                              return (
-                                <span className="inline-flex items-center space-x-1 text-[11px]">
-                                  {statusLabel === 'COMPLETED' ? (
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                                  ) : statusLabel === 'FAILED' ? (
-                                    <XCircle className="w-3.5 h-3.5 text-rose-400" />
-                                  ) : (
-                                    <Clock className="w-3.5 h-3.5 text-amber-400" />
-                                  )}
-                                  <span>{statusLabel}</span>
-                                </span>
-                              );
-                            })()}
-                          </td>
-                          <td className="py-2.5 px-3 font-sans">
-                            <div className="font-semibold text-slate-100">{exp.name}</div>
-                            <div className="text-[10px] font-mono text-slate-400 flex items-center space-x-2">
-                              <span>{exp.experiment_id.slice(0, 14)}...</span>
-                              <span className={isSyn ? 'text-amber-300' : 'text-emerald-300'}>
-                                {isSyn ? 'SYNTHETIC' : 'EMPIRICAL NOAA'}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="py-2.5 px-3 text-[11px] text-slate-400 whitespace-nowrap">
-                            {exp.start_date && exp.end_date ? `${exp.start_date}..${exp.end_date}` : '—'}
-                          </td>
-                          <td className="py-2.5 px-3">
-                            {exp.overall_stability
-                              ? <StatusBadge status={exp.overall_stability} />
-                              : <span className="text-slate-500">—</span>}
-                          </td>
-                          <td className="py-2.5 px-3 text-[11px]">
-                            <div>{exp.rsi_score != null ? `Persisted RSI ${exp.rsi_score.toFixed(3)}` : 'Persisted RSI —'}</div>
-                            <div className="text-[10px] text-slate-400">{exp.dominant_dimension ?? ''}</div>
-                          </td>
-                          <td className="py-2.5 px-3 text-[11px]">
-                            {exp.latest_replay_status || 'Not run'}
-                          </td>
-                          <td className="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
-                            <button
-                              type="button"
-                              onClick={() => onSelectExperiment(exp.experiment_id, 'stability')}
-                              className="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-[10px]"
-                            >
-                              Open
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => onSelectExperiment(exp.experiment_id, 'reports')}
-                              className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px]"
-                            >
-                              Report
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+          {/* Table area — relative wrapper allows page-change loading overlay */}
+          <div className="relative">
+            {isFetching && isPlaceholderData && (
+              <div
+                role="status"
+                aria-label="Loading next page"
+                className="absolute inset-0 z-10 bg-slate-950/50 rounded-xl flex items-center justify-center"
+              >
+                <span className="text-xs font-mono text-slate-300 animate-pulse">Loading page {currentPage}…</span>
               </div>
-            </div>
-          ))}
+            )}
+            {groupedItems.map(([groupTitle, groupRows]) => (
+              <div key={groupTitle} className="rounded-xl border border-slate-800 bg-slate-900/40 overflow-hidden mb-4 last:mb-0">
+                {groupBy !== 'none' && (
+                  <div className="px-4 py-2 bg-slate-950/80 border-b border-slate-800 text-xs font-mono font-bold text-slate-300">
+                    {groupTitle} ({groupRows.length})
+                  </div>
+                )}
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs" aria-label="Experiment history records">
+                    <thead className="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
+                      <tr>
+                        <th scope="col" className="py-2.5 px-3">Compare</th>
+                        <th scope="col" className="py-2.5 px-3">Lifecycle</th>
+                        <th scope="col" className="py-2.5 px-3">Experiment &amp; Basis</th>
+                        <th scope="col" className="py-2.5 px-3">Horizon</th>
+                        <th scope="col" className="py-2.5 px-3">Classification</th>
+                        <th scope="col" className="py-2.5 px-3">Persisted RSI / Largest among cadence, grid and sampling</th>
+                        <th scope="col" className="py-2.5 px-3">Replay</th>
+                        <th scope="col" className="py-2.5 px-3 text-right">Inspect</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">
+                      {groupRows.map((exp) => {
+                        const isSelected = exp.experiment_id === activeExperimentId;
+                        const checked = compareIds.includes(exp.experiment_id);
+                        const isSyn = exp.execution_mode === 'synthetic';
+                        return (
+                          <tr
+                            key={exp.experiment_id}
+                            className={`hover:bg-slate-800/30 transition ${
+                              isSelected
+                                ? 'bg-blue-950/20'
+                                : exp.overall_stability === 'STABLE'
+                                ? 'border-l-2 border-l-emerald-600/60 bg-emerald-950/10'
+                                : exp.overall_stability === 'UNSTABLE' || exp.overall_stability === 'DIRECTIONAL_REVERSAL'
+                                ? 'border-l-2 border-l-rose-600/60 bg-rose-950/10'
+                                : exp.overall_stability === 'INCONCLUSIVE'
+                                ? 'border-l-2 border-l-amber-600/60 bg-amber-950/10'
+                                : ''
+                            }`}
+                          >
+                            <td className="py-2.5 px-3">
+                              <input
+                                type="checkbox"
+                                aria-label={`Select ${exp.name} for comparison`}
+                                checked={checked}
+                                onChange={() => toggleCompare(exp.experiment_id)}
+                                className="rounded border-slate-700 bg-slate-900 text-blue-600"
+                              />
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              {(() => {
+                                const statusLabel =
+                                  typeof exp.status === 'string' && exp.status.trim() ? exp.status.trim() : 'UNKNOWN';
+                                return (
+                                  <span className="inline-flex items-center space-x-1 text-[11px]">
+                                    {statusLabel === 'COMPLETED' ? (
+                                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                    ) : statusLabel === 'FAILED' ? (
+                                      <XCircle className="w-3.5 h-3.5 text-rose-400" />
+                                    ) : (
+                                      <Clock className="w-3.5 h-3.5 text-amber-400" />
+                                    )}
+                                    <span>{statusLabel}</span>
+                                  </span>
+                                );
+                              })()}
+                            </td>
+                            <td className="py-2.5 px-3 font-sans">
+                              <div className="font-semibold text-slate-100">{exp.name}</div>
+                              <div className="text-[10px] font-mono text-slate-400 flex items-center space-x-2">
+                                <span>{exp.experiment_id.slice(0, 14)}...</span>
+                                <span className={isSyn ? 'text-amber-300' : 'text-emerald-300'}>
+                                  {isSyn ? 'SYNTHETIC' : 'EMPIRICAL NOAA'}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[11px] text-slate-400 whitespace-nowrap">
+                              {exp.start_date && exp.end_date ? `${exp.start_date}..${exp.end_date}` : '—'}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              {exp.overall_stability
+                                ? <StatusBadge status={exp.overall_stability} />
+                                : <span className="text-slate-500">—</span>}
+                            </td>
+                            <td className="py-2.5 px-3 text-[11px]">
+                              <div>{exp.rsi_score != null ? `Persisted RSI ${exp.rsi_score.toFixed(3)}` : 'Persisted RSI —'}</div>
+                              <div className="text-[10px] text-slate-400">{exp.dominant_dimension ?? ''}</div>
+                            </td>
+                            <td className="py-2.5 px-3 text-[11px]">
+                              {exp.latest_replay_status || 'Not run'}
+                            </td>
+                            <td className="py-2.5 px-3 text-right whitespace-nowrap space-x-1.5">
+                              <button
+                                type="button"
+                                onClick={() => onSelectExperiment(exp.experiment_id, 'stability')}
+                                className="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 text-blue-300 text-[10px]"
+                              >
+                                Open
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onSelectExperiment(exp.experiment_id, 'reports')}
+                                className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[10px]"
+                              >
+                                Report
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ))}
+          </div>
 
           {/* Pagination Controls */}
-          <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>
-              Showing {pageOffset + 1}–{pageOffset + items.length} of {data?.total ?? items.length}
-            </span>
-            <div className="flex items-center space-x-2">
-              <button
-                type="button"
-                disabled={pageOffset === 0}
-                onClick={() => setPageOffset((o) => Math.max(0, o - pageLimit))}
-                className="inline-flex items-center space-x-1 px-3 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" />
-                <span>Previous</span>
-              </button>
-              <button
-                type="button"
-                disabled={!data?.has_more}
-                onClick={() => setPageOffset((o) => o + pageLimit)}
-                className="inline-flex items-center space-x-1 px-3 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40"
-              >
-                <span>Next</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
+          <nav aria-label="Experiment history pagination" className="space-y-2">
+            {/* Top row: result count + page size selector */}
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+              <span aria-live="polite" aria-atomic="true">
+                {totalItems > 0
+                  ? `Showing ${pageOffset + 1}–${pageOffset + items.length} of ${totalItems} result${totalItems !== 1 ? 's' : ''}`
+                  : 'No results'}
+              </span>
+              <label className="flex items-center gap-1.5">
+                <span>Rows per page:</span>
+                <select
+                  aria-label="Select number of rows per page"
+                  value={pageSize}
+                  onChange={(e) => handlePageSizeChange(Number(e.target.value))}
+                  className="px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200"
+                >
+                  {VALID_PAGE_SIZES.map((s) => (
+                    <option key={s} value={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
             </div>
-          </div>
+
+            {/* Bottom row: prev/next + page indicator + jump-to-page */}
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-slate-400">
+              <div className="flex items-center space-x-2">
+                <button
+                  type="button"
+                  aria-label="Go to previous page"
+                  disabled={pageOffset === 0}
+                  onClick={() => setPageOffset((o) => Math.max(0, o - pageLimit))}
+                  className="inline-flex items-center space-x-1 px-3 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40 hover:bg-slate-800 transition"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
+                <span className="px-2 py-1 text-slate-300" aria-current="page">
+                  Page {currentPage} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Go to next page"
+                  disabled={!data?.has_more}
+                  onClick={() => setPageOffset((o) => o + pageLimit)}
+                  className="inline-flex items-center space-x-1 px-3 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200 disabled:opacity-40 hover:bg-slate-800 transition"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              {/* Jump-to-page */}
+              {totalPages > 2 && (
+                <div className="flex items-center gap-1.5">
+                  <label htmlFor="history-jump-page" className="text-slate-400">Go to page:</label>
+                  <input
+                    id="history-jump-page"
+                    type="number"
+                    min={1}
+                    max={totalPages}
+                    value={jumpInput}
+                    onChange={(e) => setJumpInput(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter') handleJumpToPage(); }}
+                    placeholder={String(currentPage)}
+                    className="w-16 px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-slate-200 text-center"
+                    aria-label={`Jump to page (1–${totalPages})`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleJumpToPage}
+                    className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition"
+                  >
+                    Go
+                  </button>
+                </div>
+              )}
+            </div>
+          </nav>
         </div>
       )}
     </div>

@@ -13,6 +13,7 @@ import time
 from datetime import datetime, timezone
 from fastapi import APIRouter, Request
 from oceanx._version import __version__
+from oceanx.api.cache import catalog_cache, power_cache, results_cache
 from oceanx.api.schemas import HealthResponse, VersionResponse
 
 logger = logging.getLogger(__name__)
@@ -88,6 +89,13 @@ def get_health(request: Request) -> HealthResponse:
     details: dict = {**db_details}
     if correlation_id:
         details["request_id"] = correlation_id
+
+    # Append lightweight cache occupancy stats for observability (no eviction overhead).
+    details["cache"] = {
+        "results_entries": results_cache.size,
+        "power_entries": power_cache.size,
+        "catalog_entries": catalog_cache.size,
+    }
 
     return HealthResponse(
         status=overall_status,  # type: ignore[arg-type]

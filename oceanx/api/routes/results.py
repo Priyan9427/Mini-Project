@@ -8,8 +8,9 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
+from oceanx.api.cache import power_cache, results_cache
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.schemas import (
     ComparisonDetailResponse,
@@ -58,13 +59,20 @@ _EVIDENCE_PATH = Path(__file__).resolve().parents[3] / "docs" / "evidence" / "se
     ),
     response_description="Per-experiment TOST power with PROT=0.010 and alpha=0.05.",
 )
-def get_power_summary() -> PowerSummaryResponse:
+def get_power_summary(response: Response) -> PowerSummaryResponse:
     """
     Returns the TOST equivalence power (at delta=0) for every sensitivity
     experiment in the committed evidence file.  Power is computed with
     tost_equivalence_power(delta=0, se=se_delta, prot=0.010, alpha=0.05).
     This endpoint is read-only and requires no authentication.
     """
+    _CACHE_KEY = "power_summary"
+    cached = power_cache.get(_CACHE_KEY)
+    if cached is not None:
+        response.headers["Cache-Control"] = f"max-age={power_cache.default_ttl}"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     if not _EVIDENCE_PATH.exists():
         raise HTTPException(status_code=503, detail="Sensitivity evidence file not found.")
     with _EVIDENCE_PATH.open(encoding="utf-8") as fh:
@@ -115,12 +123,16 @@ def get_power_summary() -> PowerSummaryResponse:
             power_label=label,
         ))
 
-    return PowerSummaryResponse(
+    result = PowerSummaryResponse(
         prot_threshold=0.010,
         alpha=0.05,
         source=str(_EVIDENCE_PATH.relative_to(_EVIDENCE_PATH.parents[3])),
         experiments=items,
     )
+    power_cache.set(_CACHE_KEY, result)
+    response.headers["Cache-Control"] = f"max-age={power_cache.default_ttl}"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @router.get(
@@ -138,6 +150,7 @@ def get_power_summary() -> PowerSummaryResponse:
 )
 def get_experiment_results(
     experiment_id: str,
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ExperimentResultsResponse:
@@ -145,10 +158,27 @@ def get_experiment_results(
     Retrieve full structured findings: representation statistics,
     HAC trends, MBB uncertainty, paired comparisons, and TOST decisions.
     """
+    cache_key = f"results:{tenant.tenant_id}:{experiment_id}"
+    cached = results_cache.get(cache_key)
+    if cached is not None:
+        response.headers["Cache-Control"] = f"max-age={results_cache.default_ttl}"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     try:
-        return service.get_experiment_results(experiment_id, tenant_id=tenant.tenant_id)
+        result = service.get_experiment_results(experiment_id, tenant_id=tenant.tenant_id)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+
+    # Only cache completed/partial results — running experiments change rapidly
+    status = getattr(getattr(result, "summary", None), "status", None)
+    if status in ("COMPLETED", "PARTIAL_FAILURE"):
+        results_cache.set(cache_key, result)
+        response.headers["Cache-Control"] = f"max-age={results_cache.default_ttl}"
+    else:
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @router.get("/{experiment_id}/comparisons", response_model=Dict[str, ComparisonDetailResponse], summary="Retrieve representation comparisons")

@@ -267,8 +267,11 @@ missing or unsupported comparisons.  If any reversal occurs, \RSI\ is capped at
 The practical equivalence margin $\PROT = 0.010$\,\degCyr\ was set before the case
 study was run, but its value has no published derivation.  It equals the GCOS
 threshold for the \emph{stability of a data record over time}---a different concept
-from agreement between two analyses of the same data---and should be treated as
-exploratory \citep[SDR-011]{Huang2021}.  Crucially, the STABLE/INCONCLUSIVE counts
+from agreement between two analyses of the same data---and should be treated as exploratory \citep{Huang2021}.\footnote{%
+  The value 0.010\,\degCyr\ numerically coincides with the GCOS SST
+  data-record stability requirement (GCOS Supplemental Data Requirement
+  SDR-011).  This coincidence motivated the choice but does not constitute
+  a formal derivation of an analysis-agreement equivalence margin.}  Crucially, the STABLE/INCONCLUSIVE counts
 in this study are identical for any margin from 0.001 to 0.020\,\degCyr, confirming
 that this particular result is not margin-sensitive within that range.
 
@@ -310,7 +313,7 @@ path; they are excluded from the RSI.
 \toprule
 Dimension & Code label & Description & Status \\
 \midrule
-Spatial resolution   & \texttt{spatial\_resolution}   & Grid coarsening (0.5$^\circ$, 1.0$^\circ$)      & Executable \\
+Spatial resolution   & \texttt{spatial\_resolution}   & Grid coarsening (0.5$^\circ$, 1.0$^\circ$, 2.0$^\circ$) & Executable \\
 Temporal resolution  & \texttt{temporal\_resolution}  & Weekly or monthly aggregation                     & Executable \\
 Sampling density     & \texttt{sampling\_density}     & Deterministic subsampling                         & Executable \\
 Temporal window      & \texttt{temporal\_window}      & Seasonal or dated sub-period                      & Executable (daily only) \\
@@ -405,9 +408,11 @@ Eq.~\eqref{eq:modelA}) by ordinary least squares (OLS) via QR decomposition
 where $t$ is time in solar years (365.25 days per year) relative to a reference
 origin, and $\beta_1$ is the estimated linear trend in \degCyr.
 
-A semiannual-cycle model (Model~B, Eq.~\eqref{eq:modelB}; \citealt[SDR-012]{Huang2021}) adds:
+An augmented semiannual-cycle model (Model~B, Eq.~\eqref{eq:modelB}) extends
+Model~A by adding a semiannual harmonic:
 \begin{equation}
-  + \beta_4 \cos(4\pi t) + \beta_5 \sin(4\pi t).
+  y(t) = \beta_0 + \beta_1 t + \beta_2 \cos(2\pi t) + \beta_3 \sin(2\pi t)
+         + \beta_4 \cos(4\pi t) + \beta_5 \sin(4\pi t) + \varepsilon(t).
   \label{eq:modelB}
 \end{equation}
 Model~B yields a lower trend estimate than Model~A because the annual-only
@@ -706,7 +711,7 @@ Ground-truth labels were defined by the synthetic signal parameters.
            Left: confusion matrix for decided cases only.  Right: performance metrics.
            Coverage = 1204/1400 = 86\%; 196 cases were INCONCLUSIVE.
            Attribution accuracy of 100\% applies to single-factor scenarios only
-           (Case~C joint-effect excluded from the denominator).}
+           (joint-effect scenarios excluded from the denominator).}
   \label{fig:benchmark}
 \end{figure}
 
@@ -739,11 +744,11 @@ Attribution accuracy    & 100.0\% & Single-factor scenarios only \\
 
 \paragraph{Attribution accuracy qualification.}
 The 100\% attribution accuracy applies only to single-factor scenarios in which the
-ground-truth varies one dimension at a time.  Experiment Case~C specifically
-evaluated a joint-effect scenario (two dimensions varied simultaneously): in
-20 of 20 seeds, attribution assigned 100\% share to one dimension while the true
-instability required both changes together.  One-at-a-time attribution cannot
-detect joint effects; this is a disclosed limitation, not a system failure.
+ground-truth varies one dimension at a time.  In joint-effect scenarios
+(two dimensions varied simultaneously), attribution assigned 100\% share to one
+dimension while the true instability required both changes together: in
+20 of 20 such seeds, attribution was not fully resolved.  One-at-a-time attribution
+cannot detect joint effects; this is a disclosed limitation, not a system failure.
 
 \paragraph{Synthetic vs.\ empirical performance.}
 Synthetic benchmark accuracy does not imply equivalent performance on real
@@ -913,12 +918,15 @@ used?  This is geographic sensitivity, not same-estimand representation stabilit
 Subdomain TOST results therefore cannot be aggregated with the same interpretation
 as spatial-resolution or temporal-resolution results.
 
-\subsection{Case C and attribution limits}
+\subsection{Interaction experiments and attribution limits}
 
 The one-at-a-time attribution method correctly identifies the varied dimension
-when only one dimension changes.  When two dimensions change together (Case~C),
-the method assigns 100\% attribution to one dimension because it has no mechanism
-to detect joint contributions.  This is a disclosed design limitation, not a bug.
+when only one dimension changes (100\% accuracy on single-factor scenarios in the
+synthetic benchmark).  When two dimensions change together---as in the interaction
+experiments EXP\_INT01--03, which combine spatial resolution with temporal resolution,
+temporal window, or spatial subdomain simultaneously---the method assigns 100\%
+attribution to one dimension because it has no mechanism to detect joint contributions.
+This is a disclosed design limitation, not a bug.
 Attribution shares must be presented as associational statistics, not causal
 claims.
 
@@ -968,11 +976,11 @@ dataset, not a universal property of SST series.
     practice, 5 dimensions are executable for TOST-based comparison.
 
   \item \textbf{Zero-covariance assumption.}  The independent SE formula
-    (Eq.~\ref{eq:indepSE}) for cross-cadence comparisons does not account for
+    (Eq.~\eqref{eq:indepSE}) for cross-cadence comparisons does not account for
     covariance between the two estimators.  The resulting bias direction is unknown
     without additional analysis.
 
-  \item \textbf{UNSTABLE label reliability.}  Simulation checks (SDR-015) found
+  \item \textbf{UNSTABLE label reliability.}  Internal simulation checks found
     that for smaller-region spatial subdomain comparisons, 13--18\% of synthetic
     ``truly stable'' seeds were labelled \textsc{unstable}.  UNSTABLE labels for
     subdomain comparisons should be treated with caution.

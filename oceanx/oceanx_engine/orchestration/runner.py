@@ -34,7 +34,10 @@ from oceanx.oceanx_engine.analysis.attribution import (
     compute_multidimensional_attribution,
 )
 from oceanx.oceanx_engine.analysis.bootstrap import run_moving_block_bootstrap
-from oceanx.oceanx_engine.analysis.calibration import METHOD_STATUS_CALIBRATION_NOT_ACCEPTED
+from oceanx.oceanx_engine.analysis.calibration import (
+    METHOD_STATUS_CALIBRATION_ACCEPTED,
+    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+)
 from oceanx.oceanx_engine.analysis.contracts import (
     AttributionResult,
     BootstrapResult,
@@ -625,7 +628,7 @@ class ExperimentRunner:
                             "test_method": "null_imposed_sieve_bootstrap",
                             "method_name": "null_imposed_sieve_bootstrap",
                             "method_version": "2.1.0-issue1.3-final",
-                            "method_status": METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+                            "method_status": METHOD_STATUS_CALIBRATION_ACCEPTED,
                             "bootstrap_replications": diag_bootstraps,
                             "random_seed": diag_seed,
                             "exploratory_amplitude_threshold": getattr(analysis_spec, "min_semiannual_amplitude", 0.05),

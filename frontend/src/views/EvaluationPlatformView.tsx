@@ -40,7 +40,36 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
   }
 
   if (isLoading) {
-    return <div className="max-w-7xl mx-auto py-12 px-4 text-xs font-mono text-slate-400">Loading evaluation metrics...</div>;
+    return (
+      <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6" role="status" aria-label="Loading evaluation metrics">
+        {/* Header skeleton */}
+        <div className="border-b border-slate-800 pb-4 space-y-2">
+          <div className="skeleton h-3 w-48 rounded" />
+          <div className="skeleton h-7 w-80 rounded" />
+        </div>
+        {/* Banner skeleton */}
+        <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <div className="skeleton h-4 w-full rounded" />
+        </div>
+        {/* Two-column card skeletons */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="rounded-xl border border-slate-800 bg-slate-900/50 p-5 space-y-4">
+              <div className="skeleton h-5 w-56 rounded" />
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {[0, 1, 2, 3, 4, 5].map((j) => (
+                  <div key={j} className="rounded bg-slate-950/70 border border-slate-800 p-2.5 space-y-1.5">
+                    <div className="skeleton h-2.5 w-20 rounded" />
+                    <div className="skeleton h-6 w-16 rounded" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <span className="sr-only">Loading evaluation metrics…</span>
+      </div>
+    );
   }
 
   if (error || !data) {
@@ -93,7 +122,7 @@ export const EvaluationPlatformView: React.FC<EvaluationPlatformViewProps> = ({
       <div className="border-b border-slate-800 pb-4">
         <div className="flex items-center space-x-2 text-xs font-mono text-purple-400">
           <BarChart3 className="w-4 h-4" />
-          <span>SCIENTIFIC VALIDATION &amp; EVALUATION PLATFORM</span>
+          <span>SYNTHETIC BENCHMARK &amp; EVALUATION PLATFORM</span>
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-white mt-0.5">
           Synthetic Benchmark Evaluation vs. Empirical Investigation Telemetry

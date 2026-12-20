@@ -6,7 +6,8 @@ import csv
 from io import StringIO
 import json
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
+from starlette.responses import Response
 
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.routes.export import _sanitize_csv_cell
@@ -58,20 +59,39 @@ def start_controlled_investigation(
     "",
     response_model=List[ControlledInvestigationResult],
     summary="List controlled investigations for caller tenant",
+    description=(
+        "Returns controlled investigations belonging to the authenticated tenant, most-recent first. "
+        "Use `limit` and `offset` for pagination. The `X-Total-Count` response header "
+        "carries the total number of records before pagination."
+    ),
+    response_description="Ordered list of controlled investigation results, most-recent first.",
 )
 def list_controlled_investigations(
-    limit: int = Query(default=50, ge=1, le=200),
+    limit: int = Query(default=50, ge=1, le=200, description="Maximum records to return (1–200)"),
+    offset: int = Query(default=0, ge=0, description="Number of records to skip for pagination"),
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
+    response: Response = None,
 ) -> List[ControlledInvestigationResult]:
     """Return up to `limit` investigations belonging to the authenticated tenant, most-recent first."""
-    return service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit)
+    all_items = service.list_controlled_investigations(tenant_id=tenant.tenant_id, limit=limit + offset)
+    if response is not None:
+        response.headers["X-Total-Count"] = str(len(all_items))
+    return all_items[offset:offset + limit]
 
 
 @router.get(
     "/benchmarks/stability-evaluation",
     response_model=StabilityBenchmarkEvaluation,
     summary="Evaluate synthetic ground-truth stability detection and attribution benchmarks",
+    description=(
+        "Runs the OceanX synthetic benchmark suite over 1,400 controlled scenarios "
+        "(STABLE / UNSTABLE / INCONCLUSIVE / DIRECTIONAL_REVERSAL). "
+        "Reports accuracy, sensitivity, false-stable rate, and attribution dimension F1. "
+        "**Important:** These benchmarks use fully synthetic data only — results are not "
+        "empirical scientific validation of the OceanX claims."
+    ),
+    response_description="Synthetic benchmark accuracy, sensitivity, specificity, and attribution F1 scores.",
 )
 def get_stability_benchmark_evaluation(
     tenant: TenantContext = Depends(get_current_tenant),
@@ -127,6 +147,13 @@ def export_controlled_investigation(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> Response:
+    """Export the full investigation report as JSON, CSV, or Markdown.
+
+    JSON and Markdown return the structured 11-section report. CSV returns one
+    row per representation run with traceability columns (run ID, hashes, replay
+    tier).  The ``format`` query parameter accepts ``json``, ``csv``, ``markdown``,
+    or ``md``.
+    """
     try:
         pkg = service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -201,7 +228,7 @@ def export_controlled_investigation(
         c["rep_id"]: c
         for c in report["7_stability_classification"].get("comparisons", [])
     }
-    for run in report["6_repeated_analysis_results"]:
+    for run in report.get("6_repeated_analysis_results", []):
         comp = comp_map.get(run["rep_id"], {})
         lineage = run.get("lineage") or {}
         writer.writerow(
@@ -260,6 +287,7 @@ def get_controlled_investigation_stability_profile(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> MultidimensionalStabilityProfile:
+    """Compute a multidimensional stability profile summarising lag-bandwidth, regional, and source sensitivity attribution."""
     try:
         return service.get_controlled_investigation_stability_profile(
             investigation_id,
@@ -281,6 +309,7 @@ def get_controlled_investigation(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Retrieve a single investigation by ID, including its current status and results."""
     try:
         return service.get_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -297,6 +326,7 @@ def cancel_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Cancel a running investigation."""
     try:
         return service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -313,6 +343,7 @@ def resume_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ControlledInvestigationResult:
+    """Resume a paused or failed investigation."""
     try:
         return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
@@ -332,6 +363,7 @@ def replay_controlled_investigation(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> InvestigationReplayVerification:
+    """Replay an investigation with the same parameters and a new seed."""
     try:
         return service.replay_controlled_investigation(
             investigation_id,
@@ -354,6 +386,7 @@ def list_controlled_investigation_replays(
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> List[InvestigationReplayVerification]:
+    """List all replay runs for the given investigation."""
     try:
         return service.list_controlled_investigation_replays(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:

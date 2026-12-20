@@ -12,6 +12,12 @@ import {
   Scale,
   Radio,
   Compass,
+  Printer,
+  Link2,
+  CheckCircle2,
+  Zap,
+  XCircle,
+  HelpCircle,
 } from 'lucide-react';
 import {
   api,
@@ -23,6 +29,75 @@ import {
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { useQueryScope } from '../api/queryScope';
+
+/** Shape of a row in section_6_representation_configurations from the JSON report. */
+interface RepConfigRow {
+  rep_id?: string;
+  name?: string;
+  role?: string;
+  cadence?: string;
+  resolution_deg?: number | null;
+  sampling?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  n_observations?: number | null;
+  dimension?: string;
+}
+
+/** Shape of a row in vertical_bins arrays from the JSON report. */
+interface VerticalBinRow {
+  bin_id?: string;
+  label?: string;
+  min_depth_m?: number;
+  max_depth_m?: number;
+  valid_measurement_count?: number;
+  measurement_count?: number;
+  mean_value?: number | null;
+}
+
+/** Shape of a row in section_7 comparisons from the JSON report. */
+interface ComparisonRow {
+  rep_id?: string;
+  name?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  stability_status?: string;
+  se_method?: string;
+  dimension?: string;
+}
+
+/** Shape of an unsupported-inference disclosure entry. */
+type DisclosureEntry = string | { claim_tested?: string; rationale?: string };
+
+/** Small inline copy-to-clipboard button with a momentary success tick. */
+const CopyValueButton: React.FC<{ value: string; label?: string }> = ({ value, label }) => {
+  const [ticked, setTicked] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  useEffect(() => () => { if (timerRef.current != null) window.clearTimeout(timerRef.current); }, []);
+  const handleCopy = () => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(value).then(() => {
+      setTicked(true);
+      if (timerRef.current != null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => setTicked(false), 1800);
+    }).catch(() => {});
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title={`Copy ${label ?? value}`}
+      aria-label={`Copy ${label ?? value}`}
+      className="no-print inline-flex items-center ml-1 p-0.5 rounded hover:bg-slate-700 text-slate-500 hover:text-slate-200 transition-colors"
+    >
+      {ticked
+        ? <Check className="w-3 h-3 text-emerald-400" />
+        : <Copy className="w-3 h-3" />}
+    </button>
+  );
+};
 
 interface ReportsViewProps {
   experimentId: string | null;
@@ -46,13 +121,18 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [downloadNotice, setDownloadNotice] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
+  const linkTimerRef = useRef<number | null>(null);
   const queryScope = useQueryScope();
 
   useEffect(() => {
     return () => {
       if (copyTimerRef.current !== null && typeof window !== 'undefined') {
         window.clearTimeout(copyTimerRef.current);
+      }
+      if (linkTimerRef.current !== null && typeof window !== 'undefined') {
+        window.clearTimeout(linkTimerRef.current);
       }
     };
   }, []);
@@ -98,6 +178,20 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       .catch(() => {
         setCopied(false);
       });
+  };
+
+  const handleCopyLink = () => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    navigator.clipboard.writeText(url).then(() => {
+      setCopiedLink(true);
+      if (linkTimerRef.current !== null) window.clearTimeout(linkTimerRef.current);
+      linkTimerRef.current = window.setTimeout(() => setCopiedLink(false), 2000);
+    }).catch(() => {});
+  };
+
+  const handlePrint = () => {
+    if (typeof window !== 'undefined') window.print();
   };
 
   if (!experimentId) {
@@ -212,6 +306,22 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             <Download className="w-3.5 h-3.5" />
             <span>Download CSV</span>
           </button>
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="no-print inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print Report</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="no-print inline-flex w-full sm:w-auto items-center justify-center space-x-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition"
+          >
+            {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Link2 className="w-3.5 h-3.5" />}
+            <span>{copiedLink ? 'Link Copied!' : 'Copy Link'}</span>
+          </button>
         </div>
       </div>
 
@@ -296,8 +406,49 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
             establish calibration acceptance or scientific validation.
           </p>
 
+          {/* Governance Status Summary Box */}
+          <div className="rounded-xl border border-slate-700 bg-slate-900/50 p-4 print-section">
+            <h2 className="text-xs font-semibold text-slate-300 uppercase tracking-widest font-mono mb-3">
+              Governance Status Summary
+            </h2>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-emerald-800/50">
+                <div className="flex items-center space-x-1.5 text-emerald-400 font-bold">
+                  <CheckCircle2 className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>CONFIRMED</span>
+                </div>
+                <div className="text-slate-200 mt-1">Spatial Stability</div>
+                <div className="text-slate-500 text-[10px] mt-0.5">3/3 coarsenings</div>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-amber-800/50">
+                <div className="flex items-center space-x-1.5 text-amber-400 font-bold">
+                  <Zap className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>DATA-LIMITED</span>
+                </div>
+                <div className="text-slate-200 mt-1">Temporal Power</div>
+                <div className="text-slate-500 text-[10px] mt-0.5">~37 years needed</div>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-rose-800/50">
+                <div className="flex items-center space-x-1.5 text-rose-400 font-bold">
+                  <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>NOT ACCEPTED</span>
+                </div>
+                <div className="text-slate-200 mt-1">Calibration Gate</div>
+                <div className="text-slate-500 text-[10px] mt-0.5">1.507% &gt; 1.5% ceiling</div>
+              </div>
+              <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-600/70">
+                <div className="flex items-center space-x-1.5 text-slate-300 font-bold">
+                  <HelpCircle className="w-3.5 h-3.5 flex-shrink-0" />
+                  <span>INCONCLUSIVE</span>
+                </div>
+                <div className="text-slate-200 mt-1">Overall Finding</div>
+                <div className="text-slate-500 text-[10px] mt-0.5">Data-limited, not ambiguous</div>
+              </div>
+            </div>
+          </div>
+
           {/* Preview Format Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="no-print flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center space-x-1.5 bg-slate-950 p-1 rounded-lg border border-slate-800 text-xs font-mono">
               {(['structured', 'markdown', 'json'] as const).map((fmt) => (
                 <button
@@ -328,7 +479,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
               {has18Sections ? (
                 <>
                   {/* Executive Summary & Project Framing (Sections 1 & 18) */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs print-section">
                     <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
                       <div className="flex items-center space-x-2 text-blue-400 font-mono">
                         <Compass className="w-4 h-4" />
@@ -373,7 +524,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </div>
 
                   {/* Baseline & Cross-Representation Matrix (Sections 5, 6, 7 & 8) */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-3 text-xs">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-3 text-xs print-section">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-purple-400 font-mono">
                         <Layers className="w-4 h-4" />
@@ -389,32 +540,51 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                     </div>
 
                     <div className="p-3 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] font-mono grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-slate-300">
-                      <div>
-                        Baseline Trend:{' '}
+                      <div className="flex items-center flex-wrap gap-x-1">
+                        <span>Baseline Trend:</span>{' '}
                         <span className="text-blue-300 font-bold">
                           {sec5?.trend != null ? `${Number(sec5.trend) >= 0 ? '+' : ''}${Number(sec5.trend).toFixed(5)} °C/yr` : 'Not available'}
                         </span>
+                        {sec5?.trend != null && (
+                          <CopyValueButton
+                            value={`${Number(sec5.trend) >= 0 ? '+' : ''}${Number(sec5.trend).toFixed(5)}`}
+                            label="baseline trend"
+                          />
+                        )}
                       </div>
-                      <div>
-                        HAC SE:{' '}
+                      <div className="flex items-center flex-wrap gap-x-1">
+                        <span>HAC SE:</span>{' '}
                         <span className="text-slate-200">
                           {sec5?.hac_se != null ? Number(sec5.hac_se).toFixed(5) : 'Not available'}
-                          {sec5?.p_value != null ? ` (p=${Number(sec5.p_value).toFixed(4)})` : ''}
                         </span>
+                        {sec5?.hac_se != null && (
+                          <CopyValueButton value={Number(sec5.hac_se).toFixed(5)} label="HAC SE" />
+                        )}
+                        {sec5?.p_value != null && (
+                          <>
+                            <span className="text-slate-400">(p=</span>
+                            <span className="text-slate-200">{Number(sec5.p_value).toFixed(4)}</span>
+                            <CopyValueButton value={Number(sec5.p_value).toFixed(4)} label="p-value" />
+                            <span className="text-slate-400">)</span>
+                          </>
+                        )}
                       </div>
                       <div>Directional Reversals: <span className="text-emerald-300 font-bold">{sec7?.directional_reversals_count ?? 'N/A'}</span></div>
                       <div>Largest among cadence, grid and sampling: <span className="text-purple-300 font-bold">{sec8?.attribution?.dominant_dimension || 'Not available'}</span></div>
-                      <div>
-                        Report RSI (Option A, not canonical):{' '}
+                      <div className="flex items-center flex-wrap gap-x-1">
+                        <span>Report RSI (Option A, not canonical):</span>{' '}
                         <span className="text-cyan-300 font-bold">
                           {sec8?.rsi_final != null ? Number(sec8.rsi_final).toFixed(4) : 'Not available'}
                         </span>
+                        {sec8?.rsi_final != null && (
+                          <CopyValueButton value={Number(sec8.rsi_final).toFixed(4)} label="RSI value" />
+                        )}
                       </div>
                     </div>
 
                     {Array.isArray(sec6) && sec6.length > 0 && (() => {
                       const compRows = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
-                      const compById: Record<string, any> = {};
+                      const compById: Record<string, ComparisonRow> = {};
                       for (const row of compRows) {
                         if (row?.rep_id) compById[row.rep_id] = row;
                       }
@@ -433,8 +603,8 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                               </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-800/60">
-                              {sec6.map((r: any) => {
-                                const cRow = compById[r.rep_id] || {};
+                              {sec6.map((r: RepConfigRow) => {
+                                const cRow: ComparisonRow = compById[r.rep_id ?? ''] ?? {};
                                 const trendVal = r.trend ?? cRow.trend;
                                 const hacVal = r.hac_se ?? cRow.hac_se;
                                 const nObsVal = r.n_obs ?? r.n_observations ?? cRow.n_obs;
@@ -507,7 +677,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </div>
 
                   {/* Multisource & Colocation (Sections 9, 10, 11, 12) */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs print-section">
                     <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-2">
                       <div className="flex items-center space-x-2 text-cyan-400 font-mono">
                         <Radio className="w-4 h-4" />
@@ -517,7 +687,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         const acceptedLevels = sec9?.accepted_levels ?? sec9?.qc_accepted_levels;
                         const vbins = Array.isArray(sec9?.vertical_bins) ? sec9.vertical_bins : [];
                         const binsCount = vbins.length > 0 ? vbins.length : sec9?.depth_bins_count;
-                        const binnedSum = vbins.reduce((acc: number, b: any) => acc + Number(b?.valid_measurement_count ?? b?.measurement_count ?? 0), 0);
+                        const binnedSum = vbins.reduce((acc: number, b: VerticalBinRow) => acc + Number(b?.valid_measurement_count ?? b?.measurement_count ?? 0), 0);
                         const deeperLevels =
                           sec9?.unbinned_gt_2000m_levels != null
                             ? sec9.unbinned_gt_2000m_levels
@@ -545,7 +715,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                                     </tr>
                                   </thead>
                                   <tbody className="divide-y divide-slate-800/40">
-                                    {vbins.map((b: any, idxB: number) => (
+                                    {vbins.map((b: VerticalBinRow, idxB: number) => (
                                       <tr key={b.bin_id || b.label || idxB}>
                                         <td className="py-0.5 pr-2">
                                           [{b.min_depth_m ?? 0}, {b.max_depth_m ?? 0}{idxB === vbins.length - 1 ? ']' : ')'} m
@@ -605,7 +775,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                           <div><strong>DISCLOSURE:</strong> Formal cross-sensor TOST equivalence is strictly UNSUPPORTED.</div>
                           {Array.isArray(sec14) && sec14.length > 0 && (
                             <div className="text-[10px] text-amber-300/90">
-                              Active Warnings: {sec14.map((d: any) => typeof d === 'string' ? d : d.claim_tested || d.rationale).join(' • ')}
+                              Active Warnings: {sec14.map((d: DisclosureEntry) => typeof d === 'string' ? d : d.claim_tested || d.rationale).join(' • ')}
                             </div>
                           )}
                         </div>
@@ -614,7 +784,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                   </div>
 
                   {/* Limitations, Replay & Final Interpretation (Sections 16, 17, 18) */}
-                  <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-3 text-xs">
+                  <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-5 space-y-3 text-xs print-section">
                     {(() => {
                       const replayStatus = String(sec16?.status ?? 'NOT_RUN').toUpperCase();
                       const badgeClass =

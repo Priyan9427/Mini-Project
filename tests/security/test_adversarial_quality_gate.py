@@ -115,7 +115,7 @@ class TestAdversarialAuthentication:
             headers={"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_beta"},
         )
         assert resp.status_code == 403
-        assert "not authorized for tenant 'tenant_beta'" in resp.json()["detail"]
+        assert "not authorized for tenant 'tenant_beta'" in resp.json()["error"]["message"]
 
     def test_path_traversal_in_tenant_id_rejected_400(self, api_client: TestClient):
         """Path traversal characters in X-Tenant-ID must produce HTTP 400 Bad Request."""
@@ -135,7 +135,7 @@ class TestAdversarialAuthentication:
                 headers={"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": evil_id},
             )
             assert resp.status_code == 400, f"Expected 400 for '{evil_id}', got {resp.status_code}"
-            assert "Invalid tenant_id" in resp.json()["detail"]
+            assert "Invalid tenant_id" in resp.json()["error"]["message"]
 
     def test_role_escalation_auditor_cannot_mutate_403(self, api_client: TestClient):
         """Auditor role cannot create or cancel experiments."""

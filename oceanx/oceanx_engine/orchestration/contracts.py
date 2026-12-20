@@ -330,11 +330,11 @@ class EvidenceConfiguration(BaseModel):
 class AnalysisSpecification(BaseModel):
     """
     Specification of the scientific analysis method held constant across representations.
-    
+
     Separation of AnalysisSpecification from EvidenceConfiguration is mandatory
     to ensure that representation stability is tested under invariant statistical methods.
     """
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", protected_namespaces=())
     model_name: str = Field(default="HarmonicRegression", description="Regression model identifier")
     model_version: str = Field(default="2.1.0", description="Analysis engine version")
     harmonic_period_days: float = Field(default=365.25, description="Annual cycle fundamental period (solar days)")
@@ -787,6 +787,7 @@ class TransformationProvenance(BaseModel):
 
 class AnalysisProvenance(BaseModel):
     """Provenance of statistical regression, uncertainty estimation, and comparison algorithms."""
+    model_config = ConfigDict(protected_namespaces=())
     model_identifier: str = Field(default="HarmonicRegression v2.1.0")
     model_parameters: Dict[str, Any] = Field(default_factory=dict)
     hac_estimator: str = Field(default="Newey-West Bartlett kernel")

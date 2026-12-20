@@ -5,6 +5,13 @@ Constructs controlled sparse-observation representations from genuine baseline
 observations by deterministic subsampling without fabrication, interpolation,
 or zero-filling. Preserves NOAA OISST v2.1 coordinate structure, static area
 accounting, and permanent geographic land/sea masks.
+
+Reproducibility notes
+---------------------
+All strategy RNGs use PCG64 seeded with ``[seed, <strategy_salt>]``. The salts
+below are fixed named constants so changes are auditable. Passing ``seed=None``
+selects entropy-seeded non-deterministic sampling — suitable for exploratory use
+only; results are not reproducible across runs.
 """
 
 from typing import Any, Dict, Literal, Optional
@@ -21,6 +28,12 @@ logger = logging.getLogger(__name__)
 SamplingStrategy = Literal["stratified_observation", "spatial_pixel", "temporal_random"]
 ALLOWED_SAMPLING_STRATEGIES = ("stratified_observation", "spatial_pixel", "temporal_random")
 
+# Strategy-specific PCG64 salts — fixed constants used as the second element of
+# the two-integer seed vector [seed, salt].  Changing these values changes all
+# results, so treat them as part of the scientific record.
+_SPATIAL_PIXEL_SALT: int = 1009
+_TEMPORAL_RANDOM_SALT: int = 2027
+
 
 def format_sampling_rep_id(density: float) -> str:
     """Create a canonical representation ID for a retained sampling density fraction."""
@@ -36,7 +49,7 @@ def apply_sampling_density(
     baseline_ds: xr.Dataset,
     density: float,
     strategy: SamplingStrategy = "stratified_observation",
-    seed: int = 42,
+    seed: Optional[int] = 42,
     rep_id: Optional[str] = None,
 ) -> xr.Dataset:
     """
@@ -53,8 +66,11 @@ def apply_sampling_density(
         - 'stratified_observation': per-timestep deterministic selection of valid ocean cells.
         - 'spatial_pixel': deterministic subset of eligible ocean grid cells across all dates.
         - 'temporal_random': deterministic subset of valid dates across all ocean cells.
-    seed : int
-        Deterministic non-negative PRNG seed (uses PCG64).
+    seed : int or None
+        Non-negative integer PRNG seed for PCG64. When ``None`` the RNG is
+        initialised from OS entropy and results are **non-deterministic** — do
+        not use ``None`` for scientific experiments that must be reproducible.
+        Defaults to 42 for backward-compatible deterministic behaviour.
     rep_id : Optional[str]
         Representation identifier stamped onto dataset attributes.
     """
@@ -75,9 +91,17 @@ def apply_sampling_density(
         raise ValueError(
             f"Unsupported sampling strategy {strategy!r}. Allowed: {ALLOWED_SAMPLING_STRATEGIES}."
         )
-    seed_int = int(seed)
-    if seed_int < 0:
-        raise ValueError(f"sampling_seed must be non-negative, got {seed_int}.")
+    # Validate seed: None → non-deterministic (entropy-seeded); int → must be non-negative.
+    if seed is None:
+        seed_int: Optional[int] = None
+        logger.debug(
+            "apply_sampling_density: seed=None — results will be non-deterministic "
+            "(suitable for exploratory use only)."
+        )
+    else:
+        seed_int = int(seed)
+        if seed_int < 0:
+            raise ValueError(f"sampling_seed must be non-negative, got {seed_int}.")
 
     out = baseline_ds.copy(deep=True)
     if "zlev" in out.dims:
@@ -94,6 +118,17 @@ def apply_sampling_density(
     if original_obs_count == 0:
         raise ValueError("Baseline dataset has zero valid ocean SST observations to sample from.")
 
+    # Early-stage log: captured before subsampling work begins so a failure mid-loop
+    # still shows what was attempted.
+    logger.info(
+        "Sampling %d of %d observations (fraction=%.4f, seed=%s, strategy=%s).",
+        max(1, int(np.round(density_val * original_obs_count))),
+        original_obs_count,
+        density_val,
+        str(seed_int),
+        strategy,
+    )
+
     if density_val >= 1.0 - 1e-12:
         keep_mask_3d = valid_obs_3d.copy()
     elif strategy == "stratified_observation":
@@ -104,7 +139,10 @@ def apply_sampling_density(
             if n_day == 0:
                 continue
             k_keep = min(n_day, max(1, int(np.round(density_val * n_day))))
-            rng = np.random.Generator(np.random.PCG64([seed_int, t_idx]))
+            if seed_int is None:
+                rng = np.random.default_rng()
+            else:
+                rng = np.random.Generator(np.random.PCG64([seed_int, t_idx]))
             chosen = rng.choice(day_valid_flat, size=k_keep, replace=False)
             day_keep_flat = keep_mask_3d[t_idx].ravel()
             day_keep_flat[chosen] = True
@@ -115,7 +153,10 @@ def apply_sampling_density(
         if n_ocean == 0:
             raise ValueError("Dataset contains zero ocean pixels with valid observations.")
         k_cells = min(n_ocean, max(1, int(np.round(density_val * n_ocean))))
-        rng = np.random.Generator(np.random.PCG64([seed_int, 1009]))
+        if seed_int is None:
+            rng = np.random.default_rng()
+        else:
+            rng = np.random.Generator(np.random.PCG64([seed_int, _SPATIAL_PIXEL_SALT]))
         chosen_cells = rng.choice(ocean_flat, size=k_cells, replace=False)
         keep_2d = np.zeros((n_lat, n_lon), dtype=bool)
         keep_2d.ravel()[chosen_cells] = True
@@ -127,7 +168,10 @@ def apply_sampling_density(
         if n_valid_days == 0:
             raise ValueError("Dataset contains zero valid observation dates.")
         k_days = min(n_valid_days, max(1, int(np.round(density_val * n_valid_days))))
-        rng = np.random.Generator(np.random.PCG64([seed_int, 2027]))
+        if seed_int is None:
+            rng = np.random.default_rng()
+        else:
+            rng = np.random.Generator(np.random.PCG64([seed_int, _TEMPORAL_RANDOM_SALT]))
         chosen_days = np.sort(rng.choice(valid_days, size=k_days, replace=False))
         keep_days = np.zeros(n_time, dtype=bool)
         keep_days[chosen_days] = True
@@ -188,10 +232,18 @@ def apply_sampling_density(
     out.attrs["retained_timesteps_with_data"] = retained_days
     out.attrs["retained_unique_ocean_cells"] = retained_cells
 
+    _determinism = "deterministic" if seed_int is not None else "non-deterministic"
     logger.info(
-        f"Applied deterministic sampling ({resolved_rep_id}): strategy={strategy}, "
-        f"target_density={density_val:.2%}, retained={retained_obs_count}/{original_obs_count} "
-        f"({retained_obs_count / original_obs_count:.2%}), seed={seed_int}."
+        "Applied %s sampling (%s): strategy=%s, target_density=%.2f%%, "
+        "retained=%d/%d (%.2f%%), seed=%s.",
+        _determinism,
+        resolved_rep_id,
+        strategy,
+        density_val * 100.0,
+        retained_obs_count,
+        original_obs_count,
+        retained_obs_count / original_obs_count * 100.0,
+        str(seed_int),
     )
     return out
 

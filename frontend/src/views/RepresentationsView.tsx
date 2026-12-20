@@ -195,11 +195,15 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
       title: { text: 'Representation Specification' },
       color: '#94a3b8',
       gridcolor: '#1e293b',
+      linecolor: '#334155',
+      tickcolor: '#475569',
     },
     yaxis: {
       title: { text: 'SST Warming Rate (°C / year)' },
       color: '#94a3b8',
       gridcolor: '#1e293b',
+      linecolor: '#334155',
+      tickcolor: '#475569',
       zerolinecolor: '#475569',
       zerolinewidth: 1,
     },
@@ -298,7 +302,7 @@ export const RepresentationsView: React.FC<RepresentationsViewProps> = ({
 
       {/* Comparative Chart */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
-        <PlotlyChart data={chartData} layout={chartLayout} style={{ height: '320px' }} />
+        <PlotlyChart data={chartData} layout={chartLayout} config={{ displayModeBar: true, responsive: true, displaylogo: false }} style={{ height: '320px' }} />
         <p className="text-[11px] text-slate-500 font-mono">
           * Error bars represent 95% Newey-West HAC Student-t confidence intervals (falling back to &plusmn;1.96 &bull; SE_HAC when degrees of freedom are unavailable).
         </p>

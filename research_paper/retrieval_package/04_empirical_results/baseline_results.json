@@ -1,0 +1,46 @@
+{
+  "source_file": "docs/evidence/sensitivity_results.json + docs/evidence/trend_robustness/results.json",
+  "status": "VERIFIED_FROM_SOURCE_AND_EVIDENCE",
+  "dataset": "NOAA OISST v2.1 AVHRR-only, Bay of Bengal 5-15N 80-90E, 2021-01-01 to 2025-12-31",
+  "N": 1826,
+  "baseline_rep": "REP_0 (daily 0.25deg)",
+
+  "model_a": {
+    "description": "Annual harmonic only: trend + annual sine + cosine",
+    "trend_c_per_year": 0.08073837867954167,
+    "seasonal_amplitude_c": 0.7207642169376748,
+    "seasonal_phase_rad": 2.8356121154859815,
+    "r_squared": 0.44060131500621413,
+    "hac_results": [
+      {"bandwidth_lags": 8,  "hac_se": 0.025396492828889436, "ci_95_lower": 0.030929079184442092, "ci_95_upper": 0.13054767817463697, "p_value": 0.0015020642962593701},
+      {"bandwidth_lags": 30, "hac_se": 0.043511458955166935, "ci_95_lower": -0.004599203370419622, "ci_95_upper": 0.1660759607294987, "p_value": 0.06367684981654244},
+      {"bandwidth_lags": 60, "hac_se": 0.052073993168411140, "ci_95_lower": -0.021392617876037787, "ci_95_upper": 0.18286937523511687, "p_value": 0.12120603711754917},
+      {"bandwidth_lags": 90, "hac_se": 0.050976392211357160, "ci_95_lower": -0.019239929504286823, "ci_95_upper": 0.18071668686336590, "p_value": 0.11340399300758890}
+    ],
+    "residual_autocorrelation": {
+      "lag_1":  0.9933967671845287,
+      "lag_8":  0.8731352282551406,
+      "lag_30": 0.39198808871278085,
+      "lag_60": -0.2742770834041694,
+      "lag_90": -0.5580024250123627
+    },
+    "note": "p-value is BANDWIDTH-SENSITIVE: p=0.0015 at 8 lags, p=0.064 at 30 lags, p=0.121 at 60 lags. Lag-1 autocorrelation 0.993 is very high. Broader bandwidths arguably more appropriate."
+  },
+
+  "model_b": {
+    "description": "Annual + semiannual harmonic: trend + annual + semiannual sine/cosine",
+    "trend_c_per_year": 0.05746710086692037,
+    "annual_amplitude_c": 0.7187301944974135,
+    "semiannual_amplitude_c": 0.6788815788546072,
+    "r_squared": 0.8178014215305132,
+    "hac_results": [
+      {"bandwidth_lags": 8,  "hac_se": 0.013142146871557233, "ci_95_lower": 0.03169182503989025, "ci_95_upper": 0.08324237669395049, "p_value": 1.2963837326693417e-05},
+      {"bandwidth_lags": 30, "hac_se": 0.020359982174756115, "ci_95_lower": 0.017535713589282000, "ci_95_upper": 0.09739848814455873, "p_value": 0.00481610663006808},
+      {"bandwidth_lags": 60, "hac_se": 0.023536877952733914, "ci_95_lower": 0.011304968662186048, "ci_95_upper": 0.10362923307165470, "p_value": 0.01471793387371809},
+      {"bandwidth_lags": 90, "hac_se": 0.025560783112635310, "ci_95_lower": 0.007335547664684541, "ci_95_upper": 0.10759865406915620, "p_value": 0.02467932190909774}
+    ],
+    "note": "Model B trend ~0.0575 C/yr is ~0.023 C/yr lower than Model A. Model B R2=0.818 vs Model A R2=0.441. Model B nominal 95% CI coverage is below-nominal in simulation; reported as supplementary."
+  },
+
+  "governance_note": "seasonal_diagnostic_calibration: CALIBRATION_NOT_ACCEPTED. series_sha256: fa87d5d9bb1aeaeb1abd59cb9d1891e6d5dbc2c59465822ae97b0173e99b30aa"
+}

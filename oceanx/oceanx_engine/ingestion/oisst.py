@@ -28,6 +28,18 @@ from oceanx.oceanx_engine.ingestion.validation import (
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Measured file-size estimates for storage planning
+_OISST_GLOBAL_FILE_SIZE_MB: float = 1.69   # ~1.69 MB per full global daily NetCDF file
+_OISST_BOB_SUBSET_SIZE_KB: float = 60.0    # ~60 KB per Bay of Bengal (40×40) subset
+# Default number of days in the 5-year study period (2021-01-01 to 2025-12-31)
+_DEFAULT_STUDY_DAYS: int = 1826
+# Streaming download chunk size (64 KiB balances memory use and system-call overhead)
+_HTTP_STREAM_CHUNK_BYTES: int = 65536
+
 
 class OISSTDownloadError(Exception):
     """Raised when downloading an OISST NetCDF file from NOAA fails."""
@@ -87,14 +99,14 @@ class OISSTIngestor:
         prefix = "oisst_bob" if subset_bob else "oisst_raw"
         return f"{prefix}_{date_str}.nc"
 
-    def estimate_storage_requirements(self, num_days: int = 1826) -> Dict[str, Any]:
+    def estimate_storage_requirements(self, num_days: int = _DEFAULT_STUDY_DAYS) -> Dict[str, Any]:
         """
         Calculate estimated download and disk footprint for the given number of days.
         Default is 1,826 days (5-year study period 2021-2025).
         """
-        raw_mb_per_day = 1.69  # Measured global file size (~1.69 MB)
-        bob_kb_per_day = 60.0  # Measured 40x40 Bay of Bengal subset (~60 KB)
-        
+        raw_mb_per_day = _OISST_GLOBAL_FILE_SIZE_MB
+        bob_kb_per_day = _OISST_BOB_SUBSET_SIZE_KB
+
         total_raw_mb = num_days * raw_mb_per_day
         total_bob_mb = (num_days * bob_kb_per_day) / 1024.0
 
@@ -167,7 +179,7 @@ class OISSTIngestor:
                 # Stream directly into cache with atomic replacement
                 self.cache.atomic_save_stream(
                     key=raw_key,
-                    stream_generator=response.iter_content(chunk_size=65536),
+                    stream_generator=response.iter_content(chunk_size=_HTTP_STREAM_CHUNK_BYTES),
                     source_url=url,
                     extra_metadata={"date": dt.strftime("%Y-%m-%d"), "product": self.config.dataset_name},
                 )
@@ -280,7 +292,7 @@ class OISSTIngestor:
                 )
             self.cache.atomic_save_stream(
                 key=mask_key,
-                stream_generator=response.iter_content(chunk_size=65536),
+                stream_generator=response.iter_content(chunk_size=_HTTP_STREAM_CHUNK_BYTES),
                 source_url=url,
                 extra_metadata={"product": "NOAA OISST v2.1 Land-Sea Mask"},
             )

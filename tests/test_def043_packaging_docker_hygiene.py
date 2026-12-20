@@ -41,7 +41,7 @@ def test_version_parity_across_package_api_settings_and_frontend() -> None:
     health_schema = HealthResponse(timestamp_utc="2026-01-01T00:00:00+00:00")
     settings = OceanXSettings()
 
-    assert canonical_version == "0.5.0"
+    assert canonical_version == "0.6.0"
     assert pyproject_version == canonical_version
     assert oceanx.__version__ == canonical_version
     assert app.version == canonical_version

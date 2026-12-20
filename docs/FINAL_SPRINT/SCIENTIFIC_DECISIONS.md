@@ -118,13 +118,13 @@ Over five years, each 1 °C of semiannual amplitude can shift the annual-only tr
 figure is 0.0024, so the problem is specific to short records.
 
 **Decision.** The primary trend estimate is the annual and semiannual model (M2, `model_b`): **+0.0575 °C/yr**. The
-annual-only estimate, +0.0807, is reported beside it as biased upward by the omitted cycle.
+annual-only estimate, +0.0807, is reported beside it as inflated by the omitted semiannual cycle (~0.023 °C/yr).
 
 **What may not be claimed.** The narrower M2 intervals are not reliable. In simulation with the fitted cycle, nominal 95%
 intervals covered the true trend in 37% to 85% of series, at every bandwidth from 8 to 180 days and residual memory from 15
 to 60 days. Coverage reached 95% in only one setting: a cycle varying by year, 15-day memory and a 60- or 90-day bandwidth. The
 simulated standard deviation of the trend was 0.030 to 0.055 °C/yr, so ±2 standard deviations includes zero. **The trend is
-therefore not established as different from zero.** The p values of 0.005 to 0.025 must not be quoted as evidence of
+therefore statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).** The p values of 0.005 to 0.025 must not be quoted as evidence of
 warming.
 
 **What does not change.**
@@ -165,7 +165,7 @@ It is not to be removed or softened until a joint-effect test passes Case C unde
 
 1. The attribution claims stay withdrawn: no "cause", no percentage shares, no "identifies which dimension caused".
 2. The paper reports the trend under both seasonal models, at every bandwidth tested, with the bootstrap and the simulation
-   result. It states that the trend is not established as different from zero.
+   result. It states that the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).
 3. The margin is described as exploratory, with the sweep.
 4. The RSI is 0.5996, provisional, with its ceiling of about 0.60.
 

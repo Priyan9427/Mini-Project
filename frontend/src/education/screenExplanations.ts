@@ -173,7 +173,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Trend (°C/year)',
         meaning:
-          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot: +0.08074 °C/year with an annual cycle (the default run). The primary estimate adds a semiannual cycle: +0.0575 °C/year, not established as different from zero (SDR-012).',
+          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot (Model A, annual cycle): +0.08074 °C/year (HAC p=0.0015 at 8-day bandwidth; p=0.064 at 30-day bandwidth). Alternative semiannual correction: +0.0575 °C/year; HAC significance is lag-sensitive. Overall system finding is INCONCLUSIVE — TOST tests are power-limited for cross-cadence comparisons.',
       },
       {
         label: 'HAC standard error',

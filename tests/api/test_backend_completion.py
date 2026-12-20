@@ -874,7 +874,7 @@ def test_artifact_download_verifies_sha256_integrity_and_replay_timeout_cleanup(
                 headers=alpha_h,
             )
             assert bad_dl.status_code == 500
-            assert "integrity" in bad_dl.json()["detail"].lower()
+            assert "integrity" in bad_dl.json()["error"]["message"].lower()
 
             # Force replay timeout -> child PID must be killed and temp dir cleanly removed; original artifacts intact
             tmp_root = Path(tempfile.gettempdir())

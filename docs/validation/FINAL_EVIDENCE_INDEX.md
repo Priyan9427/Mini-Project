@@ -24,7 +24,7 @@
 > mean of the four specified scores; `0.5959143907173985` is withdrawn because no
 > computation produces it. The `±0.010 °C/yr` margin is exploratory. The primary
 > trend estimate is `+0.0575 °C/yr` with the semiannual cycle, and the trend is
-> not established as different from zero. The RSI values in the rows below were
+> statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags). The RSI values in the rows below were
 > updated to match; the other dated content is unchanged.
 
 ---

@@ -626,7 +626,7 @@ def test_stability_classifications_and_subdomain_qualification(results: dict):
 
     governance = results["governance_status"]
     assert governance["operational_governance_status"] == "INCONCLUSIVE"
-    assert governance["calibration_gate_status"] == "CALIBRATION_NOT_ACCEPTED"
+    assert governance["calibration_gate_status"] == "CALIBRATION_NOT_ACCEPTED"  # read-only evidence JSON
     assert governance["scientifically_validated_count"] == 0
     assert governance["prot_threshold_degc_per_year"] == 0.01
 

@@ -9,9 +9,10 @@ and multisource experiment capability planning.
 from datetime import date
 import threading
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, model_validator
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, Field, field_validator, model_validator
 
+from oceanx.api.cache import catalog_cache
 from oceanx.api.security.auth import Role, TenantContext, get_current_tenant, require_role
 from oceanx.api.services.multisource_service import MultisourceService, NOAA_BASELINE_ID
 
@@ -84,8 +85,22 @@ class ArgoIngestRequest(BaseModel):
     depth_max_m: Optional[float] = Field(default=None, ge=0.0, le=12000.0)
     allow_raw_fallback: bool = True
     force_refresh: bool = False
-    local_files: Optional[List[str]] = None
+    local_files: Optional[List[str]] = Field(
+        default=None,
+        max_length=50,
+        description="Local file paths (at most 50 entries). Each path must be under 1024 characters.",
+    )
     dataset_label: Optional[str] = Field(default=None, max_length=160)
+
+    @field_validator("local_files")
+    @classmethod
+    def validate_local_file_paths(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return None
+        for path in v:
+            if len(path) > 1024:
+                raise ValueError(f"local_files entry exceeds 1024-character limit: {path[:80]!r}…")
+        return v
 
     @model_validator(mode="after")
     def validate_bounds_and_dates(self) -> "ArgoIngestRequest":
@@ -105,8 +120,22 @@ class RamaIngestRequest(BaseModel):
     depth_min_m: Optional[float] = Field(default=None, ge=0.0, le=6000.0)
     depth_max_m: Optional[float] = Field(default=None, ge=0.0, le=6000.0)
     force_refresh: bool = False
-    local_files: Optional[List[str]] = None
+    local_files: Optional[List[str]] = Field(
+        default=None,
+        max_length=50,
+        description="Local file paths (at most 50 entries). Each path must be under 1024 characters.",
+    )
     dataset_label: Optional[str] = Field(default=None, max_length=160)
+
+    @field_validator("local_files")
+    @classmethod
+    def validate_local_file_paths(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        if v is None:
+            return None
+        for path in v:
+            if len(path) > 1024:
+                raise ValueError(f"local_files entry exceeds 1024-character limit: {path[:80]!r}…")
+        return v
 
     @model_validator(mode="after")
     def validate_bounds_and_dates(self) -> "RamaIngestRequest":
@@ -129,11 +158,24 @@ class MultisourcePlanRequest(BaseModel):
 
 @router.get("/catalog", summary="List supported official observing system adapters and status")
 def get_source_catalog(
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Return the full source catalog listing available datasets and their metadata."""
+    _CACHE_KEY = "source_catalog"
+    cached = catalog_cache.get(_CACHE_KEY)
+    if cached is not None:
+        response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+        response.headers["X-Cache"] = "HIT"
+        return cached
+
     entries = service.get_source_catalog()
-    return {"sources": [e.model_dump() for e in entries]}
+    result = {"sources": [e.model_dump() for e in entries]}
+    catalog_cache.set(_CACHE_KEY, result)
+    response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+    response.headers["X-Cache"] = "MISS"
+    return result
 
 
 @router.get("/datasets", summary="List NOAA baseline and ingested multisource datasets")
@@ -141,6 +183,7 @@ def list_source_datasets(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """List all datasets currently registered in the archive."""
     records = service.list_datasets(tenant_id=tenant.tenant_id)
     return {"datasets": [r.model_dump() for r in records]}
 
@@ -151,6 +194,7 @@ def get_source_dataset(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Retrieve metadata for a single dataset by ID."""
     try:
         return service.get_dataset(source_dataset_id, tenant_id=tenant.tenant_id).model_dump()
     except KeyError:
@@ -166,6 +210,7 @@ def get_source_observations(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Return a page of observations for the given dataset."""
     try:
         return service.get_observations(
             source_dataset_id,
@@ -184,6 +229,7 @@ def ingest_argo_dataset(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Ingest ARGO float profiles into the archive."""
     record = service.ingest_argo(
         mode=req.mode,
         start_date=req.start_date,
@@ -209,6 +255,7 @@ def ingest_rama_dataset(
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Ingest RAMA mooring observations into the archive."""
     record = service.ingest_rama(
         feed=req.feed,
         start_date=req.start_date,
@@ -234,6 +281,7 @@ def evaluate_source_compatibility_endpoint(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Evaluate whether a dataset is compatible with the OceanX experiment framework."""
     try:
         return service.evaluate_compatibility(
             baseline_dataset_id=req.baseline_dataset_id,
@@ -398,6 +446,7 @@ def preview_multisource_experiment_plan(
     tenant: TenantContext = Depends(get_current_tenant),
     service: MultisourceService = Depends(get_multisource_service),
 ) -> Dict[str, Any]:
+    """Generate an experiment plan for a dataset, listing applicable sensitivity experiments."""
     try:
         return service.preview_multisource_experiment(
             baseline_dataset_id=req.baseline_dataset_id,

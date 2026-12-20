@@ -77,7 +77,7 @@ def compute_representation_score(
     if status == StabilityStatus.INCONCLUSIVE:
         ci_90 = stability_result.paired_ci_90
         if ci_90 is not None and np.isfinite(ci_90[0]) and np.isfinite(ci_90[1]):
-            w_90 = max(abs(float(ci_90[0])), abs(float(ci_90[1])))
+            w_90 = abs(float(ci_90[1]) - float(ci_90[0])) / 2.0
             ratio = prot / w_90 if w_90 > 0 else 0.40
             score = 0.50 * max(0.40, min(1.0, ratio))
         else:
@@ -110,7 +110,40 @@ def compute_rsi(
 ) -> RSIResult:
     """
     Compute the Representation Stability Index (RSI) across representation comparisons.
+
+    Parameters
+    ----------
+    stability_results:
+        Mapping from representation ID to its stability classification.
+    prot_threshold:
+        Practical Regional Ocean Tolerance in °C/year.  Must be strictly positive.
+    total_expected_reps:
+        Expected number of alternative representations (denominator for coverage ratio).
+    dimension_by_rep:
+        Optional mapping from representation ID to dimension label for sub-index routing.
+
+    Returns
+    -------
+    RSIResult
+        Typed RSI result with scalar score, sub-indices, and interpretive annotation.
+
+    Raises
+    ------
+    ValueError
+        If ``prot_threshold`` is not strictly positive or is non-finite.
+    ValueError
+        If ``total_expected_reps`` is not a positive integer.
     """
+    if not np.isfinite(prot_threshold) or prot_threshold <= 0.0:
+        raise ValueError(
+            f"prot_threshold must be a strictly positive finite float, got {prot_threshold!r}. "
+            "The PROT margin defines the tolerance band used to score each representation."
+        )
+    if not isinstance(total_expected_reps, int) or total_expected_reps < 1:
+        raise ValueError(
+            f"total_expected_reps must be a positive integer, got {total_expected_reps!r}."
+        )
+
     scores_by_rep: Dict[str, float] = {}
     valid_scores: List[float] = []
     temporal_scores: List[float] = []

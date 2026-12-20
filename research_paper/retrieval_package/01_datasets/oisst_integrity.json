@@ -1,0 +1,26 @@
+{
+  "files_found": 1826,
+  "netcdf_files_pattern": "data/cache/oisst_bob_YYYYMMDD.nc",
+  "first_file": "data/cache/oisst_bob_20210101.nc",
+  "last_file": "data/cache/oisst_bob_20251231.nc",
+  "external_download_required": false,
+  "region": "Bay of Bengal: 5-15N, 80-90E",
+  "dates": "2021-01-01 to 2025-12-31",
+  "n_observations": 1826,
+  "missing_days": 0,
+  "completeness_pct": 100.0,
+  "total_megabytes": 104.4528636932373,
+  "archive_fingerprint": "2c5a22ea272ab173d379146c3d6b072f4f60d75bd873ef8ebb6bf85db4a3fa51",
+  "grid_resolution_deg": 0.25,
+  "product": "NOAA High-Resolution Daily OISST v2.1 AVHRR-only",
+  "endpoint_url": "https://www.ncei.noaa.gov/data/sea-surface-temperature-optimum-interpolation/v2.1/access/avhrr/",
+  "land_sea_mask": "data/ancillary/lsmask.oisst.nc",
+  "status": "VERIFIED_FROM_SOURCE_AND_EVIDENCE",
+  "source_evidence_file": "docs/evidence/sensitivity_results.json",
+  "notes": [
+    "1826 daily NetCDF files verified present in data/cache/",
+    "OISST is an optimally interpolated analysis product, not raw satellite observations",
+    "ARGO observations are incorporated into OISST production — not independent",
+    "Grid cells: 1600 total (40x40 at 0.25 deg), 1517 ocean cells (REPORTED_BUT_NOT_REPRODUCED from paper)"
+  ]
+}

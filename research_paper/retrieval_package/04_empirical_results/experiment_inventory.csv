@@ -1,0 +1,23 @@
+experiment_id,dimension,transformation,delta,ci_90_lower,ci_90_upper,status,se_delta,n_baseline,n_alternative,evidence_file,status_label
+EXP_T01,temporal_resolution,Weekly (ISO 7-day),-0.001527517,-0.136008415,0.132953380,INCONCLUSIVE,0.081758580,1826,262,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_T02,temporal_resolution,Monthly (calendar),0.001079520,-0.128120158,0.130279198,INCONCLUSIVE,0.078547827,1826,60,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_T03,temporal_resolution,Fortnightly (14-day),-0.003695502,-0.134901814,0.127510809,INCONCLUSIVE,0.079767773,1826,132,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_S01,spatial_resolution,0.50deg coarsening (REP_3),-0.000034244,-0.000122399,0.000053912,STABLE,0.000053595,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_S02,spatial_resolution,1.00deg coarsening (REP_4),0.000009939,-0.000142682,0.000162560,STABLE,0.000092787,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_S03,spatial_resolution,2.00deg coarsening,-0.000006875,-0.000391920,0.000378171,STABLE,0.000234091,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_W01,temporal_window,Early 3-year (2021-2023),-0.044123555,-0.267717099,0.179469990,INCONCLUSIVE,0.135935223,1826,1095,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_W02,temporal_window,Late 3-year (2023-2025),0.045204536,-0.163529997,0.253939069,INCONCLUSIVE,0.126901585,1826,1096,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_W03,temporal_window,First 4-year (2021-2024),0.072509488,-0.089655658,0.234674634,INCONCLUSIVE,0.098589409,1826,1461,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_D01,sampling_density,3-day subsampling,0.000023003,-0.135287342,0.135333348,INCONCLUSIVE,0.082262849,1826,609,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_D02,sampling_density,5-day subsampling,-0.001024236,-0.134108263,0.132059790,INCONCLUSIVE,0.080909343,1826,366,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_D03,sampling_density,10-day subsampling,-0.008118952,-0.143061056,0.126823153,INCONCLUSIVE,0.082038974,1826,183,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_M01,missing_data,Monsoon cloud dropout 15%,0.000976553,-0.133899074,0.135852181,INCONCLUSIVE,0.081998559,1826,1733,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_M02,missing_data,Monsoon cloud dropout 30%,-0.001164101,-0.137176929,0.134848726,INCONCLUSIVE,0.082689928,1826,1639,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_SUB01,observation_subset,SW Monsoon subset (Jun-Sep),-0.039974865,-0.143868978,0.063919249,INCONCLUSIVE,0.063163136,1826,610,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_SUB02,observation_subset,NE Monsoon subset (Nov-Feb),-0.007294700,-0.121170438,0.106581037,INCONCLUSIVE,0.069231533,1826,601,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_SUB03,observation_subset,Western shelf subset (80-84E),0.015106615,-0.002305125,0.032518355,INCONCLUSIVE,0.010585586,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_SUB04,observation_subset,Deep central basin (85-90E),-0.012518568,-0.024683573,-0.000353564,INCONCLUSIVE,0.007395798,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_DEP01,depth_representation,Subsurface depth profile,NaN,NaN,NaN,PHYSICALLY_UNSUPPORTED,NaN,1826,0,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_INT01,interaction_spatial_temporal,Spatial 1deg x Monthly,0.001085868,-0.128111814,0.130283550,INCONCLUSIVE,0.078546614,1826,60,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_INT02,interaction_window_sampling,Early 3-year x 5-day,-0.043770122,-0.261550005,0.174009761,INCONCLUSIVE,0.132400768,1826,219,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE
+EXP_INT03,interaction_spatial_subset,Spatial 1deg x Open ocean (85-90E),-0.012518568,-0.024683573,-0.000353564,INCONCLUSIVE,0.007395798,1826,1826,docs/evidence/sensitivity_results.json,VERIFIED_FROM_SOURCE_AND_EVIDENCE

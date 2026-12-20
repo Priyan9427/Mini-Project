@@ -35,6 +35,20 @@ export function extractFastApiErrorMessage(err: unknown): string {
     return err.detail;
   }
   if (axios.isAxiosError(err)) {
+    const status = err.response?.status;
+
+    // Rate limit: provide actionable retry guidance using the Retry-After header.
+    if (status === 429) {
+      const retryAfter = err.response?.headers?.['retry-after'];
+      if (retryAfter) {
+        const seconds = parseInt(retryAfter, 10);
+        if (!isNaN(seconds) && seconds > 0) {
+          return `Rate limit exceeded. Please retry in ${seconds}s.`;
+        }
+      }
+      return 'Rate limit exceeded. Please wait a moment before retrying.';
+    }
+
     const data = err.response?.data as Record<string, unknown> | undefined;
     if (data && typeof data === 'object' && 'detail' in data) {
       const detail = data.detail;
@@ -72,6 +86,20 @@ export const apiClient = axios.create({
   timeout: 45000,
 });
 
+/** Generate a compact UUID-v4-like identifier for request correlation. */
+function generateRequestId(): string {
+  // crypto.randomUUID is available in all modern browsers and Node ≥ 14.17.
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '');
+  }
+  // Fallback: hex string from Math.random (non-cryptographic, sufficient for tracing).
+  return Array.from({ length: 4 }, () =>
+    Math.floor(Math.random() * 0xffffffff)
+      .toString(16)
+      .padStart(8, '0'),
+  ).join('');
+}
+
 apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   const creds = getAuthCredentials();
   if (creds?.apiKey) {
@@ -84,6 +112,11 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   } else {
     config.headers.delete('X-API-Key');
     config.headers.delete('X-Tenant-ID');
+  }
+  // Attach a per-request correlation ID so server logs and client-side errors
+  // share a common identifier for debugging.
+  if (!config.headers.get('X-Request-ID')) {
+    config.headers.set('X-Request-ID', generateRequestId());
   }
   return config;
 });
@@ -130,6 +163,11 @@ export const HealthSchema = z.object({
   timestamp_utc: z.string(),
   version: z.string(),
   scientific_engine: z.string(),
+  // Extended fields added in v0.5+ — optional for backward compatibility with
+  // older deployments that may not yet include them.
+  db_status: z.enum(['ok', 'unavailable', 'unknown']).optional(),
+  uptime_seconds: z.number().nullable().optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 export type Health = z.infer<typeof HealthSchema>;
 
@@ -1500,5 +1538,18 @@ export const api = {
   getPlatformEvaluationSummary: async (): Promise<PlatformEvaluationSummary> => {
     const res = await apiClient.get('/investigations/evaluation/summary');
     return PlatformEvaluationSummarySchema.parse(res.data);
+  },
+
+  getPowerSummary: async (): Promise<{
+    experiments: Array<{
+      experiment_id: string;
+      se_delta: number | null;
+      power_stable_at_zero: number | null;
+      power_label: string;
+      uncertainty_method: string;
+    }>;
+  }> => {
+    const res = await apiClient.get('/results/power-summary');
+    return res.data;
   },
 };

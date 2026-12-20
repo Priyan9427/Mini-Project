@@ -44,7 +44,7 @@ def test_missing_credentials_returns_401(client: TestClient):
     resp = client.get("/api/v1/experiments")
     assert resp.status_code == 401
     assert "WWW-Authenticate" in resp.headers
-    assert "Authentication required" in resp.json()["detail"]
+    assert "Authentication required" in resp.json()["error"]["message"]
 
 
 def test_empty_api_key_returns_401(client: TestClient):
@@ -60,7 +60,7 @@ def test_invalid_api_key_returns_401(client: TestClient):
     """Forged or unrecognized API key must produce HTTP 401."""
     resp = client.get("/api/v1/experiments", headers={"X-API-Key": "nonexistent-forged-key-999"})
     assert resp.status_code == 401
-    assert "Invalid or expired" in resp.json()["detail"]
+    assert "Invalid or expired" in resp.json()["error"]["message"]
 
 
 def test_malformed_authorization_header_returns_401(client: TestClient):
@@ -73,14 +73,14 @@ def test_expired_credentials_returns_401(client: TestClient):
     """Expired credentials must produce HTTP 401."""
     resp = client.get("/api/v1/experiments", headers={"X-API-Key": "key-expired-sample"})
     assert resp.status_code == 401
-    assert "Invalid or expired" in resp.json()["detail"]
+    assert "Invalid or expired" in resp.json()["error"]["message"]
 
 
 def test_revoked_credentials_returns_401(client: TestClient):
     """Revoked credentials must produce HTTP 401."""
     resp = client.get("/api/v1/experiments", headers={"X-API-Key": "key-revoked-sample"})
     assert resp.status_code == 401
-    assert "Invalid or expired" in resp.json()["detail"]
+    assert "Invalid or expired" in resp.json()["error"]["message"]
 
 
 # --- 2. Positive Credential Binding Tests ---
@@ -116,7 +116,7 @@ def test_tenant_impersonation_without_credentials_rejected_with_401(client: Test
     """
     resp = client.get("/api/v1/experiments", headers={"X-Tenant-ID": "tenant_alpha"})
     assert resp.status_code == 401
-    assert "Authentication required" in resp.json()["detail"]
+    assert "Authentication required" in resp.json()["error"]["message"]
 
 
 def test_cross_tenant_impersonation_with_credentials_rejected_with_403(client: TestClient):
@@ -129,7 +129,7 @@ def test_cross_tenant_impersonation_with_credentials_rejected_with_403(client: T
         headers={"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_beta"},
     )
     assert resp.status_code == 403
-    assert "not authorized for tenant 'tenant_beta'" in resp.json()["detail"]
+    assert "not authorized for tenant 'tenant_beta'" in resp.json()["error"]["message"]
 
 
 def test_admin_tenant_switch_authorized(client: TestClient):
@@ -153,7 +153,7 @@ def test_auditor_role_mutation_denied_with_403(client: TestClient):
         headers={"X-API-Key": "key-tenant-auditor"},
     )
     assert resp.status_code == 403
-    assert "requires role" in resp.json()["detail"]
+    assert "requires role" in resp.json()["error"]["message"]
 
 
 # --- 4. Unauthenticated Access Rejection Across Complete Protected Surface ---

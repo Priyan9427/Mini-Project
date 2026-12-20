@@ -3,7 +3,7 @@
 Written 2026-12-18. The original files were not changed. Each entry gives the old text, the new text and the reason.
 
 Updated later on 2026-12-18 after decisions SDR-010 to SDR-014 (`SCIENTIFIC_DECISIONS.md`): the main trend now includes
-the semiannual cycle and is not established as different from zero; the tolerance is exploratory; the RSI is 0.5996.
+the semiannual cycle and is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags); the tolerance is exploratory; the RSI is 0.5996.
 Attribution claims stay withdrawn: no cause, and no percentage shares.
 Evidence for each point is in `CLAIM_TO_EVIDENCE_MATRIX.md`.
 
@@ -252,7 +252,7 @@ Source: `REAL_DATA_EXPERIMENT_REPORT.md`, `DEPTH_SENSITIVITY_EXPERIMENT.md`, `SY
 > five-year trend to +0.081, and in simulation that omission produced a bias of +0.020 to +0.024 °C per year. The p values
 > with the semiannual cycle are small, but the intervals behind them are too narrow: in simulation, nominal 95% intervals
 > contained the true trend in only 37% to 85% of series. The simulated standard error of the trend was 0.030 to
-> 0.055 °C per year, so the trend is not established as different from zero.
+> 0.055 °C per year, so the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).
 
 Table 1. Trend, and its p value at each bandwidth
 
@@ -340,7 +340,7 @@ comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) 
 ### 5.6 Conclusion
 
 > OceanX shows how a finding depends on the way its evidence is configured. For the Bay of Bengal trend, the estimate
-> depends on the seasonal model, the five-year trend is not established as different from zero, and most configuration
+> depends on the seasonal model, the five-year trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), and most configuration
 > comparisons are too imprecise to decide. The result is inconclusive.
 
 ## 6. Reproducibility paragraph

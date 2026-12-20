@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from typing import Any, Dict, List, Literal, Optional, Tuple
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from oceanx.oceanx_engine.evidence.schemas import EvidenceConfigSpec
 from oceanx.oceanx_engine.orchestration.investigation_contracts import (
@@ -271,6 +271,8 @@ def _extract_config_features(cfg: Optional[EvidenceConfigSpec], fallback: Option
 
 class NormalizedFinding(BaseModel):
     """Canonical finding representation across baseline and alternative configurations."""
+
+    model_config = ConfigDict(protected_namespaces=())
 
     finding_id: str
     config_id: str

@@ -32,3 +32,112 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+/* ── Skeleton loading animation ─────────────────────────────────────────── */
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: -400px 0;
+  }
+  100% {
+    background-position: 400px 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #1e293b 25%,
+    #2d3f55 50%,
+    #1e293b 75%
+  );
+  background-size: 800px 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+/* ── Toast slide-in animation ───────────────────────────────────────────── */
+@keyframes toast-in {
+  from {
+    transform: translateX(calc(100% + 1.5rem));
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ── Focus-visible improvements ─────────────────────────────────────────── */
+/* Suppress default :focus outline globally; keep :focus-visible for keyboard */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Hide the native scrollbar track in Firefox for the tab strip */
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Print / PDF export ─────────────────────────────────────────────────── */
+@media print {
+  nav,
+  aside,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+    color-scheme: light !important;
+    font-size: 11pt;
+  }
+  .print-section {
+    page-break-inside: avoid;
+  }
+  /* Lighten dark card backgrounds for readability */
+  .bg-slate-900\/40,
+  .bg-slate-950,
+  .bg-slate-950\/70,
+  .bg-slate-950\/60,
+  .bg-slate-800 {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+  /* Darken light text so it reads on white */
+  .text-slate-200,
+  .text-slate-300,
+  .text-slate-400 {
+    color: #1e293b !important;
+  }
+  .text-blue-300,
+  .text-blue-400,
+  .text-cyan-300 {
+    color: #1d4ed8 !important;
+  }
+  .text-emerald-300,
+  .text-emerald-400 {
+    color: #065f46 !important;
+  }
+  .text-amber-200,
+  .text-amber-300,
+  .text-amber-400 {
+    color: #92400e !important;
+  }
+  .text-rose-400 {
+    color: #991b1b !important;
+  }
+  .text-purple-400 {
+    color: #5b21b6 !important;
+  }
+}

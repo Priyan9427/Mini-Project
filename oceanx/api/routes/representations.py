@@ -28,7 +28,17 @@ def get_dataset_service() -> DatasetService:
     return DatasetService()
 
 
-@router.get("", response_model=RepresentationsListResponse, summary="List supported representations")
+@router.get(
+    "",
+    response_model=RepresentationsListResponse,
+    summary="List supported representations",
+    description=(
+        "Returns the catalog of REP_0 (baseline) and all supported alternative representations "
+        "across temporal resolution, spatial resolution, sampling density, and subdomain dimensions. "
+        "Set `include_sampling_presets=true` to include the predefined 75%, 50%, and 25% sampling density variants."
+    ),
+    response_description="Catalog of supported representations with their dimension, resolution, and status.",
+)
 def list_representations(
     include_sampling_presets: bool = Query(default=False, description="Include sampling density representation presets"),
     service: DatasetService = Depends(get_dataset_service),
@@ -37,7 +47,16 @@ def list_representations(
     return service.get_representations(include_sampling_presets=include_sampling_presets)
 
 
-@router.get("/capabilities", summary="Retrieve representation capability matrix")
+@router.get(
+    "/capabilities",
+    summary="Retrieve representation capability matrix",
+    description=(
+        "Returns explicit support/unsupported/planned status for all representation dimensions: "
+        "temporal scale, spatial scale, sampling density, spatial subdomain, depth regime, "
+        "and source composition. Deferred/partially-implemented dimensions are clearly marked."
+    ),
+    response_description="Capability matrix with support status per dimension.",
+)
 def get_representation_capabilities(
     service: DatasetService = Depends(get_dataset_service),
 ) -> Dict[str, Any]:

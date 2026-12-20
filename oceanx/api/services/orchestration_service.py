@@ -1582,6 +1582,33 @@ class OrchestrationService:
             )
         return summaries
 
+    def count_experiments(self, tenant_id: str) -> Dict[str, int]:
+        """Return lightweight lifecycle counts for a tenant without loading full rows.
+
+        Executes a single aggregating SQL query so the caller pays no
+        per-experiment serialization cost — suitable for high-frequency
+        dashboard polling.
+
+        Returns a dict with keys: total, running, completed, failed.
+        """
+        valid_tenant = self._validate_tenant_id(tenant_id)
+        _RUNNING_STATES = ("CREATED", "VALIDATING", "QUEUED", "RUNNING", "CANCELLING")
+        _COMPLETED_STATES = ("COMPLETED", "PARTIAL_FAILURE")
+        _FAILED_STATES = ("FAILED", "CANCELLED")
+        with self.db.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT status, COUNT(*) FROM experiments WHERE tenant_id = ? GROUP BY status;",
+                (valid_tenant,),
+            )
+            by_status: Dict[str, int] = {str(r[0]): int(r[1]) for r in cursor.fetchall()}
+        return {
+            "total": sum(by_status.values()),
+            "running": sum(by_status.get(s, 0) for s in _RUNNING_STATES),
+            "completed": sum(by_status.get(s, 0) for s in _COMPLETED_STATES),
+            "failed": sum(by_status.get(s, 0) for s in _FAILED_STATES),
+        }
+
     def list_experiments(self, tenant_id: str, limit: int = 50) -> List[ExperimentSummaryResponse]:
         """List experiments from SQLite persistence, strictly isolated by tenant."""
         valid_tenant = self._validate_tenant_id(tenant_id)

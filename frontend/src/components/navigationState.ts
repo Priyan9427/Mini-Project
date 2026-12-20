@@ -39,7 +39,8 @@ export type WorkspaceTab =
   | 'monitor'
   | 'reports'
   | 'workbench'
-  | 'evaluation';
+  | 'evaluation'
+  | 'about';
 
 export const WORKFLOW_TABS: readonly WorkflowTab[] = [
   'dashboard',
@@ -59,6 +60,7 @@ export const WORKSPACE_TABS: readonly WorkspaceTab[] = [
   'reports',
   'workbench',
   'evaluation',
+  'about',
 ];
 
 export const ALL_TABS: readonly ActiveTab[] = [...WORKFLOW_TABS, ...WORKSPACE_TABS];

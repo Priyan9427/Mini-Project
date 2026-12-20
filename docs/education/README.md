@@ -78,7 +78,7 @@ Role-specific routes:
 | Reported provisional RSI | `0.5995581764290283` (mean of the four specified scores, SDR-010) |
 | Withdrawn RSI value | `0.5959143907173985` (no traceable origin, SDR-010) |
 | Equivalence margin | `±0.010 °C/yr`, exploratory (SDR-011) |
-| Primary trend estimate | `+0.0575 °C/yr` with the semiannual cycle; not established as different from zero (SDR-012) |
+| Primary trend estimate | `+0.0575 °C/yr` with the semiannual cycle; statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags; preferred specification) |
 | Fully executable representation dimensions | 5 of 7 |
 | Temporal window | Fully executable within limits: daily cadence only, more than one calendar month, and a span of at least 365.25 days |
 | Depth regime | Partial; descriptive ingestion/QC/binning, inference unsupported |

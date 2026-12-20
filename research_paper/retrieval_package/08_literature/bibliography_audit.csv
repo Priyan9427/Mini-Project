@@ -1,0 +1,17 @@
+cite_key,authors,year,journal_or_publisher,doi,doi_present,entry_type_correct,journal_complete,issues
+Huang2021,"Huang B. et al.",2021,Journal of Climate,10.1175/JCLI-D-20-0166.1,yes,yes,yes,None
+OISST_dataset,"Huang B. et al.",2020,NOAA NCEI (dataset),10.25921/RE9P-PT57,yes,yes,yes,None
+Reynolds2007,"Reynolds R.W. et al.",2007,Journal of Climate,10.1175/2007JCLI1824.1,yes,yes,yes,None
+NeweyWest1987,"Newey W.K. and West K.D.",1987,Econometrica,10.2307/1913610,yes,yes,yes,None
+Andrews1991,"Andrews D.W.K.",1991,Econometrica,10.2307/2938229,yes,yes,yes,None
+Kunsch1989,"Kunsch H.R.",1989,Annals of Statistics,10.1214/aos/1176347134,yes,yes,yes,None
+LiuSingh1992,"Liu R.Y. and Singh K.",1992,Wiley (book chapter - Exploring the Limits of Bootstrap),NONE,no,NO - entry type is @article but should be @incollection; has booktitle/editor/publisher not journal,no,"Entry type is @article but content is a book chapter (booktitle=Exploring the Limits of Bootstrap). Should be @incollection. Journal field absent. DOI marked % VERIFY DOI."
+PattonPolitisWhite2009,"Patton A. et al.",2009,Econometric Reviews,10.1080/07474930802459016,yes,yes,yes,None
+PolitisWhite2004,"Politis D.N. and White H.",2004,Econometric Reviews,10.1081/ETC-120028836,yes,yes,yes,None
+Wellek2010,"Wellek S.",2010,CRC Press (book),NONE,no,yes - @book is correct,yes,No DOI for book; ISBN provided. Acceptable.
+Lakens2017,"Lakens D.",2017,Social Psychological and Personality Science,10.1177/1948550617697177,yes,yes,yes,None
+Steegen2016,"Steegen S. et al.",2016,Perspectives on Psychological Science,10.1177/1745691616658637,yes,yes,yes,None
+Simonsohn2020,"Simonsohn U. et al.",2020,Nature Human Behaviour,10.1038/s41562-020-0912-z,yes,yes,yes,None
+Riser2016,"Riser S.C. et al.",2016,Nature Climate Change,10.1038/nclimate2872,yes,yes,yes,Uses 'et al.' not full author list — acceptable for 'and others'
+Banzon2016,"Banzon V. et al.",2016,Earth System Science Data,10.5194/essd-8-165-2016,yes,yes,yes,None
+Gorgolewski2016,"Gorgolewski K.J. and Poldrack R.A.",2016,PLOS Biology,10.1371/journal.pbio.1002506,yes,yes,yes,None

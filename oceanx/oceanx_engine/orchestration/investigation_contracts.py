@@ -15,13 +15,18 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from oceanx.oceanx_engine.representation.canonicalization import compute_canonical_sha256
 
 
 ORCHESTRATION_ENGINE_VERSION = "0.6.0-impl03"
 ANALYSIS_ENGINE_VERSION = "HarmonicRegression v2.1.0"
+
+# Default wall-clock ceiling for a full controlled-investigation schedule (seconds).
+_DEFAULT_ANALYSIS_TIMEOUT_S: float = 600.0
+# Default wall-clock ceiling for a single alternative run within a schedule (seconds).
+_DEFAULT_PER_RUN_TIMEOUT_S: float = 120.0
 
 
 class InvestigationRunOutcome(str, Enum):
@@ -55,6 +60,8 @@ class AnalysisProcedureLock(BaseModel):
     Immutable statistical methodology lock guaranteeing every alternative
     representation is evaluated using the exact same core investigation procedure.
     """
+
+    model_config = ConfigDict(protected_namespaces=())
 
     analysis_method: str = "harmonic_regression_hac_mbb"
     model_specification: str = "model_a"
@@ -102,6 +109,8 @@ class BaselineFindingRecord(BaseModel):
 class ReproducibilityLineage(BaseModel):
     """Complete deterministic lineage tying configuration, dataset, transformation, and analysis."""
 
+    model_config = ConfigDict(protected_namespaces=())
+
     baseline_config_id: str
     baseline_config_version: int
     baseline_config_hash: str
@@ -141,8 +150,8 @@ class SchedulePolicy(BaseModel):
     max_retries: int = Field(default=0, ge=0, le=3)
     max_runs: int = Field(default=24, ge=1, le=100)
     max_cell_timesteps: int = Field(default=50_000_000, ge=1000)
-    per_run_timeout_seconds: Optional[float] = Field(default=120.0, gt=0)
-    total_timeout_seconds: Optional[float] = Field(default=600.0, gt=0)
+    per_run_timeout_seconds: Optional[float] = Field(default=_DEFAULT_PER_RUN_TIMEOUT_S, gt=0)
+    total_timeout_seconds: Optional[float] = Field(default=_DEFAULT_ANALYSIS_TIMEOUT_S, gt=0)
     continue_on_error: bool = True
 
 

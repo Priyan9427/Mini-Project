@@ -29,10 +29,10 @@ const PlotlyChartImpl: React.FC<PlotlyChartProps> = ({
   const mergedLayout: Partial<Plotly.Layout> = {
     autosize: true,
     paper_bgcolor: 'transparent',
-    plot_bgcolor: 'transparent',
+    plot_bgcolor: '#0f172a',
     font: {
-      color: '#cbd5e1',
-      family: 'ui-sans-serif, system-ui, sans-serif',
+      color: '#94a3b8',
+      family: 'Inter, ui-sans-serif, system-ui, sans-serif',
       size: 12,
     },
     margin: { l: 48, r: 24, t: 36, b: 40 },
@@ -41,7 +41,8 @@ const PlotlyChartImpl: React.FC<PlotlyChartProps> = ({
 
   const mergedConfig: Partial<Plotly.Config> = {
     responsive: true,
-    displayModeBar: false,
+    displayModeBar: true,
+    displaylogo: false,
     ...config,
   };
 

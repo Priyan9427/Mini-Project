@@ -18,13 +18,53 @@ import {
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { getRSITextColor } from '../utils/rsiPresentation';
+import { formatPValue } from '../utils/formatters';
 import { useQueryScope } from '../api/queryScope';
+import type { ActiveTab } from '../components/Navigation';
+
+/** Shape of a row in section_6_representation_configurations from the JSON report. */
+interface RepConfigRow {
+  rep_id?: string;
+  name?: string;
+  cadence?: string;
+  resolution_deg?: number | null;
+  sampling?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  n_observations?: number | null;
+  delta_trend?: number | null;
+}
+
+/** Shape of a row in section_7 comparisons from the JSON report. */
+interface ComparisonRow {
+  rep_id?: string;
+  name?: string;
+  trend?: number | null;
+  hac_se?: number | null;
+  n_obs?: number | null;
+  delta_trend?: number | null;
+  stability_status?: string;
+  se_method?: string;
+  dimension?: string;
+  role?: string;
+}
+
+/** Shape of a TOST comparison entry from the JSON report. */
+interface TostCompRow {
+  comparison_id?: string;
+  status?: string;
+  effective_se?: number | null;
+  ci_90_lower?: number | null;
+  ci_90_upper?: number | null;
+  se_method?: string;
+}
 
 interface InterpretationViewProps {
   experimentId: string | null;
   recentExperiments: ExperimentSummary[];
   onSelectExperiment: (id: string) => void;
-  onNavigate: (tab: any) => void;
+  onNavigate: (tab: ActiveTab) => void;
   capabilities?: RepresentationCapabilities | null;
   capabilitiesLoading?: boolean;
   capabilitiesError?: unknown;
@@ -126,16 +166,16 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
   const sec17 = Array.isArray(jsonRep.section_17_scientific_limitations) ? jsonRep.section_17_scientific_limitations : [];
   const isSynthetic = report.execution_mode === 'synthetic';
 
-  const compRows: any[] = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
-  const compById: Record<string, any> = {};
+  const compRows: ComparisonRow[] = Array.isArray(sec7?.comparisons) ? sec7.comparisons : [];
+  const compById: Record<string, ComparisonRow> = {};
   for (const row of compRows) {
     if (row?.rep_id) compById[row.rep_id] = row;
   }
 
   const mergedReps =
     sec6.length > 0
-      ? sec6.map((cfg: any) => {
-          const c = compById[cfg.rep_id] || {};
+      ? sec6.map((cfg: RepConfigRow) => {
+          const c: ComparisonRow = compById[cfg.rep_id ?? ''] ?? {};
           return {
             rep_id: cfg.rep_id,
             label:
@@ -152,7 +192,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                     (cfg.trend != null && sec5?.trend != null ? Number(cfg.trend) - Number(sec5.trend) : null)),
           };
         })
-      : compRows.map((c: any) => ({
+      : compRows.map((c: ComparisonRow) => ({
           rep_id: c.rep_id,
           label: c.name ?? c.rep_id,
           n_observations: c.n_obs ?? null,
@@ -161,7 +201,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           delta_trend: c.rep_id === 'REP_0' ? 0 : (c.delta_trend ?? null),
         }));
 
-  const tostComps: any[] = Array.isArray(sec7?.tost_evaluations?.comparisons)
+  const tostComps: TostCompRow[] = Array.isArray(sec7?.tost_evaluations?.comparisons)
     ? sec7.tost_evaluations.comparisons
     : [];
   const protVal: number | null =
@@ -302,7 +342,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           <div className="text-slate-400 text-[10px]">BASELINE FINDING</div>
           <div className="text-sm font-bold text-blue-300 mt-0.5">{baselineTrendStr}</div>
           <div className="text-[10px] text-slate-500">
-            SE {baselineHacSeStr} (HAC{baselinePValNum != null ? `, p=${baselinePValNum.toFixed(4)}` : ''})
+            SE {baselineHacSeStr} (HAC{baselinePValNum != null ? `, ${formatPValue(baselinePValNum)}` : ''})
           </div>
         </div>
 
@@ -378,7 +418,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           <p className="text-xs text-slate-300 leading-relaxed">
             In {sec2?.region_name || 'the target ocean domain'} ({bboxText}), baseline representation <code className="font-mono">REP_0</code> estimates a linear SST trend of{' '}
             <strong className="text-blue-300">{baselineTrendStr}</strong> (Newey-West HAC SE {baselineHacSeStr} &deg;C/yr
-            {baselinePValNum != null ? `, p = ${baselinePValNum.toFixed(4)}` : ''}) over{' '}
+            {baselinePValNum != null ? `, ${formatPValue(baselinePValNum)}` : ''}) over{' '}
             {sec2?.period || 'the configured study period'} (net linear span shift: <strong className="text-slate-100">{cumWarmingStr}</strong>; dataset: {sec3?.dataset_name || 'NOAA OISST v2.1'}).
           </p>
           {expandedCard === 'cardA' && (
@@ -397,7 +437,19 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                   : 'Coverage telemetry not available'}
               </div>
               <div>HAC Variance Estimator: Bartlett kernel with a rule-based bandwidth (8 days for the five-year daily record)</div>
-              <div>The p value depends on that bandwidth and on the seasonal model. For the five-year pilot it rises from 0.0015 to 0.064 at 30 days, and a semiannual cycle lowers the trend to +0.0575 &deg;C/yr. That is the primary estimate, and it is not established as different from zero.</div>
+              <div>HAC bandwidth sensitivity — Model A (annual-only) vs Model B (annual + semiannual):</div>
+              <div className="mt-1 text-[10px] font-mono grid grid-cols-5 gap-x-3 gap-y-0.5 bg-slate-800/50 rounded p-2">
+                <span className="text-slate-400">m (lags)</span>
+                <span className="text-rose-300">Model A SE</span>
+                <span className="text-rose-300">Model A p</span>
+                <span className="text-emerald-300">Model B SE</span>
+                <span className="text-emerald-300">Model B p</span>
+                <span>8</span><span>0.02540</span><span className="font-bold">0.0015 ✓</span><span>0.01314</span><span className="font-bold">1.3×10⁻⁵ ✓</span>
+                <span>30</span><span>0.04351</span><span className="text-amber-400">0.064 ✗</span><span>0.02036</span><span className="font-bold">0.00482 ✓</span>
+                <span>60</span><span>0.05207</span><span className="text-amber-400">0.121 ✗</span><span>0.02354</span><span className="font-bold">0.01472 ✓</span>
+                <span>90</span><span>0.05098</span><span className="text-amber-400">0.113 ✗</span><span>0.02556</span><span className="font-bold">0.02468 ✓</span>
+              </div>
+              <div className="mt-1 text-[10px] text-slate-400">Model B R² = 0.818 (vs 0.441 for Model A). Source: docs/evidence/trend_robustness/results.json.</div>
               <div>
                 Statistical Significance:{' '}
                 {baselineTStatNum != null && baselinePValNum != null

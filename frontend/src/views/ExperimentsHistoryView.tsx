@@ -375,12 +375,12 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
           )}
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs font-mono" aria-label="Experiment comparison metrics">
               <thead className="bg-slate-950/70 text-slate-400 uppercase text-[10px] border-b border-slate-800">
                 <tr>
-                  <th className="py-2 px-3">Metric</th>
+                  <th scope="col" className="py-2 px-3">Metric</th>
                   {selectedForCompare.map((e) => (
-                    <th key={e.experiment_id} className="py-2 px-3 text-slate-200">{e.name}</th>
+                    <th scope="col" key={e.experiment_id} className="py-2 px-3 text-slate-200">{e.name}</th>
                   ))}
                 </tr>
               </thead>
@@ -465,17 +465,17 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
                 </div>
               )}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-xs" aria-label="Experiment history records">
                   <thead className="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
                     <tr>
-                      <th className="py-2.5 px-3">Compare</th>
-                      <th className="py-2.5 px-3">Lifecycle</th>
-                      <th className="py-2.5 px-3">Experiment &amp; Basis</th>
-                      <th className="py-2.5 px-3">Horizon</th>
-                      <th className="py-2.5 px-3">Classification</th>
-                      <th className="py-2.5 px-3">Persisted RSI / Largest among cadence, grid and sampling</th>
-                      <th className="py-2.5 px-3">Replay</th>
-                      <th className="py-2.5 px-3 text-right">Inspect</th>
+                      <th scope="col" className="py-2.5 px-3">Compare</th>
+                      <th scope="col" className="py-2.5 px-3">Lifecycle</th>
+                      <th scope="col" className="py-2.5 px-3">Experiment &amp; Basis</th>
+                      <th scope="col" className="py-2.5 px-3">Horizon</th>
+                      <th scope="col" className="py-2.5 px-3">Classification</th>
+                      <th scope="col" className="py-2.5 px-3">Persisted RSI / Largest among cadence, grid and sampling</th>
+                      <th scope="col" className="py-2.5 px-3">Replay</th>
+                      <th scope="col" className="py-2.5 px-3 text-right">Inspect</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">

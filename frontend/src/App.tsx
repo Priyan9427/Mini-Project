@@ -539,8 +539,34 @@ export const OceanXApp: React.FC = () => {
         <ViewErrorBoundary viewLabel={activeTab}>
         <Suspense
           fallback={
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs font-mono text-slate-500">
-              Loading view…
+            <div
+              role="status"
+              aria-label="Loading view"
+              className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4"
+            >
+              {/* Hero skeleton */}
+              <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8 space-y-3">
+                <div className="skeleton h-4 w-32 rounded-full" />
+                <div className="skeleton h-8 w-2/3 rounded" />
+                <div className="skeleton h-4 w-full rounded" />
+                <div className="skeleton h-4 w-5/6 rounded" />
+                <div className="flex gap-3 pt-2">
+                  <div className="skeleton h-9 w-40 rounded-lg" />
+                  <div className="skeleton h-9 w-48 rounded-lg" />
+                </div>
+              </div>
+              {/* Grid skeleton */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {[0, 1, 2].map((i) => (
+                  <div key={i} className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 space-y-2.5">
+                    <div className="skeleton h-3 w-24 rounded" />
+                    <div className="skeleton h-4 w-full rounded" />
+                    <div className="skeleton h-4 w-4/5 rounded" />
+                    <div className="skeleton h-4 w-3/4 rounded" />
+                  </div>
+                ))}
+              </div>
+              <span className="sr-only">Loading view content…</span>
             </div>
           }
         >

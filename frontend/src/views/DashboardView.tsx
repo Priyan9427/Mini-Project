@@ -795,15 +795,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full text-left text-xs" aria-label="Recent experiment records">
               <thead className="bg-slate-950/60 text-slate-400 font-mono uppercase text-[10px] border-b border-slate-800">
                 <tr>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Experiment Name</th>
-                  <th className="py-3 px-4">Manifest Hash</th>
-                  <th className="py-3 px-4">Duration</th>
-                  <th className="py-3 px-4">Timestamp (UTC)</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th scope="col" className="py-3 px-4">Status</th>
+                  <th scope="col" className="py-3 px-4">Experiment Name</th>
+                  <th scope="col" className="py-3 px-4">Manifest Hash</th>
+                  <th scope="col" className="py-3 px-4">Duration</th>
+                  <th scope="col" className="py-3 px-4">Timestamp (UTC)</th>
+                  <th scope="col" className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-300 font-mono">

@@ -643,20 +643,20 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs font-mono">
+          <table className="w-full text-left text-xs font-mono" aria-label="Stability analysis comparisons">
             <thead className="bg-slate-950/60 text-slate-400 uppercase text-[10px] border-b border-slate-800">
               <tr>
-                <th className="py-2.5 px-4">Comparison</th>
-                <th className="py-2.5 px-4">Dimension</th>
-                <th className="py-2.5 px-4">&Delta; Trend (°C/yr)</th>
-                <th className="py-2.5 px-4">Effective TOST SE (°C/yr)</th>
-                <th className="py-2.5 px-4">Paired SE (°C/yr)</th>
-                <th className="py-2.5 px-4">90% TOST CI (°C/yr)</th>
-                <th className="py-2.5 px-4">TOST p-value</th>
-                <th className="py-2.5 px-4">Classification</th>
-                <th className="py-2.5 px-4" title="TOST equivalence power when true difference = 0 (Gaussian SE model)">STABLE Power</th>
-                <th className="py-2.5 px-4">RSI / Attr</th>
-                <th className="py-2.5 px-4 text-center">Details</th>
+                <th scope="col" className="py-2.5 px-4">Comparison</th>
+                <th scope="col" className="py-2.5 px-4">Dimension</th>
+                <th scope="col" className="py-2.5 px-4">&Delta; Trend (°C/yr)</th>
+                <th scope="col" className="py-2.5 px-4">Effective TOST SE (°C/yr)</th>
+                <th scope="col" className="py-2.5 px-4">Paired SE (°C/yr)</th>
+                <th scope="col" className="py-2.5 px-4">90% TOST CI (°C/yr)</th>
+                <th scope="col" className="py-2.5 px-4">TOST p-value</th>
+                <th scope="col" className="py-2.5 px-4">Classification</th>
+                <th scope="col" className="py-2.5 px-4" title="TOST equivalence power when true difference = 0 (Gaussian SE model)">STABLE Power</th>
+                <th scope="col" className="py-2.5 px-4">RSI / Attr</th>
+                <th scope="col" className="py-2.5 px-4 text-center">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-slate-300">
@@ -914,13 +914,13 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             <h3 className="text-sm font-semibold text-slate-200">Spatial Field Fidelity Metrics</h3>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
+            <table className="w-full text-left text-xs font-mono" aria-label="Spatial field fidelity metrics">
               <thead className="bg-slate-950/60 text-slate-400 text-[10px] uppercase border-b border-slate-800">
                 <tr>
-                  <th className="py-2 px-3">Representation</th>
-                  <th className="py-2 px-3">Spatial MAE (°C/yr)</th>
-                  <th className="py-2 px-3">RMSD (°C/yr)</th>
-                  <th className="py-2 px-3">Pattern Corr (r)</th>
+                  <th scope="col" className="py-2 px-3">Representation</th>
+                  <th scope="col" className="py-2 px-3">Spatial MAE (°C/yr)</th>
+                  <th scope="col" className="py-2 px-3">RMSD (°C/yr)</th>
+                  <th scope="col" className="py-2 px-3">Pattern Corr (r)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-slate-300">

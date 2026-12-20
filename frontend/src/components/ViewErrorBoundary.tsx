@@ -60,21 +60,21 @@ export class ViewErrorBoundary extends React.Component<Props, State> {
 
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="rounded-lg border border-red-200 bg-red-50 p-6">
+        <div className="rounded-lg border border-rose-700/60 bg-rose-950/30 p-6">
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 shrink-0 text-red-500" aria-hidden="true">
+            <span className="mt-0.5 shrink-0 text-rose-400 text-lg" aria-hidden="true">
               &#9888;
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="text-sm font-semibold text-red-900">
+              <h2 className="text-sm font-semibold text-rose-200">
                 {this.props.viewLabel
                   ? `The "${this.props.viewLabel}" view encountered an error`
                   : 'This view encountered an unexpected error'}
               </h2>
-              <p className="mt-1 text-xs text-red-700 font-mono break-all">
+              <p className="mt-1 text-xs text-rose-300 font-mono break-all">
                 {this.state.errorMessage}
               </p>
-              <p className="mt-2 text-xs text-red-500">
+              <p className="mt-2 text-xs text-rose-400/80">
                 Error ID: <span className="font-mono">{this.state.errorId}</span>
                 &nbsp;&mdash; check the browser console for the full stack trace.
               </p>
@@ -82,14 +82,14 @@ export class ViewErrorBoundary extends React.Component<Props, State> {
                 <button
                   type="button"
                   onClick={this.handleReset}
-                  className="inline-flex items-center rounded px-3 py-1.5 text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 transition-colors"
+                  className="inline-flex items-center rounded px-3 py-1.5 text-xs font-medium bg-rose-900/50 text-rose-100 border border-rose-700/60 hover:bg-rose-800/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors"
                 >
                   Retry view
                 </button>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="inline-flex items-center rounded px-3 py-1.5 text-xs font-medium bg-white text-red-700 border border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-1 transition-colors"
+                  className="inline-flex items-center rounded px-3 py-1.5 text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 transition-colors"
                 >
                   Reload page
                 </button>

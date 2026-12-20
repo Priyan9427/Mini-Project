@@ -153,7 +153,7 @@ export const HealthSchema = z.object({
   // older deployments that may not yet include them.
   db_status: z.enum(['ok', 'unavailable', 'unknown']).optional(),
   uptime_seconds: z.number().nullable().optional(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 export type Health = z.infer<typeof HealthSchema>;
 

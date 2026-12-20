@@ -262,11 +262,16 @@ export const Navigation: React.FC<NavigationProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo & Title */}
-          <div className="flex min-w-0 items-center space-x-3 cursor-pointer" onClick={() => onTabChange('dashboard')}>
+          <button
+            type="button"
+            aria-label="Go to OceanX dashboard overview"
+            onClick={() => onTabChange('dashboard')}
+            className="flex min-w-0 items-center space-x-3 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+          >
             <div className="p-2 bg-blue-600/20 border border-blue-500/40 rounded-lg text-blue-400 shrink-0">
               <Radio className="w-5 h-5" />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 text-left">
               <div className="flex items-center space-x-2">
                 <span className="text-lg font-bold tracking-tight text-white font-mono">OceanX</span>
                 <span className="text-xs px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800 font-mono">
@@ -279,7 +284,7 @@ export const Navigation: React.FC<NavigationProps> = ({
                 Representation-Aware Stability Analysis
               </p>
             </div>
-          </div>
+          </button>
 
           {/* Health, Auth & Engine Status */}
           <div className="flex min-w-0 shrink-0 items-center space-x-2 sm:space-x-3 text-xs">

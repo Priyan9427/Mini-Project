@@ -13,6 +13,33 @@ from oceanx.oceanx_engine.config.settings import BoundingBox, StudyPeriod, setti
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants — physical bounds for NOAA OISST v2.1 variables
+# ---------------------------------------------------------------------------
+
+# Sea Surface Temperature (°C): seawater freezes at ~-1.8°C at 35 PSU; -3.0°C
+# preserves supercooled observations; 45.0°C is an absolute open-ocean ceiling.
+_SST_MIN_C: float = -3.0
+_SST_MAX_C: float = 45.0
+
+# SST Anomaly (°C): realistic climatological departure envelope;
+# even severe ENSO / marine heatwave events rarely exceed ±5°C.
+_SST_ANOM_MIN_C: float = -15.0
+_SST_ANOM_MAX_C: float = 15.0
+
+# OI Interpolation Error standard deviation (°C): non-negative by definition;
+# values beyond 10°C indicate numerical instability or unmasked land cells.
+_SST_ERR_MIN_C: float = 0.0
+_SST_ERR_MAX_C: float = 10.0
+
+# Sea Ice Concentration (%): 0–100 by definition.
+_ICE_MIN_PCT: float = 0.0
+_ICE_MAX_PCT: float = 100.0
+
+# Anomaly-confusion detection threshold (°C): mean SST below this value in a tropical
+# latitude band (0°–25°N) almost certainly means 'anom' was substituted for 'sst'.
+_ANOMALY_CONFUSION_THRESHOLD_C: float = 15.0
+
 
 class ValidationError(Exception):
     """Raised when an oceanographic dataset violates structural or scientific invariants."""
@@ -180,33 +207,45 @@ def validate_variables(
             raise VariableError(f"Variable '{var_name}' has no finite values across the grid (all NaN).")
 
         if var_name == "sst":
-            if np.any(valid_vals < -3.0):
-                raise VariableError(f"SST contains physically impossible sub-freezing values (< -3.0°C): min={valid_vals.min():.2f}")
-            if np.any(valid_vals > 45.0):
-                raise VariableError(f"SST contains physically impossible extreme heat values (> 45.0°C): max={valid_vals.max():.2f}")
+            if np.any(valid_vals < _SST_MIN_C):
+                raise VariableError(f"SST contains physically impossible sub-freezing values (< {_SST_MIN_C}°C): min={valid_vals.min():.2f}")
+            if np.any(valid_vals > _SST_MAX_C):
+                raise VariableError(f"SST contains physically impossible extreme heat values (> {_SST_MAX_C}°C): max={valid_vals.max():.2f}")
 
             # Anomaly confusion check
             if check_anomaly_confusion:
                 mean_sst = float(np.mean(valid_vals))
                 lats = ds["lat"].values
                 if np.all(lats >= 0.0) and np.all(lats <= 25.0):
-                    if mean_sst < 15.0:
+                    if mean_sst < _ANOMALY_CONFUSION_THRESHOLD_C:
                         raise VariableError(
                             f"Detected mean SST of {mean_sst:.2f}°C in tropical domain. "
                             f"This indicates SST Anomaly ('anom') was substituted for raw SST ('sst')."
                         )
 
         elif var_name == "anom":
-            if np.any(valid_vals < -15.0) or np.any(valid_vals > 15.0):
-                raise VariableError(f"SST anomaly contains values outside realistic bounds [-15°C, 15°C]: range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]")
+            if np.any(valid_vals < _SST_ANOM_MIN_C) or np.any(valid_vals > _SST_ANOM_MAX_C):
+                raise VariableError(
+                    f"SST anomaly contains values outside realistic bounds "
+                    f"[{_SST_ANOM_MIN_C}°C, {_SST_ANOM_MAX_C}°C]: "
+                    f"range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]"
+                )
 
         elif var_name == "err":
-            if np.any(valid_vals < 0.0) or np.any(valid_vals > 10.0):
-                raise VariableError(f"SST error standard deviation outside physical bounds [0°C, 10°C]: range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]")
+            if np.any(valid_vals < _SST_ERR_MIN_C) or np.any(valid_vals > _SST_ERR_MAX_C):
+                raise VariableError(
+                    f"SST error standard deviation outside physical bounds "
+                    f"[{_SST_ERR_MIN_C}°C, {_SST_ERR_MAX_C}°C]: "
+                    f"range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]"
+                )
 
         elif var_name == "ice":
-            if np.any(valid_vals < 0.0) or np.any(valid_vals > 100.0):
-                raise VariableError(f"Sea ice concentration outside valid bounds [0%, 100%]: range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]")
+            if np.any(valid_vals < _ICE_MIN_PCT) or np.any(valid_vals > _ICE_MAX_PCT):
+                raise VariableError(
+                    f"Sea ice concentration outside valid bounds "
+                    f"[{_ICE_MIN_PCT}%, {_ICE_MAX_PCT}%]: "
+                    f"range=[{valid_vals.min():.2f}, {valid_vals.max():.2f}]"
+                )
 
 
 def validate_spatial_subset(

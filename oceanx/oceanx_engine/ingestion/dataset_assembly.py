@@ -46,6 +46,18 @@ from oceanx.oceanx_engine.preprocessing.temporal import aggregate_temporal_resol
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Maximum number of parallel worker threads for concurrent daily file I/O.
+# Caps at 12 to avoid saturating HDD-backed cache directories.
+_ASSEMBLY_MAX_WORKERS: int = 12
+
+# Default minimum fraction of valid daily observations required per temporal bin.
+# Matches the pilot protocol 50% threshold (inclusive).
+_DEFAULT_MIN_VALID_FRAC: float = 0.50
+
 
 def _compute_source_cache_subset_sha256(
     ingestor: Any,
@@ -489,7 +501,7 @@ def assemble_multi_year_dataset(
                 return (ts, None, str(current_date), None)
 
         # Parallelize loading across available threads for fast I/O
-        workers = min(12, len(date_range))
+        workers = min(_ASSEMBLY_MAX_WORKERS, len(date_range))
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="ds-assemble") as executor:
             results = list(executor.map(_fetch_single_day, date_range))
 
@@ -604,7 +616,7 @@ def assemble_multi_year_dataset(
             assembled,
             target_freq=target_freq,
             study_period=StudyPeriod(start_date=str(d_start), end_date=str(d_end)),
-            min_valid_frac=0.5,
+            min_valid_frac=_DEFAULT_MIN_VALID_FRAC,
         )
 
         # On the aggregated dataset, recompute time-dependent masks cleanly

@@ -15,6 +15,15 @@ from oceanx.oceanx_engine.ingestion.validation import VariableError
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Tolerance for zero-value detection in `verify_no_zero_filling`.
+# In the Bay of Bengal domain, SSTs range 25°C–32°C, so |value| < 1e-4 almost
+# certainly indicates improper default zero-filling of missing data.
+_ZERO_FILL_TOLERANCE: float = 1e-4
+
 
 def assess_missingness(
     da: xr.DataArray,
@@ -38,6 +47,12 @@ def assess_missingness(
     --------
     Dict[str, Any] containing cell counts, percentages, and gap characteristics.
     """
+    if da.size == 0:
+        raise ValueError(
+            f"Input DataArray '{da.name or 'unnamed'}' is empty (zero elements); "
+            "cannot assess missingness."
+        )
+
     total_cells = da.size
     finite_mask = np.isfinite(da)
     missing_cells = int((~finite_mask).sum().values)
@@ -129,7 +144,7 @@ def apply_analysis_mask(
 def verify_no_zero_filling(
     da: xr.DataArray,
     geographic_mask: xr.DataArray,
-    tolerance: float = 1e-4,
+    tolerance: float = _ZERO_FILL_TOLERANCE,
 ) -> bool:
     """
     Verify that land cells or missing ocean cells have NOT been improperly filled with zeros.

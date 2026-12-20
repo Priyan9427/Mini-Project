@@ -16,6 +16,21 @@ from oceanx.oceanx_engine.ingestion.validation import CoordinateError, VariableE
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Official NOAA OISST v2.1 grid resolution (degrees) — fixed by the NOAA product definition
+_NOAA_OISST_RES_DEG: float = 0.25
+# Physical SST validity bounds (°C) — matches validation.py physical range checks
+_SST_PHYSICAL_MIN_C: float = -3.0
+_SST_PHYSICAL_MAX_C: float = 45.0
+# NOAA OISST land-sea mask binary encoding: 1.0 = ocean, 0.0 = land
+_NOAA_MASK_OCEAN_VALUE: float = 1.0
+_NOAA_MASK_LAND_VALUE: float = 0.0
+# Minimum pilot coverage threshold (fraction of grid cells) — frozen protocol value
+_PILOT_COVERAGE_THRESHOLD: float = 0.50
+
 
 def load_official_noaa_land_sea_mask(
     mask_path: Optional[Union[str, Path]] = None,
@@ -77,7 +92,7 @@ def load_official_noaa_land_sea_mask(
         )
 
     # Validate regional grid dimensions and cell centers
-    expected_res = 0.25
+    expected_res = _NOAA_OISST_RES_DEG
     half_cell = expected_res / 2.0
     lats = subset["lat"].values
     lons = subset["lon"].values
@@ -115,16 +130,17 @@ def load_official_noaa_land_sea_mask(
     # Reject unexpected or unphysical values (e.g. values other than 0.0 and 1.0)
     raw_vals = subset.values
     unique_vals = set(np.unique(raw_vals[np.isfinite(raw_vals)]))
-    allowed_vals = {0.0, 1.0, 0, 1}
+    allowed_vals = {_NOAA_MASK_OCEAN_VALUE, _NOAA_MASK_LAND_VALUE, 0, 1}
     if not unique_vals.issubset(allowed_vals) or np.any(np.isnan(raw_vals)):
         unexpected = unique_vals - allowed_vals
         raise VariableError(
             f"Unexpected values detected in NOAA land-sea mask: {unexpected}. "
-            f"NOAA OISST v2.1 convention strictly mandates binary values: 1.0 (ocean) and 0.0 (land)."
+            f"NOAA OISST v2.1 convention strictly mandates binary values: "
+            f"{_NOAA_MASK_OCEAN_VALUE} (ocean) and {_NOAA_MASK_LAND_VALUE} (land)."
         )
 
     # Convert to boolean/binary (1 = ocean, 0 = land)
-    geo_mask = (subset == 1.0).astype(bool)
+    geo_mask = (subset == _NOAA_MASK_OCEAN_VALUE).astype(bool)
     geo_mask.name = "geographic_ocean_mask"
     geo_mask.attrs = {
         "long_name": "Official NOAA OISST v2.1 permanent geographic ocean mask",
@@ -234,8 +250,8 @@ def create_geographic_ocean_mask(
 def create_valid_sst_mask(
     ds: xr.Dataset,
     var_name: str = "sst",
-    min_temp: float = -3.0,
-    max_temp: float = 45.0,
+    min_temp: float = _SST_PHYSICAL_MIN_C,
+    max_temp: float = _SST_PHYSICAL_MAX_C,
 ) -> xr.DataArray:
     """
     Generate time-varying observational validity mask.
@@ -353,7 +369,7 @@ calculate_coverage_fraction = calculate_grid_cell_coverage
 
 def verify_pilot_coverage(
     analysis_mask: xr.DataArray,
-    threshold: float = 0.50,
+    threshold: float = _PILOT_COVERAGE_THRESHOLD,
 ) -> bool:
     """
     Verify whether the valid scientific analysis mask meets the frozen 50% pilot threshold.

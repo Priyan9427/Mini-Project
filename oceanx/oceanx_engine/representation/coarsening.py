@@ -34,6 +34,17 @@ from oceanx.oceanx_engine.representation.spherical import (
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Nominal baseline input resolution and acceptance tolerance (degrees).
+# A measured spacing outside [_FINE_RES_MIN, _FINE_RES_MAX] indicates
+# the caller passed a pre-coarsened or non-standard grid.
+_FINE_RES_NOMINAL: float = 0.25
+_FINE_RES_MIN: float = 0.24
+_FINE_RES_MAX: float = 0.26
+
 
 def coarsen_spatial_representation(
     ds: xr.Dataset,
@@ -71,9 +82,18 @@ def coarsen_spatial_representation(
     lats_fine = ds["lat"].values.astype(np.float64)
     lons_fine = ds["lon"].values.astype(np.float64)
 
-    fine_res = float(np.abs(np.diff(lats_fine).mean())) if len(lats_fine) > 1 else 0.25
-    if not (0.24 <= fine_res <= 0.26):
-        raise CoordinateError(f"Input dataset spatial resolution ({fine_res:.3f}°) is not 0.25° baseline.")
+    if len(lats_fine) == 0 or len(lons_fine) == 0:
+        raise ValueError(
+            f"Input dataset has empty spatial coordinates "
+            f"(lat={len(lats_fine)}, lon={len(lons_fine)}); cannot coarsen."
+        )
+
+    fine_res = float(np.abs(np.diff(lats_fine).mean())) if len(lats_fine) > 1 else _FINE_RES_NOMINAL
+    if not (_FINE_RES_MIN <= fine_res <= _FINE_RES_MAX):
+        raise CoordinateError(
+            f"Input dataset spatial resolution ({fine_res:.3f}°) is not the expected "
+            f"{_FINE_RES_NOMINAL}° baseline (accepted range: [{_FINE_RES_MIN}, {_FINE_RES_MAX}])."
+        )
 
     block_factor = int(round(target_res / fine_res))
     if block_factor < 1 or abs(target_res - fine_res * block_factor) > 1e-4:

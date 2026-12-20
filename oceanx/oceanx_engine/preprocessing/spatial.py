@@ -13,6 +13,19 @@ from oceanx.oceanx_engine.ingestion.validation import CoordinateError, validate_
 
 logger = logging.getLogger(__name__)
 
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+# Tolerance (degrees) for floating-point coordinate alignment comparisons.
+# NOAA OISST v2.1 cell centers are stored as float32, so single-precision
+# rounding errors can reach ~1e-5; 1e-4 provides a safe match margin.
+_COORD_ALIGN_TOLERANCE: float = 1e-4
+
+# Boundary overlap tolerance (degrees) for dataset-extent checks.
+# Allows for half-cell boundary ambiguity in OISST spatial slicing.
+_BBOX_BOUNDARY_TOLERANCE: float = 0.02
+
 
 def extract_spatial_subset(
     ds: xr.Dataset,
@@ -61,7 +74,7 @@ def extract_spatial_subset(
     half_cell = expected_res / 2.0
     lat_data_min = float(lats.min())
     lat_data_max = float(lats.max())
-    if bbox.lat_min + half_cell < lat_data_min - 0.02 or bbox.lat_max - half_cell > lat_data_max + 0.02:
+    if bbox.lat_min + half_cell < lat_data_min - _BBOX_BOUNDARY_TOLERANCE or bbox.lat_max - half_cell > lat_data_max + _BBOX_BOUNDARY_TOLERANCE:
         raise CoordinateError(
             f"Requested latitude domain [{bbox.lat_min}, {bbox.lat_max}] extends outside dataset coverage "
             f"[{lat_data_min - half_cell:.3f}, {lat_data_max + half_cell:.3f}]."
@@ -90,7 +103,7 @@ def extract_spatial_subset(
 
     lon_data_min = float(lons.min())
     lon_data_max = float(lons.max())
-    if lon_min + half_cell < lon_data_min - 0.02 or lon_max - half_cell > lon_data_max + 0.02:
+    if lon_min + half_cell < lon_data_min - _BBOX_BOUNDARY_TOLERANCE or lon_max - half_cell > lon_data_max + _BBOX_BOUNDARY_TOLERANCE:
         raise CoordinateError(
             f"Requested longitude domain [{bbox.lon_min}, {bbox.lon_max}] extends outside dataset coverage "
             f"[{lon_data_min - half_cell:.3f}, {lon_data_max + half_cell:.3f}]."
@@ -175,13 +188,18 @@ def compute_spatial_mean(
     if "lat" not in obj.coords or "lon" not in obj.coords:
         raise CoordinateError("Input object must contain 'lat' and 'lon' coordinates to compute spatial mean.")
 
+    if isinstance(obj, xr.DataArray) and obj.size == 0:
+        raise ValueError("Input DataArray is empty (zero elements); cannot compute spatial mean.")
+    if isinstance(obj, xr.Dataset) and len(obj.data_vars) == 0:
+        raise ValueError("Input Dataset has no data variables; cannot compute spatial mean.")
+
     # Explicit spatial mask coordinate validation
     if mask is not None:
         if "lat" in mask.coords:
-            if len(mask.lat) != len(obj.lat) or not np.allclose(mask.lat.values, obj.lat.values, atol=1e-4):
+            if len(mask.lat) != len(obj.lat) or not np.allclose(mask.lat.values, obj.lat.values, atol=_COORD_ALIGN_TOLERANCE):
                 raise CoordinateError("Spatial coordinates of mask (lat) do not match target coordinates.")
         if "lon" in mask.coords:
-            if len(mask.lon) != len(obj.lon) or not np.allclose(mask.lon.values, obj.lon.values, atol=1e-4):
+            if len(mask.lon) != len(obj.lon) or not np.allclose(mask.lon.values, obj.lon.values, atol=_COORD_ALIGN_TOLERANCE):
                 raise CoordinateError("Spatial coordinates of mask (lon) do not match target coordinates.")
         if "lat" not in mask.coords and "lon" not in mask.coords:
             raise CoordinateError("Mask must contain at least 'lat' or 'lon' coordinates matching target.")

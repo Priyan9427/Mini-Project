@@ -309,6 +309,25 @@ def create_app() -> FastAPI:
 
     general_limiter, expensive_limiter = build_default_limiters()
 
+    # Path-traversal rejection middleware.
+    # Rejects any request whose decoded path contains '..' segments, preventing
+    # path-traversal attacks where the SPA static fallback would otherwise serve
+    # index.html with HTTP 200 for normalized traversal paths like /etc/passwd.
+    @app.middleware("http")
+    async def reject_path_traversal(request: Request, call_next):
+        from urllib.parse import unquote
+        decoded_path = unquote(request.url.path)
+        if ".." in decoded_path.split("/"):
+            from fastapi.responses import JSONResponse as _JR
+            rid = getattr(request.state, "request_id", "")
+            return _JR(
+                status_code=400,
+                content={"error": {"code": "BAD_REQUEST",
+                                   "message": "Path traversal sequences are not permitted.",
+                                   "request_id": rid}},
+            )
+        return await call_next(request)
+
     # X-Request-ID propagation middleware.
     # Accepts a client-supplied X-Request-ID and echoes it back, or generates a
     # fresh UUID when the header is absent.  The ID is attached to request.state

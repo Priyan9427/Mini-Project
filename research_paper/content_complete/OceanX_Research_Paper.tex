@@ -138,7 +138,7 @@ equivalence margin from 0.001 to 0.020\,\degCyr.
 are \textsc{inconclusive}---a principled, quantified result.  Cross-cadence
 temporal comparisons require a standard error of 0.004\,\degCyr\ for 80\% TOST
 power; at five years, the achieved SE is $\approx$0.08\,\degCyr\ (20$\times$
-larger).  Asymptotic scaling implies $\approx$37 years are needed.
+larger).  Asymptotic scaling implies $\approx$42 years are needed.
 This is not an ambiguous finding; it is a data-requirement statement.
 
 The calibration study for the seasonal diagnostic covers 15 null scenarios:
@@ -165,7 +165,7 @@ Bay of Bengal, oceanographic trend analysis, multiverse analysis
     0.001 to 0.020\,\degCyr.
   \item \textcolor{IncAmber}{\textbf{Temporal comparisons underpowered
     (18 \textsc{inconclusive}):}} Current 5-year record is structurally
-    insufficient; $\approx$37 years needed for 80\% TOST power.  Two subdomain
+    insufficient; $\approx$42 years needed for 80\% TOST power.  Two subdomain
     experiments (EXP\_SUB03--04) need only 8--10 more years.
   \item \textcolor{StableGreen}{\textbf{Calibration: 14/15 scenarios \textsc{pass}}}
     the pre-registered gate; one marginal failure (MA(1) $\theta$=+0.40,
@@ -226,7 +226,7 @@ The principal contributions of this paper are:
     scenarios pass the pre-registered gate; only MA(1) $\theta = +0.40$ fails
     (1.507\% vs.\ 1.5\% ceiling).
   \item Quantified statistical power analysis showing that temporal-cadence
-    equivalence at $\pm$0.010\,\degCyr\ requires $\approx$37 years of data under
+    equivalence at $\pm$0.010\,\degCyr\ requires $\approx$42 years of data under
     asymptotic scaling, while two spatial-subdomain experiments (EXP\_SUB03--04)
     are within 8--10 years of becoming \textsc{stable}.
   \item An honest account of all unresolved limitations: the failed calibration
@@ -1120,10 +1120,12 @@ length $T^*$ required for 80\% TOST equivalence power.  For the TOST to achieve
 80\% power when the true difference is exactly zero, the SE of the difference must
 satisfy:
 \begin{equation}
-  \mathrm{SE}^* = \frac{\PROT}{z_{0.80} + z_{0.05}} = \frac{0.010}{0.842 + 1.645}
-  = 0.00402\,\text{\degCyr},
+  \mathrm{SE}^* = \frac{\PROT}{z_{0.90} + z_{0.05}} = \frac{0.010}{1.282 + 1.645}
+  = 0.00342\,\text{\degCyr},
 \end{equation}
-where $z_{0.80} = 0.842$ and $z_{0.05} = 1.645$.  For a linear trend regression
+where $z_{0.90} = 1.282$ is the 90th percentile of the standard normal (required
+because TOST power $= 2\Phi(\PROT/\mathrm{SE} - z_\alpha)-1$ must equal 0.80,
+giving $\Phi(\PROT/\mathrm{SE}^* - z_\alpha)=0.90$) and $z_{0.05} = 1.645$.  For a linear trend regression
 under stationary disturbances, the HAC trend SE scales approximately as
 $T^{-3/2}$ (since $\sigma_t \propto T$ and $N_{\rm eff} \propto T$).  Under
 this scaling:
@@ -1131,7 +1133,7 @@ this scaling:
   T^* \approx T_0 \left(\frac{\mathrm{SE}(T_0)}{\mathrm{SE}^*}\right)^{2/3}.
 \end{equation}
 For temporal-resolution experiments (EXP\_T01--T03) with $\mathrm{SE} \approx
-0.08$\,\degCyr\ at $T_0 = 5$ years, $T^* \approx 37$ years.  For temporal
+0.08$\,\degCyr\ at $T_0 = 5$ years, $T^* \approx 42$ years.  For temporal
 window experiments (EXP\_W01--W03, $\mathrm{SE} \approx 0.13$\,\degCyr), $T^*
 \approx 50$ years.  By contrast, two spatial subdomain experiments (EXP\_SUB03
 and EXP\_SUB04, $\mathrm{SE} \approx 0.007$--0.011\,\degCyr) would require only
@@ -1191,7 +1193,7 @@ Practitioners should interpret results as follows:
     Collect more data or narrow the equivalence margin.  Do not interpret as
     evidence of stability.  The required record length for 80\% TOST power is
     derivable from the formula in Section~\ref{sec:power}; for temporal
-    comparisons in this study, $T^* \approx 37$ years.
+    comparisons in this study, $T^* \approx 42$ years.
 
   \item \textbf{INCONCLUSIVE (near-margin):}
     EXP\_SUB03--04 have $\mathrm{SE} < 0.012$\,\degCyr.  An 8--10 year follow-up
@@ -1301,7 +1303,7 @@ experiment outputs match re-computed results to floating-point precision.
   \item Extend the OISST record to 10--20 years to test whether temporal-resolution
     comparisons become \textsc{stable} with sufficient data.  Under
     asymptotic trend-regression scaling, temporal-resolution experiments
-    (EXP\_T01--T03) would require approximately 37 years of data to achieve
+    (EXP\_T01--T03) would require approximately 42 years of data to achieve
     80\% TOST power; two spatial-subdomain experiments (EXP\_SUB03--04) would
     need only 8--10 years.
   \item Investigate the near-margin spatial subdomain experiments (EXP\_SUB03
@@ -1348,7 +1350,7 @@ This is a genuine and reproducible positive finding.
 \textbf{Structurally underpowered:} The 18 \textsc{inconclusive} outcomes are not
 ambiguous---they are statistically explained.  Cross-cadence temporal comparisons
 have an independent SE $\approx$8$\times$ the margin; achieving 80\% TOST power
-requires approximately 37 years of data, not 5.  The two spatial-subdomain
+requires approximately 42 years of data, not 5.  The two spatial-subdomain
 experiments nearest to stability (EXP\_SUB03--04, SE\,$<$\,0.012\,\degCyr) would
 require only 8--10 additional years.  INCONCLUSIVE is a data-limited result, not
 a framework failure.
@@ -1409,15 +1411,15 @@ and $\Delta_{\mathrm{PROT}} = 0.010$\,\degCyr.
 
 For this to equal 80\%, we require:
 \begin{align}
-  \frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}^*} - z_\alpha &= z_{0.80} = 0.842, \notag\\
-  \mathrm{SE}^* &= \frac{0.010}{0.842 + 1.645} = 0.004018\,\text{\degCyr}.
+  \frac{\Delta_{\mathrm{PROT}}}{\mathrm{SE}^*} - z_\alpha &= z_{0.90} = 1.282, \notag\\
+  \mathrm{SE}^* &= \frac{0.010}{1.282 + 1.645} = 0.00342\,\text{\degCyr}.
 \end{align}
 Under the asymptotic trend-regression SE scaling $\mathrm{SE} \propto T^{-3/2}$:
 \begin{equation}
   T^* = T_0 \cdot \!\left(\frac{\mathrm{SE}(T_0)}{\mathrm{SE}^*}\right)^{2/3}.
 \end{equation}
 For EXP\_T01 at $T_0 = 5$ years with $\mathrm{SE}(T_0) = 0.0818$\,\degCyr:
-$T^* = 5 \times (0.0818/0.004018)^{2/3} \approx 37$ years.
+$T^* = 5 \times (0.0818/0.00342)^{2/3} \approx 42$ years.
 
 %%==========================================================
 \section{RSI Score Function Properties}

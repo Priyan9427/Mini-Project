@@ -272,23 +272,32 @@ _CONTROL_CHAR_RE = None
 
 
 def _reject_control_chars(v: Optional[str], field: str) -> Optional[str]:
-    """Reject strings containing null bytes or Unicode control/formatting characters."""
+    """Reject strings containing null bytes, invisible Unicode, or BiDi override characters."""
     if v is None:
         return v
     for c in v:
         cp = ord(c)
-        # Null byte
         if cp == 0:
             raise ValueError(f"{field} must not contain null bytes.")
-        # C0 controls (except tab/newline/CR which are acceptable in descriptions)
+        # C0 controls (except tab/newline/CR acceptable in descriptions)
         if cp < 0x20 and cp not in (0x09, 0x0A, 0x0D):
             raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
         # C1 controls
         if 0x7F <= cp <= 0x9F:
             raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
-        # Unicode BiDi override/isolate characters (visual spoofing)
+        # BiDi override/isolate characters (visual spoofing)
         if cp in (0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069):
             raise ValueError(f"{field} must not contain Unicode BiDi override characters (U+{cp:04X}).")
+        # Zero-width and invisible formatting characters
+        if cp in (0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF, 0xFFFC, 0xFFFD):
+            raise ValueError(f"{field} must not contain invisible Unicode characters (U+{cp:04X}).")
+    return v
+
+
+def _require_non_whitespace(v: str, field: str) -> str:
+    """Reject strings that are entirely whitespace."""
+    if v is not None and not v.strip():
+        raise ValueError(f"{field} must contain at least one non-whitespace character.")
     return v
 
 
@@ -301,7 +310,10 @@ class ExperimentCreateRequest(BaseModel):
     @field_validator("name", "description", "research_question", mode="before")
     @classmethod
     def reject_control_characters(cls, v: Optional[str], info) -> Optional[str]:
-        return _reject_control_chars(v, info.field_name)
+        v = _reject_control_chars(v, info.field_name)
+        if info.field_name == "name" and isinstance(v, str):
+            _require_non_whitespace(v, info.field_name)
+        return v
     start_date: str = Field(default="2021-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     lat_min: float = Field(default=5.0, ge=-90.0, le=90.0)

@@ -6,10 +6,20 @@ Enforces calendar-based denominator discipline and boundary-leakage protection.
 
 from datetime import date, datetime
 import logging
-from typing import Any, Optional, Tuple, Union
+from typing import Any, Literal, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 import xarray as xr
+
+# ---------------------------------------------------------------------------
+# Module-level constants
+# ---------------------------------------------------------------------------
+
+#: Days in a standard ISO week (Monday–Sunday).
+_DAYS_PER_WEEK: int = 7
+
+#: Mean days in a Julian year (365.25 = 365 + 1/4 to account for leap years).
+_DAYS_PER_YEAR: float = 365.25
 
 from oceanx.oceanx_engine.config.settings import StudyPeriod, settings
 from oceanx.oceanx_engine.ingestion.validation import CoordinateError, validate_temporal_subset
@@ -132,6 +142,8 @@ def aggregate_temporal_resolution(
     target_freq: str = "weekly",
     study_period: Optional[Union[StudyPeriod, Tuple[Any, Any]]] = None,
     min_valid_frac: float = 0.5,
+    min_coverage_fraction: float = 0.5,
+    method: Literal["mean", "median"] = "mean",
 ) -> Union[xr.Dataset, xr.DataArray]:
     """
     Aggregate daily ocean observations to weekly or monthly resolution using
@@ -160,14 +172,24 @@ def aggregate_temporal_resolution(
             [max(bin_start, study_period_start), min(bin_end, study_period_end)].
         Missing calendar dates in the input dataset DO NOT reduce the denominator.
         If valid observations < threshold, the cell is assigned NaN (never zero, never interpolated).
-    - Incomplete / Partial Boundary Bins:
-        Partial weeks or months at the study period boundaries are evaluated against their
-        actual calendar days within the study period.
+    - Partial Period Coverage Filter (min_coverage_fraction):
+        Bins at the start/end of the series with fewer calendar days than
+        ``min_coverage_fraction * full_period_days`` are dropped entirely before
+        the validity threshold is applied.  For weekly bins the full period is
+        ``_DAYS_PER_WEEK`` (7) days; for monthly bins it is the total days in
+        that calendar month.  This prevents edge bins with only a handful of
+        days from contributing biased aggregates.  When bins are dropped a
+        WARNING is emitted: "Dropped N partial periods (< 50% coverage)".
     - Reindexing / No Silent Skipping:
         The output is aligned to the complete sequence of expected bins in the study period.
         Any completely unobserved bin appears as NaN rather than being silently omitted.
     - Static Non-Temporal Variables:
         Non-temporal variables (e.g. static geographic_ocean_mask) are preserved untouched.
+    - Aggregation Method:
+        ``method='mean'`` (default) computes the per-bin arithmetic mean of valid
+        daily observations.  ``method='median'`` computes the per-bin median
+        instead, which is more robust to skewed SST distributions caused by
+        transient heatwave outliers or sparse coastal coverage.
 
     Parameters:
     -----------
@@ -181,18 +203,36 @@ def aggregate_temporal_resolution(
     min_valid_frac : float
         Minimum fraction of valid daily observations required per bin (default: 0.50).
         Must be strictly between 0.0 and 1.0.
+    min_coverage_fraction : float
+        Minimum fraction of a full period's calendar days that must fall within
+        the study period for a bin to be retained (default: 0.50).  Bins below
+        this threshold are dropped and a WARNING is logged.
+        Must be in (0.0, 1.0].
+    method : Literal['mean', 'median']
+        Aggregation method applied to valid daily observations within each bin.
+        'mean' (default) is the arithmetic mean; 'median' is more robust for
+        skewed distributions but is significantly slower on large gridded arrays.
 
     Returns:
     --------
     Union[xr.Dataset, xr.DataArray]
         Temporally aggregated dataset or DataArray with preserved units, coordinates, and metadata.
     """
-    # 1. Validate min_valid_frac
+    # 1. Validate parameters
     if not isinstance(min_valid_frac, (int, float)) or not (0.0 < float(min_valid_frac) <= 1.0):
         raise ValueError(
             f"min_valid_frac must be a float strictly between 0.0 and 1.0 (got {min_valid_frac})."
         )
     min_valid_frac = float(min_valid_frac)
+
+    if not isinstance(min_coverage_fraction, (int, float)) or not (0.0 < float(min_coverage_fraction) <= 1.0):
+        raise ValueError(
+            f"min_coverage_fraction must be a float strictly between 0.0 and 1.0 (got {min_coverage_fraction})."
+        )
+    min_coverage_fraction = float(min_coverage_fraction)
+
+    if method not in ("mean", "median"):
+        raise ValueError(f"method must be 'mean' or 'median' (got {method!r}).")
 
     # 2. Resolve study period
     if study_period is None:
@@ -219,6 +259,13 @@ def aggregate_temporal_resolution(
             f"Unsupported temporal aggregation frequency: '{target_freq}'. Use 'weekly' or 'monthly'."
         )
 
+    input_len = len(ds["time"]) if hasattr(ds, "__len__") else ds.sizes.get("time", "?")
+    logger.info(
+        f"Starting temporal aggregation: input length={input_len} timesteps, "
+        f"target cadence={res_label!r}, method={method!r}, "
+        f"min_valid_frac={min_valid_frac}, min_coverage_fraction={min_coverage_fraction}"
+    )
+
     # 3. BOUNDARY LEAKAGE PROTECTION:
     # Strictly slice the input dataset to the inclusive calendar study period
     # [start_date 00:00:00, end_date + 1 day) BEFORE resampling so partial
@@ -239,6 +286,38 @@ def aggregate_temporal_resolution(
     if len(active_bins) == 0:
         raise ValueError("No active temporal bins found within the study period.")
 
+    # --- Partial period coverage filter ---
+    # Drop bins whose calendar days within the study period fall below
+    # min_coverage_fraction * full_period_days.  This prevents edge bins with
+    # only a handful of days (e.g., 3 of 7 for a boundary week) from
+    # contributing biased or noise-amplified aggregates.
+    if res_label == "weekly":
+        full_period_days = np.full(len(active_bins), float(_DAYS_PER_WEEK))
+    else:
+        # Monthly: full period is total calendar days in that month
+        full_period_days = np.array(
+            [active_bins.index[i].days_in_month for i in range(len(active_bins))],
+            dtype=np.float64,
+        )
+
+    coverage_ratio = active_bins.values.astype(np.float64) / full_period_days
+    coverage_keep = coverage_ratio >= min_coverage_fraction
+
+    n_dropped = int(np.sum(~coverage_keep))
+    if n_dropped > 0:
+        pct_threshold = int(round(min_coverage_fraction * 100))
+        logger.warning(
+            f"Dropped {n_dropped} partial periods (< {pct_threshold}% coverage) "
+            f"from {res_label} aggregation."
+        )
+        active_bins = active_bins[coverage_keep]
+        full_period_days = full_period_days[coverage_keep]
+        if len(active_bins) == 0:
+            raise ValueError(
+                "All temporal bins were dropped by the min_coverage_fraction filter. "
+                "Consider using a smaller min_coverage_fraction value."
+            )
+
     expected_days_da = xr.DataArray(
         active_bins.values.astype(np.float64),
         dims=["time"],
@@ -247,40 +326,53 @@ def aggregate_temporal_resolution(
     min_required_da = np.ceil(expected_days_da * min_valid_frac)
 
     # 5. Resample and aggregate observations on the pre-restricted dataset
+    resampler_da_kwargs: dict = dict(time=resample_rule, label="left", closed="left")
+
     if isinstance(ds_restricted, xr.DataArray):
-        mean_agg = ds_restricted.resample(time=resample_rule, label="left", closed="left").mean(dim="time", skipna=True)
-        mean_agg = mean_agg.reindex(time=active_bins.index)
+        resampler = ds_restricted.resample(**resampler_da_kwargs)
+        agg_result = (
+            resampler.mean(dim="time", skipna=True)
+            if method == "mean"
+            else resampler.median(dim="time", skipna=True)
+        )
+        agg_result = agg_result.reindex(time=active_bins.index)
 
         finite_daily = np.isfinite(ds_restricted).astype(np.int32)
-        finite_count = finite_daily.resample(time=resample_rule, label="left", closed="left").sum(dim="time")
+        finite_count = finite_daily.resample(**resampler_da_kwargs).sum(dim="time")
         finite_count = finite_count.reindex(time=active_bins.index, fill_value=0)
 
-        result = mean_agg.where(finite_count >= min_required_da, np.nan)
+        result = agg_result.where(finite_count >= min_required_da, np.nan)
         result.name = ds_restricted.name
         result.attrs = ds_restricted.attrs.copy()
         result.attrs["temporal_resolution"] = res_label
         result.attrs["week_convention"] = convention_desc
         result.attrs["min_valid_fraction"] = min_valid_frac
+        result.attrs["aggregation_method"] = method
         result.attrs["calendar_denominator_rule"] = "ceil(min_valid_frac * expected_calendar_days_in_bin)"
 
     else:
         static_vars = {k: v.copy() for k, v in ds_restricted.data_vars.items() if "time" not in v.dims}
         time_vars = ds_restricted.drop_vars(list(static_vars.keys()))
 
-        mean_agg = time_vars.resample(time=resample_rule, label="left", closed="left").mean(dim="time", skipna=True)
-        mean_agg = mean_agg.reindex(time=active_bins.index)
+        resampler_ds = time_vars.resample(**resampler_da_kwargs)
+        agg_result = (
+            resampler_ds.mean(dim="time", skipna=True)
+            if method == "mean"
+            else resampler_ds.median(dim="time", skipna=True)
+        )
+        agg_result = agg_result.reindex(time=active_bins.index)
 
-        result = xr.Dataset(coords=mean_agg.coords, attrs=ds_restricted.attrs.copy())
+        result = xr.Dataset(coords=agg_result.coords, attrs=ds_restricted.attrs.copy())
 
         sst_obs_total: Optional[int] = None
         valid_bins_count: Optional[int] = None
         for var_name, da in time_vars.data_vars.items():
             finite_daily = np.isfinite(da).astype(np.int32)
-            finite_count = finite_daily.resample(time=resample_rule, label="left", closed="left").sum(dim="time")
+            finite_count = finite_daily.resample(**resampler_da_kwargs).sum(dim="time")
             finite_count = finite_count.reindex(time=active_bins.index, fill_value=0)
 
             valid_bin_mask = finite_count >= min_required_da
-            result[var_name] = mean_agg[var_name].where(valid_bin_mask, np.nan)
+            result[var_name] = agg_result[var_name].where(valid_bin_mask, np.nan)
             result[var_name].attrs = da.attrs.copy()
             result[var_name].attrs["temporal_resolution"] = res_label
             if var_name == "sst":
@@ -296,6 +388,7 @@ def aggregate_temporal_resolution(
         result.attrs["temporal_binning_rule"] = resample_rule
         result.attrs["week_convention"] = convention_desc
         result.attrs["min_valid_fraction"] = min_valid_frac
+        result.attrs["aggregation_method"] = method
         result.attrs["calendar_denominator_rule"] = "ceil(min_valid_frac * expected_calendar_days_in_bin)"
         result.attrs["n_temporal_bins"] = int(len(active_bins))
         result.attrs["bin_expected_days_min"] = int(active_bins.min())
@@ -306,8 +399,10 @@ def aggregate_temporal_resolution(
             result.attrs["valid_temporal_bins"] = valid_bins_count
 
     logger.info(
-        f"Aggregated observations to {res_label} resolution: {len(active_bins)} bins spanning "
-        f"{active_bins.index[0].date()} to {active_bins.index[-1].date()}"
+        f"Aggregated observations to {res_label} resolution: {len(active_bins)} bins "
+        f"(output length), spanning "
+        f"{active_bins.index[0].date()} to {active_bins.index[-1].date()}, "
+        f"method={method!r}, partial periods dropped={n_dropped}"
     )
 
     return result

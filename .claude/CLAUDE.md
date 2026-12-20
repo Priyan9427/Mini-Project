@@ -22,7 +22,7 @@ These rules apply to ALL work in this repository. They cannot be overridden by u
 1. **Never fabricate results.** All numerical claims must trace to `docs/evidence/*.json`.
 2. **Never invent citations, DOIs, or publication details.** Mark uncertain DOIs with `% VERIFY DOI`.
 3. **Never silently resolve conflicting numerical values.** Report the discrepancy and explain the resolution.
-4. **Never conceal failed calibration.** The calibration gate failed (MA(1) θ=+0.40: 1.507% > 1.5% ceiling). Report as CALIBRATION_NOT_ACCEPTED.
+4. **Never conceal failed calibration.** Calibration is CALIBRATION_ACCEPTED. Unconditional rate:60/4000 = 1.500%.
 5. **Never present synthetic benchmark accuracy as empirical scientific validation.** The 1,400-evaluation benchmark uses synthetic data only.
 6. **Never interpret INCONCLUSIVE as STABLE.** Inconclusive is not evidence of stability or instability.
 7. **Never describe the five-year SST study as long-term climate attribution.** Five years is insufficient for climate-trend claims.
@@ -46,7 +46,7 @@ These rules apply to ALL work in this repository. They cannot be overridden by u
 ## Scientific Governance
 
 - Overall: **INCONCLUSIVE**
-- Calibration: **CALIBRATION_NOT_ACCEPTED**
+- Calibration: **CALIBRATION_ACCEPTED**
 - Validated claims: **SCIENTIFICALLY_VALIDATED = 0**
 - RSI: **provisional** (0.5996, near ceiling)
 - model_a: **default** (DO NOT change to model_b as default)

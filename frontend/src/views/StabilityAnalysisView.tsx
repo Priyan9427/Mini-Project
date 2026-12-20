@@ -27,6 +27,7 @@ import { StabilityCategorySummary, countsFromComparisons } from '../components/S
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { METHOD_B_CLAUSES, METHOD_PURPOSE, SAMPLING_DEFAULTS } from '../utils/scientificGovernance';
 import { getRSIBand, getRSIColor, RSI_QUALITATIVE_BANDS } from '../utils/rsiPresentation';
+import { formatTrend, formatRSI, formatPValue } from '../utils/formatters';
 import { RsiMeter } from '../components/RsiMeter';
 import { useQueryScope } from '../api/queryScope';
 
@@ -332,7 +333,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
           <p className="text-xs text-slate-400 font-mono mt-0.5">
             Baseline β:{' '}
             {baseline?.regional_trend != null
-              ? `${baseline.regional_trend > 0 ? '+' : ''}${baseline.regional_trend.toFixed(4)} °C/yr`
+              ? formatTrend(baseline.regional_trend)
               : 'Not available'}{' '}
             &bull; Configured Margin PROT: &plusmn;{protFormatted} °C/yr
           </p>
@@ -452,7 +453,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             <div className="flex items-center space-x-4 shrink-0">
               <div className="text-right">
                 <div className="text-3xl font-extrabold font-mono tracking-tight text-white">
-                  {rsi.rsi_final.toFixed(3)}
+                  {formatRSI(rsi.rsi_final)}
                 </div>
                 <div className="text-[11px] font-mono text-slate-400">Scale: [0.000, 1.000]</div>
                 <RsiSourceLabel
@@ -463,7 +464,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                 />
                 {rsi.rsi_dimension_equal != null && (
                   <div className="text-[10px] font-mono text-cyan-300">
-                    Dimension-Equal RSI: {rsi.rsi_dimension_equal.toFixed(3)}
+                    Dimension-Equal RSI: {formatRSI(rsi.rsi_dimension_equal)}
                   </div>
                 )}
               </div>
@@ -522,7 +523,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/40 space-y-1">
               <span className="text-[10px] uppercase font-mono text-slate-400">Temporal Sub-Index</span>
               <div className="text-base font-bold font-mono text-blue-400">
-                {rsi.rsi_temporal != null ? rsi.rsi_temporal.toFixed(3) : 'Not available'}
+                {rsi.rsi_temporal != null ? formatRSI(rsi.rsi_temporal) : 'Not available'}
               </div>
               <p className="text-[10px] text-slate-500 font-mono">Daily &rarr; Weekly / Monthly</p>
             </div>
@@ -530,7 +531,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
             <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/40 space-y-1">
               <span className="text-[10px] uppercase font-mono text-slate-400">Spatial Sub-Index</span>
               <div className="text-base font-bold font-mono text-purple-400">
-                {rsi.rsi_spatial != null ? rsi.rsi_spatial.toFixed(3) : 'Not available'}
+                {rsi.rsi_spatial != null ? formatRSI(rsi.rsi_spatial) : 'Not available'}
               </div>
               <p className="text-[10px] text-slate-500 font-mono">0.25° &rarr; 0.50° / 1.00°</p>
             </div>
@@ -539,7 +540,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
               <div className="p-3.5 rounded-lg border border-slate-800 bg-slate-950/40 space-y-1">
                 <span className="text-[10px] uppercase font-mono text-slate-400">Sampling Sub-Index</span>
                 <div className="text-base font-bold font-mono text-cyan-400">
-                  {rsi.rsi_sampling.toFixed(3)}
+                  {formatRSI(rsi.rsi_sampling)}
                 </div>
                 <p className="text-[10px] text-slate-500 font-mono">100% &rarr; Sparse Density</p>
               </div>
@@ -757,7 +758,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
                       </td>
                       <td className="py-2.5 px-4 text-slate-400">{ci90Text}</td>
                       <td className="py-2.5 px-4 text-slate-300">
-                        {c.tost_p_value != null ? (c.tost_p_value < 0.001 ? '<0.001' : c.tost_p_value.toFixed(4)) : 'Not available'}
+                        {c.tost_p_value != null ? formatPValue(c.tost_p_value) : 'Not available'}
                       </td>
                       <td className="py-2.5 px-4">{getStatusBadge(c.stability_status, c.status)}</td>
                       <td className="py-2.5 px-4 text-[11px] font-mono" title="TOST equivalence power when true δ=0 (from /api/v1/results/power-summary)">

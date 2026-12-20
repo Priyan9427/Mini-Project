@@ -18,6 +18,7 @@ import {
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { getRSITextColor } from '../utils/rsiPresentation';
+import { formatPValue } from '../utils/formatters';
 import { useQueryScope } from '../api/queryScope';
 import type { ActiveTab } from '../components/Navigation';
 
@@ -341,7 +342,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           <div className="text-slate-400 text-[10px]">BASELINE FINDING</div>
           <div className="text-sm font-bold text-blue-300 mt-0.5">{baselineTrendStr}</div>
           <div className="text-[10px] text-slate-500">
-            SE {baselineHacSeStr} (HAC{baselinePValNum != null ? `, p=${baselinePValNum.toFixed(4)}` : ''})
+            SE {baselineHacSeStr} (HAC{baselinePValNum != null ? `, ${formatPValue(baselinePValNum)}` : ''})
           </div>
         </div>
 
@@ -417,7 +418,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
           <p className="text-xs text-slate-300 leading-relaxed">
             In {sec2?.region_name || 'the target ocean domain'} ({bboxText}), baseline representation <code className="font-mono">REP_0</code> estimates a linear SST trend of{' '}
             <strong className="text-blue-300">{baselineTrendStr}</strong> (Newey-West HAC SE {baselineHacSeStr} &deg;C/yr
-            {baselinePValNum != null ? `, p = ${baselinePValNum.toFixed(4)}` : ''}) over{' '}
+            {baselinePValNum != null ? `, ${formatPValue(baselinePValNum)}` : ''}) over{' '}
             {sec2?.period || 'the configured study period'} (net linear span shift: <strong className="text-slate-100">{cumWarmingStr}</strong>; dataset: {sec3?.dataset_name || 'NOAA OISST v2.1'}).
           </p>
           {expandedCard === 'cardA' && (

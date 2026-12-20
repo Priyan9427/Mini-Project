@@ -178,6 +178,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             with auth_sec._KEY_REGISTRY_LOCK:
                 auth_sec._KEY_REGISTRY.clear()
                 auth_sec._KEY_REGISTRY.update(prior_keys_snapshot)
+        # Clear all in-memory TTL caches so no stale entries linger if the
+        # process is reused (e.g. hot-reload) or forked after shutdown.
+        try:
+            from oceanx.api.cache import results_cache, power_cache, catalog_cache, health_cache
+            results_cache.clear()
+            power_cache.clear()
+            catalog_cache.clear()
+            health_cache.clear()
+            logger.info("All in-memory caches cleared. Shutdown complete.")
+        except Exception as _exc:  # pragma: no cover
+            logger.warning("Cache cleanup during shutdown raised an error (non-fatal): %s", _exc)
 
 
 def _resolve_cors_origins() -> list[str]:

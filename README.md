@@ -209,7 +209,9 @@ docs/
   evidence/          Committed scientific evidence (JSON, checksummed — read-only)
   validation/        Methodology audit, reproducibility protocol
 research_paper/
-  content_complete/  LaTeX manuscript — single-column, peer-review ready
+  oceanx_ieee_two_column_paper.tex   IEEE two-column conference paper (submission-ready)
+  figures/                           All 6 paper figures (fig1–fig6.png)
+  content_complete/                  Single-column manuscript (full detail version)
 data/                OISST cache, database, artifacts (not in Git)
 ```
 
@@ -217,17 +219,37 @@ data/                OISST cache, database, artifacts (not in Git)
 
 ## Research Paper
 
-The research manuscript is at [`research_paper/content_complete/OceanX_Research_Paper.tex`](research_paper/content_complete/OceanX_Research_Paper.tex).
+Two versions are available:
 
-**Key contributions:**
+### IEEE Conference Paper (Submission-Ready)
+**[`research_paper/oceanx_ieee_two_column_paper.tex`](research_paper/oceanx_ieee_two_column_paper.tex)**
+
+Standard IEEE two-column `\documentclass[conference]{IEEEtran}` format. All 6 figures included. Ready to submit.
+
+**To compile on Overleaf:**
+1. Zip the `research_paper/` folder
+2. Upload to [overleaf.com](https://overleaf.com) → New Project → Upload Project
+3. Set main file to `oceanx_ieee_two_column_paper.tex` → Compile
+
+**To compile locally:**
+```bash
+cd research_paper
+pdflatex oceanx_ieee_two_column_paper.tex
+bibtex oceanx_ieee_two_column_paper
+pdflatex oceanx_ieee_two_column_paper.tex
+pdflatex oceanx_ieee_two_column_paper.tex
+```
+
+### Single-Column Full Version
+**[`research_paper/content_complete/OceanX_Research_Paper.tex`](research_paper/content_complete/OceanX_Research_Paper.tex)**
+
+More detailed, single-column format with extended appendices and evidence tables.
+
+**Key contributions in both versions:**
 - Novel representation-aware stability testing methodology (TOST + multiverse analysis)
 - First study to formally quantify data-length requirements for temporal representation stability
-- RSI — first proposed composite stability index integrating TOST outcomes, power, and representation diversity
+- RSI — first proposed composite stability index integrating TOST outcomes, power, and diversity
 - Full reproducibility: locked dependency versions, deterministic seeds, RFC 8785 canonical JSON provenance
-
-**To compile:**
-- **Overleaf (recommended):** Upload `research_paper/content_complete/` to [overleaf.com](https://overleaf.com) → Compile
-- **Local TeX Live:** `cd research_paper/content_complete && latexmk -pdf OceanX_Research_Paper.tex`
 
 ---
 

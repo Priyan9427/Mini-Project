@@ -651,8 +651,8 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
                   paper_bgcolor: 'rgba(15,23,42,0.0)',
                   plot_bgcolor: '#020617',
                   font: { color: '#cbd5e1', size: 11 },
-                  xaxis: { title: { text: 'Longitude (°E)' }, gridcolor: '#1e293b' },
-                  yaxis: { title: { text: 'Latitude (°N)' }, gridcolor: '#1e293b' },
+                  xaxis: { title: { text: 'Longitude (°E)' }, gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569' },
+                  yaxis: { title: { text: 'Latitude (°N)' }, gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569' },
                   legend: { orientation: 'h', y: -0.22 },
                 }}
               />
@@ -740,8 +740,8 @@ export const MultisourceView: React.FC<MultisourceViewProps> = ({
                   paper_bgcolor: 'rgba(15,23,42,0.0)',
                   plot_bgcolor: '#020617',
                   font: { color: '#cbd5e1', size: 11 },
-                  xaxis: { title: { text: 'Mean Temperature (°C)' }, gridcolor: '#1e293b' },
-                  yaxis: { title: { text: 'Depth (m)' }, autorange: 'reversed', gridcolor: '#1e293b' },
+                  xaxis: { title: { text: 'Mean Temperature (°C)' }, gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569' },
+                  yaxis: { title: { text: 'Depth (m)' }, autorange: 'reversed', gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569' },
                 }}
               />
               {activeDataset && (() => {

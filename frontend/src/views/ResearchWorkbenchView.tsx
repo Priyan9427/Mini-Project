@@ -401,10 +401,10 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
             r.role === 'baseline'
               ? '#38bdf8'
               : r.stability_status === 'STABLE'
-                ? '#10b981'
+                ? '#0e7a42'
                 : r.stability_status === 'INCONCLUSIVE'
-                  ? '#a855f7'
-                  : '#f43f5e'
+                  ? '#b46400'
+                  : '#a51c1c'
           ),
         },
       },
@@ -1068,9 +1068,12 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
                   data={effectChartData}
                   layout={{
                     height: 260,
-                    yaxis: { title: { text: 'Trend (°C/yr)' }, gridcolor: '#1e293b' },
-                    xaxis: { gridcolor: '#1e293b' },
+                    paper_bgcolor: 'transparent',
+                    plot_bgcolor: '#0f172a',
+                    yaxis: { title: { text: 'Trend (°C/yr)' }, gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569', color: '#94a3b8' },
+                    xaxis: { gridcolor: '#1e293b', linecolor: '#334155', tickcolor: '#475569', color: '#94a3b8' },
                   }}
+                  config={{ displayModeBar: true, responsive: true, displaylogo: false }}
                 />
               </div>
             )}

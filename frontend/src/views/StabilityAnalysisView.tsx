@@ -199,10 +199,10 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
       marker: {
         size: 9,
         color: validComparisons.map((c) => {
-          if (c.stability_status === 'STABLE') return '#10b981';
-          if (c.stability_status === 'UNSTABLE') return '#f97316';
+          if (c.stability_status === 'STABLE') return '#0e7a42';
+          if (c.stability_status === 'UNSTABLE') return '#a51c1c';
           if (c.stability_status === 'DIRECTIONAL_REVERSAL') return '#e11d48';
-          return '#f59e0b';
+          return '#b46400';
         }),
       },
       hovertemplate: '%{y}<br>Δ Trend: %{x:.5f} °C/yr<extra></extra>',
@@ -219,11 +219,16 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
       title: { text: 'Trend Difference: Δβ = β_alt - β_base (°C / year)' },
       color: '#94a3b8',
       gridcolor: '#1e293b',
+      linecolor: '#334155',
+      tickcolor: '#475569',
       zerolinecolor: '#64748b',
       zerolinewidth: 1.5,
     },
     yaxis: {
       color: '#94a3b8',
+      gridcolor: '#1e293b',
+      linecolor: '#334155',
+      tickcolor: '#475569',
       autorange: 'reversed',
     },
     shapes: [
@@ -594,7 +599,7 @@ export const StabilityAnalysisView: React.FC<StabilityAnalysisViewProps> = ({
       {/* Forest Plot */}
       {validComparisons.length > 0 && (
         <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 space-y-2">
-          <PlotlyChart data={forestData} layout={forestLayout} style={{ height: '340px' }} />
+          <PlotlyChart data={forestData} layout={forestLayout} config={{ displayModeBar: true, responsive: true, displaylogo: false }} style={{ height: '340px' }} />
           <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 font-mono px-2">
             <span>* Green corridor indicates configured PROT [-{protFormatted}, +{protFormatted}] °C/year.</span>
             <span>Error bars: 90% TOST Confidence Intervals (computed under each comparison’s selected inference method)</span>

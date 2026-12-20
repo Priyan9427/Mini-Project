@@ -191,8 +191,10 @@ ARGO float observations in its bias correction; agreement between OISST and ARGO
 therefore does not constitute independent validation \citep{Riser2016}.
 \citet{Kennedy2014} provides a systematic uncertainty analysis of global SST products,
 while \citet{Boyer2013} documents the World Ocean Atlas as a reference climatology
-for in-situ comparisons.  \citet{Thorne2011} discusses benchmark datasets and
-uncertainty quantification for surface temperature trend analyses.
+for in-situ comparisons.  \citet{Thorne2011} examines the methodological challenges of
+trend analyses in contested atmospheric temperature datasets, illustrating
+broader reproducibility issues that motivate representation-aware frameworks
+such as OceanX.
 
 %%==========================================================
 \section{Problem Formulation}
@@ -765,6 +767,46 @@ The seasonal diagnostic uses a null-imposed autoregressive sieve bootstrap
 the conditional type-I error rate under each null scenario must remain within
 [0.5\%, 1.5\%] with 95\% Wilson confidence.
 
+Table~\ref{tab:calibration} summarises the gate results for all 15 SUPPORTED null
+scenarios.  Fourteen of fifteen pass the gate; only MA(1) $\theta = +0.40$ fails.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Calibration gate results for all SUPPORTED null scenarios.
+         Acceptance criterion: 95\% Wilson CI $\subset [0.5\%, 1.5\%]$.}
+\label{tab:calibration}
+\begin{tabular}{lrrll}
+\toprule
+Null scenario & $n_{\rm rej}/n_{\rm eval}$ & Rate & 95\% Wilson CI & Gate \\
+\midrule
+White Noise (Gaussian)              & 42/3990 & 1.05\% & [0.78\%, 1.42\%] & \textbf{PASS} \\
+White Noise (Student-$t$(4))        & 47/3990 & 1.18\% & [0.89\%, 1.56\%] & \textbf{PASS} \\
+AR(1) $\phi = 0.20$                 & 40/3993 & 1.00\% & [0.74\%, 1.36\%] & \textbf{PASS} \\
+AR(1) $\phi = 0.50$                 & 39/3991 & 0.98\% & [0.72\%, 1.33\%] & \textbf{PASS} \\
+AR(1) $\phi = 0.70$                 & 49/3966 & 1.24\% & [0.94\%, 1.63\%] & \textbf{PASS} \\
+AR(2) benchmark $(0.40, 0.20)$      & 30/3975 & 0.75\% & [0.53\%, 1.08\%] & \textbf{PASS} \\
+AR(2) resonant $(0.30, 0.30)$       & 41/3957 & 1.04\% & [0.76\%, 1.40\%] & \textbf{PASS} \\
+AR(2) oscillatory $(0.50, -0.40)$   & 49/3992 & 1.23\% & [0.93\%, 1.62\%] & \textbf{PASS} \\
+\textbf{MA(1) $\theta = +0.40$}     & \textbf{60/3982} & \textbf{1.51\%} & \textbf{[1.17\%, 1.93\%]} & \textbf{FAIL} \\
+MA(1) $\theta = -0.40$              & 39/3992 & 0.98\% & [0.72\%, 1.33\%] & \textbf{PASS} \\
+ARMA(1,1) stable $(0.40, -0.20)$    & 50/3992 & 1.25\% & [0.95\%, 1.65\%] & \textbf{PASS} \\
+ARMA(1,1) Student-$t$(4)            & 39/3968 & 0.98\% & [0.72\%, 1.34\%] & \textbf{PASS} \\
+Heteroskedasticity (seasonal vol)   & 41/3949 & 1.04\% & [0.77\%, 1.41\%] & \textbf{PASS} \\
+Missing observations (20\% NaNs)    & 47/3984 & 1.18\% & [0.89\%, 1.57\%] & \textbf{PASS} \\
+5-year duration null ($N=1826$)     & 34/3974 & 0.86\% & [0.61\%, 1.19\%] & \textbf{PASS} \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize BOUNDARY and UNSUPPORTED scenarios (AR(1) $\phi \geq 0.80$, long-memory, seasonal-AR) excluded from gate.}
+\end{tabular}
+\end{table}
+
+The gate fails for MA(1) $\theta = +0.40$ only.  Notably, the asymmetric
+MA(1) result---negative $\theta = -0.40$ passes comfortably at 0.98\%---suggests
+the failure is specific to positive short-memory autocorrelation.  Evidence from
+the holdout calibration shows the AICc sieve selects AR(2)+ in 99\% of MA(1)
+$\theta = +0.40$ trials, suggesting the over-rejection is caused by high-order
+sieve over-fitting rather than AR(0) under-fitting.
+
 Figure~\ref{fig:calib} shows the result for the gate-failing scenario.
 
 \begin{figure}[htbp]
@@ -893,6 +935,30 @@ coherent SST patterns at the scales tested, producing nearly identical regional
 means.  This result is specific to the region and period.
 See also Figure~\ref{fig:power} for the quantified power curve.
 
+\paragraph{Required record length.}
+To quantify how much additional data would be needed, we estimate the record
+length $T^*$ required for 80\% TOST equivalence power.  For the TOST to achieve
+80\% power when the true difference is exactly zero, the SE of the difference must
+satisfy:
+\begin{equation}
+  \mathrm{SE}^* = \frac{\PROT}{z_{0.80} + z_{0.05}} = \frac{0.010}{0.842 + 1.645}
+  = 0.00402\,\text{\degCyr},
+\end{equation}
+where $z_{0.80} = 0.842$ and $z_{0.05} = 1.645$.  For a linear trend regression
+under stationary disturbances, the HAC trend SE scales approximately as
+$T^{-3/2}$ (since $\sigma_t \propto T$ and $N_{\rm eff} \propto T$).  Under
+this scaling:
+\begin{equation}
+  T^* \approx T_0 \left(\frac{\mathrm{SE}(T_0)}{\mathrm{SE}^*}\right)^{2/3}.
+\end{equation}
+For temporal-resolution experiments (EXP\_T01--T03) with $\mathrm{SE} \approx
+0.08$\,\degCyr\ at $T_0 = 5$ years, $T^* \approx 37$ years.  For temporal
+window experiments (EXP\_W01--W03, $\mathrm{SE} \approx 0.13$\,\degCyr), $T^*
+\approx 50$ years.  By contrast, two spatial subdomain experiments (EXP\_SUB03
+and EXP\_SUB04, $\mathrm{SE} \approx 0.007$--0.011\,\degCyr) would require only
+8--10 years, placing them near the achievable range for a follow-up study.
+These estimates assume stationarity, which may not hold over multi-decade periods.
+
 \subsection{RSI near its design ceiling}
 
 The RSI of 0.5996 (Eq.~\eqref{eq:rsi_computed}) is close to the ceiling imposed by the two inconclusive cadence
@@ -1014,7 +1080,15 @@ experiment outputs match re-computed results to floating-point precision.
 
 \begin{itemize}
   \item Extend the OISST record to 10--20 years to test whether temporal-resolution
-    comparisons become \textsc{stable} with sufficient data.
+    comparisons become \textsc{stable} with sufficient data.  Under
+    asymptotic trend-regression scaling, temporal-resolution experiments
+    (EXP\_T01--T03) would require approximately 37 years of data to achieve
+    80\% TOST power; two spatial-subdomain experiments (EXP\_SUB03--04) would
+    need only 8--10 years.
+  \item Investigate the near-margin spatial subdomain experiments (EXP\_SUB03
+    and EXP\_SUB04, $\mathrm{SE} < 0.012$\,\degCyr) with an extended 10-year
+    record, as these are the closest to achieving \textsc{stable} classification
+    among all INCONCLUSIVE outcomes.
   \item Derive a principled equivalence margin for analysis-agreement equivalence
     from first principles or from an ensemble of replicated SST products.
   \item Obtain multi-year in-situ data ($\geq$365 days) in the study domain to

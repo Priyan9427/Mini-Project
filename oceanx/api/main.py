@@ -9,12 +9,14 @@ import os
 from typing import AsyncGenerator
 import uuid
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from oceanx._version import __version__
-from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, representations, results, sources
+from oceanx.api.routes import admin, dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources, websocket_progress
 from oceanx.api.security import auth as auth_sec
 from oceanx.api.security.rate_limit import (
     build_default_limiters,
@@ -30,8 +32,24 @@ from oceanx.oceanx_engine.orchestration.persistence import (
     SchemaMigrationRequiredError,
 )
 
+def _resolve_log_level() -> int:
+    """
+    Resolve the root log level from the ``OCEANX_LOG_LEVEL`` environment variable.
+
+    Accepts any ``logging`` level name (DEBUG, INFO, WARNING, ERROR, CRITICAL) or a
+    numeric value.  Defaults to INFO.  An unrecognised value logs a warning and falls
+    back to INFO so a misconfigured variable never silences the application.
+    """
+    raw = os.environ.get("OCEANX_LOG_LEVEL", "INFO").strip().upper()
+    level = logging.getLevelName(raw)
+    if not isinstance(level, int):
+        # Fallback when the name is unrecognised
+        level = logging.INFO
+    return level
+
+
 logging.basicConfig(
-    level=logging.INFO,
+    level=_resolve_log_level(),
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
 )
 logger = logging.getLogger("oceanx.api")
@@ -71,7 +89,16 @@ def _validate_production_configuration() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Application lifespan context manager handling resource initialization, recovery, and cleanup."""
-    logger.info("Initializing OceanX V2 Scientific API...")
+    import platform as _platform
+    import sys as _sys
+    env_name = os.environ.get("OCEANX_ENV", "development").strip().lower()
+    logger.info(
+        "OceanX V2 Scientific API starting up | version=%s | python=%s | platform=%s | env=%s",
+        __version__,
+        _sys.version.split()[0],
+        _platform.system(),
+        env_name,
+    )
     _validate_production_configuration()
     paths = validate_runtime_environment()
     paths["data_dir"].mkdir(parents=True, exist_ok=True)
@@ -125,6 +152,22 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
         raise
 
+    # Startup self-check: log key configuration values
+    cors_origins = _resolve_cors_origins()
+    dev_mode = auth_sec.is_dev_mode_enabled()
+    logger.info(
+        "OceanX startup complete | db_path=%s | artifact_dir=%s | cors_origins_count=%d | dev_mode=%s",
+        str(paths["db_path"]),
+        str(paths["artifact_dir"]),
+        len(cors_origins),
+        dev_mode,
+    )
+    if dev_mode:
+        logger.warning(
+            "OCEANX_DEV_MODE is enabled — authentication is bypassed. "
+            "Never deploy this configuration to production."
+        )
+
     try:
         yield
     finally:
@@ -137,6 +180,17 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
             with auth_sec._KEY_REGISTRY_LOCK:
                 auth_sec._KEY_REGISTRY.clear()
                 auth_sec._KEY_REGISTRY.update(prior_keys_snapshot)
+        # Clear all in-memory TTL caches so no stale entries linger if the
+        # process is reused (e.g. hot-reload) or forked after shutdown.
+        try:
+            from oceanx.api.cache import results_cache, power_cache, catalog_cache, health_cache
+            results_cache.clear()
+            power_cache.clear()
+            catalog_cache.clear()
+            health_cache.clear()
+            logger.info("All in-memory caches cleared. Shutdown complete.")
+        except Exception as _exc:  # pragma: no cover
+            logger.warning("Cache cleanup during shutdown raised an error (non-fatal): %s", _exc)
 
 
 def _resolve_cors_origins() -> list[str]:
@@ -177,15 +231,60 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="OceanX Research API",
         description=(
-            "Representation-Aware Stability Analysis Platform for Oceanographic Findings. "
-            "Exposes five canonical representations (REP_0..REP_4) over the Bay of Bengal "
-            "(2021–2025) using NOAA OISST v2.1 AVHRR-only Daily observations."
+            "## OceanX: Representation-Aware SST Stability Testing Platform\n\n"
+            "OceanX is a scientific platform for testing the stability of sea-surface temperature (SST) "
+            "trend claims across multiple observational representations. It systematically evaluates "
+            "whether a reported warming trend (+0.08074 °C/yr over the Bay of Bengal, 2021–2025) "
+            "is robust to changes in temporal resolution, spatial resolution, and sampling density.\n\n"
+            "### Dataset\n"
+            "- **Source**: NOAA OISST v2.1 AVHRR-only Daily (gridded L4 satellite SST)\n"
+            "- **Domain**: Bay of Bengal (5°N–15°N, 80°E–90°E)\n"
+            "- **Period**: 2021-01-01 to 2025-12-31 (five years)\n\n"
+            "### Representations\n"
+            "Five canonical representations are evaluated per experiment:\n"
+            "- **REP_0**: Baseline (daily, 0.25°)\n"
+            "- **REP_1**: Temporal coarsening (weekly or monthly)\n"
+            "- **REP_2**: Spatial coarsening (0.50° or 1.00°)\n"
+            "- **REP_3**: Observational sampling density reduction\n"
+            "- **REP_4**: Spatial subdomain\n\n"
+            "### Scientific Status\n"
+            "Overall: **INCONCLUSIVE** | Calibration: **CALIBRATION_ACCEPTED** | "
+            "RSI: **PROVISIONAL** (0.5996, near design ceiling ~0.60)\n\n"
+            "### Authentication\n"
+            "Most endpoints require a valid `Authorization: Bearer <token>` header or `X-API-Key` header. "
+            "Development mode (`OCEANX_DEV_MODE=1`) accepts any token. "
+            "Role levels: `admin` > `researcher` > `auditor`.\n\n"
+            "### Rate Limits\n"
+            "General: 120 requests/minute. Expensive (experiment create/replay): 20 requests/minute. "
+            "Exceeded requests receive HTTP 429 with `Retry-After` and `X-RateLimit-*` headers.\n\n"
+            "### Request Tracing\n"
+            "Every response carries `X-Request-ID`. Supply your own `X-Request-ID` header "
+            "(alphanumeric + hyphens, max 64 chars) for end-to-end correlation."
         ),
         version=__version__,
+        contact={
+            "name": "OceanX Research Platform",
+            "url": "https://github.com/oceanx-research/oceanx",
+        },
+        license_info={
+            "name": "Research Use",
+        },
         docs_url="/docs" if expose_interactive_docs else None,
         redoc_url="/redoc" if expose_interactive_docs else None,
         openapi_url="/openapi.json" if expose_interactive_docs else None,
         lifespan=lifespan,
+        openapi_tags=[
+            {"name": "Health", "description": "Liveness and readiness probes, version metadata."},
+            {"name": "Dataset", "description": "NOAA OISST v2.1 Bay of Bengal dataset metadata, coverage, and spatial grid."},
+            {"name": "Representations", "description": "Representation catalog, capability matrix, multidimensional generation, and transformation provenance."},
+            {"name": "Experiments", "description": "Create, monitor, cancel, and replay stability experiments across five representations."},
+            {"name": "Results & Comparisons", "description": "Retrieve full scientific results, paired comparisons, RSI, attribution, and provenance."},
+            {"name": "Export", "description": "Export experiments as JSON, CSV, or Markdown research packages."},
+            {"name": "Multisource Evidence", "description": "ARGO float and RAMA mooring ingestion, source catalog, and compatibility evaluation."},
+            {"name": "Evidence Configuration", "description": "Define, validate, and register immutable EvidenceConfigSpec objects for formal investigations."},
+            {"name": "Controlled Investigations", "description": "Launch and monitor controlled multidimensional stability investigations with replay verification."},
+            {"name": "Admin", "description": "Admin-only endpoints for cache management, cross-tenant experiment summary, and system runtime info."},
+        ],
     )
 
     # Allowed CORS Origins (local-development defaults; override with OCEANX_CORS_ORIGINS)
@@ -197,15 +296,62 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS", "HEAD"],
         allow_headers=["Authorization", "Content-Type", "X-Tenant-ID", "X-API-Key"],
-        expose_headers=["Content-Disposition"],
+        expose_headers=[
+            "Content-Disposition",
+            "X-Request-ID",
+            "X-RateLimit-Limit",
+            "X-RateLimit-Remaining",
+            "X-RateLimit-Reset",
+            "X-Total-Count",
+            "Retry-After",
+        ],
     )
 
     general_limiter, expensive_limiter = build_default_limiters()
+
+    # Path-traversal rejection middleware.
+    # Rejects any request whose decoded path contains '..' segments, preventing
+    # path-traversal attacks where the SPA static fallback would otherwise serve
+    # index.html with HTTP 200 for normalized traversal paths like /etc/passwd.
+    @app.middleware("http")
+    async def reject_path_traversal(request: Request, call_next):
+        from urllib.parse import unquote
+        decoded_path = unquote(request.url.path)
+        if ".." in decoded_path.split("/"):
+            from fastapi.responses import JSONResponse as _JR
+            rid = getattr(request.state, "request_id", "")
+            return _JR(
+                status_code=400,
+                content={"error": {"code": "BAD_REQUEST",
+                                   "message": "Path traversal sequences are not permitted.",
+                                   "request_id": rid}},
+            )
+        return await call_next(request)
+
+    # X-Request-ID propagation middleware.
+    # Accepts a client-supplied X-Request-ID and echoes it back, or generates a
+    # fresh UUID when the header is absent.  The ID is attached to request.state
+    # so downstream handlers can include it in log messages and response bodies.
+    @app.middleware("http")
+    async def propagate_request_id(request: Request, call_next):
+        supplied = (request.headers.get("X-Request-ID") or "").strip()
+        # Accept client-supplied IDs only when they look safe (alphanumeric + hyphens,
+        # max 64 chars) to prevent header injection.
+        import re as _re
+        if supplied and _re.fullmatch(r"[A-Za-z0-9\-]{1,64}", supplied):
+            request_id = supplied
+        else:
+            request_id = uuid.uuid4().hex
+        request.state.request_id = request_id
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request_id
+        return response
 
     # Request throttling middleware. Health checks stay unthrottled so liveness
     # probes cannot be locked out by a busy API.
     @app.middleware("http")
     async def enforce_rate_limits(request: Request, call_next):
+        import math as _math, time as _time
         path = request.url.path
         if (
             request.method.upper() == "OPTIONS"
@@ -218,23 +364,31 @@ def create_app() -> FastAPI:
         expensive = is_expensive_request(request.method, path)
         limiter = expensive_limiter if expensive else general_limiter
         decision = limiter.check(key)
+        # Compute the Unix epoch at which the current window expires so callers
+        # can schedule retries without polling.
+        reset_epoch = str(int(_math.ceil(_time.time() + limiter.window_seconds)))
         if not decision.allowed:
             return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 content={
-                    "detail": "Rate limit exceeded. Retry after the indicated delay.",
-                    "error_type": "RateLimitExceeded",
-                    "scope": "expensive" if expensive else "general",
+                    "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "Rate limit exceeded. Retry after the indicated delay.",
+                        "request_id": request.headers.get("x-request-id"),
+                        "field": "scope:" + ("expensive" if expensive else "general"),
+                    }
                 },
                 headers={
                     "Retry-After": str(decision.retry_after_seconds),
                     "X-RateLimit-Limit": str(limiter.max_requests),
                     "X-RateLimit-Remaining": "0",
+                    "X-RateLimit-Reset": reset_epoch,
                 },
             )
         response = await call_next(request)
         response.headers["X-RateLimit-Limit"] = str(limiter.max_requests)
         response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
+        response.headers["X-RateLimit-Reset"] = reset_epoch
         return response
 
     # Security Headers Middleware
@@ -260,47 +414,145 @@ def create_app() -> FastAPI:
         )
         return response
 
+    # Metrics counter middleware — increments module-level counters in metrics_store.
+    # Registered after the security-headers middleware so every request (including
+    # OPTIONS pre-flights and health checks) is counted.
+    from oceanx.api import metrics_store as _metrics_store
+
+    @app.middleware("http")
+    async def collect_metrics(request: Request, call_next):
+        _metrics_store.inc_request()
+        response = await call_next(request)
+        if 400 <= response.status_code < 500:
+            _metrics_store.inc_4xx()
+        elif response.status_code >= 500:
+            _metrics_store.inc_5xx()
+        return response
+
     # Global Exception Handlers
+    # ------------------------------------------------------------------
+    # Helper: map HTTP status code → machine-readable error code string
+    # ------------------------------------------------------------------
+    def _status_to_code(http_status: int) -> str:
+        return {
+            400: "BAD_REQUEST",
+            401: "UNAUTHORIZED",
+            403: "FORBIDDEN",
+            404: "NOT_FOUND",
+            409: "CONFLICT",
+            422: "VALIDATION_ERROR",
+            429: "RATE_LIMITED",
+            500: "INTERNAL_ERROR",
+            503: "SERVICE_UNAVAILABLE",
+        }.get(http_status, f"HTTP_{http_status}")
+
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        """Convert FastAPI / Starlette HTTPException to canonical error envelope."""
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": _status_to_code(exc.status_code),
+                    "message": str(exc.detail),
+                    "request_id": request_id,
+                }
+            },
+            headers=getattr(exc, "headers", None) or {},
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        """Convert Pydantic / FastAPI request validation errors to canonical error envelope."""
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        errors = exc.errors()
+        first = errors[0] if errors else {}
+        field_path = ".".join(str(x) for x in first.get("loc", [])) if first else None
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": first.get("msg", "Validation failed"),
+                    "request_id": request_id,
+                    "field": field_path,
+                }
+            },
+        )
+
     @app.exception_handler(ValueError)
     async def value_error_handler(request: Request, exc: ValueError):
         msg = str(exc)
         if "MultisourceSecurityError" in type(exc).__name__ or "outside allowed roots" in msg.lower():
             msg = "Requested source resource or path is outside authorized bounds."
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content={"detail": msg, "error_type": "ValidationError"},
+            content={
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": msg,
+                    "request_id": request_id,
+                },
+            },
         )
 
     @app.exception_handler(KeyError)
     async def key_error_handler(request: Request, exc: KeyError):
+        msg = str(exc).strip("'")
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
-            content={"detail": str(exc).strip("'"), "error_type": "NotFoundError"},
+            content={
+                "error": {
+                    "code": "NOT_FOUND",
+                    "message": msg,
+                    "request_id": request_id,
+                },
+            },
         )
 
     @app.exception_handler(PermissionError)
     async def permission_error_handler(request: Request, exc: PermissionError):
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN,
-            content={"detail": "Access denied.", "error_type": "ForbiddenError"},
+            content={
+                "error": {
+                    "code": "FORBIDDEN",
+                    "message": "Access denied.",
+                    "request_id": request_id,
+                },
+            },
         )
 
     @app.exception_handler(Exception)
     async def generic_exception_handler(request: Request, exc: Exception):
-        correlation_id = uuid.uuid4().hex[:12]
-        logger.error(f"Unhandled internal server error [correlation_id={correlation_id}]: {exc}", exc_info=True)
+        # Prefer the propagated X-Request-ID so server logs and client logs share
+        # the same identifier. Fall back to a fresh short ID when not set.
+        correlation_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        logger.error(
+            "Unhandled internal server error [request_id=%s]: %s",
+            correlation_id,
+            exc,
+            exc_info=True,
+        )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
-                "detail": "An internal server error occurred. Please contact the system administrator.",
-                "error_type": "InternalServerError",
-                "correlation_id": correlation_id,
+                "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "An internal server error occurred. Please contact the system administrator.",
+                    "request_id": correlation_id,
+                },
             },
         )
 
     # Include Versioned API Routers
     api_v1_prefix = "/api/v1"
     app.include_router(health.router, prefix=api_v1_prefix)
+    app.include_router(metrics.router, prefix=api_v1_prefix)
     app.include_router(dataset.router, prefix=api_v1_prefix)
     app.include_router(representations.router, prefix=api_v1_prefix)
     app.include_router(experiments.router, prefix=api_v1_prefix)
@@ -309,6 +561,8 @@ def create_app() -> FastAPI:
     app.include_router(sources.router, prefix=api_v1_prefix)
     app.include_router(evidence.router, prefix=api_v1_prefix)
     app.include_router(investigations.router, prefix=api_v1_prefix)
+    app.include_router(websocket_progress.router, prefix=api_v1_prefix)
+    app.include_router(admin.router, prefix=api_v1_prefix)
 
     # Optional Static Frontend Mounting resolved through install-safe resource discovery
     frontend_dist = get_frontend_dist_dir()

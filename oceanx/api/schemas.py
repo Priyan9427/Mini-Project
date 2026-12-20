@@ -4,7 +4,7 @@ Pydantic API Request and Response Schemas for the OceanX Platform.
 
 from datetime import date
 from typing import Any, Dict, List, Literal, Optional, Tuple
-from oceanx._version import __version__
+from oceanx._version import __version__, __api_version__, __schema_version__
 from oceanx.oceanx_engine.evidence.registry import (
     EvidenceComparisonReport,
     RegisteredEvidenceConfig,
@@ -26,7 +26,37 @@ from oceanx.oceanx_engine.representation.subdomain import (
     SpatialSubdomainValidationError,
     validate_spatial_subdomain_bbox,
 )
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+
+# ---------------------------------------------------------------------------
+# Standard Error Response Schemas
+# ---------------------------------------------------------------------------
+
+class ErrorDetail(BaseModel):
+    """Machine-readable detail block included in every error response."""
+
+    code: str = Field(
+        description="Machine-readable error code (e.g. 'NOT_FOUND', 'VALIDATION_ERROR')"
+    )
+    message: str = Field(description="Human-readable error message")
+    request_id: Optional[str] = Field(
+        default=None,
+        description="Request correlation ID for log tracing",
+    )
+    field: Optional[str] = Field(
+        default=None,
+        description="Dot-separated field path for validation errors",
+    )
+
+
+class ErrorResponse(BaseModel):
+    """Canonical API error envelope returned for all 4xx / 5xx responses."""
+
+    error: ErrorDetail
+
+
+# ---------------------------------------------------------------------------
 
 
 class HealthResponse(BaseModel):
@@ -35,6 +65,49 @@ class HealthResponse(BaseModel):
     timestamp_utc: str
     version: str = __version__
     scientific_engine: str = "OceanX V2 Stability Engine"
+    db_status: Literal["ok", "unavailable", "unknown"] = "unknown"
+    uptime_seconds: Optional[float] = None
+    details: Dict[str, Any] = Field(default_factory=dict)
+
+
+class VersionResponse(BaseModel):
+    """Detailed version and runtime environment metadata."""
+    version: str = __version__
+    api_version: str = __api_version__
+    db_schema_version: int = __schema_version__
+    scientific_engine: str = "OceanX V2 Stability Engine"
+    api_prefix: str = "/api/v1"
+    python_version: str
+    platform: str
+    supported_representations: List[str] = Field(
+        default_factory=lambda: ["REP_0", "REP_1", "REP_2", "REP_3", "REP_4"]
+    )
+    supported_temporal_resolutions: List[str] = Field(
+        default_factory=lambda: ["daily", "weekly", "monthly"]
+    )
+    supported_spatial_resolutions: List[float] = Field(
+        default_factory=lambda: [0.25, 0.50, 1.00]
+    )
+    default_prot_threshold: float = Field(
+        default=0.010,
+        description="Default PROT stability threshold (±°C/yr).  Overridable via OCEANX_PROT_THRESHOLD.",
+    )
+    default_bootstrap_replications: int = Field(
+        default=200,
+        description="Default number of bootstrap replications.  Overridable via OCEANX_BOOTSTRAP_B.",
+    )
+    default_model_specification: str = "model_a"
+    dev_mode: bool = Field(
+        default=False,
+        description="Whether the server is running with development credentials enabled.",
+    )
+    scientific_governance: Dict[str, str] = Field(
+        default_factory=lambda: {
+            "overall_status": "INCONCLUSIVE",
+            "calibration_status": "CALIBRATION_ACCEPTED",
+            "rsi_status": "PROVISIONAL",
+        }
+    )
 
 
 class DatasetVariable(BaseModel):
@@ -151,6 +224,8 @@ class RepresentationsListResponse(BaseModel):
 
 class AnalysisSpecificationInput(BaseModel):
     """User-configurable statistical parameters within approved scientific guardrails."""
+    model_config = ConfigDict(protected_namespaces=())
+
     harmonic_period_days: float = Field(default=365.25, ge=300.0, le=400.0)
     min_observations: int = Field(default=30, ge=4, le=1000)
     bootstrap_replications: int = Field(default=200, ge=10, le=1000)
@@ -169,7 +244,7 @@ class AnalysisSpecificationInput(BaseModel):
         description="Exploratory unapproved semiannual amplitude reference in °C (non-gating; informational only)",
     )
     seasonal_diagnostic_bootstraps: int = Field(default=4999, ge=99, le=20000)
-    seasonal_diagnostic_seed: int = Field(default=42, ge=0)
+    seasonal_diagnostic_seed: int = Field(default=42, ge=0, le=2147483647, description="Random seed for seasonal diagnostic sieve bootstrap")
 
 
 class SpatialSubdomainInput(BaseModel):
@@ -193,11 +268,52 @@ class SpatialSubdomainInput(BaseModel):
         return self
 
 
+_CONTROL_CHAR_RE = None
+
+
+def _reject_control_chars(v: Optional[str], field: str) -> Optional[str]:
+    """Reject strings containing null bytes, invisible Unicode, or BiDi override characters."""
+    if v is None:
+        return v
+    for c in v:
+        cp = ord(c)
+        if cp == 0:
+            raise ValueError(f"{field} must not contain null bytes.")
+        # C0 controls (except tab/newline/CR acceptable in descriptions)
+        if cp < 0x20 and cp not in (0x09, 0x0A, 0x0D):
+            raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
+        # C1 controls
+        if 0x7F <= cp <= 0x9F:
+            raise ValueError(f"{field} must not contain control characters (U+{cp:04X}).")
+        # BiDi override/isolate characters (visual spoofing)
+        if cp in (0x202A, 0x202B, 0x202C, 0x202D, 0x202E, 0x2066, 0x2067, 0x2068, 0x2069):
+            raise ValueError(f"{field} must not contain Unicode BiDi override characters (U+{cp:04X}).")
+        # Zero-width and invisible formatting characters
+        if cp in (0x200B, 0x200C, 0x200D, 0x200E, 0x200F, 0x2060, 0xFEFF, 0xFFFC, 0xFFFD):
+            raise ValueError(f"{field} must not contain invisible Unicode characters (U+{cp:04X}).")
+    return v
+
+
+def _require_non_whitespace(v: str, field: str) -> str:
+    """Reject strings that are entirely whitespace."""
+    if v is not None and not v.strip():
+        raise ValueError(f"{field} must contain at least one non-whitespace character.")
+    return v
+
+
 class ExperimentCreateRequest(BaseModel):
     """Request to create and execute a representation stability experiment."""
     name: str = Field(default="OceanX Bay of Bengal Stability Experiment", min_length=3, max_length=120)
     description: Optional[str] = Field(default=None, max_length=1000, description="Optional researcher experiment description")
     research_question: Optional[str] = Field(default=None, max_length=500, description="Optional scientific research question")
+
+    @field_validator("name", "description", "research_question", mode="before")
+    @classmethod
+    def reject_control_characters(cls, v: Optional[str], info) -> Optional[str]:
+        v = _reject_control_chars(v, info.field_name)
+        if info.field_name == "name" and isinstance(v, str):
+            _require_non_whitespace(v, info.field_name)
+        return v
     start_date: str = Field(default="2021-01-01", pattern=r"^\d{4}-\d{2}-\d{2}$")
     end_date: str = Field(default="2025-12-31", pattern=r"^\d{4}-\d{2}-\d{2}$")
     lat_min: float = Field(default=5.0, ge=-90.0, le=90.0)
@@ -205,7 +321,7 @@ class ExperimentCreateRequest(BaseModel):
     lon_min: float = Field(default=80.0, ge=-180.0, le=360.0)
     lon_max: float = Field(default=90.0, ge=-180.0, le=360.0)
     analysis_spec: Optional[AnalysisSpecificationInput] = Field(default_factory=AnalysisSpecificationInput)
-    global_seed: int = Field(default=42, ge=0)
+    global_seed: int = Field(default=42, ge=0, description="Global random seed for all bootstrap and sampling operations")
     use_fast_synthetic: bool = Field(
         default=False,
         description="Run fast synthetic dataset for interactive demonstration / test speed"
@@ -249,11 +365,13 @@ class ExperimentCreateRequest(BaseModel):
     )
     baseline_config_id: Optional[str] = Field(
         default=None,
+        min_length=1,
+        max_length=200,
         description="Optional registered baseline EvidenceConfigSpec ID to bind to this experiment",
     )
     registered_config_ids: Optional[List[str]] = Field(
         default=None,
-        description="Optional registered alternative EvidenceConfigSpec IDs validated prior to execution",
+        description="Optional registered alternative EvidenceConfigSpec IDs (each 1–200 chars) validated prior to execution",
     )
 
     @field_validator("spatial_resolutions")
@@ -370,7 +488,17 @@ class ExperimentCreateRequest(BaseModel):
     @field_validator("start_date")
     @classmethod
     def validate_start_date_format(cls, v: str) -> str:
-        date.fromisoformat(v)
+        d = date.fromisoformat(v)
+        if d < date(2000, 1, 1):
+            raise ValueError(
+                f"start_date ({v}) predates any available satellite SST archive. "
+                "NOAA OISST coverage begins 1981; Bay of Bengal archive starts 2021-01-01."
+            )
+        if d > date(2035, 12, 31):
+            raise ValueError(
+                f"start_date ({v}) is implausibly far in the future. "
+                "The Bay of Bengal archive covers 2021-01-01 to 2025-12-31."
+            )
         return v
 
     @field_validator("end_date")
@@ -448,6 +576,19 @@ class PaginatedExperimentHistoryResponse(BaseModel):
     limit: int
     offset: int
     has_more: bool
+
+
+class ExperimentCountResponse(BaseModel):
+    """Lightweight experiment lifecycle counts for dashboard polling.
+
+    Returned by ``GET /experiments/count`` without loading full experiment
+    records.  Useful for real-time dashboard badges and status polling loops.
+    """
+
+    total: int = Field(description="Total experiments owned by the authenticated tenant")
+    running: int = Field(description="Experiments currently in an active lifecycle state (CREATED/QUEUED/RUNNING/CANCELLING)")
+    completed: int = Field(description="Experiments that reached COMPLETED or PARTIAL_FAILURE")
+    failed: int = Field(description="Experiments in a terminal failure state (FAILED/CANCELLED)")
 
 
 class WorkspaceDatasetSummary(BaseModel):
@@ -847,10 +988,10 @@ class EvidenceConfigRegisterRequest(BaseModel):
 class EvidenceConfigCompareRequest(BaseModel):
     """Compare two registered evidence configurations canonically."""
 
-    baseline_config_id: str
-    candidate_config_id: str
-    baseline_version: Optional[int] = None
-    candidate_version: Optional[int] = None
+    baseline_config_id: str = Field(..., min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    candidate_config_id: str = Field(..., min_length=1, max_length=200, description="Registered candidate EvidenceConfigSpec ID to compare against the baseline")
+    baseline_version: Optional[int] = Field(default=None, ge=1, description="Specific version of the baseline config (omit for latest)")
+    candidate_version: Optional[int] = Field(default=None, ge=1, description="Specific version of the candidate config (omit for latest)")
 
 
 class EvidenceExperimentSubmitRequest(BaseModel):
@@ -910,15 +1051,15 @@ class RepresentationGenerateRequest(BaseModel):
 class TransformationReplayRequest(BaseModel):
     """Replay a recorded gridded transformation against baseline and target configs."""
 
-    baseline_config_id: str
-    target_config_id: str
-    use_fast_synthetic: bool = False
-    start_date: Optional[str] = None
-    end_date: Optional[str] = None
-    lat_min: float = 5.0
-    lat_max: float = 15.0
-    lon_min: float = 80.0
-    lon_max: float = 90.0
+    baseline_config_id: str = Field(..., min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    target_config_id: str = Field(..., min_length=1, max_length=200, description="Registered target EvidenceConfigSpec ID to replay against the baseline")
+    use_fast_synthetic: bool = Field(default=False, description="Use fast synthetic dataset for speed testing")
+    start_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Replay period start date (YYYY-MM-DD); defaults to config start")
+    end_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Replay period end date (YYYY-MM-DD); defaults to config end")
+    lat_min: float = Field(default=5.0, ge=-90.0, le=90.0, description="Bounding box southern latitude in decimal degrees")
+    lat_max: float = Field(default=15.0, ge=-90.0, le=90.0, description="Bounding box northern latitude in decimal degrees")
+    lon_min: float = Field(default=80.0, ge=-180.0, le=360.0, description="Bounding box western longitude in decimal degrees")
+    lon_max: float = Field(default=90.0, ge=-180.0, le=360.0, description="Bounding box eastern longitude in decimal degrees")
 
 
 # ---------------------------------------------------------------------------
@@ -929,19 +1070,58 @@ class TransformationReplayRequest(BaseModel):
 class ControlledInvestigationCreateRequest(BaseModel):
     """Launch a controlled stability investigation across validated EvidenceConfigSpecs."""
 
-    name: str = Field(min_length=1, max_length=200)
-    baseline_config_id: str = Field(min_length=1)
-    alternative_config_ids: List[str] = Field(default_factory=list)
-    execution_mode: Literal["sequential", "parallel"] = "sequential"
-    max_workers: int = Field(default=2, ge=1, le=8)
-    max_retries: int = Field(default=0, ge=0, le=3)
-    max_runs: int = Field(default=24, ge=1, le=100)
-    max_cell_timesteps: int = Field(default=50_000_000, ge=1000)
-    continue_on_error: bool = True
-    analysis_spec: Optional[AnalysisSpecificationInput] = None
-    global_seed: int = 42
-    use_fast_synthetic: bool = False
-    run_sync: bool = False
+    name: str = Field(min_length=1, max_length=200, description="Human-readable investigation name")
+    baseline_config_id: str = Field(min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    alternative_config_ids: List[str] = Field(default_factory=list, description="Registered alternative EvidenceConfigSpec IDs to compare against the baseline")
+    execution_mode: Literal["sequential", "parallel"] = Field(default="sequential", description="Run representations sequentially or in parallel worker threads")
+    max_workers: int = Field(default=2, ge=1, le=8, description="Maximum parallel worker threads (applies only when execution_mode='parallel')")
+    max_retries: int = Field(default=0, ge=0, le=3, description="Maximum per-representation retry attempts on transient failure")
+    max_runs: int = Field(default=24, ge=1, le=100, description="Maximum total representation runs (baseline + alternatives)")
+    max_cell_timesteps: int = Field(default=50_000_000, ge=1000, le=500_000_000, description="Safety cap on total grid-cell × timestep operations across all representations")
+    continue_on_error: bool = Field(default=True, description="Continue investigation after individual representation failures")
+    analysis_spec: Optional[AnalysisSpecificationInput] = Field(default=None, description="Statistical analysis parameters; uses defaults when omitted")
+    global_seed: int = Field(default=42, ge=0, description="Global random seed for reproducible bootstrap and sampling operations")
+    use_fast_synthetic: bool = Field(default=False, description="Use fast synthetic dataset for interactive demonstration or test speed")
+    run_sync: bool = Field(default=False, description="Block until the investigation completes (for testing); False runs asynchronously")
+
+
+# ---------------------------------------------------------------------------
+# Experiment Comparison / Diff API Schema
+# ---------------------------------------------------------------------------
+
+
+class ExperimentComparisonResponse(BaseModel):
+    """Pairwise comparison of key metrics between two experiments."""
+
+    experiment_a_id: str = Field(description="ID of the first experiment (reference)")
+    experiment_b_id: str = Field(description="ID of the second experiment (comparand)")
+    delta_trend: Optional[float] = Field(
+        default=None,
+        description="Baseline trend difference B - A in °C/yr (None if either experiment has no trend data)",
+    )
+    delta_rsi: Optional[float] = Field(
+        default=None,
+        description="RSI score difference B - A (None if either experiment has no RSI data)",
+    )
+    status_a: str = Field(description="Lifecycle status of experiment A (e.g. COMPLETED, RUNNING)")
+    status_b: str = Field(description="Lifecycle status of experiment B")
+    stability_a: Optional[str] = Field(
+        default=None,
+        description="Overall stability outcome of experiment A (STABLE, INCONCLUSIVE, UNSTABLE, or None)",
+    )
+    stability_b: Optional[str] = Field(
+        default=None,
+        description="Overall stability outcome of experiment B",
+    )
+    baseline_trend_a: Optional[float] = Field(
+        default=None, description="Baseline trend for experiment A in °C/yr"
+    )
+    baseline_trend_b: Optional[float] = Field(
+        default=None, description="Baseline trend for experiment B in °C/yr"
+    )
+    rsi_score_a: Optional[float] = Field(default=None, description="RSI score for experiment A")
+    rsi_score_b: Optional[float] = Field(default=None, description="RSI score for experiment B")
+    summary: str = Field(description="Human-readable comparison summary")
 
 
 

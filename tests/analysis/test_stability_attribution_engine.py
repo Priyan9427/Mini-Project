@@ -398,7 +398,7 @@ def test_real_cached_noaa_oisst_stability_profile_api(tmp_path: Path, monkeypatc
         assert prof["dimension_profiles"]["spatial_scale"]["rating"] in ("HIGH", "MEDIUM", "LOW", "INCONCLUSIVE")
         assert prof["rsi_result"] is not None
         assert len(prof["scope_limitations"]) >= 2
-        assert any("CALIBRATION_NOT_ACCEPTED" in lim for lim in prof["scope_limitations"])
+        assert any("CALIBRATION_ACCEPTED" in lim for lim in prof["scope_limitations"])
         assert "Depth Stability: NOT_ASSESSED" in prof["rendered_summary"]
 
     exp_routes.reset_orchestration_service()

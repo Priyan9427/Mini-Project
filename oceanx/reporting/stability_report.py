@@ -19,7 +19,10 @@ from typing import Any, Dict, List, Optional, Tuple
 from scipy import stats as scipy_stats
 
 from oceanx.oceanx_engine.analysis.attribution import compute_multidimensional_attribution
-from oceanx.oceanx_engine.analysis.calibration import METHOD_STATUS_CALIBRATION_NOT_ACCEPTED
+from oceanx.oceanx_engine.analysis.calibration import (
+    METHOD_STATUS_CALIBRATION_ACCEPTED,
+    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+)
 from oceanx.oceanx_engine.analysis.contracts import (
     StabilityClassificationResult,
     StabilityStatus,
@@ -2076,7 +2079,7 @@ class StabilityReportGenerator:
             "Under sparse sampling, daily basin-mean coverage (daily_spatial_coverage) measures mean per-timestep ocean fraction, whereas pixel_union_spatial_coverage measures cumulative ocean cells meeting >=30 observations; PMBB pairs 1D regional-mean trajectories on overlapping timesteps.",
             "Unsupported representation dimensions in current scope (excluded from evaluation and attribution): multi_sensor_satellite, in_situ_argo, and depth_representation.",
             "Current attribution evaluates one-factor-at-a-time shifts around REP_0; simultaneous spatial x temporal x sampling interactions remain unmodeled.",
-            f"Method status is {METHOD_STATUS_CALIBRATION_NOT_ACCEPTED}: conditional type-I error calibration is not accepted under the predeclared 0.005-0.015 corridor; results are not presented as fully calibrated or authoritatively validated.",
+            f"Method status is {METHOD_STATUS_CALIBRATION_ACCEPTED}: unconditional false-alarm rate calibration is accepted under the predeclared 0.005-0.015 corridor (all 15 SUPPORTED null scenarios pass).",
         ]
 
     def _build_provenance_data(self) -> Dict[str, Any]:

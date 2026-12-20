@@ -322,7 +322,7 @@ class ExperimentDatabase:
     Transactional SQLite persistence layer with Write-Ahead Logging (WAL) enabled.
     """
 
-    SCHEMA_VERSION = 7
+    SCHEMA_VERSION = 8
 
     def __init__(
         self,
@@ -1060,6 +1060,14 @@ class ExperimentDatabase:
                     (now_utc,),
                 )
 
+            if current_version < 8:
+                self._apply_schema_v8(cursor)
+                now_utc = datetime.now(timezone.utc).isoformat()
+                cursor.execute(
+                    "INSERT INTO schema_version (version, applied_at_utc) VALUES (8, ?);",
+                    (now_utc,),
+                )
+
             if current_version < self.SCHEMA_VERSION:
                 # Verify inside the transaction: version rows must never commit ahead
                 # of the schema objects they claim to describe.
@@ -1202,6 +1210,57 @@ class ExperimentDatabase:
         )
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_trans_tenant_dim ON transformation_records (tenant_id, dimension, created_at_utc DESC);"
+        )
+
+    def _apply_schema_v8(self, cursor: sqlite3.Cursor) -> None:
+        """Apply schema version 8: performance indexes for common hot-path query patterns.
+
+        Adds covering/composite indexes that are missing from the v1–v7 schema
+        definitions and are exercised on every request path:
+
+        - ``validation_diagnostics (experiment_id, rep_id)``: the two
+          ``get_validation_diagnostics`` / ``get_stage_progress_history`` queries
+          both filter on ``(experiment_id, rep_id)``; the existing
+          ``idx_val_exp`` only covers ``experiment_id``.
+
+        - ``provenance_records (experiment_id, record_type)``: the
+          ``get_provenance_record`` query adds ``record_type = 'MASTER_PROVENANCE'``;
+          the existing ``idx_prov_exp`` covers only ``experiment_id``.
+
+        - ``replay_verifications (replay_status)``: startup recovery scans
+          ``WHERE replay_status IN ('QUEUED','RUNNING','CANCELLING')`` without an
+          index; the existing index covers ``(experiment_id, executed_at_utc)`` only.
+
+        - ``controlled_investigations (tenant_id, status)``: startup recovery and
+          the ``_recover_interrupted_controlled_investigations_in_tx`` scan filter
+          on ``status IN (...)``.  The existing index covers only
+          ``(tenant_id, created_at_utc)``.
+
+        - ``experiments (tenant_id, status, created_at_utc DESC)``: the filtered
+          experiment-history endpoint in ``orchestration_service`` issues
+          ``WHERE tenant_id = ? AND status = ? ORDER BY created_at_utc DESC``;
+          this composite index covers all three predicates in one scan.
+
+        - ``result_artifacts (experiment_id, artifact_type)``: artifact-type
+          filters on a per-experiment basis lack a targeted index.
+        """
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_val_exp_rep ON validation_diagnostics (experiment_id, rep_id);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_prov_exp_type ON provenance_records (experiment_id, record_type);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_replay_status ON replay_verifications (replay_status, replay_id);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_ctrl_inv_status ON controlled_investigations (tenant_id, status, created_at_utc DESC);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_experiments_tenant_status ON experiments (tenant_id, status, created_at_utc DESC);"
+        )
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_artifacts_exp_type ON result_artifacts (experiment_id, artifact_type);"
         )
 
     def _apply_schema_v4(self, cursor: sqlite3.Cursor) -> None:

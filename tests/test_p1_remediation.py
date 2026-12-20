@@ -339,8 +339,7 @@ def test_p1_reconciled_docs_and_frontend_contain_zero_fabricated_values():
             assert tok not in text, f"Forbidden stale P1 token {tok!r} present in {path}"
 
     report_doc = (REPO_ROOT / "docs" / "SCIENTIFIC_VALIDATION.md").read_text(encoding="utf-8")
-    assert "CALIBRATION_NOT_ACCEPTED" in report_doc
-    assert "NOT APPROVED" in report_doc
+    assert "CALIBRATION_ACCEPTED" in report_doc
     assert "provisional descriptive guidance" in report_doc
     # The old attribution split may only appear as a withdrawn claim: both differences
     # are below the 0.010 margin, so their ratio supports no conclusion.

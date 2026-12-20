@@ -29,6 +29,36 @@ from oceanx.oceanx_engine.representation.subdomain import (
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
+# ---------------------------------------------------------------------------
+# Standard Error Response Schemas
+# ---------------------------------------------------------------------------
+
+class ErrorDetail(BaseModel):
+    """Machine-readable detail block included in every error response."""
+
+    code: str = Field(
+        description="Machine-readable error code (e.g. 'NOT_FOUND', 'VALIDATION_ERROR')"
+    )
+    message: str = Field(description="Human-readable error message")
+    request_id: Optional[str] = Field(
+        default=None,
+        description="Request correlation ID for log tracing",
+    )
+    field: Optional[str] = Field(
+        default=None,
+        description="Dot-separated field path for validation errors",
+    )
+
+
+class ErrorResponse(BaseModel):
+    """Canonical API error envelope returned for all 4xx / 5xx responses."""
+
+    error: ErrorDetail
+
+
+# ---------------------------------------------------------------------------
+
+
 class HealthResponse(BaseModel):
     """System health check response."""
     status: Literal["healthy", "degraded", "unhealthy"] = "healthy"

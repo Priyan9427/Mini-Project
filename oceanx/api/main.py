@@ -9,9 +9,11 @@ import os
 from typing import AsyncGenerator
 import uuid
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from oceanx._version import __version__
 from oceanx.api.routes import admin, dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources, websocket_progress
@@ -350,9 +352,12 @@ def create_app() -> FastAPI:
             return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 content={
-                    "detail": "Rate limit exceeded. Retry after the indicated delay.",
-                    "error_type": "RateLimitExceeded",
-                    "scope": "expensive" if expensive else "general",
+                    "error": {
+                        "code": "RATE_LIMITED",
+                        "message": "Rate limit exceeded. Retry after the indicated delay.",
+                        "request_id": request.headers.get("x-request-id"),
+                        "field": "scope:" + ("expensive" if expensive else "general"),
+                    }
                 },
                 headers={
                     "Retry-After": str(decision.retry_after_seconds),
@@ -406,6 +411,57 @@ def create_app() -> FastAPI:
         return response
 
     # Global Exception Handlers
+    # ------------------------------------------------------------------
+    # Helper: map HTTP status code → machine-readable error code string
+    # ------------------------------------------------------------------
+    def _status_to_code(http_status: int) -> str:
+        return {
+            400: "BAD_REQUEST",
+            401: "UNAUTHORIZED",
+            403: "FORBIDDEN",
+            404: "NOT_FOUND",
+            409: "CONFLICT",
+            422: "VALIDATION_ERROR",
+            429: "RATE_LIMITED",
+            500: "INTERNAL_ERROR",
+            503: "SERVICE_UNAVAILABLE",
+        }.get(http_status, f"HTTP_{http_status}")
+
+    @app.exception_handler(HTTPException)
+    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
+        """Convert FastAPI / Starlette HTTPException to canonical error envelope."""
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={
+                "error": {
+                    "code": _status_to_code(exc.status_code),
+                    "message": str(exc.detail),
+                    "request_id": request_id,
+                }
+            },
+            headers=getattr(exc, "headers", None) or {},
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
+        """Convert Pydantic / FastAPI request validation errors to canonical error envelope."""
+        request_id = getattr(request.state, "request_id", None) or uuid.uuid4().hex[:12]
+        errors = exc.errors()
+        first = errors[0] if errors else {}
+        field_path = ".".join(str(x) for x in first.get("loc", [])) if first else None
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={
+                "error": {
+                    "code": "VALIDATION_ERROR",
+                    "message": first.get("msg", "Validation failed"),
+                    "request_id": request_id,
+                    "field": field_path,
+                }
+            },
+        )
+
     @app.exception_handler(ValueError)
     async def value_error_handler(request: Request, exc: ValueError):
         msg = str(exc)
@@ -416,12 +472,10 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content={
                 "error": {
-                    "code": "ValidationError",
+                    "code": "VALIDATION_ERROR",
                     "message": msg,
                     "request_id": request_id,
                 },
-                "detail": msg,
-                "error_type": "ValidationError",
             },
         )
 
@@ -433,12 +487,10 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_404_NOT_FOUND,
             content={
                 "error": {
-                    "code": "NotFoundError",
+                    "code": "NOT_FOUND",
                     "message": msg,
                     "request_id": request_id,
                 },
-                "detail": msg,
-                "error_type": "NotFoundError",
             },
         )
 
@@ -449,12 +501,10 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_403_FORBIDDEN,
             content={
                 "error": {
-                    "code": "ForbiddenError",
+                    "code": "FORBIDDEN",
                     "message": "Access denied.",
                     "request_id": request_id,
                 },
-                "detail": "Access denied.",
-                "error_type": "ForbiddenError",
             },
         )
 
@@ -473,13 +523,10 @@ def create_app() -> FastAPI:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
                 "error": {
-                    "code": "InternalServerError",
+                    "code": "INTERNAL_ERROR",
                     "message": "An internal server error occurred. Please contact the system administrator.",
                     "request_id": correlation_id,
                 },
-                "detail": "An internal server error occurred. Please contact the system administrator.",
-                "error_type": "InternalServerError",
-                "correlation_id": correlation_id,
             },
         )
 

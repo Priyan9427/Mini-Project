@@ -154,7 +154,7 @@ def aggregate_temporal_resolution(
     target_freq: str = "weekly",
     study_period: Optional[Union[StudyPeriod, Tuple[Any, Any]]] = None,
     min_valid_frac: float = 0.5,
-    min_coverage_fraction: float = 0.5,
+    min_coverage_fraction: float = 0.0,
     method: Literal["mean", "median"] = "mean",
 ) -> Union[xr.Dataset, xr.DataArray]:
     """
@@ -185,13 +185,14 @@ def aggregate_temporal_resolution(
         Missing calendar dates in the input dataset DO NOT reduce the denominator.
         If valid observations < threshold, the cell is assigned NaN (never zero, never interpolated).
     - Partial Period Coverage Filter (min_coverage_fraction):
-        Bins at the start/end of the series with fewer calendar days than
-        ``min_coverage_fraction * full_period_days`` are dropped entirely before
-        the validity threshold is applied.  For weekly bins the full period is
-        ``_DAYS_PER_WEEK`` (7) days; for monthly bins it is the total days in
-        that calendar month.  This prevents edge bins with only a handful of
-        days from contributing biased aggregates.  When bins are dropped a
-        WARNING is emitted: "Dropped N partial periods (< 50% coverage)".
+        When ``min_coverage_fraction > 0``, bins at the start/end of the series
+        with fewer calendar days than ``min_coverage_fraction * full_period_days``
+        are dropped entirely before the validity threshold is applied.  For weekly
+        bins the full period is ``_DAYS_PER_WEEK`` (7) days; for monthly bins it
+        is the total days in that calendar month.  This prevents edge bins with
+        only a handful of days from contributing biased aggregates.  When bins are
+        dropped a WARNING is emitted: "Dropped N partial periods (< X% coverage)".
+        The default is 0.0 (no filtering, opt-in behavior).
     - Reindexing / No Silent Skipping:
         The output is aligned to the complete sequence of expected bins in the study period.
         Any completely unobserved bin appears as NaN rather than being silently omitted.
@@ -217,9 +218,10 @@ def aggregate_temporal_resolution(
         Must be strictly between 0.0 and 1.0.
     min_coverage_fraction : float
         Minimum fraction of a full period's calendar days that must fall within
-        the study period for a bin to be retained (default: 0.50).  Bins below
-        this threshold are dropped and a WARNING is logged.
-        Must be in (0.0, 1.0].
+        the study period for a bin to be retained (default: 0.0, no filtering).
+        Set to e.g. 0.5 to drop bins with fewer than half the expected calendar days.
+        Bins below this threshold are dropped and a WARNING is logged.
+        Must be in [0.0, 1.0]; 0.0 disables the filter entirely.
     method : Literal['mean', 'median']
         Aggregation method applied to valid daily observations within each bin.
         'mean' (default) is the arithmetic mean; 'median' is more robust for
@@ -237,9 +239,10 @@ def aggregate_temporal_resolution(
         )
     min_valid_frac = float(min_valid_frac)
 
-    if not isinstance(min_coverage_fraction, (int, float)) or not (0.0 < float(min_coverage_fraction) <= 1.0):
+    if not isinstance(min_coverage_fraction, (int, float)) or not (0.0 <= float(min_coverage_fraction) <= 1.0):
         raise ValueError(
-            f"min_coverage_fraction must be a float strictly between 0.0 and 1.0 (got {min_coverage_fraction})."
+            f"min_coverage_fraction must be a float in [0.0, 1.0] (got {min_coverage_fraction}). "
+            f"Use 0.0 to disable the filter."
         )
     min_coverage_fraction = float(min_coverage_fraction)
 

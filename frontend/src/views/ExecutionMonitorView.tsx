@@ -43,6 +43,19 @@ export const ExecutionMonitorView: React.FC<Props> = ({
   isAuthenticated,
   onRequestAuth,
 }) => {
+  const isActive = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(s);
+
+  const { data: status } = useQuery({
+    queryKey: ['experimentStatus', experimentId],
+    queryFn: () => api.getExperimentStatus(experimentId!),
+    enabled: isAuthenticated && Boolean(experimentId),
+    refetchInterval: (query) => {
+      const s = query.state.data?.status ?? '';
+      if (!s || !isActive(s)) return false;
+      return 2000;
+    },
+  });
+
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto py-24 px-4 text-center space-y-4">
@@ -54,19 +67,6 @@ export const ExecutionMonitorView: React.FC<Props> = ({
       </div>
     );
   }
-
-  const isActive = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(s);
-
-  const { data: status } = useQuery({
-    queryKey: ['experimentStatus', experimentId],
-    queryFn: () => api.getExperimentStatus(experimentId!),
-    enabled: Boolean(experimentId),
-    refetchInterval: (query) => {
-      const s = query.state.data?.status ?? '';
-      if (!s || !isActive(s)) return false;
-      return 2000;
-    },
-  });
 
   const exp = recentExperiments.find((e) => e.experiment_id === experimentId);
   const currentStatus = status?.status ?? exp?.status ?? null;

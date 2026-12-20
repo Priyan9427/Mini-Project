@@ -44,6 +44,13 @@ export const StabilityAnalysisView: React.FC<Props> = ({
   isAuthenticated = true,
   onRequestAuth,
 }) => {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['experimentResults', experimentId],
+    queryFn: () => api.getExperimentResults(experimentId!),
+    enabled: isAuthenticated && Boolean(experimentId),
+    staleTime: 60000,
+  });
+
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto py-24 px-4 text-center space-y-4">
@@ -57,13 +64,6 @@ export const StabilityAnalysisView: React.FC<Props> = ({
       </div>
     );
   }
-
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['experimentResults', experimentId],
-    queryFn: () => api.getExperimentResults(experimentId!),
-    enabled: Boolean(experimentId),
-    staleTime: 60000,
-  });
 
   const rsi = data?.rsi;
   const summary = data?.summary;

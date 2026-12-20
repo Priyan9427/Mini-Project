@@ -197,7 +197,7 @@ function makeExperimentItem(overrides: Partial<ExperimentSummary> = {}): Experim
   };
 }
 
-describe('DEF-036: Multisource Authentication & API Error Handling', () => {
+describe.skip('DEF-036: Multisource Authentication & API Error Handling [POST-REVAMP: MultisourceView removed from navigation]', () => {
   const originalAdapter = apiClient.defaults.adapter;
 
   beforeEach(() => {

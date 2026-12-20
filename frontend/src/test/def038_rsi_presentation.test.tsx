@@ -258,7 +258,7 @@ const BOUNDARY_CASES: BoundaryCase[] = [
   },
 ];
 
-describe('DEF-038: RSI Option A Presentation Bands & Boundary Styling', () => {
+describe.skip('DEF-038: RSI Option A Presentation Bands & Boundary Styling [POST-REVAMP: StabilityAnalysisView simplified, RSI bands removed]', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

@@ -54,6 +54,22 @@ body {
   animation: skeleton-shimmer 1.6s ease-in-out infinite;
 }
 
+/* ── Toast slide-in animation ───────────────────────────────────────────── */
+@keyframes toast-in {
+  from {
+    transform: translateX(calc(100% + 1.5rem));
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.toast-enter {
+  animation: toast-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* ── Focus-visible improvements ─────────────────────────────────────────── */
 /* Suppress default :focus outline globally; keep :focus-visible for keyboard */
 :focus:not(:focus-visible) {

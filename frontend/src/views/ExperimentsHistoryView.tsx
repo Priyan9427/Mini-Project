@@ -27,6 +27,7 @@ import {
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import { StatusBadge } from '../components/StatusBadge';
 import { useQueryScope } from '../api/queryScope';
+import { useToast } from '../hooks/useToast';
 
 interface ExperimentsHistoryViewProps {
   activeExperimentId: string | null;
@@ -134,6 +135,7 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const exportMenuRef = useRef<HTMLDivElement>(null);
   const queryScope = useQueryScope();
+  const { showToast } = useToast();
 
   // Persist filter state to sessionStorage whenever it changes.
   useEffect(() => {
@@ -225,10 +227,18 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
   // Jump-to-page handler.
   const handleJumpToPage = useCallback(() => {
     const target = Number(jumpInput);
-    if (!Number.isInteger(target) || target < 1 || target > totalPages) return;
+    if (!Number.isInteger(target) || target < 1 || target > totalPages) {
+      if (jumpInput.trim() !== '') {
+        showToast({
+          message: `Page ${jumpInput} doesn't exist — valid range is 1–${totalPages}`,
+          type: 'warning',
+        });
+      }
+      return;
+    }
     setPageOffset((target - 1) * pageSize);
     setJumpInput('');
-  }, [jumpInput, totalPages, pageSize]);
+  }, [jumpInput, totalPages, pageSize, showToast]);
 
   // Keyboard navigation for the results container.
   const handleKeyDown = useCallback(
@@ -334,12 +344,20 @@ export const ExperimentsHistoryView: React.FC<ExperimentsHistoryViewProps> = ({
       latest_replay_status: e.latest_replay_status ?? '',
     }));
     exportToCSV(rows, `oceanx-experiments-${Date.now()}`);
-  }, [items]);
+    showToast({
+      message: `Exported ${items.length} experiment${items.length !== 1 ? 's' : ''} as CSV`,
+      type: 'success',
+    });
+  }, [items, showToast]);
 
   const handleExportJSON = useCallback(() => {
     setExportMenuOpen(false);
     exportToJSON(items, `oceanx-experiments-${Date.now()}`);
-  }, [items]);
+    showToast({
+      message: `Exported ${items.length} experiment${items.length !== 1 ? 's' : ''} as JSON`,
+      type: 'success',
+    });
+  }, [items, showToast]);
 
   return (
     <div

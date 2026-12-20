@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { QueryClient, QueryClientProvider, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ShieldAlert, KeyRound } from 'lucide-react';
+import { ToastProvider } from './contexts/ToastContext';
+import { ToastContainer } from './components/Toast';
 import { Navigation, type ActiveTab } from './components/Navigation';
 import { AuthSessionModal } from './components/AuthSessionModal';
 import { KeyboardShortcutsModal } from './components/KeyboardShortcutsModal';
@@ -801,7 +803,10 @@ export const OceanXApp: React.FC = () => {
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <OceanXApp />
+      <ToastProvider>
+        <OceanXApp />
+        <ToastContainer />
+      </ToastProvider>
     </QueryClientProvider>
   );
 }

@@ -460,6 +460,15 @@ def fit_harmonic_regression_with_hac(
 
     # Bandwidth selection
     m, rule_desc = compute_frequency_aware_bandwidth(N_v, cadence=cadence, user_bandwidth=user_bandwidth)
+    logger.debug(
+        "HAC bandwidth selected for %s: m=%d lags [%s]; n_valid=%d, cadence=%s, model=%s",
+        rep_id,
+        m,
+        rule_desc,
+        N_v,
+        cadence,
+        model_specification,
+    )
 
     # Check for constant input series (zero variance)
     y_var = float(np.var(y_v))
@@ -547,6 +556,19 @@ def fit_harmonic_regression_with_hac(
         ols_se_trend = trend_se
 
     n_eff = float(N_v * (ols_se_trend / trend_se)**2) if trend_se > 1e-12 else float(N_v)
+
+    logger.debug(
+        "HAC inference complete for %s: trend=%.6f °C/yr, HAC_SE=%.6f, p=%.4f, "
+        "t=%.3f, 90%%CI=[%.6f, %.6f], n_eff=%.1f",
+        rep_id,
+        trend_val,
+        trend_se,
+        p_val if p_val is not None and np.isfinite(p_val) else float("nan"),
+        float(t_stat) if np.isfinite(t_stat) else float("nan"),
+        float(ci_90[0]),
+        float(ci_90[1]),
+        n_eff,
+    )
 
     return HACInferenceResult(
         rep_id=rep_id,

@@ -7,11 +7,13 @@ persistence layer is unreachable or when the schema version cannot be read.
 """
 
 import logging
+import platform
+import sys
 import time
 from datetime import datetime, timezone
 from fastapi import APIRouter, Request
 from oceanx._version import __version__
-from oceanx.api.schemas import HealthResponse
+from oceanx.api.schemas import HealthResponse, VersionResponse
 
 logger = logging.getLogger(__name__)
 
@@ -84,4 +86,20 @@ def get_health(request: Request) -> HealthResponse:
         db_status=db_status,  # type: ignore[arg-type]
         uptime_seconds=uptime,
         details=details,
+    )
+
+
+@router.get("/version", response_model=VersionResponse, summary="API and runtime version metadata")
+def get_version() -> VersionResponse:
+    """
+    Return detailed version and runtime environment metadata.
+
+    This endpoint is unauthenticated and read-only. It is intended for
+    operator dashboards, CI pipelines, and SDK clients that need to verify
+    compatibility before submitting experiments.
+    """
+    return VersionResponse(
+        version=__version__,
+        python_version=sys.version.split()[0],
+        platform=platform.system(),
     )

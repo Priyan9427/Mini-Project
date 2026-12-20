@@ -40,6 +40,34 @@ class HealthResponse(BaseModel):
     details: Dict[str, Any] = Field(default_factory=dict)
 
 
+class VersionResponse(BaseModel):
+    """Detailed version and runtime environment metadata."""
+    version: str = __version__
+    scientific_engine: str = "OceanX V2 Stability Engine"
+    api_prefix: str = "/api/v1"
+    python_version: str
+    platform: str
+    supported_representations: List[str] = Field(
+        default_factory=lambda: ["REP_0", "REP_1", "REP_2", "REP_3", "REP_4"]
+    )
+    supported_temporal_resolutions: List[str] = Field(
+        default_factory=lambda: ["daily", "weekly", "monthly"]
+    )
+    supported_spatial_resolutions: List[float] = Field(
+        default_factory=lambda: [0.25, 0.50, 1.00]
+    )
+    default_prot_threshold: float = 0.010
+    default_bootstrap_replications: int = 200
+    default_model_specification: str = "model_a"
+    scientific_governance: Dict[str, str] = Field(
+        default_factory=lambda: {
+            "overall_status": "INCONCLUSIVE",
+            "calibration_status": "CALIBRATION_NOT_ACCEPTED",
+            "rsi_status": "PROVISIONAL",
+        }
+    )
+
+
 class DatasetVariable(BaseModel):
     """Specification of an observational variable."""
     name: str

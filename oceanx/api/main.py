@@ -14,7 +14,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from oceanx._version import __version__
-from oceanx.api.routes import dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources, websocket_progress
+from oceanx.api.routes import admin, dataset, evidence, experiments, export, health, investigations, metrics, representations, results, sources, websocket_progress
 from oceanx.api.security import auth as auth_sec
 from oceanx.api.security.rate_limit import (
     build_default_limiters,
@@ -270,6 +270,7 @@ def create_app() -> FastAPI:
             {"name": "Multisource Evidence", "description": "ARGO float and RAMA mooring ingestion, source catalog, and compatibility evaluation."},
             {"name": "Evidence Configuration", "description": "Define, validate, and register immutable EvidenceConfigSpec objects for formal investigations."},
             {"name": "Controlled Investigations", "description": "Launch and monitor controlled multidimensional stability investigations with replay verification."},
+            {"name": "Admin", "description": "Admin-only endpoints for cache management, cross-tenant experiment summary, and system runtime info."},
         ],
     )
 
@@ -484,6 +485,7 @@ def create_app() -> FastAPI:
     app.include_router(evidence.router, prefix=api_v1_prefix)
     app.include_router(investigations.router, prefix=api_v1_prefix)
     app.include_router(websocket_progress.router, prefix=api_v1_prefix)
+    app.include_router(admin.router, prefix=api_v1_prefix)
 
     # Optional Static Frontend Mounting resolved through install-safe resource discovery
     frontend_dist = get_frontend_dist_dir()

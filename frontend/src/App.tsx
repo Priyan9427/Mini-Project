@@ -80,6 +80,7 @@ import {
   type AuthCredentials,
 } from './api/authSession';
 import { useQueryScope } from './api/queryScope';
+import { ViewErrorBoundary } from './components/ViewErrorBoundary';
 
 const WORKSPACE_TAB_LABELS: Record<WorkspaceTab, string> = {
   experiments: 'Experiments',
@@ -535,6 +536,7 @@ export const OceanXApp: React.FC = () => {
           onNavigateStep={handleNavigateStep}
           onNavigateTab={handleTabChange}
         />
+        <ViewErrorBoundary viewLabel={activeTab}>
         <Suspense
           fallback={
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-xs font-mono text-slate-500">
@@ -721,6 +723,7 @@ export const OceanXApp: React.FC = () => {
           />
         )}
         </Suspense>
+        </ViewErrorBoundary>
       </main>
 
       <footer className="border-t border-slate-800/80 bg-slate-950 py-4 text-xs text-slate-500 font-mono">

@@ -149,6 +149,11 @@ export const HealthSchema = z.object({
   timestamp_utc: z.string(),
   version: z.string(),
   scientific_engine: z.string(),
+  // Extended fields added in v0.5+ — optional for backward compatibility with
+  // older deployments that may not yet include them.
+  db_status: z.enum(['ok', 'unavailable', 'unknown']).optional(),
+  uptime_seconds: z.number().nullable().optional(),
+  details: z.record(z.unknown()).optional(),
 });
 export type Health = z.infer<typeof HealthSchema>;
 

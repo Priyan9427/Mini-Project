@@ -7,8 +7,9 @@ import os
 from pathlib import Path
 import threading
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
+from oceanx.api.audit import audit_log
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
     ExperimentComparisonResponse,
@@ -95,6 +96,7 @@ def reset_orchestration_service() -> None:
 )
 def create_experiment(
     req: ExperimentCreateRequest,
+    request: Request,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ExperimentCreateResponse:
@@ -102,7 +104,28 @@ def create_experiment(
     Enqueue a new experiment across all five representations bound to the caller's tenant.
     Executes in a background thread without blocking HTTP request handlers.
     """
-    return service.submit_experiment(req, tenant_id=tenant.tenant_id)
+    try:
+        result = service.submit_experiment(req, tenant_id=tenant.tenant_id)
+        audit_log(
+            action="experiment.create",
+            tenant_id=tenant.tenant_id,
+            resource_type="experiment",
+            resource_id=result.experiment_id,
+            outcome="success",
+            request_id=request.headers.get("x-request-id"),
+        )
+        return result
+    except Exception as exc:
+        audit_log(
+            action="experiment.create",
+            tenant_id=tenant.tenant_id,
+            resource_type="experiment",
+            resource_id=None,
+            outcome="failure",
+            details={"error": str(exc)},
+            request_id=request.headers.get("x-request-id"),
+        )
+        raise
 
 
 @router.get(
@@ -346,13 +369,33 @@ def get_experiment(
 @router.post("/{experiment_id}/cancel", response_model=Dict[str, Any], summary="Cancel an active or queued experiment")
 def cancel_experiment(
     experiment_id: str,
+    request: Request,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> Dict[str, Any]:
     """Request cooperative cancellation of an active experiment owned by the caller's tenant."""
+    req_id = request.headers.get("x-request-id")
     try:
-        return service.cancel_experiment(experiment_id, tenant_id=tenant.tenant_id)
+        result = service.cancel_experiment(experiment_id, tenant_id=tenant.tenant_id)
+        audit_log(
+            action="experiment.cancel",
+            tenant_id=tenant.tenant_id,
+            resource_type="experiment",
+            resource_id=experiment_id,
+            outcome="success",
+            request_id=req_id,
+        )
+        return result
     except KeyError:
+        audit_log(
+            action="experiment.cancel",
+            tenant_id=tenant.tenant_id,
+            resource_type="experiment",
+            resource_id=experiment_id,
+            outcome="failure",
+            details={"error": "not_found"},
+            request_id=req_id,
+        )
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
 
 
@@ -479,19 +522,40 @@ def _redact_replay_job_for_api(job: ReplayJobStatusResponse) -> ReplayJobStatusR
 )
 def start_replay_job(
     experiment_id: str,
+    request: Request,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ReplayJobStatusResponse:
     """Enqueue isolated replay execution and return immediately with pollable replay_id."""
+    req_id = request.headers.get("x-request-id")
     try:
-        return _redact_replay_job_for_api(
+        result = _redact_replay_job_for_api(
             service.start_replay_job(
                 exp_id=experiment_id,
                 tenant_id=tenant.tenant_id,
                 actor_user_id=tenant.user_id,
             )
         )
+        audit_log(
+            action="experiment.replay.start",
+            tenant_id=tenant.tenant_id,
+            resource_type="replay_job",
+            resource_id=result.replay_id,
+            outcome="success",
+            details={"experiment_id": experiment_id},
+            request_id=req_id,
+        )
+        return result
     except ValueError as exc:
+        audit_log(
+            action="experiment.replay.start",
+            tenant_id=tenant.tenant_id,
+            resource_type="replay_job",
+            resource_id=None,
+            outcome="failure",
+            details={"experiment_id": experiment_id, "error": str(exc)},
+            request_id=req_id,
+        )
         raise HTTPException(status_code=400, detail=str(exc))
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
@@ -531,18 +595,30 @@ def get_replay_job_status(
 def cancel_replay_job(
     experiment_id: str,
     replay_id: str,
+    request: Request,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> ReplayJobStatusResponse:
     """Request safe termination of an active replay verification job."""
+    req_id = request.headers.get("x-request-id")
     try:
-        return _redact_replay_job_for_api(
+        result = _redact_replay_job_for_api(
             service.cancel_replay_job(
                 exp_id=experiment_id,
                 replay_id=replay_id,
                 tenant_id=tenant.tenant_id,
             )
         )
+        audit_log(
+            action="experiment.replay.cancel",
+            tenant_id=tenant.tenant_id,
+            resource_type="replay_job",
+            resource_id=replay_id,
+            outcome="success",
+            details={"experiment_id": experiment_id},
+            request_id=req_id,
+        )
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     except KeyError:

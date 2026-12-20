@@ -727,6 +727,32 @@ The observed RSI of 0.5996 is \emph{near the ceiling imposed
 by the data record length and representation design}, not an indication of moderate
 stability.
 
+Table~\ref{tab:rsi_options} reports three aggregation variants that together
+illustrate how strongly RSI depends on representation design.
+
+\begin{table}[htbp]
+\centering
+\caption{RSI aggregation variants.  All scores derive from the same 22 experiments;
+         only the representation set and weighting differ.}
+\label{tab:rsi_options}
+\begin{tabular}{llll}
+\toprule
+Option & Representations used & RSI & Interpretation \\
+\midrule
+A (pre-specified) & T01, T02, S01, S02 (4 reps) & 0.5996 & Equal weight on 2 spatial \textsc{stable} \\
+                  &                               &        & and 2 cadence floor scores \\
+B (all spatial)   & T01, T02, S01, S02, S03 (5 reps) & 0.6796 & Adds the second \textsc{stable} spatial \\
+C (all TOST)      & All 21 TOST-eligible experiments & 0.3144 & Uniform weight across all dimensions \\
+D (dimension avg) & 5 dimension sub-index averages    & 0.3600 & Each dimension weighted equally \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize Options B--D are post-hoc comparisons only; Option A is the pre-registered value.}
+\end{tabular}
+\end{table}
+
+The fourfold variation (0.31--0.68) confirms that RSI values cannot be compared
+across studies unless the representation sets are identical.  The pre-specified
+Option~A is reported as the official study RSI; Options B--D illustrate sensitivity.
+
 %%==========================================================
 \section{Synthetic Benchmark Evaluation}
 \label{sec:benchmark}

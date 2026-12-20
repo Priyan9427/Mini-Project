@@ -151,7 +151,7 @@ def get_experiment_results(
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
 
 
-@router.get("/{experiment_id}/comparisons", summary="Retrieve representation comparisons")
+@router.get("/{experiment_id}/comparisons", response_model=Dict[str, ComparisonDetailResponse], summary="Retrieve representation comparisons")
 def get_experiment_comparisons(
     experiment_id: str,
     tenant: TenantContext = Depends(get_current_tenant),

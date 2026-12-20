@@ -181,12 +181,12 @@ def get_workspace_summary(
 def list_experiment_history(
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
-    search: Optional[str] = Query(default=None),
-    status: Optional[str] = Query(default=None),
-    stability: Optional[str] = Query(default=None),
-    dataset_mode: Optional[str] = Query(default=None, pattern="^(empirical|synthetic|ALL)?$"),
-    date_from: Optional[str] = Query(default=None),
-    date_to: Optional[str] = Query(default=None),
+    search: Optional[str] = Query(default=None, max_length=200, description="Free-text search over experiment name and description"),
+    status: Optional[str] = Query(default=None, max_length=50, description="Filter by lifecycle status (e.g. COMPLETED, RUNNING, FAILED)"),
+    stability: Optional[str] = Query(default=None, max_length=50, description="Filter by overall stability outcome (e.g. STABLE, INCONCLUSIVE, UNSTABLE)"),
+    dataset_mode: Optional[str] = Query(default=None, pattern="^(empirical|synthetic|ALL)?$", description="Filter by dataset mode: empirical, synthetic, or ALL"),
+    date_from: Optional[str] = Query(default=None, max_length=10, description="Earliest created_at_utc date to include (YYYY-MM-DD)"),
+    date_to: Optional[str] = Query(default=None, max_length=10, description="Latest created_at_utc date to include (YYYY-MM-DD)"),
     sort_by: str = Query(default="created_at_utc", pattern="^(created_at_utc|name|status|duration_seconds)$"),
     sort_dir: str = Query(default="desc", pattern="^(asc|desc)$"),
     tenant: TenantContext = Depends(get_current_tenant),
@@ -221,7 +221,7 @@ def get_experiment(
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
 
 
-@router.post("/{experiment_id}/cancel", summary="Cancel an active or queued experiment")
+@router.post("/{experiment_id}/cancel", response_model=Dict[str, Any], summary="Cancel an active or queued experiment")
 def cancel_experiment(
     experiment_id: str,
     tenant: TenantContext = Depends(require_role(Role.ADMIN, Role.RESEARCHER)),

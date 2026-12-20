@@ -204,7 +204,7 @@ class AnalysisSpecificationInput(BaseModel):
         description="Exploratory unapproved semiannual amplitude reference in °C (non-gating; informational only)",
     )
     seasonal_diagnostic_bootstraps: int = Field(default=4999, ge=99, le=20000)
-    seasonal_diagnostic_seed: int = Field(default=42, ge=0)
+    seasonal_diagnostic_seed: int = Field(default=42, ge=0, le=2147483647, description="Random seed for seasonal diagnostic sieve bootstrap")
 
 
 class SpatialSubdomainInput(BaseModel):
@@ -240,7 +240,7 @@ class ExperimentCreateRequest(BaseModel):
     lon_min: float = Field(default=80.0, ge=-180.0, le=360.0)
     lon_max: float = Field(default=90.0, ge=-180.0, le=360.0)
     analysis_spec: Optional[AnalysisSpecificationInput] = Field(default_factory=AnalysisSpecificationInput)
-    global_seed: int = Field(default=42, ge=0)
+    global_seed: int = Field(default=42, ge=0, description="Global random seed for all bootstrap and sampling operations")
     use_fast_synthetic: bool = Field(
         default=False,
         description="Run fast synthetic dataset for interactive demonstration / test speed"
@@ -284,11 +284,13 @@ class ExperimentCreateRequest(BaseModel):
     )
     baseline_config_id: Optional[str] = Field(
         default=None,
+        min_length=1,
+        max_length=200,
         description="Optional registered baseline EvidenceConfigSpec ID to bind to this experiment",
     )
     registered_config_ids: Optional[List[str]] = Field(
         default=None,
-        description="Optional registered alternative EvidenceConfigSpec IDs validated prior to execution",
+        description="Optional registered alternative EvidenceConfigSpec IDs (each 1–200 chars) validated prior to execution",
     )
 
     @field_validator("spatial_resolutions")
@@ -895,10 +897,10 @@ class EvidenceConfigRegisterRequest(BaseModel):
 class EvidenceConfigCompareRequest(BaseModel):
     """Compare two registered evidence configurations canonically."""
 
-    baseline_config_id: str
-    candidate_config_id: str
-    baseline_version: Optional[int] = None
-    candidate_version: Optional[int] = None
+    baseline_config_id: str = Field(..., min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    candidate_config_id: str = Field(..., min_length=1, max_length=200, description="Registered candidate EvidenceConfigSpec ID to compare against the baseline")
+    baseline_version: Optional[int] = Field(default=None, ge=1, description="Specific version of the baseline config (omit for latest)")
+    candidate_version: Optional[int] = Field(default=None, ge=1, description="Specific version of the candidate config (omit for latest)")
 
 
 class EvidenceExperimentSubmitRequest(BaseModel):
@@ -958,15 +960,15 @@ class RepresentationGenerateRequest(BaseModel):
 class TransformationReplayRequest(BaseModel):
     """Replay a recorded gridded transformation against baseline and target configs."""
 
-    baseline_config_id: str
-    target_config_id: str
-    use_fast_synthetic: bool = False
-    start_date: Optional[str] = None
-    end_date: Optional[str] = None
-    lat_min: float = 5.0
-    lat_max: float = 15.0
-    lon_min: float = 80.0
-    lon_max: float = 90.0
+    baseline_config_id: str = Field(..., min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    target_config_id: str = Field(..., min_length=1, max_length=200, description="Registered target EvidenceConfigSpec ID to replay against the baseline")
+    use_fast_synthetic: bool = Field(default=False, description="Use fast synthetic dataset for speed testing")
+    start_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Replay period start date (YYYY-MM-DD); defaults to config start")
+    end_date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$", description="Replay period end date (YYYY-MM-DD); defaults to config end")
+    lat_min: float = Field(default=5.0, ge=-90.0, le=90.0, description="Bounding box southern latitude in decimal degrees")
+    lat_max: float = Field(default=15.0, ge=-90.0, le=90.0, description="Bounding box northern latitude in decimal degrees")
+    lon_min: float = Field(default=80.0, ge=-180.0, le=360.0, description="Bounding box western longitude in decimal degrees")
+    lon_max: float = Field(default=90.0, ge=-180.0, le=360.0, description="Bounding box eastern longitude in decimal degrees")
 
 
 # ---------------------------------------------------------------------------
@@ -977,19 +979,19 @@ class TransformationReplayRequest(BaseModel):
 class ControlledInvestigationCreateRequest(BaseModel):
     """Launch a controlled stability investigation across validated EvidenceConfigSpecs."""
 
-    name: str = Field(min_length=1, max_length=200)
-    baseline_config_id: str = Field(min_length=1)
-    alternative_config_ids: List[str] = Field(default_factory=list)
-    execution_mode: Literal["sequential", "parallel"] = "sequential"
-    max_workers: int = Field(default=2, ge=1, le=8)
-    max_retries: int = Field(default=0, ge=0, le=3)
-    max_runs: int = Field(default=24, ge=1, le=100)
-    max_cell_timesteps: int = Field(default=50_000_000, ge=1000)
-    continue_on_error: bool = True
-    analysis_spec: Optional[AnalysisSpecificationInput] = None
-    global_seed: int = 42
-    use_fast_synthetic: bool = False
-    run_sync: bool = False
+    name: str = Field(min_length=1, max_length=200, description="Human-readable investigation name")
+    baseline_config_id: str = Field(min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
+    alternative_config_ids: List[str] = Field(default_factory=list, description="Registered alternative EvidenceConfigSpec IDs to compare against the baseline")
+    execution_mode: Literal["sequential", "parallel"] = Field(default="sequential", description="Run representations sequentially or in parallel worker threads")
+    max_workers: int = Field(default=2, ge=1, le=8, description="Maximum parallel worker threads (applies only when execution_mode='parallel')")
+    max_retries: int = Field(default=0, ge=0, le=3, description="Maximum per-representation retry attempts on transient failure")
+    max_runs: int = Field(default=24, ge=1, le=100, description="Maximum total representation runs (baseline + alternatives)")
+    max_cell_timesteps: int = Field(default=50_000_000, ge=1000, le=500_000_000, description="Safety cap on total grid-cell × timestep operations across all representations")
+    continue_on_error: bool = Field(default=True, description="Continue investigation after individual representation failures")
+    analysis_spec: Optional[AnalysisSpecificationInput] = Field(default=None, description="Statistical analysis parameters; uses defaults when omitted")
+    global_seed: int = Field(default=42, ge=0, description="Global random seed for reproducible bootstrap and sampling operations")
+    use_fast_synthetic: bool = Field(default=False, description="Use fast synthetic dataset for interactive demonstration or test speed")
+    run_sync: bool = Field(default=False, description="Block until the investigation completes (for testing); False runs asynchronously")
 
 
 

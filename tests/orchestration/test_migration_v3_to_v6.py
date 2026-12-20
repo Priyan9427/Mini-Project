@@ -249,7 +249,7 @@ def _make_v3_database(db_path: Path, artifact_dir: Path) -> None:
         "validation_diagnostics",
         "replay_verifications",
     }
-    assert _all_index_count(db_path) == 16
+    assert _all_index_count(db_path) == 21
 
 
 def _seed_v3_rows(db_path: Path) -> None:
@@ -401,12 +401,12 @@ def test_v3_to_v7_migration_preserves_every_record(v3_env):
 
     db = ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
 
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     for table, rows in before.items():
         assert _table_rows(db_path, table) == rows, f"rows changed in {table}"
     assert db.last_migration_backup is not None
     assert db.last_migration_backup.source_schema_version == 3
-    assert db.last_migration_backup.target_schema_version == 7
+    assert db.last_migration_backup.target_schema_version == 8
 
 
 def test_v4_v5_v6_tables_columns_and_indexes_created(v3_env):
@@ -464,7 +464,7 @@ def test_reinitializing_v6_is_idempotent(v3_env):
     again = ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
 
     assert again.last_migration_backup is None
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert _table_names(db_path) == tables_before
     assert _index_names(db_path) == indexes_before
     assert _dump(db_path) == rows_before
@@ -493,7 +493,7 @@ def test_failed_migration_rolls_back_pending_transaction_and_keeps_fixture(v3_en
 
     # The rolled-back database still migrates cleanly afterwards.
     ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert _dump(db_path) == before
 
 
@@ -504,7 +504,7 @@ def test_fresh_database_initializes_without_backup(tmp_path):
     db = ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
 
     assert db.last_migration_backup is None
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert not (db_path.parent / "migration_backups").exists()
 
 
@@ -526,7 +526,7 @@ def test_missing_schema_version_table_is_bootstrapped(tmp_path):
 
     db = ExperimentDatabase(db_path=db_path, artifact_dir=artifacts)
 
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert db.last_migration_backup is not None
     assert db.last_migration_backup.source_schema_version == 0
     assert _table_rows(db_path, "experiments")[0][0] == "legacy-1"
@@ -603,7 +603,7 @@ def test_backup_created_only_for_real_upgrade_and_identifies_source(v3_env):
     assert backup.metadata_path.exists()
     assert "__v3_to_v7__" in backup.backup_path.name
     assert backup.source_schema_version == 3
-    assert backup.target_schema_version == 7
+    assert backup.target_schema_version == 8
     assert backup.size_bytes == backup.backup_path.stat().st_size
     assert backup.sha256 == hashlib.sha256(backup.backup_path.read_bytes()).hexdigest()
 
@@ -614,7 +614,7 @@ def test_backup_created_only_for_real_upgrade_and_identifies_source(v3_env):
     metadata = json.loads(backup.metadata_path.read_text(encoding="utf-8"))
     assert metadata["source_database"] == str(db_path.resolve())
     assert metadata["source_schema_version"] == 3
-    assert metadata["target_schema_version"] == 7
+    assert metadata["target_schema_version"] == 8
     assert metadata["sha256"] == backup.sha256
     assert metadata["table_row_counts"]["experiments"] == 2
     assert metadata["verification"] == {"integrity_check": "ok", "foreign_key_violations": 0}
@@ -766,7 +766,7 @@ def test_concurrent_initializers_migrate_once(v3_env):
         instances = list(pool.map(_initialize, range(2)))
 
     assert len(instances) == 2
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert _dump(db_path) == before
 
     backups = list(_backup_dir_for(db_path).glob("*.db"))
@@ -831,7 +831,7 @@ def test_concurrent_insert_after_snapshot_is_never_lost(v3_env, monkeypatch):
         resume.set()
         db = future.result(timeout=30)
 
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     assert _table_rows(db_path, "experiments") != []
     with contextlib.closing(_connect_read_only(db_path)) as conn:
         assert conn.execute(
@@ -907,7 +907,7 @@ def test_concurrent_writer_with_two_initializers_loses_nothing(v3_env, monkeypat
         instances = [future.result(timeout=60) for future in futures]
 
     assert len(instances) == 2
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     with contextlib.closing(_connect_read_only(db_path)) as conn:
         assert conn.execute(
             "SELECT COUNT(*) FROM experiments WHERE experiment_id = 'race-0003';"
@@ -999,7 +999,7 @@ def test_commit_after_verified_backup_before_write_lock_is_detected(v3_env, monk
 
     # The first snapshot was rejected after the lock; the second attempt migrated.
     assert len(attempts) == 2
-    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7]
+    assert _version_rows(db_path) == [1, 2, 3, 4, 5, 6, 7, 8]
     with contextlib.closing(_connect_read_only(db_path)) as conn:
         assert conn.execute(
             "SELECT COUNT(*) FROM experiments WHERE experiment_id = 'race-0003';"

@@ -1253,12 +1253,22 @@ class ExperimentDatabase:
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_replay_status ON replay_verifications (replay_status, replay_id);"
         )
-        cursor.execute(
-            "CREATE INDEX IF NOT EXISTS idx_ctrl_inv_status ON controlled_investigations (tenant_id, status, created_at_utc DESC);"
-        )
-        cursor.execute(
-            "CREATE INDEX IF NOT EXISTS idx_experiments_tenant_status ON experiments (tenant_id, status, created_at_utc DESC);"
-        )
+        try:
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_ctrl_inv_status ON controlled_investigations (tenant_id, status, created_at_utc DESC);"
+            )
+        except sqlite3.OperationalError as exc:
+            raise MigrationSchemaError(
+                f"v8 index on controlled_investigations failed — missing column: {exc}"
+            ) from exc
+        try:
+            cursor.execute(
+                "CREATE INDEX IF NOT EXISTS idx_experiments_tenant_status ON experiments (tenant_id, status, created_at_utc DESC);"
+            )
+        except sqlite3.OperationalError as exc:
+            raise MigrationSchemaError(
+                f"v8 index on experiments failed — missing column: {exc}"
+            ) from exc
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_artifacts_exp_type ON result_artifacts (experiment_id, artifact_type);"
         )

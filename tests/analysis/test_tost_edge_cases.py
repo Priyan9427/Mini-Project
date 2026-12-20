@@ -59,13 +59,17 @@ def test_tost_delta_exactly_negative_prot_not_equivalent():
 
 def test_tost_delta_just_below_positive_prot_equivalent():
     """
-    Just below +PROT: delta = PROT - epsilon, tiny SE => should be EQUIVALENT
-    because the 90% CI fits inside the corridor.
+    Just below +PROT: delta = PROT - 10*z*SE so the 90% CI upper bound is well inside PROT.
+    CI_upper = delta + z*SE = (PROT - 10*z*SE) + z*SE = PROT - 9*z*SE < PROT => EQUIVALENT.
     """
     prot = 0.010
-    se = 0.0001  # Tiny SE -> very tight CI
-    epsilon = 1e-6
-    tost = compute_tost_equivalence(delta=prot - epsilon, se=se, prot_threshold=prot, alpha=0.05)
+    se = 0.0001  # SE = 0.0001; z*SE ~ 0.000165
+    # Choose epsilon = 10 * z_alpha * se so CI easily fits
+    from scipy import stats as _stats
+    z_alpha = float(_stats.norm.ppf(0.95))  # ~1.6449
+    epsilon = 10 * z_alpha * se  # ~0.001645
+    delta = prot - epsilon  # ~0.008355; CI_upper = delta + z*SE = 0.008355 + 0.000165 = 0.008520 < 0.010
+    tost = compute_tost_equivalence(delta=delta, se=se, prot_threshold=prot, alpha=0.05)
 
     assert tost.is_equivalent is True
     assert tost.ci_90_upper < prot
@@ -73,12 +77,16 @@ def test_tost_delta_just_below_positive_prot_equivalent():
 
 def test_tost_delta_just_above_negative_prot_equivalent():
     """
-    Just above -PROT: delta = -(PROT - epsilon), tiny SE => should be EQUIVALENT.
+    Just above -PROT: delta = -(PROT - 10*z*SE), tiny SE => should be EQUIVALENT.
+    CI_lower = delta - z*SE = -(PROT - 10*z*SE) - z*SE = -(PROT - 9*z*SE) > -PROT => EQUIVALENT.
     """
     prot = 0.010
     se = 0.0001
-    epsilon = 1e-6
-    tost = compute_tost_equivalence(delta=-(prot - epsilon), se=se, prot_threshold=prot, alpha=0.05)
+    from scipy import stats as _stats
+    z_alpha = float(_stats.norm.ppf(0.95))
+    epsilon = 10 * z_alpha * se
+    delta = -(prot - epsilon)
+    tost = compute_tost_equivalence(delta=delta, se=se, prot_threshold=prot, alpha=0.05)
 
     assert tost.is_equivalent is True
     assert tost.ci_90_lower > -prot
@@ -134,12 +142,13 @@ def test_tost_delta_zero_various_se():
     tost_tight = compute_tost_equivalence(delta=0.0, se=prot / 10.0, prot_threshold=prot, alpha=alpha)
     assert tost_tight.is_equivalent is True
 
-    # SE at the power-zero boundary (PROT / z_alpha)
+    # SE at the TOST boundary: SE = PROT / z_alpha -> t1 = t2 = z_alpha -> p = alpha exactly
+    # At this SE, TOST p = alpha (= 0.05) exactly, so is_equivalent is False (not strictly < alpha)
     se_boundary = prot / z_alpha
     tost_boundary = compute_tost_equivalence(delta=0.0, se=se_boundary, prot_threshold=prot, alpha=alpha)
-    # At this SE, TOST p ~ 0.5 (barely fails)
     assert tost_boundary.is_equivalent is False
-    assert abs(tost_boundary.tost_p_value - 0.5) < 0.01
+    # At this boundary SE, the TOST p-value equals alpha (not 0.5)
+    assert tost_boundary.tost_p_value == pytest.approx(alpha, abs=1e-9)
 
     # Very wide SE: clearly not equivalent
     tost_wide = compute_tost_equivalence(delta=0.0, se=prot * 5.0, prot_threshold=prot, alpha=alpha)

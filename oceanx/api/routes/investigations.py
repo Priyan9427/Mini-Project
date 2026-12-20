@@ -84,6 +84,14 @@ def list_controlled_investigations(
     "/benchmarks/stability-evaluation",
     response_model=StabilityBenchmarkEvaluation,
     summary="Evaluate synthetic ground-truth stability detection and attribution benchmarks",
+    description=(
+        "Runs the OceanX synthetic benchmark suite over 1,400 controlled scenarios "
+        "(STABLE / UNSTABLE / INCONCLUSIVE / DIRECTIONAL_REVERSAL). "
+        "Reports accuracy, sensitivity, false-stable rate, and attribution dimension F1. "
+        "**Important:** These benchmarks use fully synthetic data only — results are not "
+        "empirical scientific validation of the OceanX claims."
+    ),
+    response_description="Synthetic benchmark accuracy, sensitivity, specificity, and attribution F1 scores.",
 )
 def get_stability_benchmark_evaluation(
     tenant: TenantContext = Depends(get_current_tenant),

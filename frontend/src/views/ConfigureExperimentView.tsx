@@ -11,6 +11,7 @@ interface Props {
 
 const DEFAULT = {
   name: 'Bay of Bengal Pilot',
+  research_question: '',
   start_date: '2021-01-01',
   end_date: '2025-12-31',
   lat_min: '5',
@@ -32,6 +33,7 @@ export const ConfigureExperimentView: React.FC<Props> = ({
     mutationFn: () =>
       api.createExperiment({
         name: form.name.trim() || DEFAULT.name,
+        research_question: form.research_question.trim() || undefined,
         start_date: form.start_date,
         end_date: form.end_date,
         lat_min: parseFloat(form.lat_min),
@@ -94,6 +96,21 @@ export const ConfigureExperimentView: React.FC<Props> = ({
             onChange={(e) => set('name', e.target.value)}
             maxLength={120}
             className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-blue-500"
+          />
+        </div>
+
+        {/* Research question */}
+        <div className="space-y-1.5">
+          <label className="block text-xs font-mono text-slate-400 uppercase tracking-wide">
+            Research Question <span className="text-slate-600 normal-case">(optional)</span>
+          </label>
+          <input
+            type="text"
+            value={form.research_question}
+            onChange={(e) => set('research_question', e.target.value)}
+            maxLength={500}
+            placeholder="e.g. Is the Bay of Bengal SST warming trend robust across representations?"
+            className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:outline-none focus:border-blue-500 placeholder:text-slate-600"
           />
         </div>
 

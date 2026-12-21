@@ -38,6 +38,7 @@ function fmtDuration(s: number | null | undefined) {
 const PAGE_SIZE = 15;
 
 export const ExperimentsHistoryView: React.FC<Props> = ({
+  activeExperimentId,
   onSelectExperiment,
   onNavigateConfigure,
   isAuthenticated,
@@ -143,7 +144,7 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                   </thead>
                   <tbody>
                     {items.map((exp, i) => (
-                      <tr key={exp.experiment_id} className={`border-b border-slate-800/50 ${i % 2 ? 'bg-slate-950/30' : ''}`}>
+                      <tr key={exp.experiment_id} className={`border-b border-slate-800/50 ${exp.experiment_id === activeExperimentId ? 'bg-blue-950/20 border-l-2 border-l-blue-500' : i % 2 ? 'bg-slate-950/30' : ''}`}>
                         <td className="px-4 py-3">
                           <span className="text-slate-200 truncate max-w-xs block" title={exp.name}>
                             {exp.name}

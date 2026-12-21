@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/python-3.12%2B-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115%2B-009688)
 ![React](https://img.shields.io/badge/React-18%2B-61DAFB)
-![Tests](https://img.shields.io/badge/tests-148%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-135%20frontend%20%2B%20300%2B%20backend-brightgreen)
 ![CI](https://img.shields.io/badge/CI-passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Calibration](https://img.shields.io/badge/calibration-ACCEPTED-success)
@@ -84,9 +84,12 @@ pip install --no-deps -e .
 # Run tests
 python -m pytest tests/ -m "not real_noaa" -q
 
-# Start server
+# Start server (option 1 — via Makefile)
 cp .env.example .env
-python -m uvicorn oceanx.api.main:app --env-file .env --host 127.0.0.1 --port 8000
+make dev-api
+
+# Start server (option 2 — directly)
+python -m uvicorn oceanx.api.main:app --env-file .env --host 127.0.0.1 --port 8000 --reload
 
 # Frontend (separate terminal)
 cd frontend && npm install && npm run dev
@@ -112,17 +115,18 @@ docker compose up -d --build
 
 ---
 
-## Frontend — 5 Clean Tabs
+## Frontend — 6 Clean Tabs
 
 The UI is intentionally minimal — no clutter, no overlapping information panels.
 
 | Tab | What it shows |
 |---|---|
-| **Overview** | RSI score, baseline trend, stability status, experiment count; Quick Launch & Configure buttons |
-| **Run** | Simple form: name, date range, geographic domain, synthetic mode; one Launch button |
-| **Monitor** | Live status badge, progress indicator, "View Results" when done |
-| **Results** | RSI score, stability verdict, baseline trend ± SE, per-representation comparison table |
-| **History** | Searchable, paginated experiment table with status badges and action buttons |
+| **Overview** | RSI score (with qualitative category), baseline trend, stability status, experiment count; Quick Launch & Configure buttons. Synthetic experiments labelled. |
+| **Run** | Form: name, **research question** (optional), date range, domain, synthetic mode. Client-side validation for all fields. |
+| **Monitor** | Live status badge, progress bar, **Cancel** button for running experiments, RSI shown on completion |
+| **Results** | RSI score + qualitative label, stability verdict, baseline trend ± SE, **RSI sub-indices** (temporal/spatial), **dominant dimension**, comparisons table. Research question banner when set. Synthetic experiments flagged. |
+| **History** | Searchable (name, description, research question), paginated, filtered. Research question as italic subtitle. Active experiment highlighted. Synthetic label shown. |
+| **About** | Framework, team, paper, v0.6.0, **CALIBRATION_ACCEPTED** |
 
 ---
 
@@ -203,7 +207,7 @@ oceanx/              Backend scientific engine and FastAPI application
   oceanx_engine/     Core statistical engine: HAC, TOST, bootstrap, RSI
 frontend/            React SPA (Vite, TypeScript, Tailwind CSS)
   src/views/         6 clean views: Dashboard, Configure, Monitor, Results, History, About
-tests/               148-test suite (backend Python + frontend vitest)
+tests/               300+ backend tests + 135 frontend vitest tests (all passing)
 scripts/             Experiment and data ingestion scripts
 docs/
   evidence/          Committed scientific evidence (JSON, checksummed — read-only)

@@ -29,6 +29,22 @@ export const ConfigureExperimentView: React.FC<Props> = ({
   const [form, setForm] = useState(DEFAULT);
   const client = useQueryClient();
 
+  // Client-side validation before sending to the server
+  const clientError = (() => {
+    if (!form.name.trim()) return 'Experiment name is required.';
+    if (form.start_date && form.end_date && form.start_date >= form.end_date)
+      return 'End date must be after start date.';
+    const latMin = parseFloat(form.lat_min);
+    const latMax = parseFloat(form.lat_max);
+    const lonMin = parseFloat(form.lon_min);
+    const lonMax = parseFloat(form.lon_max);
+    if (!isFinite(latMin) || !isFinite(latMax) || !isFinite(lonMin) || !isFinite(lonMax))
+      return 'All coordinate fields must be valid numbers.';
+    if (latMin >= latMax) return 'Lat Max must be greater than Lat Min.';
+    if (lonMin >= lonMax) return 'Lon Max must be greater than Lon Min.';
+    return null;
+  })();
+
   const mutation = useMutation({
     mutationFn: () =>
       api.createExperiment({
@@ -173,7 +189,15 @@ export const ConfigureExperimentView: React.FC<Props> = ({
           </div>
         </label>
 
-        {/* Error */}
+        {/* Client-side validation error */}
+        {clientError && (
+          <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-950/30 border border-amber-700/50 text-sm text-amber-300">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{clientError}</span>
+          </div>
+        )}
+
+        {/* Server error */}
         {mutation.error && (
           <div className="flex items-start gap-2 p-3 rounded-lg bg-red-950/40 border border-red-800/50 text-sm text-red-300">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -183,8 +207,8 @@ export const ConfigureExperimentView: React.FC<Props> = ({
 
         {/* Submit */}
         <button
-          onClick={() => mutation.mutate()}
-          disabled={mutation.isPending}
+          onClick={() => { if (!clientError) mutation.mutate(); }}
+          disabled={mutation.isPending || Boolean(clientError)}
           className="w-full flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-60 text-white font-semibold transition-colors"
         >
           <Play className="w-4 h-4" />

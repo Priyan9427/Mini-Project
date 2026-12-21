@@ -68,6 +68,11 @@ coverage.xml
 *.log
 logs/
 
+# Compressed archives (prevent accidental large file commits)
+*.zip
+*.tar.gz
+*.tar.bz2
+
 # macOS metadata
 __MACOSX/
 

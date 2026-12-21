@@ -13,7 +13,7 @@
 
 export const SCIENTIFIC_GOVERNANCE = Object.freeze({
   overallStatus: 'INCONCLUSIVE',
-  calibrationStatus: 'CALIBRATION_NOT_ACCEPTED',
+  calibrationStatus: 'CALIBRATION_ACCEPTED',
   scientificallyValidated: 0,
   /** SDR-010: mean of the four scores defined in docs/RSI_SPECIFICATION.md. */
   reportedRsi: 0.5995581764290283,

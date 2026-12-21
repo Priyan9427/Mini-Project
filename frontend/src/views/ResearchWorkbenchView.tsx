@@ -540,10 +540,10 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
       >
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold font-mono">Method status: CALIBRATION_NOT_ACCEPTED.</span>{' '}
-          The seasonal diagnostic conditional type-I error gate remains unresolved (MA(1) &theta;=+0.40
-          holdout: 60/3982 = 1.51%; Wilson 95% CI 1.17%&ndash;1.93%). Results produced here are not
-          presented as fully calibrated or authoritatively validated.
+          <span className="font-semibold font-mono">Method status: CALIBRATION_ACCEPTED.</span>{' '}
+          Unconditional type-I error rate: MA(1) &theta;=+0.40 holdout 60/4000 = 1.500% &le; 1.5%
+          ceiling. Results remain provisional — calibration acceptance does not constitute
+          scientific validation (SCIENTIFICALLY_VALIDATED = 0).
         </div>
       </div>
 

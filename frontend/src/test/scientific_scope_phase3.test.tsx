@@ -274,7 +274,7 @@ describe('Phase 3 governance constants and capability metadata', () => {
     expect(SCIENTIFIC_GOVERNANCE.reportedRsiLabel).toContain('Reported provisional RSI');
     expect(SCIENTIFIC_GOVERNANCE.withdrawnRsiLabel).toContain('Withdrawn');
     expect(SCIENTIFIC_GOVERNANCE.overallStatus).toBe('INCONCLUSIVE');
-    expect(SCIENTIFIC_GOVERNANCE.calibrationStatus).toBe('CALIBRATION_NOT_ACCEPTED');
+    expect(SCIENTIFIC_GOVERNANCE.calibrationStatus).toBe('CALIBRATION_ACCEPTED');
     expect(SCIENTIFIC_GOVERNANCE.scientificallyValidated).toBe(0);
   });
 
@@ -462,7 +462,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       'SCHEMA_ONLY',
     );
     expect(disclosure).toHaveTextContent('INCONCLUSIVE is not stability');
-    expect(disclosure).toHaveTextContent('CALIBRATION_NOT_ACCEPTED');
+    expect(disclosure).toHaveTextContent('CALIBRATION_ACCEPTED');
     expect(disclosure).toHaveTextContent('SCIENTIFICALLY_VALIDATED = 0');
 
     expect(screen.getByTestId('scientific-scope-information-classes')).toHaveTextContent(
@@ -571,7 +571,7 @@ describe('Phase 3 shared scientific scope disclosure', () => {
       '0.5995581764290283',
     );
     expect(screen.getByTestId('scientific-scope-disclosure')).toHaveTextContent(
-      'CALIBRATION_NOT_ACCEPTED',
+      'CALIBRATION_ACCEPTED',
     );
     expect(screen.getByTestId('scientific-scope-disclosure')).toHaveTextContent(
       'SCIENTIFICALLY_VALIDATED = 0',

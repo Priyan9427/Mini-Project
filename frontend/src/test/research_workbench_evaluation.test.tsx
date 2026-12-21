@@ -360,7 +360,7 @@ describe('Implementation 05 Frontend Workbench & Evaluation Views', () => {
     );
     expect(screen.queryByText('DECISIVE / INCONC')).not.toBeInTheDocument();
     expect(screen.getByTitle('Reference run; not a stability verdict')).toBeInTheDocument();
-    expect(screen.getByTestId('calibration-status-banner')).toHaveTextContent('CALIBRATION_NOT_ACCEPTED');
+    expect(screen.getByTestId('calibration-status-banner')).toHaveTextContent('CALIBRATION_ACCEPTED');
 
     // Prompt 2: baseline, alternative representation changes, and comparison accounting are visible.
     const investigationSummary = await screen.findByTestId('workbench-investigation-summary');

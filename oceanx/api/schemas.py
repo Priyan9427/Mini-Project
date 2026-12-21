@@ -439,6 +439,24 @@ class ExperimentCreateRequest(BaseModel):
                 dedup.append(item)
         return dedup
 
+    @field_validator("seasonal_selections")
+    @classmethod
+    def validate_seasonal_selections(
+        cls, v: Optional[List[List[int]]]
+    ) -> Optional[List[List[int]]]:
+        if v is None:
+            return None
+        for window in v:
+            if not window:
+                raise ValueError("Each seasonal selection must contain at least one month number.")
+            for month in window:
+                if month < 1 or month > 12:
+                    raise ValueError(
+                        f"Invalid month number {month} in seasonal selection. "
+                        "Month numbers must be in [1, 12] (1=Jan, 12=Dec)."
+                    )
+        return v
+
     @model_validator(mode="after")
     def validate_multidim_configuration(self) -> "ExperimentCreateRequest":
         s_list = (

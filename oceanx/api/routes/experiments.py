@@ -430,7 +430,7 @@ def get_power_summary(response: Response) -> _PowerSummaryResponse:
     result = _PowerSummaryResponse(
         prot_threshold=0.010,
         alpha=0.05,
-        source=str(_POWER_EVIDENCE_PATH.relative_to(_POWER_EVIDENCE_PATH.parents[3])),
+        source=str(_POWER_EVIDENCE_PATH.relative_to(_POWER_EVIDENCE_PATH.parents[3])).replace("\\", "/"),
         experiments=items,
     )
     power_cache.set(_CACHE_KEY, result)

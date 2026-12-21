@@ -177,12 +177,13 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          {(exp.status === 'COMPLETED' || exp.status === 'PARTIAL_FAILURE') && (
+                          {(exp.status === 'COMPLETED' || exp.status === 'PARTIAL_FAILURE' ||
+                            (exp.status === 'FAILED' && exp.is_partial_scientific_failure)) && (
                             <button
                               onClick={() => onSelectExperiment(exp.experiment_id, 'stability')}
                               className="text-xs text-blue-400 hover:text-blue-300 font-mono"
                             >
-                              Results →
+                              {exp.status === 'FAILED' ? 'Partial →' : 'Results →'}
                             </button>
                           )}
                           {['RUNNING', 'QUEUED', 'VALIDATING', 'CANCELLING'].includes(exp.status) && (

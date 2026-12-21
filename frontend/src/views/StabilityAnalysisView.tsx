@@ -108,11 +108,20 @@ export const StabilityAnalysisView: React.FC<Props> = ({
         </div>
       ) : (
         <>
-          {/* Research question banner */}
-          {summary?.research_question && (
-            <div className="rounded-xl border border-blue-800/40 bg-blue-950/15 px-4 py-3 text-xs text-blue-200 font-mono">
-              <span className="text-blue-400 uppercase tracking-wide font-semibold text-[10px]">Research Question: </span>
-              <span className="italic">{summary.research_question}</span>
+          {/* Research question + synthetic indicator banner */}
+          {(summary?.research_question || summary?.execution_mode === 'synthetic') && (
+            <div className="rounded-xl border border-blue-800/40 bg-blue-950/15 px-4 py-3 text-xs text-blue-200 font-mono space-y-1">
+              {summary.execution_mode === 'synthetic' && (
+                <div className="text-amber-400 font-semibold text-[10px] uppercase tracking-wide">
+                  Synthetic benchmark — not empirical ocean evidence
+                </div>
+              )}
+              {summary?.research_question && (
+                <div>
+                  <span className="text-blue-400 uppercase tracking-wide font-semibold text-[10px]">Research Question: </span>
+                  <span className="italic">{summary.research_question}</span>
+                </div>
+              )}
             </div>
           )}
 

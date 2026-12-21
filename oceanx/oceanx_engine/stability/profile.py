@@ -77,7 +77,7 @@ class MultidimensionalStabilityProfile(BaseModel):
     """Researcher-readable stability profile without black-box score collapse."""
 
     investigation_id: Optional[str] = None
-    research_question: str
+    research_question: str = ""
     overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE"]
     overall_status_explanation: str = ""
     dimension_ratings: Dict[str, DimensionStabilityLevel] = Field(default_factory=dict)
@@ -446,7 +446,7 @@ def build_multidimensional_stability_profile(
 
     return MultidimensionalStabilityProfile(
         investigation_id=investigation_id,
-        research_question=baseline.research_question,
+        research_question=baseline.research_question or "",
         overall_finding_status=overall_status,
         overall_status_explanation=overall_explanation,
         dimension_ratings=dim_ratings,

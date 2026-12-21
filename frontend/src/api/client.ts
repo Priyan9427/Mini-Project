@@ -1040,7 +1040,7 @@ export const DimensionProfileEntrySchema = z.object({
 
 export const MultidimensionalStabilityProfileSchema = z.object({
   investigation_id: z.string().nullable().optional(),
-  research_question: z.string(),
+  research_question: z.string().default(''),
   overall_finding_status: z.string(),
   overall_status_explanation: z.string().default(''),
   dimension_ratings: z.record(z.string(), z.string()).default({}),

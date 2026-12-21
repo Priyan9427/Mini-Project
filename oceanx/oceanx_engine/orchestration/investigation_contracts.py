@@ -85,7 +85,7 @@ class BaselineFindingRecord(BaseModel):
 
     finding_id: str
     investigation_id: str
-    research_question: str
+    research_question: str = ""
     target_variables: List[str] = Field(default_factory=lambda: ["sst"])
     dataset_identifiers: Dict[str, Any] = Field(default_factory=dict)
     evidence_configuration: Dict[str, Any] = Field(default_factory=dict)
@@ -217,7 +217,7 @@ class ControlledInvestigationResult(BaseModel):
 
     investigation_id: str
     name: str
-    research_question: str
+    research_question: str = ""
     tenant_id: str
     status: str
     execution_mode: Literal["sequential", "parallel"]

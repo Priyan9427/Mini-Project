@@ -457,7 +457,7 @@ class BaselineInvestigationExecutor:
         finding = BaselineFindingRecord(
             finding_id=f"bf_{uuid.uuid4().hex[:12]}",
             investigation_id=investigation_id,
-            research_question=base_cfg.research_question,
+            research_question=base_cfg.research_question or "",
             target_variables=sorted(
                 {v for s in base_cfg.composition.sources for v in s.variables}
                 or {base_cfg.composition.primary_variable or "sst"}
@@ -1414,7 +1414,7 @@ class ControlledInvestigationEngine:
         init_res = ControlledInvestigationResult(
             investigation_id=inv_id,
             name=name,
-            research_question=baseline_reg.config.research_question,
+            research_question=baseline_reg.config.research_question or "",
             tenant_id=tenant_id,
             status=LifecycleState.RUNNING.value,
             execution_mode=policy.execution_mode,
@@ -1488,7 +1488,7 @@ class ControlledInvestigationEngine:
             fail_res = ControlledInvestigationResult(
                 investigation_id=inv_id,
                 name=name,
-                research_question=baseline_reg.config.research_question,
+                research_question=baseline_reg.config.research_question or "",
                 tenant_id=tenant_id,
                 status=LifecycleState.FAILED.value,
                 execution_mode=policy.execution_mode,
@@ -1587,7 +1587,7 @@ class ControlledInvestigationEngine:
         final_res = ControlledInvestigationResult(
             investigation_id=inv_id,
             name=name,
-            research_question=baseline_reg.config.research_question,
+            research_question=baseline_reg.config.research_question or "",
             tenant_id=tenant_id,
             status=term_status,
             execution_mode=policy.execution_mode,

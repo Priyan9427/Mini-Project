@@ -13,7 +13,7 @@ build: ## Build the React frontend
 	cd frontend && npm run build
 
 dev-api: ## Start the FastAPI dev server (port 8000)
-	uvicorn oceanx.api.main:app --reload --port 8000
+	uvicorn oceanx.api.main:app --reload --port 8000 --env-file .env
 
 dev-frontend: ## Start the React dev server (port 5173)
 	cd frontend && npm run dev

@@ -1549,7 +1549,7 @@ export const api = {
       uncertainty_method: string;
     }>;
   }> => {
-    const res = await apiClient.get('/results/power-summary');
+    const res = await apiClient.get('/experiments/power-summary');
     return res.data;
   },
 };

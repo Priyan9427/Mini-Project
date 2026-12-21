@@ -422,7 +422,7 @@ def get_power_summary(response: Response) -> _PowerSummaryResponse:
         items.append(_ExperimentPowerItem(
             experiment_id=exp.get("experiment_id", ""),
             stability_status=exp.get("stability_status", "UNKNOWN"),
-            se_delta=float(se) if se is not None else None,
+            se_delta=float(se) if se is not None and math.isfinite(float(se)) else None,
             uncertainty_method=exp.get("uncertainty_method"),
             power_stable_at_zero=power,
             power_label=label,

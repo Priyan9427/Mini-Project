@@ -48,30 +48,34 @@ def _authenticate_ws_token(token: Optional[str]) -> Optional[TenantContext]:
     non-empty string as a valid researcher token to match HTTP dev-mode
     behaviour.
     """
+    if not token:
+        return None
+
+    # Always try the registry first so that known dev keys (key-tenant-alpha,
+    # key-admin-global, etc.) resolve to their actual tenant context — the same
+    # context that was used when the experiment was created via HTTP.
+    token_hash = hash_api_key(token)
+    with _KEY_REGISTRY_LOCK:
+        record = _KEY_REGISTRY.get(token_hash)
+
+    if record is not None and record.is_active:
+        return TenantContext(
+            tenant_id=record.tenant_id,
+            user_id=record.user_id,
+            role=record.role,
+        )
+
+    # In dev mode accept any non-empty unknown token with a generic dev context.
+    # This preserves the original dev-mode permissiveness for callers that don't
+    # supply one of the seeded dev keys.
     if is_dev_mode_enabled():
-        if not token:
-            return None
         return TenantContext(
             tenant_id="dev-tenant",
             user_id="dev-user",
             role=Role.RESEARCHER,
         )
 
-    if not token:
-        return None
-
-    token_hash = hash_api_key(token)
-    with _KEY_REGISTRY_LOCK:
-        record = _KEY_REGISTRY.get(token_hash)
-
-    if record is None or not record.is_active:
-        return None
-
-    return TenantContext(
-        tenant_id=record.tenant_id,
-        user_id=record.user_id,
-        role=record.role,
-    )
+    return None
 
 
 @router.websocket("/ws/experiments/{experiment_id}/progress")

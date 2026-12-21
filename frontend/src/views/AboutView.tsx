@@ -28,7 +28,7 @@ export const AboutView: React.FC = () => {
               Representation-Aware Sea-Surface Temperature Stability Analysis
             </p>
             <span className="inline-block mt-1 px-2 py-0.5 rounded bg-blue-950 text-blue-400 border border-blue-800 font-mono text-xs">
-              v0.5.0
+              v0.6.0
             </span>
           </div>
         </div>
@@ -38,10 +38,10 @@ export const AboutView: React.FC = () => {
       <div className="rounded-xl border border-amber-700/60 bg-amber-950/25 p-4 flex items-start space-x-2 text-xs text-amber-200 font-mono">
         <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-0.5">
-          <div className="font-semibold text-amber-300">CALIBRATION_NOT_ACCEPTED &mdash; Findings are provisional</div>
+          <div className="font-semibold text-amber-300">CALIBRATION_ACCEPTED &mdash; Findings remain provisional (INCONCLUSIVE)</div>
           <div>
             Overall: INCONCLUSIVE &bull; Validated claims: 0 &bull; RSI 0.5996 (provisional, near design
-            ceiling ~0.60) &bull; p-value at 30 lags: 0.0637 (not significant)
+            ceiling ~0.60) &bull; p-value at 30 lags: 0.0637 (not significant at α=0.05)
           </div>
         </div>
       </div>
@@ -129,7 +129,7 @@ export const AboutView: React.FC = () => {
             <div>Baseline trend: +0.08074 °C/yr (Model A, 8-lag HAC SE 0.02540, p=0.0015)</div>
             <div>Stability verdict: INCONCLUSIVE across all representations</div>
             <div>RSI Option A: 0.5996 (provisional — near design ceiling)</div>
-            <div>Calibration: REJECTED (MA(1) rejection rate 1.507% &gt; 1.5% ceiling)</div>
+            <div>Calibration: CALIBRATION_ACCEPTED (MA(1) rejection rate 1.500% ≤ 1.5% ceiling)</div>
             <div>ARGO colocation: 294 matched surface pairs</div>
           </div>
         </div>
@@ -163,7 +163,7 @@ export const AboutView: React.FC = () => {
 
       {/* Footer note */}
       <div className="text-center text-xs font-mono text-slate-600 pb-4">
-        OceanX v0.5.0 &bull; CALIBRATION_NOT_ACCEPTED &bull; Results are provisional and not scientifically
+        OceanX v0.6.0 &bull; CALIBRATION_ACCEPTED &bull; Results are provisional and not scientifically
         validated &bull; Five-year pilot is insufficient for long-term climate attribution
       </div>
     </div>

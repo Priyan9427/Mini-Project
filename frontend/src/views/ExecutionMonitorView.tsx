@@ -1,7 +1,7 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Activity, CheckCircle, XCircle, Clock, ChevronRight, KeyRound } from 'lucide-react';
-import { api, type ExperimentSummary } from '../api/client';
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Activity, CheckCircle, XCircle, Clock, ChevronRight, KeyRound, StopCircle } from 'lucide-react';
+import { api, extractFastApiErrorMessage, type ExperimentSummary } from '../api/client';
 
 interface Props {
   experimentId: string | null;
@@ -43,7 +43,20 @@ export const ExecutionMonitorView: React.FC<Props> = ({
   isAuthenticated,
   onRequestAuth,
 }) => {
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const qc = useQueryClient();
   const isActive = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(s);
+  const isCancellable = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING'].includes(s);
+
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => api.cancelExperiment(id),
+    onSuccess: () => {
+      setCancelError(null);
+      qc.invalidateQueries({ queryKey: ['experimentsList'] });
+      qc.invalidateQueries({ queryKey: ['experimentStatus', experimentId] });
+    },
+    onError: (err) => setCancelError(extractFastApiErrorMessage(err)),
+  });
 
   const { data: status } = useQuery({
     queryKey: ['experimentStatus', experimentId],
@@ -165,21 +178,33 @@ export const ExecutionMonitorView: React.FC<Props> = ({
             </div>
 
             {/* Error */}
-            {(exp?.error_message || status?.error_message) && (
+            {(exp?.error_message || status?.error_message || cancelError) && (
               <div className="p-3 rounded-lg bg-red-950/30 border border-red-800/40 text-sm text-red-300 font-mono">
-                {exp?.error_message ?? status?.error_message}
+                {exp?.error_message ?? status?.error_message ?? cancelError}
               </div>
             )}
 
-            {/* View results button */}
-            {currentStatus === 'COMPLETED' && (
-              <button
-                onClick={() => onNavigateToResults(experimentId)}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-colors"
-              >
-                View Results <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
+            {/* Action buttons */}
+            <div className="flex gap-3">
+              {currentStatus === 'COMPLETED' && (
+                <button
+                  onClick={() => onNavigateToResults(experimentId)}
+                  className="flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-colors"
+                >
+                  View Results <ChevronRight className="w-4 h-4" />
+                </button>
+              )}
+              {currentStatus && isCancellable(currentStatus) && (
+                <button
+                  onClick={() => { setCancelError(null); cancelMutation.mutate(experimentId); }}
+                  disabled={cancelMutation.isPending}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-red-700/50 bg-red-950/20 hover:bg-red-950/40 text-red-300 text-sm font-medium transition-colors disabled:opacity-50"
+                >
+                  <StopCircle className="w-4 h-4" />
+                  {cancelMutation.isPending ? 'Cancelling…' : 'Cancel'}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}

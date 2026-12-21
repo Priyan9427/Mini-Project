@@ -259,7 +259,7 @@ def _synthetic_grid_dataset(num_days: int = 730, seed: int = 20260101) -> Any:
 
 def _weekly_mean(y: np.ndarray, times: pd.DatetimeIndex) -> Tuple[np.ndarray, pd.DatetimeIndex]:
     series = pd.Series(y, index=times)
-    weekly = series.resample("7D", origin="start").mean().dropna()
+    weekly = series.resample("7D").mean().dropna()
     return weekly.to_numpy(dtype=np.float64), pd.DatetimeIndex(weekly.index)
 
 

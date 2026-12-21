@@ -149,9 +149,45 @@ export const StabilityAnalysisView: React.FC<Props> = ({
               <div className="text-xs text-slate-500 font-mono">
                 {comparisons.filter(c => c.stability_status === 'STABLE').length} stable ·{' '}
                 {comparisons.filter(c => c.stability_status === 'INCONCLUSIVE').length} inconclusive
+                {comparisons.filter(c => c.stability_status === 'UNSTABLE' || c.stability_status === 'DIRECTIONAL_REVERSAL').length > 0 && (
+                  <> · <span className="text-red-400">{comparisons.filter(c => c.stability_status === 'UNSTABLE' || c.stability_status === 'DIRECTIONAL_REVERSAL').length} unstable</span></>
+                )}
               </div>
             </div>
           </div>
+
+          {/* RSI breakdown + dominant dimension */}
+          {(rsi?.rsi_temporal != null || rsi?.rsi_spatial != null || summary?.dominant_dimension) && (
+            <div className="rounded-xl border border-slate-800 bg-slate-900 px-4 py-3 flex flex-wrap gap-4 text-xs font-mono">
+              {summary?.dominant_dimension && (
+                <div>
+                  <span className="text-slate-500 uppercase tracking-wide">Dominant Dimension: </span>
+                  <span className="text-amber-300">{summary.dominant_dimension.replace(/_/g, ' ')}</span>
+                </div>
+              )}
+              {rsi?.rsi_temporal != null && (
+                <div>
+                  <span className="text-slate-500">RSI Temporal: </span>
+                  <span className="text-blue-300">{rsi.rsi_temporal.toFixed(4)}</span>
+                </div>
+              )}
+              {rsi?.rsi_spatial != null && (
+                <div>
+                  <span className="text-slate-500">RSI Spatial: </span>
+                  <span className="text-blue-300">{rsi.rsi_spatial.toFixed(4)}</span>
+                </div>
+              )}
+              {rsi?.rsi_sampling != null && (
+                <div>
+                  <span className="text-slate-500">RSI Sampling: </span>
+                  <span className="text-blue-300">{rsi.rsi_sampling.toFixed(4)}</span>
+                </div>
+              )}
+              {rsi?.has_directional_reversal && (
+                <div className="text-red-400">Directional reversal detected</div>
+              )}
+            </div>
+          )}
 
           {/* Comparisons table */}
           <div className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden">

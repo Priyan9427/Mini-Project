@@ -1089,6 +1089,14 @@ class ControlledInvestigationCreateRequest(BaseModel):
     """Launch a controlled stability investigation across validated EvidenceConfigSpecs."""
 
     name: str = Field(min_length=1, max_length=200, description="Human-readable investigation name")
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def reject_whitespace_only_name(cls, v: Optional[str]) -> Optional[str]:
+        v = _reject_control_chars(v, "name")
+        if isinstance(v, str):
+            _require_non_whitespace(v, "name")
+        return v
     baseline_config_id: str = Field(min_length=1, max_length=200, description="Registered baseline EvidenceConfigSpec ID")
     alternative_config_ids: List[str] = Field(default_factory=list, description="Registered alternative EvidenceConfigSpec IDs to compare against the baseline")
     execution_mode: Literal["sequential", "parallel"] = Field(default="sequential", description="Run representations sequentially or in parallel worker threads")

@@ -105,7 +105,9 @@ export const DashboardView: React.FC<Props> = ({
               {sci?.rsi_final != null ? sci.rsi_final.toFixed(4) : '—'}
             </div>
           )}
-          <div className="text-xs text-slate-500 font-mono">provisional</div>
+          <div className="text-xs text-slate-500 font-mono">
+            {sci?.rsi_category ? `${sci.rsi_category} · provisional` : 'provisional'}
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-1">

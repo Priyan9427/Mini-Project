@@ -108,6 +108,14 @@ export const StabilityAnalysisView: React.FC<Props> = ({
         </div>
       ) : (
         <>
+          {/* Research question banner */}
+          {summary?.research_question && (
+            <div className="rounded-xl border border-blue-800/40 bg-blue-950/15 px-4 py-3 text-xs text-blue-200 font-mono">
+              <span className="text-blue-400 uppercase tracking-wide font-semibold text-[10px]">Research Question: </span>
+              <span className="italic">{summary.research_question}</span>
+            </div>
+          )}
+
           {/* Hero stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="rounded-xl border border-slate-800 bg-slate-900 p-5 space-y-1">

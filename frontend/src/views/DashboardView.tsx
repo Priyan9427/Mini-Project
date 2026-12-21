@@ -133,7 +133,12 @@ export const DashboardView: React.FC<Props> = ({
             </div>
           )}
           <div className="text-xs text-slate-500 font-mono">
-            {counts ? `${counts.completed} done · ${counts.failed} failed` : ''}
+            {counts ? [
+              `${counts.completed} done`,
+              counts.failed > 0 ? `${counts.failed} failed` : null,
+              counts.partial_failure > 0 ? `${counts.partial_failure} partial` : null,
+              counts.running > 0 ? `${counts.running} running` : null,
+            ].filter(Boolean).join(' · ') : ''}
           </div>
         </div>
       </div>

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional, Sequence
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from oceanx.oceanx_engine.analysis.calibration import (
     CALIBRATION_STATUS_RATIONALE,
@@ -79,6 +79,11 @@ class MultidimensionalStabilityProfile(BaseModel):
     investigation_id: Optional[str] = None
     research_question: str = ""
     overall_finding_status: Literal["STABLE", "UNSTABLE", "DIRECTIONAL_REVERSAL", "INCONCLUSIVE", "UNSUPPORTED", "UNAVAILABLE"]
+
+    @field_validator("research_question", mode="before")
+    @classmethod
+    def _coerce_none_rq(cls, v: object) -> str:
+        return "" if v is None else v
     overall_status_explanation: str = ""
     dimension_ratings: Dict[str, DimensionStabilityLevel] = Field(default_factory=dict)
     dimension_profiles: Dict[str, DimensionProfileEntry] = Field(default_factory=dict)

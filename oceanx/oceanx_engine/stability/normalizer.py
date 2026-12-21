@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from typing import Any, Dict, List, Literal, Optional, Tuple
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from oceanx.oceanx_engine.evidence.schemas import EvidenceConfigSpec
 from oceanx.oceanx_engine.orchestration.investigation_contracts import (
@@ -282,6 +282,11 @@ class NormalizedFinding(BaseModel):
     variables: List[str] = Field(default_factory=lambda: ["sst"])
     effect_estimate: Optional[float] = None
     direction: Literal["warming", "cooling", "neutral", "unavailable"] = "unavailable"
+
+    @field_validator("research_question", mode="before")
+    @classmethod
+    def _coerce_none_rq(cls, v: object) -> str:
+        return "" if v is None else v
     confidence_interval_95: Optional[Tuple[float, float]] = None
     p_value: Optional[float] = None
     statistical_significance: Optional[bool] = None

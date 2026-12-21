@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from enum import Enum
 from typing import Any, Dict, List, Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from oceanx.oceanx_engine.representation.canonicalization import compute_canonical_sha256
 
@@ -86,6 +86,11 @@ class BaselineFindingRecord(BaseModel):
     finding_id: str
     investigation_id: str
     research_question: str = ""
+
+    @field_validator("research_question", mode="before")
+    @classmethod
+    def _coerce_none_rq(cls, v: object) -> str:
+        return "" if v is None else v
     target_variables: List[str] = Field(default_factory=lambda: ["sst"])
     dataset_identifiers: Dict[str, Any] = Field(default_factory=dict)
     evidence_configuration: Dict[str, Any] = Field(default_factory=dict)
@@ -218,6 +223,11 @@ class ControlledInvestigationResult(BaseModel):
     investigation_id: str
     name: str
     research_question: str = ""
+
+    @field_validator("research_question", mode="before")
+    @classmethod
+    def _coerce_none_rq(cls, v: object) -> str:
+        return "" if v is None else v
     tenant_id: str
     status: str
     execution_mode: Literal["sequential", "parallel"]

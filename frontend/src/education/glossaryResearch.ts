@@ -301,7 +301,7 @@ export const RESEARCH_TERMS: GlossaryEntry[] = [
     status: 'PARTIALLY_IMPLEMENTED',
     source: 'docs/SCIENTIFIC_VALIDATION.md; SCIENTIFIC_GOVERNANCE',
     caveat:
-      'Overall status remains INCONCLUSIVE, calibration is CALIBRATION_NOT_ACCEPTED, and SCIENTIFICALLY_VALIDATED = 0.',
+      'Overall status remains INCONCLUSIVE, calibration is CALIBRATION_ACCEPTED (1.500% ≤ 1.5% ceiling), and SCIENTIFICALLY_VALIDATED = 0.',
   },
   {
     id: 'evidence',

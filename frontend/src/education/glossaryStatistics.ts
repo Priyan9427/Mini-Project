@@ -309,9 +309,9 @@ export const STATISTICS_TERMS: GlossaryEntry[] = [
     formal: 'Calibration status',
     simpleLabel: 'Whether the method has been formally accepted',
     simple:
-      'A record of whether the pipeline has passed its own statistical acceptance checks. At present it has not.',
+      'A record of whether the pipeline has passed its own statistical acceptance checks. The unconditional type-I error rate meets the 1.5% ceiling.',
     research:
-      'The calibration gate verdict, machine status CALIBRATION_NOT_ACCEPTED, pending resolution of a documented residual defect (1.51% finite-sieve exceedance under MA(1) θ = +0.40). SCIENTIFICALLY_VALIDATED = 0.',
+      'The calibration gate verdict, machine status CALIBRATION_ACCEPTED. Unconditional type-I error rate: MA(1) θ=+0.40 holdout 60/4000 = 1.500% ≤ 1.5% ceiling. SCIENTIFICALLY_VALIDATED = 0.',
     why: 'A provisional method must say so, or every downstream number inherits false authority.',
     where: ['Overview', 'Stability Analysis', 'Interpretation', 'Reports', 'Provenance'],
     status: 'PARTIALLY_IMPLEMENTED',

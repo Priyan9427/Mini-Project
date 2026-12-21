@@ -77,7 +77,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Scientific status chips',
         meaning:
-          'INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.',
+          'INCONCLUSIVE, CALIBRATION_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.',
       },
     ],
     takeaway:
@@ -90,7 +90,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     research: [
       'Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).',
       'Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.',
-      'Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.',
+      'Calibration gate: CALIBRATION_ACCEPTED (unconditional type-I rate 1.500% ≤ 1.5% ceiling); SCIENTIFICALLY_VALIDATED = 0.',
     ],
     terms: [
       'research_question',
@@ -465,7 +465,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     research: [
       'Sections A-H are bound to the active experiment results, TOST intervals, attribution output, multisource accounting and replay ledger.',
       'Reference and live values are labelled separately; absence of a live value is reported as unavailable.',
-      'Governance values surface unchanged: INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0.',
+      'Governance values surface unchanged: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0.',
     ],
     terms: [
       'scientific_finding',
@@ -824,7 +824,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
     ],
     research: [
       'The evaluation view carries an explicit evidence-separation banner between synthetic benchmarks and empirical telemetry.',
-      'Calibration remains CALIBRATION_NOT_ACCEPTED regardless of benchmark outcomes.',
+      'Calibration is CALIBRATION_ACCEPTED (1.500% ≤ 1.5% ceiling). Benchmark outcomes do not change this determination.',
     ],
     terms: ['evidence', 'scientific_finding', 'calibration', 'stability_classification'],
     next: { label: 'Return to the scientific workflow', step: 1 },

@@ -150,6 +150,11 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                           <span className="text-slate-200 truncate max-w-xs block" title={exp.name}>
                             {exp.name}
                           </span>
+                          {exp.research_question && (
+                            <span className="text-xs text-slate-500 italic truncate max-w-xs block" title={exp.research_question}>
+                              {exp.research_question}
+                            </span>
+                          )}
                           <span className="text-xs text-slate-600 font-mono">{exp.experiment_id.slice(0, 8)}</span>
                         </td>
                         <td className="px-4 py-3">

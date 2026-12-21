@@ -124,6 +124,9 @@ export const ExecutionMonitorView: React.FC<Props> = ({
               <div className="text-lg font-semibold text-white truncate">
                 {exp?.name ?? experimentId.slice(0, 20)}
               </div>
+              {exp?.research_question && (
+                <div className="text-xs text-slate-400 italic truncate">{exp.research_question}</div>
+              )}
               <div className={`text-sm font-mono ${currentStatus ? statusColor(currentStatus) : 'text-slate-500'}`}>
                 {currentStatus ?? 'Unknown'}
               </div>

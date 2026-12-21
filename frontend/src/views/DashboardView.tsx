@@ -197,7 +197,12 @@ export const DashboardView: React.FC<Props> = ({
                 >
                   {exp.status}
                 </span>
-                <span className="flex-1 text-sm text-slate-200 truncate">{exp.name}</span>
+                <div className="flex-1 min-w-0">
+                  <span className="text-sm text-slate-200 truncate block">{exp.name}</span>
+                  {exp.execution_mode === 'synthetic' && (
+                    <span className="text-[10px] text-amber-500/70 font-mono">synthetic</span>
+                  )}
+                </div>
                 <span className="text-xs text-slate-500 font-mono shrink-0">
                   {fmtDate(exp.created_at_utc)}
                 </span>

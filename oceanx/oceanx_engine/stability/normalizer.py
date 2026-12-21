@@ -278,7 +278,7 @@ class NormalizedFinding(BaseModel):
     config_id: str
     rep_id: str
     role: Literal["baseline", "alternative"]
-    research_question: str
+    research_question: str = ""
     variables: List[str] = Field(default_factory=lambda: ["sst"])
     effect_estimate: Optional[float] = None
     direction: Literal["warming", "cooling", "neutral", "unavailable"] = "unavailable"
@@ -409,7 +409,7 @@ def normalize_baseline_finding(
         config_id=cfg_id,
         rep_id="REP_0",
         role="baseline",
-        research_question=baseline.research_question,
+        research_question=baseline.research_question or "",
         variables=list(baseline.target_variables or ["sst"]),
         effect_estimate=eff,
         direction=direction,  # type: ignore[arg-type]
@@ -480,7 +480,7 @@ def normalize_alternative_run(
         research_question_override
         if research_question_override is not None
         else (alt_config.research_question if alt_config is not None else baseline_norm.research_question)
-    )
+    ) or ""
     vars_list = (
         variables_override
         if variables_override is not None

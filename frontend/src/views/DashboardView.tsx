@@ -59,6 +59,7 @@ export const DashboardView: React.FC<Props> = ({
   experimentsLoading,
   experimentsError,
   workspaceSummaryLoading,
+  workspaceSummaryError,
 }) => {
   if (!isAuthenticated) {
     return (
@@ -84,6 +85,14 @@ export const DashboardView: React.FC<Props> = ({
 
   return (
     <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 space-y-6">
+
+      {/* Workspace summary error */}
+      {Boolean(workspaceSummaryError) && !workspaceSummaryLoading && (
+        <div className="rounded-lg border border-amber-700/40 bg-amber-950/20 px-3 py-2 text-xs text-amber-300 flex items-center gap-2">
+          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+          <span>Workspace stats unavailable — {extractFastApiErrorMessage(workspaceSummaryError)}</span>
+        </div>
+      )}
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

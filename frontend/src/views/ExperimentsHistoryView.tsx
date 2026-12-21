@@ -155,7 +155,10 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                               {exp.research_question}
                             </span>
                           )}
-                          <span className="text-xs text-slate-600 font-mono">{exp.experiment_id.slice(0, 8)}</span>
+                          <span className="text-xs text-slate-600 font-mono">
+                            {exp.experiment_id.slice(0, 8)}
+                            {exp.execution_mode === 'synthetic' && <span className="ml-1 text-amber-500/60">· synthetic</span>}
+                          </span>
                         </td>
                         <td className="px-4 py-3">
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-mono border ${statusBadge(exp.status)}`}>

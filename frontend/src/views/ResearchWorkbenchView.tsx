@@ -224,7 +224,9 @@ export const ResearchWorkbenchView: React.FC<ResearchWorkbenchViewProps> = ({
   // partitions cached data by investigation id and session scope; this token
   // does the same for mutation and export results that live in local state.
   const identityRef = useRef<string | null>(identityKey);
-  identityRef.current = identityKey;
+  useEffect(() => {
+    identityRef.current = identityKey;
+  });
 
   const {
     data: activeInv,

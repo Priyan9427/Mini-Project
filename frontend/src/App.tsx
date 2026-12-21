@@ -105,12 +105,9 @@ export const OceanXApp: React.FC = () => {
     enabled: Boolean(authCredentials),
   });
 
-  // Auto-select the most recent experiment if none selected
-  useEffect(() => {
-    if (!activeExperimentId && recentExperiments.length > 0) {
-      setActiveExperimentId(recentExperiments[0].experiment_id);
-    }
-  }, [recentExperiments, activeExperimentId]);
+  // Derive the display experiment ID: use the explicitly selected one, or fall
+  // back to the most recent experiment without triggering a re-render cycle.
+  const displayExperimentId = activeExperimentId ?? recentExperiments[0]?.experiment_id ?? null;
 
   const isRunning = recentExperiments.some((e) =>
     ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(e.status)
@@ -252,8 +249,8 @@ export const OceanXApp: React.FC = () => {
 
             {activeTab === 'monitor' && (
               <ExecutionMonitorView
-                key={activeExperimentId ?? '__none__'}
-                experimentId={activeExperimentId}
+                key={displayExperimentId ?? '__none__'}
+                experimentId={displayExperimentId}
                 recentExperiments={recentExperiments}
                 onSelectExperiment={(id) => setActiveExperimentId(id)}
                 onNavigateToResults={(id) => handleSelectExperiment(id, 'stability')}
@@ -264,8 +261,8 @@ export const OceanXApp: React.FC = () => {
 
             {activeTab === 'stability' && (
               <StabilityAnalysisView
-                key={activeExperimentId ?? '__none__'}
-                experimentId={activeExperimentId}
+                key={displayExperimentId ?? '__none__'}
+                experimentId={displayExperimentId}
                 recentExperiments={recentExperiments}
                 onSelectExperiment={(id) => setActiveExperimentId(id)}
                 isAuthenticated={Boolean(authCredentials)}
@@ -275,7 +272,7 @@ export const OceanXApp: React.FC = () => {
 
             {activeTab === 'experiments' && (
               <ExperimentsHistoryView
-                activeExperimentId={activeExperimentId}
+                activeExperimentId={displayExperimentId}
                 onSelectExperiment={handleSelectExperiment}
                 onNavigateConfigure={() => setActiveTab('configure')}
                 isAuthenticated={Boolean(authCredentials)}

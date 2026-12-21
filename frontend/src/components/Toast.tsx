@@ -10,10 +10,10 @@
  * Auto-dismiss: 4 s (errors: 6 s). Max 5 visible at once.
  * Rendered via createPortal into document.body so stacking contexts don't clip.
  */
-import React, { useContext } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
-import { ToastContext, type ToastItem, type ToastType } from '../contexts/ToastContext';
+import { useToastContext, type ToastItem, type ToastType } from '../contexts/toastContextAtom';
 
 // ── Per-type style tokens ─────────────────────────────────────────────────────
 
@@ -91,7 +91,7 @@ const ToastItemComponent: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
 // ── Toast container (portalled into document.body) ────────────────────────────
 
 export const ToastContainer: React.FC = () => {
-  const ctx = useContext(ToastContext);
+  const ctx = useToastContext();
   if (!ctx || ctx.toasts.length === 0) return null;
 
   return createPortal(

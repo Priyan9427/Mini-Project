@@ -52,9 +52,11 @@ export function useExperimentProgress(
 
     const ws = new WebSocket(wsUrl);
     wsRef.current = ws;
-    setError(null);
 
-    ws.onopen = () => setConnected(true);
+    ws.onopen = () => {
+      setError(null);
+      setConnected(true);
+    };
 
     ws.onmessage = (e: MessageEvent) => {
       try {

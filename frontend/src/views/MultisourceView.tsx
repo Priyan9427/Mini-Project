@@ -20,7 +20,8 @@ import {
   type RepresentationCapabilities,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
-import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
+import { DataStatePanel } from '../components/DataStatePanel';
+import { classifyRequestFailure } from '../utils/dataState';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
 import {
   DEPTH_CAPABILITY,

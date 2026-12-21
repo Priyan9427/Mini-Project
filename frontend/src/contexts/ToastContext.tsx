@@ -1,20 +1,5 @@
-import React, { createContext, useCallback, useState, useRef } from 'react';
-
-export type ToastType = 'success' | 'error' | 'warning' | 'info';
-
-export interface ToastItem {
-  id: string;
-  message: string;
-  type: ToastType;
-}
-
-interface ToastContextValue {
-  toasts: ToastItem[];
-  showToast: (opts: { message: string; type: ToastType }) => void;
-  dismissToast: (id: string) => void;
-}
-
-export const ToastContext = createContext<ToastContextValue | null>(null);
+import React, { useCallback, useRef, useState } from 'react';
+import { ToastContext, type ToastItem, type ToastType } from './toastContextAtom';
 
 const MAX_TOASTS = 5;
 const DEFAULT_DURATION_MS = 4000;
@@ -40,7 +25,6 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       setToasts((prev) => {
         const next = [...prev, { id, message, type }];
-        // If over the max, evict the oldest entries before adding new one
         return next.length > MAX_TOASTS ? next.slice(next.length - MAX_TOASTS) : next;
       });
 

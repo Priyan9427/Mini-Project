@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DataStatePanel, classifyRequestFailure, getHttpStatus } from '../components/DataStatePanel';
+import { DataStatePanel } from '../components/DataStatePanel';
+import { classifyRequestFailure, getHttpStatus } from '../utils/dataState';
 import { DashboardView } from '../views/DashboardView';
 import { DatasetExplorerView } from '../views/DatasetExplorerView';
 import { MultisourceView } from '../views/MultisourceView';

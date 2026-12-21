@@ -1,5 +1,4 @@
-import { useContext } from 'react';
-import { ToastContext, type ToastType } from '../contexts/ToastContext';
+import { useToastContext, type ToastType } from '../contexts/toastContextAtom';
 
 /**
  * Hook for showing and dismissing toast notifications from anywhere inside ToastProvider.
@@ -9,7 +8,7 @@ import { ToastContext, type ToastType } from '../contexts/ToastContext';
  * showToast({ message: 'Export complete', type: 'success' });
  */
 export function useToast() {
-  const ctx = useContext(ToastContext);
+  const ctx = useToastContext();
   if (!ctx) {
     throw new Error('useToast must be called inside <ToastProvider>');
   }

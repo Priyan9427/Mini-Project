@@ -21,7 +21,8 @@ import {
   type SpatialGridSample,
 } from '../api/client';
 import { PlotlyChart } from '../components/PlotlyChart';
-import { DataStatePanel, classifyRequestFailure } from '../components/DataStatePanel';
+import { DataStatePanel } from '../components/DataStatePanel';
+import { classifyRequestFailure } from '../utils/dataState';
 import { useQueryScope } from '../api/queryScope';
 
 const DOMAIN_PRESETS = [

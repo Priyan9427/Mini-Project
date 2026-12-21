@@ -12,11 +12,8 @@ import {
 } from '../api/client';
 import { RsiSourceLabel } from '../components/RsiSourceLabel';
 import { ScientificScopeDisclosure } from '../components/ScientificScopeDisclosure';
-import {
-  StabilityCategorySummary,
-  countsFromComparisons,
-  type StabilityCategoryCounts,
-} from '../components/StabilityCategorySummary';
+import { StabilityCategorySummary } from '../components/StabilityCategorySummary';
+import { countsFromComparisons, type StabilityCategoryCounts } from '../utils/stabilityUtils';
 import { DemonstrationStepper } from '../components/DemonstrationStepper';
 import {
   INFORMATION_CLASSES,

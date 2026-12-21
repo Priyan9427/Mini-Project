@@ -16,7 +16,8 @@ function statusBadge(status: string) {
   switch (status) {
     case 'COMPLETED': return 'text-emerald-300 bg-emerald-900/30 border-emerald-700/50';
     case 'FAILED': return 'text-red-300 bg-red-900/30 border-red-700/50';
-    case 'RUNNING': return 'text-amber-300 bg-amber-900/30 border-amber-700/50';
+    case 'PARTIAL_FAILURE': return 'text-amber-300 bg-amber-900/30 border-amber-700/50';
+    case 'RUNNING': case 'QUEUED': case 'VALIDATING': case 'CANCELLING': return 'text-amber-300 bg-amber-900/30 border-amber-700/50';
     case 'CANCELLED': return 'text-slate-400 bg-slate-800/50 border-slate-700';
     default: return 'text-slate-400 bg-slate-800/50 border-slate-700';
   }
@@ -168,7 +169,7 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                           </span>
                         </td>
                         <td className="px-4 py-3 text-right">
-                          {exp.status === 'COMPLETED' && (
+                          {(exp.status === 'COMPLETED' || exp.status === 'PARTIAL_FAILURE') && (
                             <button
                               onClick={() => onSelectExperiment(exp.experiment_id, 'stability')}
                               className="text-xs text-blue-400 hover:text-blue-300 font-mono"
@@ -176,7 +177,7 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                               Results →
                             </button>
                           )}
-                          {exp.status === 'RUNNING' && (
+                          {['RUNNING', 'QUEUED', 'VALIDATING', 'CANCELLING'].includes(exp.status) && (
                             <button
                               onClick={() => onSelectExperiment(exp.experiment_id, 'monitor')}
                               className="text-xs text-amber-400 hover:text-amber-300 font-mono"

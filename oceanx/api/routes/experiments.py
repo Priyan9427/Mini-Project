@@ -211,7 +211,7 @@ def list_experiment_history(
     limit: int = Query(default=25, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
     search: Optional[str] = Query(default=None, max_length=200, description="Free-text search over experiment name and description"),
-    status: Optional[str] = Query(default=None, pattern="^(QUEUED|RUNNING|COMPLETED|FAILED|CANCELLED)?$", description="Filter by lifecycle status (QUEUED, RUNNING, COMPLETED, FAILED, CANCELLED)"),
+    status: Optional[str] = Query(default=None, pattern="^(CREATED|QUEUED|VALIDATING|RUNNING|CANCELLING|COMPLETED|PARTIAL_FAILURE|FAILED|CANCELLED)?$", description="Filter by lifecycle status"),
     stability: Optional[str] = Query(default=None, pattern="^(STABLE|UNSTABLE|INCONCLUSIVE|DIRECTIONAL_REVERSAL)?$", description="Filter by overall stability outcome (STABLE, UNSTABLE, INCONCLUSIVE, DIRECTIONAL_REVERSAL)"),
     dataset_mode: Optional[str] = Query(default=None, pattern="^(empirical|synthetic|ALL)?$", description="Filter by dataset mode: empirical, synthetic, or ALL"),
     date_from: Optional[str] = Query(default=None, max_length=10, description="Earliest created_at_utc date to include (YYYY-MM-DD)"),

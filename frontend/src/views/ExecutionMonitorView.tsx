@@ -16,7 +16,8 @@ function statusColor(status: string) {
   switch (status) {
     case 'COMPLETED': return 'text-emerald-400';
     case 'FAILED': return 'text-red-400';
-    case 'RUNNING': case 'QUEUED': return 'text-amber-400';
+    case 'PARTIAL_FAILURE': return 'text-amber-400';
+    case 'RUNNING': case 'QUEUED': case 'VALIDATING': case 'CANCELLING': return 'text-amber-400';
     case 'CANCELLED': return 'text-slate-400';
     default: return 'text-slate-400';
   }

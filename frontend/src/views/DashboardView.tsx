@@ -23,7 +23,8 @@ function statusColor(status: string) {
   switch (status) {
     case 'COMPLETED': return 'text-emerald-400 bg-emerald-900/30 border-emerald-700/50';
     case 'FAILED': return 'text-red-400 bg-red-900/30 border-red-700/50';
-    case 'RUNNING': return 'text-amber-400 bg-amber-900/30 border-amber-700/50';
+    case 'PARTIAL_FAILURE': return 'text-amber-400 bg-amber-900/30 border-amber-700/50';
+    case 'RUNNING': case 'QUEUED': case 'VALIDATING': case 'CANCELLING': return 'text-amber-400 bg-amber-900/30 border-amber-700/50';
     case 'CANCELLED': return 'text-slate-400 bg-slate-800/50 border-slate-700';
     default: return 'text-slate-400 bg-slate-800/50 border-slate-700';
   }

@@ -1213,7 +1213,7 @@ export const api = {
     limit?: number;
     offset?: number;
     search?: string;
-    status?: string;
+    status?: 'CREATED' | 'QUEUED' | 'VALIDATING' | 'RUNNING' | 'CANCELLING' | 'COMPLETED' | 'PARTIAL_FAILURE' | 'FAILED' | 'CANCELLED';
     stability?: string;
     dataset_mode?: 'empirical' | 'synthetic' | 'ALL';
     date_from?: string;

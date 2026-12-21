@@ -178,7 +178,7 @@ export const DashboardView: React.FC<Props> = ({
             {recentExperiments.slice(0, 5).map((exp) => (
               <button
                 key={exp.experiment_id}
-                onClick={() => onSelectExperiment(exp.experiment_id, exp.status === 'COMPLETED' ? 'stability' : 'monitor')}
+                onClick={() => onSelectExperiment(exp.experiment_id, ['COMPLETED', 'PARTIAL_FAILURE'].includes(exp.status) ? 'stability' : 'monitor')}
                 className="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-800/50 transition-colors text-left"
               >
                 <span

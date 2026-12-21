@@ -1652,9 +1652,12 @@ class OrchestrationService:
             )
             term = f"%{escaped_q}%"
             where_clauses.append(
-                "(LOWER(name) LIKE ? ESCAPE '\\' OR LOWER(COALESCE(json_extract(manifest_json,'$.research_question'),'')) LIKE ? ESCAPE '\\' OR LOWER(experiment_id) LIKE ? ESCAPE '\\')"
+                "(LOWER(name) LIKE ? ESCAPE '\\' "
+                "OR LOWER(COALESCE(json_extract(manifest_json,'$.research_question'),'')) LIKE ? ESCAPE '\\' "
+                "OR LOWER(COALESCE(json_extract(manifest_json,'$.description'),'')) LIKE ? ESCAPE '\\' "
+                "OR LOWER(experiment_id) LIKE ? ESCAPE '\\')"
             )
-            params.extend([term, term, term])
+            params.extend([term, term, term, term])
         if status and status.strip() and status.upper() != "ALL":
             where_clauses.append("status = ?")
             params.append(status.strip().upper())

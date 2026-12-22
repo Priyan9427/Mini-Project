@@ -437,13 +437,11 @@ def build_multidimensional_stability_profile(
         f"Overall Finding Status: {overall_status}",
         f"RSI Score: {rsi_summary}",
         *(
-            [
-                f"  RSI Temporal: {rsi_res.rsi_temporal:.4f}",
-                f"  RSI Spatial: {rsi_res.rsi_spatial:.4f}",
-                f"  RSI Sampling: {rsi_res.rsi_sampling:.4f}",
-            ]
-            if rsi_res and rsi_res.rsi_temporal is not None
-            else []
+            [x for x in [
+                f"  RSI Temporal: {rsi_res.rsi_temporal:.4f}" if rsi_res and rsi_res.rsi_temporal is not None else None,
+                f"  RSI Spatial: {rsi_res.rsi_spatial:.4f}" if rsi_res and rsi_res.rsi_spatial is not None else None,
+                f"  RSI Sampling: {rsi_res.rsi_sampling:.4f}" if rsi_res and rsi_res.rsi_sampling is not None else None,
+            ] if x is not None]
         ),
         f"PROT Threshold: ±{prot_threshold:.3f} °C/yr",
         f"Valid Comparisons: {len(valid_comps)} / {tested_cnt} tested",

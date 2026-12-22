@@ -99,7 +99,10 @@ export const ExecutionMonitorView: React.FC<Props> = ({
     const creds = getAuthCredentials();
     if (!creds?.apiKey) return;
 
-    const wsUrl = `ws://localhost:8000/api/v1/ws/experiments/${encodeURIComponent(experimentId)}/progress?token=${encodeURIComponent(creds.apiKey)}`;
+    // Build WS URL dynamically from current location so it works on any host/port
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const host = window.location.host;
+    const wsUrl = `${protocol}//${host}/api/v1/ws/experiments/${encodeURIComponent(experimentId)}/progress?token=${encodeURIComponent(creds.apiKey)}`;
 
     let ws: WebSocket;
     try {

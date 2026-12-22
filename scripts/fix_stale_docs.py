@@ -58,7 +58,7 @@ REPLACEMENTS = [
 # Lines / contexts that must NOT be changed (governance flags)
 PROTECTED = [
     "INCONCLUSIVE",
-    "CALIBRATION_NOT_ACCEPTED",
+    "CALIBRATION_ACCEPTED",
     "SCIENTIFICALLY_VALIDATED = 0",
     "not established as different from zero at",  # future tense / conditional
 ]

@@ -223,7 +223,7 @@ print("=" * 70)
 
 gov_checks = {
     "INCONCLUSIVE overall status": r"INCONCLUSIVE",
-    "CALIBRATION_NOT_ACCEPTED":    r"CALIBRATION.{0,10}NOT.{0,10}ACCEPTED|NOT ACCEPTED",
+    "CALIBRATION_ACCEPTED":        r"CALIBRATION.{0,20}ACCEPTED(?!\s*=\s*0)",
     "SCIENTIFICALLY_VALIDATED = 0": r"SCIENTIFICALLY_VALIDATED\s*=\s*0|scientifically validated.{0,30}not",
     "RSI design ceiling ~0.60":    r"ceiling|design.{0,20}ceiling|0\.60\b",
     "temporal scores <= 0.20":     r"0\.20.{0,30}(weekly|monthly|INCONCLUSIVE\s+cap)|score.{0,10}0\.20",

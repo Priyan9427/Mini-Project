@@ -186,10 +186,18 @@ def build_controlled_investigation_report(
     if bf is not None:
         eff = bf.effect_estimate.get("effective_trend_degC_per_yr")
         bse = bf.uncertainty_information.get("bootstrap_se")
+        hac_se = bf.uncertainty_information.get("hac_se")
+        p_value = bf.uncertainty_information.get("p_value")
+        t_stat = bf.uncertainty_information.get("t_stat")
+        ci_95 = bf.uncertainty_information.get("ci_95")
         lines.extend(
             [
                 f"- **Direction**: `{bf.finding_direction}`",
                 f"- **Effect Estimate**: `{eff} °C/yr`",
+                f"- **HAC SE**: `{hac_se}`",
+                f"- **p-value (8-lag HAC)**: `{p_value}`",
+                f"- **t-statistic**: `{t_stat}`",
+                f"- **95% CI**: `{ci_95}`",
                 f"- **Uncertainty (MBB SE)**: `{bse}`",
                 f"- **Sample Size (timesteps)**: `{bf.sample_size.get('n_timesteps')}`",
             ]

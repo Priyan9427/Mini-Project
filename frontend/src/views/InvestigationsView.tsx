@@ -887,6 +887,14 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     />
                   </div>
                 </div>
+                {wizardStartDate && wizardEndDate && wizardStartDate < wizardEndDate && (
+                  <div className="text-[11px] font-mono text-slate-700">
+                    {(() => {
+                      const days = Math.round((new Date(wizardEndDate).getTime() - new Date(wizardStartDate).getTime()) / 86400000);
+                      return `${days} days (${(days / 365.25).toFixed(1)} years)`;
+                    })()}
+                  </div>
+                )}
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="checkbox"

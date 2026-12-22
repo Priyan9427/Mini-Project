@@ -229,7 +229,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         const order: Record<string, number> = { STABLE: 0, DIRECTIONAL_REVERSAL: 1, UNSTABLE: 2, INCONCLUSIVE: 3, UNAVAILABLE: 4, UNSUPPORTED: 5 };
         return (order[a.overall_stability ?? 'UNAVAILABLE'] ?? 4) - (order[b.overall_stability ?? 'UNAVAILABLE'] ?? 4);
       }
-      return 0; // created = already sorted by API (most-recent first)
+      // created = API order (most-recent first), but put RUNNING/QUEUED first
+      const activeA = ['RUNNING', 'QUEUED'].includes(a.status) ? -1 : 0;
+      const activeB = ['RUNNING', 'QUEUED'].includes(b.status) ? -1 : 0;
+      return activeA - activeB;
     });
 
   const stepLabels = ['Define Baseline', 'Generate Representations', 'Start Investigation'];

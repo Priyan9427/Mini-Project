@@ -395,9 +395,17 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                             {profile.overall_finding_status}
                           </span>
                           {profile.rsi_result && (
-                            <span className="text-amber-400">
-                              RSI {(profile.rsi_result['rsi_final'] as number)?.toFixed(4) ?? '—'}
-                            </span>
+                            <>
+                              <span className="text-amber-400">
+                                RSI {(profile.rsi_result['rsi_final'] as number)?.toFixed(4) ?? '—'}
+                              </span>
+                              {profile.rsi_result['rsi_temporal'] != null && (
+                                <span className="text-slate-500 text-[10px]">
+                                  T:{(profile.rsi_result['rsi_temporal'] as number).toFixed(3)}
+                                  {' '}S:{((profile.rsi_result['rsi_spatial'] as number) ?? 0).toFixed(3)}
+                                </span>
+                              )}
+                            </>
                           )}
                           <span className="text-slate-600">
                             {profile.valid_comparisons_count} valid · {profile.inconclusive_count} inconclusive

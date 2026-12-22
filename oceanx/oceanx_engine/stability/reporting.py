@@ -213,6 +213,16 @@ def build_controlled_investigation_report(
                     for dp in profile.dimension_profiles.values()
                     if dp.tested_count > 0
                 ) or "No dimensions tested."
+            ) + (
+                " **Research question status: Cannot be fully answered** — INCONCLUSIVE findings are not evidence of stability or instability."
+                if profile.overall_finding_status == "INCONCLUSIVE" else
+                " **Research question status: Partially answered** — spatial stability confirmed; temporal underpowered."
+                if profile.overall_finding_status == "STABLE" and profile.inconclusive_count > 0 else
+                " **Research question status: STABLE confirmed** — all comparisons passed equivalence test."
+                if profile.overall_finding_status == "STABLE" else
+                " **Research question status: Instability detected** — finding changes across representations."
+                if profile.overall_finding_status in ("UNSTABLE", "DIRECTIONAL_REVERSAL") else
+                ""
             )
         ),
         "",

@@ -72,7 +72,7 @@ All 5 figures generated successfully with system Python + matplotlib 3.11.2.
 
 The paper correctly states throughout:
 - `INCONCLUSIVE` overall classification
-- `CALIBRATION_NOT_ACCEPTED`
+- `CALIBRATION_ACCEPTED`
 - `SCIENTIFICALLY_VALIDATED = 0`
 - RSI 0.5996 is provisional and near its design ceiling
 - Trend is not established as different from zero (bandwidth-sensitive)

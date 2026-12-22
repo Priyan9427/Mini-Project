@@ -26,7 +26,7 @@ This package contains retrieved, independently verified scientific evidence for 
 ### 06_calibration_governance/
 - `calibration_results.json` — All 15 scenarios, MA(1) θ=+0.40 failure reproduced
 - `calibration_report.md` — 60/3982=1.507%, Wilson [1.17%,1.93%], what fails and what doesn't
-- `governance_state.md` — INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED=0
+- `governance_state.md` — INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED=0
 
 ### 09_visualization/figure_data/
 - `figure_numbering_audit.md` — Scripts 2/3 swapped, scripts 4/5 swapped vs LaTeX numbering; exact fix

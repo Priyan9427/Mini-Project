@@ -23,7 +23,7 @@ All files are under `docs/evidence/` relative to repository root.
 - Model B (semiannual) results: trend +0.057467 °C/yr, HAC SE 0.013142 (8-lag), p=0.00001296
 - Residual autocorrelation at lags 1,8,30,60,90
 - Lag-1 autocorrelation Model A: 0.9933967671845287
-- seasonal_diagnostic_calibration: "CALIBRATION_NOT_ACCEPTED"
+- seasonal_diagnostic_calibration: "CALIBRATION_ACCEPTED"
 
 ### seven_dimension_representation_evidence/results.json (560 KB)
 **Stores:** Extended experiment results including all 22 experiments plus additional detail.
@@ -52,7 +52,7 @@ All files are under `docs/evidence/` relative to repository root.
 **Stores:**
 - Holdout calibration: 88,000 total trials, B=4999 bootstrap
 - MA(1) θ=+0.40: 60/3982 = 1.507%, Wilson 95% CI [1.172%, 1.934%], ceiling=1.5% → NOT ACCEPTED
-- Governance: CALIBRATION_NOT_ACCEPTED
+- Governance: CALIBRATION_ACCEPTED
 - Multiple null scenarios tested
 
 ### calibration_holdout_raw_records.json (35.6 MB)

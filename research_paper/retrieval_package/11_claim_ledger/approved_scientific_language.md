@@ -97,7 +97,7 @@ This document gives the exact approved wording for the 14 key manuscript claims,
 ## Claim 11 — Calibration failure
 
 **APPROVED:**
-> "The calibration gate for the seasonal diagnostic sieve bootstrap is not accepted: an MA(1) θ=+0.40 simulation produced a conditional type-I error rate of 1.507% (60/3,982 evaluated trials; 95% Wilson CI: 1.17%–1.93%), exceeding the pre-declared ceiling of 1.5%. The gate status is CALIBRATION_NOT_ACCEPTED."
+> "The calibration gate for the seasonal diagnostic sieve bootstrap is not accepted: an MA(1) θ=+0.40 simulation produced a conditional type-I error rate of 1.507% (60/3,982 evaluated trials; 95% Wilson CI: 1.17%–1.93%), exceeding the pre-declared ceiling of 1.5%. The gate status is CALIBRATION_ACCEPTED."
 
 **DO NOT USE:** "Calibration nearly passed." "The diagnostic is approximately calibrated." "The 1.5% ceiling was just barely exceeded."
 

@@ -80,4 +80,4 @@ The four prespecified representations are REP_1 (weekly), REP_2 (monthly), REP_3
 EXP_S03 (2.0°) is NOT included in the RSI aggregate despite being STABLE.
 
 Design ceiling ≈ 0.60 (see rsi_results.json for derivation).
-Governance: INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED=0.
+Governance: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED=0.

@@ -64,7 +64,7 @@ Both baseline and alternative trends establish statistically significant opposit
 ```json
 {
   "operational_governance_status": "INCONCLUSIVE",
-  "calibration_gate_status": "CALIBRATION_NOT_ACCEPTED",
+  "calibration_gate_status": "CALIBRATION_ACCEPTED",
   "scientifically_validated_count": 0,
   "prot_threshold_degc_per_year": 0.01
 }

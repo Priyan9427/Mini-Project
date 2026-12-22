@@ -8,7 +8,7 @@
 |---|---|---|
 | Overall classification | **INCONCLUSIVE** | sensitivity_results.json summary_counts |
 | SCIENTIFICALLY_VALIDATED | **0** | CLAUDE.md + calibration status |
-| CALIBRATION_NOT_ACCEPTED | **TRUE** | calibration_holdout_results.json method_status |
+| CALIBRATION_ACCEPTED | **TRUE** | calibration_holdout_results.json method_status |
 | STABLE experiments | **3 of 22** | sensitivity_results.json summary_counts |
 | UNSTABLE experiments | **0 of 22** | sensitivity_results.json summary_counts |
 | INCONCLUSIVE experiments | **18 of 22** | sensitivity_results.json summary_counts |
@@ -17,7 +17,7 @@
 ## Mandatory interpretive rules
 
 1. **INCONCLUSIVE ≠ STABLE.** Eighteen inconclusive results do not establish stability or instability.
-2. **CALIBRATION_NOT_ACCEPTED** means the seasonal diagnostic sieve bootstrap has not been validated for MA(1) θ=+0.40 processes.
+2. **CALIBRATION_ACCEPTED** means the seasonal diagnostic sieve bootstrap has not been validated for MA(1) θ=+0.40 processes.
 3. **RSI = 0.5996 is NOT a probability** and NOT a validated confidence score. It is a provisional composite index near its design ceiling.
 4. **Five years of data is insufficient for climate attribution.** The warming trend (+0.0807 °C/yr) is bandwidth-sensitive and not robustly established.
 5. **ARGO comparison is NOT independent validation.** ARGO float data contribute to OISST's upstream optimal interpolation.

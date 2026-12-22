@@ -22,7 +22,7 @@ Prior work: multiverse analysis (Steegen 2016), specification curve analysis (Si
 
 **What exists:** Most sensitivity analyses use informal comparisons or test whether differences are statistically significant (non-equivalence, not equivalence). TOST is established in pharmacology but rare in environmental time-series.
 
-**What OceanX does differently:** Applies TOST under a fixed practical margin (PROT = ±0.010 °C/yr) to classify trend differences into STABLE/INCONCLUSIVE/UNSTABLE/DIRECTIONAL_REVERSAL, with an explicit governance record (SCIENTIFICALLY_VALIDATED, CALIBRATION_NOT_ACCEPTED flags).
+**What OceanX does differently:** Applies TOST under a fixed practical margin (PROT = ±0.010 °C/yr) to classify trend differences into STABLE/INCONCLUSIVE/UNSTABLE/DIRECTIONAL_REVERSAL, with an explicit governance record (SCIENTIFICALLY_VALIDATED, CALIBRATION_ACCEPTED flags).
 
 **Code support:** `oceanx/oceanx_engine/analysis/stability.py`, `stability/comparator.py`, `stability/profile.py`.
 

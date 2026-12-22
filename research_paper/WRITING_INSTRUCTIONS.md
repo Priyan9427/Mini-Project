@@ -35,7 +35,7 @@ Avoid uniform sentence length. Avoid opening consecutive sentences with "The." A
 ### 1.5 Show reasoning, not just conclusions
 
 Do not write: "The results are inconclusive."  
-Write: "At the default 8-lag bandwidth the p-value is 0.0015, but this rises to 0.064 at 30 lags — a sensitivity that reflects the lag-1 autocorrelation of 0.993 in the daily SST residuals. The warming trend is not robustly established."
+Write: "At the default 8-lag bandwidth the p-value is 0.0015, but this rises to 0.0637 at 30 lags — a sensitivity that reflects the lag-1 autocorrelation of 0.993 in the daily SST residuals. The warming trend is not robustly established."
 
 ### 1.6 Acknowledge limitations directly — this is a strength
 

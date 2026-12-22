@@ -304,7 +304,9 @@ def build_controlled_investigation_report(
                 f"- **Direction**: `{bf.finding_direction}`",
                 f"- **Effect Estimate**: `{eff} °C/yr`",
                 f"- **HAC SE**: `{hac_se}`",
-                f"- **p-value (HAC)**: `{hac_p_value}` (significance of baseline trend; NOT a TOST stability result)",
+                f"- **p-value (HAC)**: `{hac_p_value}` (significance of baseline trend at the default bandwidth; NOT a TOST stability result)"
+                + ("" if investigation.is_synthetic else
+                    " — Note: p-values are HAC bandwidth-sensitive for daily SST series with high autocorrelation."),
                 f"- **Bootstrap 95% CI**: [{ci_95_lower}, {ci_95_upper}]",
                 f"- **Bootstrap SE**: `{bse}`",
                 f"- **Sample Size (timesteps)**: `{bf.sample_size.get('n_timesteps')}`",

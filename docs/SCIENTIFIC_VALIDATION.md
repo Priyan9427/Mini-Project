@@ -130,7 +130,7 @@ Bay of Bengal (5°N–15°N, 80°E–90°E), 2021-01-01 through 2025-12-31.
 | RMSE | `0.5832 °C` |
 
 These figures are from the annual-cycle model. The p value of `0.0015` holds only
-at the default 8-day HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 days.
+at the default 8-day HAC bandwidth: it is `0.0637` at 30 days and `0.121` at 60 days.
 A planned evaluation (SDR-012) found that leaving out the semiannual cycle biases
 the five-year trend upward by about 0.023. The primary estimate is `+0.0575 °C/year`.
 Its nominal intervals are too narrow, and its simulated standard error of 0.030 to

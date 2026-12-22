@@ -253,7 +253,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             type="text"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search…"
+            placeholder="Search name, question, ID…"
             className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500 w-32"
           />
           <select

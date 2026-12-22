@@ -262,8 +262,9 @@ def build_controlled_investigation_report(
         f"| UNSUPPORTED | `{profile.unsupported_count}` (excluded from evidence) |" if profile.unsupported_count > 0 else "",
         f"| Model | `{investigation.analysis_lock.model_specification}` |",
         f"| Comparison | `{investigation.analysis_lock.comparison_method}` |",
-        f"| PROT Threshold | `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr` |",
+        f"| PROT Threshold | `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr` (exploratory, SDR-011) |",
         f"| Alpha | `{investigation.analysis_lock.statistical_parameters.get('alpha', 0.05)}` |",
+        f"| Bootstrap B | `{investigation.analysis_lock.statistical_parameters.get('bootstrap_replications', 'N/A')}` replications |",
         f"| Duration | `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}` |",
         f"| Created | `{investigation.created_at_utc[:10]}` |",
         *(

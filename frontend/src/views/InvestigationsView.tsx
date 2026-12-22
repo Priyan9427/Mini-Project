@@ -284,6 +284,28 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             <option value="FAILED">Failed</option>
             <option value="CANCELLED">Cancelled</option>
           </select>
+          {filteredInvestigations.length > 0 && (
+            <button
+              onClick={() => {
+                const header = 'investigation_id,name,status,is_synthetic,overall_stability,rsi_score,created_at_utc,start_date,end_date,duration_seconds';
+                const rows = filteredInvestigations.map((inv) => [
+                  inv.investigation_id, `"${inv.name.replace(/"/g, '""')}"`, inv.status,
+                  inv.is_synthetic, inv.overall_stability ?? '', inv.rsi_score ?? '',
+                  inv.created_at_utc, inv.start_date ?? '', inv.end_date ?? '',
+                  inv.duration_seconds ?? '',
+                ].join(','));
+                const csv = [header, ...rows].join('\n');
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = 'oceanx_investigations.csv'; a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-2 py-1.5 rounded-md border border-slate-700 text-xs text-slate-400 hover:text-slate-200 font-mono transition-colors"
+            >
+              ↓ list.csv
+            </button>
+          )}
           <button
             onClick={() => setShowWizard(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"

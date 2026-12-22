@@ -330,6 +330,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
       {/* Quick stats bar across all investigations */}
       {investigations.length > 0 && (
         <div className="flex items-center gap-4 flex-wrap text-[11px] font-mono text-slate-600">
+          <span className="text-slate-500">{investigations.length} investigation{investigations.length !== 1 ? 's' : ''}</span>
           {investigations.filter((i) => i.status === 'COMPLETED').length > 0 && (
             <span className="text-emerald-700">{investigations.filter((i) => i.status === 'COMPLETED').length} completed</span>
           )}

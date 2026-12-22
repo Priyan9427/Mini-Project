@@ -233,19 +233,34 @@ def build_controlled_investigation_report(
             f"- **Config ID**: `{structured['4_baseline_configuration'].get('config_id')}` (v{structured['4_baseline_configuration'].get('config_version', 1)})",
             "",
             "## 5 & 6. Tested Representations & Repeated Analysis Results",
-            "| Rep ID | Config ID | Dimensions | Outcome | Stability | Effect (°C/yr) | Delta | N | Duration (ms) |",
-            "| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: |",
+            "| Rep ID | Config ID | Dimensions | Outcome | Stability | Effect (°C/yr) | Delta | SE | TOST p | TOST Power | N | Duration (ms) |",
+            "| :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
+    # Precompute PROT threshold for power calculation
+    _prot = float(investigation.analysis_lock.statistical_parameters.get("prot_threshold", 0.010))
+    _alpha = float(investigation.analysis_lock.statistical_parameters.get("alpha", 0.05))
     for r in investigation.runs:
         stability_display = r.stability_status or "N/A"
         if r.stability_status == "BASELINE_REFERENCE":
             stability_display = "BASELINE_REFERENCE (reference run; not a comparison)"
+        # Compute TOST power at delta=0 from effective_se
+        se_for_power = r.effective_se or r.paired_se or r.uncertainty_se
+        tost_power_str = "N/A"
+        if se_for_power is not None and se_for_power > 0 and math.isfinite(se_for_power):
+            import scipy.stats as _stats
+            z_alpha = _stats.norm.ppf(1.0 - _alpha)
+            power = _stats.norm.cdf(_prot / se_for_power - z_alpha) - _stats.norm.cdf(-_prot / se_for_power + z_alpha)
+            power = max(0.0, min(1.0, float(power)))
+            tost_power_str = f"{power * 100:.1f}%"
         lines.append(
             f"| {r.rep_id} | `{r.config_id}` | {', '.join(r.changed_dimensions) or 'baseline'} | "
             f"{r.outcome_status.value} | {stability_display} | "
             f"{f'{r.effect_estimate:+.5f}' if r.effect_estimate is not None else 'N/A'} | "
             f"{f'{r.delta_trend:+.5f}' if r.delta_trend is not None else 'N/A'} | "
+            f"{f'{se_for_power:.5f}' if se_for_power is not None else 'N/A'} | "
+            f"{f'{r.tost_p_value:.4f}' if r.tost_p_value is not None else 'N/A'} | "
+            f"{tost_power_str} | "
             f"{r.sample_size if r.sample_size is not None else 'N/A'} | {r.duration_ms:.1f} |"
         )
 

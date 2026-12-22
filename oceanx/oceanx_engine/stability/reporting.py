@@ -88,6 +88,7 @@ def build_controlled_investigation_report(
         "started_at_utc": investigation.started_at_utc,
         "completed_at_utc": investigation.completed_at_utc,
         "duration_seconds": investigation.duration_seconds,
+        "global_seed": investigation.global_seed,
         "is_deterministically_reproducible": True,
         "reproducibility_note": (
             f"All runs use deterministic seeds derived from global_seed={investigation.global_seed}. "

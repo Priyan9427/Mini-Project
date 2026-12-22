@@ -556,6 +556,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                   <th className="text-right px-3 py-2">Tested</th>
                                   <th className="text-right px-3 py-2">Valid</th>
                                   <th className="text-right px-3 py-2">Stable</th>
+                                  <th className="text-right px-3 py-2">Inconcl</th>
                                   <th className="text-right px-3 py-2">Unstable</th>
                                   <th className="text-right px-3 py-2">Mean |Δ|</th>
                                 </tr>
@@ -577,6 +578,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                     <td className="px-3 py-1.5 text-right text-slate-400">{dim.tested_count}</td>
                                     <td className="px-3 py-1.5 text-right text-slate-400">{dim.valid_count}</td>
                                     <td className="px-3 py-1.5 text-right text-emerald-400">{dim.stable_count}</td>
+                                    <td className="px-3 py-1.5 text-right">
+                                      <span className={dim.inconclusive_count > 0 ? 'text-amber-400' : 'text-slate-600'}>
+                                        {dim.inconclusive_count}
+                                      </span>
+                                    </td>
                                     <td className="px-3 py-1.5 text-right">
                                       <span className={(dim.unstable_count + dim.reversal_count) > 0 ? 'text-red-400' : 'text-slate-500'}>
                                         {dim.unstable_count + dim.reversal_count}

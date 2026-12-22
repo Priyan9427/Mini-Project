@@ -289,7 +289,9 @@ def build_controlled_investigation_report(
         "## 1. Research Question",
         investigation.research_question or "_No research question was recorded for this investigation._",
         "",
-        f"*Registered at investigation creation ({investigation.created_at_utc[:10]}) and locked to this investigation.*",
+        f"*Registered at investigation creation ({investigation.created_at_utc[:10]}) and locked to this investigation. "
+        f"Study period: {investigation.start_date or 'N/A'} to {investigation.end_date or 'N/A'}. "
+        f"Global seed: {investigation.global_seed}.*",
         "",
         "## 2. Initial Baseline Finding",
     ]

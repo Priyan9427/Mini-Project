@@ -663,7 +663,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     value={wizardName}
                     onChange={(e) => setWizardName(e.target.value)}
                     className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono"
-                    placeholder="e.g. SST Trend Investigation 2024"
+                    placeholder="e.g. Bay of Bengal SST Stability Investigation 2026"
                   />
                 </div>
                 <p className="text-[11px] font-mono text-slate-600">Date range: NOAA OISST available 2021-01-01 to 2025-12-31 (1826 days, Bay of Bengal)</p>

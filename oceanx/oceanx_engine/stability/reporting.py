@@ -200,7 +200,7 @@ def build_controlled_investigation_report(
         "## Executive Summary",
         "",
         (
-            f"This OceanX controlled investigation tested **{investigation.research_question}** "
+            f"This OceanX controlled investigation tested **{investigation.research_question or '(research question not set)'}** "
             f"across {profile.tested_configurations_count} representation alternatives. "
             f"**Overall finding: {profile.overall_finding_status}** — {profile.overall_status_explanation} "
             f"RSI Option A: {rsi_displayed_text} (provisional). "

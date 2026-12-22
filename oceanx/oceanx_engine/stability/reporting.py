@@ -232,6 +232,13 @@ def build_controlled_investigation_report(
         f"| :--- | :--- |",
         f"| Overall Stability | `{profile.overall_finding_status}` |",
         f"| RSI Score | `{rsi_displayed_text}` (provisional, near design ceiling ~0.60) |",
+        *(
+            [
+                f"| RSI Temporal | `{profile.rsi_result.rsi_temporal:.4f}` |" if profile.rsi_result and profile.rsi_result.rsi_temporal is not None else "",
+                f"| RSI Spatial | `{profile.rsi_result.rsi_spatial:.4f}` |" if profile.rsi_result and profile.rsi_result.rsi_spatial is not None else "",
+                f"| RSI Sampling | `{profile.rsi_result.rsi_sampling:.4f}` |" if profile.rsi_result and profile.rsi_result.rsi_sampling is not None else "",
+            ]
+        ),
         f"| Valid Comparisons | `{profile.valid_comparisons_count}` / `{profile.tested_configurations_count}` tested |",
         f"| Stable | `{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) == 'STABLE')}` |",
         f"| Inconclusive | `{profile.inconclusive_count}` |",

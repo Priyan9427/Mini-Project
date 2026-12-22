@@ -335,6 +335,7 @@ def build_controlled_investigation_report(
             f"- **Config ID**: `{structured['4_baseline_configuration'].get('config_id')}` (v{structured['4_baseline_configuration'].get('config_version', 1)})",
             f"- **Model**: `{investigation.analysis_lock.model_specification}`",
             f"- **Uncertainty**: `{investigation.analysis_lock.uncertainty_method}`",
+            f"- **Analysis Version**: `{investigation.analysis_lock.analysis_version}`",
             "",
             "## 5 & 6. Tested Representations & Repeated Analysis Results",
             "| Rep ID | Config ID | Dimensions | Outcome | Stability | Effect (°C/yr) | Delta | SE | TOST p | TOST Power | N | Duration (ms) |",

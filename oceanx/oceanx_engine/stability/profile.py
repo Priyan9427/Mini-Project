@@ -419,6 +419,7 @@ def build_multidimensional_stability_profile(
         "RSI is a provisional, design-dependent descriptor (0–1 scale). The design ceiling for 2 INCONCLUSIVE temporal + 2 STABLE spatial representations is ~0.60; proximity to ceiling limits discriminatory power.",
         "INCONCLUSIVE ≠ STABLE: an INCONCLUSIVE result does not confirm that two representations agree; it means the test lacked sufficient precision to decide in either direction.",
         "SCIENTIFICALLY_VALIDATED = 0: no finding in this analysis has achieved formal scientific validation.",
+        "PROT threshold (±0.010 °C/yr) is exploratory with no formal derivation; it numerically coincides with GCOS SDR-011 (a data-record stability criterion, not an analysis-agreement criterion).",
     ]
 
     rsi_summary = (

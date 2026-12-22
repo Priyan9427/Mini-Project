@@ -1,4 +1,5 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import {
   Info,
   Users,
@@ -7,9 +8,16 @@ import {
   Radio,
   Layers,
   ShieldAlert,
+  CheckCircle,
 } from 'lucide-react';
+import { api } from '../api/client';
 
 export const AboutView: React.FC = () => {
+  const { data: calStatus } = useQuery({
+    queryKey: ['calibrationStatus'],
+    queryFn: api.getCalibrationStatus,
+    staleTime: 300000,
+  });
   return (
     <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-8">
       {/* Header */}
@@ -34,15 +42,27 @@ export const AboutView: React.FC = () => {
         </div>
       </div>
 
-      {/* Scientific Status Banner */}
+      {/* Scientific Status Banner — live from /calibration-status */}
       <div className="rounded-xl border border-amber-700/60 bg-amber-950/25 p-4 flex items-start space-x-2 text-xs text-amber-200 font-mono">
         <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-        <div className="space-y-0.5">
-          <div className="font-semibold text-amber-300">CALIBRATION_ACCEPTED &mdash; Findings remain provisional (INCONCLUSIVE)</div>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 font-semibold text-amber-300">
+            {calStatus?.is_accepted && <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />}
+            {calStatus ? calStatus.status : 'CALIBRATION_ACCEPTED'}
+            &mdash; Findings remain provisional (INCONCLUSIVE)
+          </div>
           <div>
             Overall: INCONCLUSIVE &bull; Validated claims: 0 &bull; RSI 0.5996 (provisional, near design
             ceiling ~0.60) &bull; p-value at 30 lags: 0.0637 (not significant at α=0.05)
           </div>
+          {calStatus && (
+            <div className="text-amber-600 text-[11px] mt-0.5">
+              Gate: {calStatus.gate_id} &bull;
+              Corridor: [{calStatus.corridor_min.toFixed(3)}, {calStatus.corridor_max.toFixed(3)}] &bull;
+              Critical: {calStatus.critical_scenario} = {(calStatus.critical_rate * 100).toFixed(1)}%
+              ({calStatus.critical_rejections}/{calStatus.critical_total})
+            </div>
+          )}
         </div>
       </div>
 

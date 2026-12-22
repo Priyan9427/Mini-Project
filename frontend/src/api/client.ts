@@ -1552,4 +1552,20 @@ export const api = {
     const res = await apiClient.get('/experiments/power-summary');
     return res.data;
   },
+
+  getCalibrationStatus: async (): Promise<{
+    gate_id: string;
+    status: string;
+    is_accepted: boolean;
+    corridor_min: number;
+    corridor_max: number;
+    critical_scenario: string;
+    critical_rate: number;
+    critical_rejections: number;
+    critical_total: number;
+    rationale: string;
+  }> => {
+    const res = await apiClient.get('/calibration-status');
+    return res.data;
+  },
 };

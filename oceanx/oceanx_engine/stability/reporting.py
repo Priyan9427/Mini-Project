@@ -231,7 +231,7 @@ def build_controlled_investigation_report(
         f"| Metric | Value |",
         f"| :--- | :--- |",
         f"| Overall Stability | `{profile.overall_finding_status}` |",
-        f"| RSI Score | `{rsi_displayed_text}` (provisional) |",
+        f"| RSI Score | `{rsi_displayed_text}` (provisional, near design ceiling ~0.60) |",
         f"| Valid Comparisons | `{profile.valid_comparisons_count}` / `{profile.tested_configurations_count}` tested |",
         f"| Stable | `{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) == 'STABLE')}` |",
         f"| Inconclusive | `{profile.inconclusive_count}` |",

@@ -373,7 +373,9 @@ def build_controlled_investigation_report(
             f"- **RSI Recomputed From Profile**: `{recomputed_rsi_text}` "
             f"(agreement within 1e-12: `{rsi_agreement_text}`)",
             f"- **Tested / Valid Comparisons**: `{profile.tested_configurations_count}` / `{profile.valid_comparisons_count}`",
-            f"- **Statistically INCONCLUSIVE**: `{profile.inconclusive_count}` | "
+            f"- **STABLE**: `{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) == 'STABLE')}` | "
+            f"**INCONCLUSIVE**: `{profile.inconclusive_count}` | "
+            f"**UNSTABLE/REVERSAL**: `{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) in ('UNSTABLE', 'WEAKENED', 'DISAPPEARED', 'DIFFERENTLY_EXPLAINED', 'DIRECTIONAL_REVERSAL'))}` | "
             f"**Failed or Ineligible**: `{profile.failed_or_ineligible_count}` | "
             f"**Reversals**: `{profile.reversals_count}`",
             f"- **Run Outcomes**: `{dict(sorted(run_outcome_counts.items()))}`",

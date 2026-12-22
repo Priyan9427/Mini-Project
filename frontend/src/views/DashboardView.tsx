@@ -259,13 +259,21 @@ export const DashboardView: React.FC<Props> = ({
             {isLaunching ? 'Launching…' : 'Run with NOAA Data (2021–2025)'}
           </button>
         </div>
-        <button
-          onClick={() => onNavigate('configure')}
-          className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-200 font-semibold transition-colors"
-        >
-          <Settings className="w-5 h-5" />
-          Configure Custom Experiment
-        </button>
+        <div className="flex flex-col gap-2">
+          <button
+            onClick={() => onNavigate('configure')}
+            className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-200 font-semibold transition-colors"
+          >
+            <Settings className="w-5 h-5" />
+            Configure Custom Experiment
+          </button>
+          <button
+            onClick={() => onNavigate('evaluation')}
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/60 text-slate-400 font-medium text-sm transition-colors"
+          >
+            Controlled Investigations →
+          </button>
+        </div>
       </div>
     </div>
   );

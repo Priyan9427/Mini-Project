@@ -71,12 +71,16 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
   const [sortBy, setSortBy] = useState<SortKey>('created_at_utc');
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [showFilters, setShowFilters] = useState(false);
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ['experimentHistory', offset, search, stabilityFilter, datasetMode, sortBy, sortDir],
+    queryKey: ['experimentHistory', offset, search, stabilityFilter, datasetMode, sortBy, sortDir, dateFrom, dateTo],
     queryFn: () => api.getExperimentHistory({
       limit: PAGE_SIZE,
       offset,
+      date_from: dateFrom || undefined,
+      date_to: dateTo || undefined,
       search: search || undefined,
       stability: stabilityFilter || undefined,
       dataset_mode: datasetMode !== 'ALL' ? datasetMode : undefined,
@@ -90,10 +94,11 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
   const resetFilters = () => {
     setSearch(''); setStabilityFilter(''); setDatasetMode('ALL');
     setSortBy('created_at_utc'); setSortDir('desc'); setOffset(0);
+    setDateFrom(''); setDateTo('');
   };
 
   const hasActiveFilters = search || stabilityFilter || datasetMode !== 'ALL' ||
-    sortBy !== 'created_at_utc' || sortDir !== 'desc';
+    sortBy !== 'created_at_utc' || sortDir !== 'desc' || dateFrom || dateTo;
 
   if (!isAuthenticated) {
     return (
@@ -199,6 +204,16 @@ export const ExperimentsHistoryView: React.FC<Props> = ({
                 <option value="desc">↓ desc</option>
                 <option value="asc">↑ asc</option>
               </select>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-slate-500 font-mono">From:</span>
+              <input type="date" value={dateFrom} onChange={(e) => { setDateFrom(e.target.value); setOffset(0); }}
+                className="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 font-mono focus:outline-none" />
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs text-slate-500 font-mono">To:</span>
+              <input type="date" value={dateTo} onChange={(e) => { setDateTo(e.target.value); setOffset(0); }}
+                className="px-2 py-1 rounded bg-slate-950 border border-slate-700 text-xs text-slate-200 font-mono focus:outline-none" />
             </div>
             {hasActiveFilters && (
               <button onClick={resetFilters} className="text-xs text-slate-500 hover:text-slate-300 font-mono underline">

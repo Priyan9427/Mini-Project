@@ -720,7 +720,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     onChange={(e) => setWizardSynthetic(e.target.checked)}
                     className="rounded border-slate-600"
                   />
-                  <span className="text-xs text-slate-400 font-mono">Use synthetic data</span>
+                  <span className="text-xs text-slate-400 font-mono">Use synthetic data <span className="text-amber-600">(fast demo — not empirical ocean data)</span></span>
                 </label>
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
                   <button

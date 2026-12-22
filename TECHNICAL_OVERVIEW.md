@@ -232,7 +232,7 @@ React SPA (5 clean tabs)
 | **Monitor** | WebSocket live progress + lifecycle events timeline |
 | **Results** | 9-section scientific layout: Plotly delta-trend chart, expandable TOST rows, power analysis, provenance, comparison |
 | **History** | Searchable, filtered by stability/dataset-mode; stability/RSI/trend ±SE columns |
-| **Investigations** | 3-step wizard to create controlled investigations; 7-dimension stability profile display |
+| **Investigations** | 3-step wizard (baseline→representations→launch); stats bar; research question visible; date range; CSV export; RSI+stability+dimension profiles display |
 | **Admin** | Cache stats, system info, experiment counts, Clear Cache (admin role required) |
 | **About** | Framework, team, paper, live calibration status from `/calibration-status` |
 

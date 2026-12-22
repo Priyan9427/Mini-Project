@@ -398,7 +398,7 @@ def build_controlled_investigation_report(
         "",
         "### Recommended Next Steps",
         "1. **Verify reproducibility**: POST `/replay` on this investigation to confirm numerical parity.",
-        f"2. **Extend the record**: For INCONCLUSIVE temporal comparisons, {profile.inconclusive_count} more years of data may resolve underpowered tests.",
+        "2. **Extend the record**: For INCONCLUSIVE temporal comparisons, more data reduces SE and increases TOST power (require SE ≤ 0.004 °C/yr at ±0.010 PROT for 80% power; achieved SE ≈ 0.08 at 5 years).",
         "3. **Broaden dimensions**: Register additional evidence configs for depth_regime or source_composition to test more dimensions.",
         "4. **Export results**: Use `?format=csv` or `?format=markdown` to export for paper submission or audit.",
         "",

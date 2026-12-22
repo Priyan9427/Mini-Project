@@ -278,7 +278,7 @@ def build_controlled_investigation_report(
                 else []
             )
         ),
-        f"| Analysis Lock SHA | `{investigation.analysis_lock.lock_sha256[:20]}…` |",
+        f"| Analysis Lock SHA-256 | `{investigation.analysis_lock.lock_sha256}` |",
         "",
         f"> **Scientific governance:** INCONCLUSIVE ≠ STABLE · RSI is provisional · "
         f"SCIENTIFICALLY_VALIDATED = 0 · CALIBRATION_ACCEPTED (unconditional rate)",

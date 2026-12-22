@@ -340,6 +340,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           {investigations.some((i) => i.is_synthetic === false) && (
             <span>empirical: {investigations.filter((i) => !i.is_synthetic).length}</span>
           )}
+          {(() => {
+            const totalRuns = investigations.reduce((acc, i) => acc + (i.progress.total_runs || 0), 0);
+            return totalRuns > 0 ? <span>runs: {totalRuns}</span> : null;
+          })()}
         </div>
       )}
 

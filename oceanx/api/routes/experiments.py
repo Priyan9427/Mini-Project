@@ -119,6 +119,8 @@ def create_experiment(
             outcome="success",
             request_id=request.headers.get("x-request-id"),
         )
+        # Invalidate workspace summary cache so Dashboard shows the new experiment immediately
+        catalog_cache.invalidate(f"workspace_summary:{tenant.tenant_id}")
         return result
     except Exception as exc:
         audit_log(

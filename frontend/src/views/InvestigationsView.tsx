@@ -743,8 +743,14 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             {/* ── Step 3: Start Investigation ── */}
             {wizardStep === 3 && generationResult && (
               <div className="space-y-3">
+                {wizardQuestion && (
+                  <div className="text-xs font-mono text-slate-400 italic border-l-2 border-blue-500/40 pl-3">
+                    "{wizardQuestion.length > 80 ? wizardQuestion.slice(0, 80) + '…' : wizardQuestion}"
+                  </div>
+                )}
                 <div className="text-xs font-mono text-slate-400">
-                  {generationResult.accepted_count} accepted configuration(s) ready to run
+                  Baseline: <span className="text-blue-300">{configId?.slice(0, 20)}…</span>
+                  {' · '}{generationResult.accepted_count} alternative(s) ready to run
                 </div>
                 {generationResult.accepted.length > 0 && (
                   <div className="space-y-1 max-h-28 overflow-y-auto rounded bg-slate-800 p-2">

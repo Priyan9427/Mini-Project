@@ -90,6 +90,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     setConfigId(null);
     setTemporalResolutions([]);
     setSpatialResolutions([]);
+    setSamplingDensities([]);
     setGenerationResult(null);
     setExecutionMode('sequential');
   }

@@ -22,6 +22,7 @@ interface SystemInfo {
 interface ExperimentsSummary {
   total: number;
   by_status: Array<{ status: string; count: number }>;
+  controlled_investigations_total: number;
 }
 
 interface Props {
@@ -213,6 +214,9 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
             Experiments by Status
             <span className="ml-2 text-[10px] font-mono font-normal text-slate-500">
               total: {expSummary.total}
+              {expSummary.controlled_investigations_total > 0 && (
+                <> · {expSummary.controlled_investigations_total} investigations</>
+              )}
             </span>
           </div>
           <div className="overflow-x-auto">

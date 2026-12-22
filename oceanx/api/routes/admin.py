@@ -82,6 +82,7 @@ class ExperimentSummaryResponse(BaseModel):
         ..., description="Per-status breakdown across all tenants."
     )
     tenant_count: int = Field(..., description="Number of distinct tenants that have experiments.")
+    controlled_investigations_total: int = Field(default=0, description="Total controlled investigations across all tenants.")
     reported_at_utc: str = Field(..., description="ISO-8601 UTC timestamp of this snapshot.")
 
 
@@ -236,12 +237,22 @@ def get_experiments_summary(
             tc_row = cur.fetchone()
             tenant_count = int(tc_row["tc"]) if tc_row else 0
 
+            # Controlled investigations count (may not exist yet)
+            investigations_total = 0
+            try:
+                cur.execute("SELECT COUNT(*) AS cnt FROM controlled_investigations;")
+                inv_row = cur.fetchone()
+                investigations_total = int(inv_row["cnt"]) if inv_row else 0
+            except sqlite3.OperationalError:
+                investigations_total = 0
+
     except sqlite3.OperationalError as exc:
         # experiments table may not exist in a freshly initialised DB
         logger.warning("admin/experiments/summary DB query failed: %s", exc)
         by_status = []
         total = 0
         tenant_count = 0
+        investigations_total = 0
     finally:
         try:
             conn.close()
@@ -252,6 +263,7 @@ def get_experiments_summary(
         total=total,
         by_status=by_status,
         tenant_count=tenant_count,
+        controlled_investigations_total=investigations_total,
         reported_at_utc=datetime.now(timezone.utc).isoformat(),
     )
 

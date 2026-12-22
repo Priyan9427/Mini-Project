@@ -414,6 +414,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           <span className="text-slate-700 font-mono text-[10px]" title={inv.analysis_lock.lock_sha256}>
                             lock {inv.analysis_lock.lock_sha256.slice(0, 12)}…
                           </span>
+                          {inv.lineage_sha256 && (
+                            <span className="text-slate-700 font-mono text-[10px]" title={inv.lineage_sha256}>
+                              lineage {inv.lineage_sha256.slice(0, 12)}…
+                            </span>
+                          )}
                         </div>
 
                         {/* Overall */}

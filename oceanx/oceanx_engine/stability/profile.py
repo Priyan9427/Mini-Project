@@ -421,6 +421,10 @@ def build_multidimensional_stability_profile(
         "SCIENTIFICALLY_VALIDATED = 0: no finding in this analysis has achieved formal scientific validation.",
     ]
 
+    rsi_summary = (
+        f"{rsi_res.rsi_final:.4f} (provisional, design ceiling ~0.60)"
+        if rsi_res else "N/A"
+    )
     summary_lines = [
         f"Spatial Stability: {dim_profiles['spatial_scale'].rating}",
         f"Temporal-Scale Stability: {dim_profiles['temporal_scale'].rating}",
@@ -431,6 +435,9 @@ def build_multidimensional_stability_profile(
         f"Source Stability: {dim_profiles['source_dependency'].rating}",
         f"Interaction Effects Detected: {'YES' if attribution.interaction_attributions else 'NO'}",
         f"Overall Finding Status: {overall_status}",
+        f"RSI Score: {rsi_summary}",
+        f"PROT Threshold: ±{prot_threshold:.3f} °C/yr",
+        f"Valid Comparisons: {len(valid_comps)} / {tested_cnt} tested",
     ]
     if unsupported_cnt > 0:
         summary_lines.insert(-1, f"Unsupported Comparisons: {unsupported_cnt}")

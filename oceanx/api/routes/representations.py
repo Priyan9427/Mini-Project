@@ -143,6 +143,8 @@ def replay_transformation(
         return service.replay_transformation(transformation_id, req, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

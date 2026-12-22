@@ -278,8 +278,13 @@ def build_controlled_investigation_report(
             "",
             "## 11. Provenance & Replay",
             f"- **Analysis Method Lock**: `{investigation.analysis_lock.analysis_method}` (`{investigation.analysis_lock.lock_sha256}`)",
+            f"- **Model Specification**: `{investigation.analysis_lock.model_specification}`",
+            f"- **Uncertainty Method**: `{investigation.analysis_lock.uncertainty_method}`",
+            f"- **Analysis Version**: `{investigation.analysis_lock.analysis_version}`",
             f"- **Investigation Lineage SHA-256**: `{investigation.lineage_sha256 or 'N/A'}`",
             f"- **Global Seed**: `{investigation.global_seed}`",
+            f"- **Execution Mode**: `{investigation.execution_mode}`",
+            f"- **Duration**: `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}`",
         ]
     )
     if effective_replay is not None:

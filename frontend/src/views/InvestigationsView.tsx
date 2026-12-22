@@ -1047,6 +1047,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   {' · '}{wizardStartDate} to {wizardEndDate}
                   {' · '}{generationResult.accepted_count} alternative(s) ready to run
                   {' · '}<span className="text-slate-300">{1 + generationResult.accepted_count} total runs</span>
+                  {wizardSynthetic && <span className="text-amber-500 ml-2">· synthetic data</span>}
                 </div>
                 {generationResult.accepted.length > 0 && (
                   <div className="space-y-1 max-h-28 overflow-y-auto rounded bg-slate-800 p-2">

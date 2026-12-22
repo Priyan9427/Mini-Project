@@ -885,6 +885,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 )}
                 <div className="text-xs font-mono text-slate-400">
                   Baseline: <span className="text-blue-300">{configId?.slice(0, 20)}…</span>
+                  {' · '}{wizardStartDate} to {wizardEndDate}
                   {' · '}{generationResult.accepted_count} alternative(s) ready to run
                   {' · '}<span className="text-slate-300">{1 + generationResult.accepted_count} total runs</span>
                 </div>

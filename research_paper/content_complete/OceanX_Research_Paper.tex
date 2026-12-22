@@ -193,6 +193,32 @@ Bay of Bengal, oceanographic trend analysis, multiverse analysis
 \end{govbox}
 
 %%==========================================================
+%% Quick reference table — all key verified numbers in one place
+\begin{table}[htbp]
+\centering\small
+\caption{Key verified quantitative results (all values from \texttt{docs/evidence/} archive).}
+\label{tab:quickref}
+\begin{tabular}{lrl}
+\toprule
+Metric & Value & Source \\
+\midrule
+Baseline trend (Model A, 8-lag HAC) & $+0.08074$\,\degCyr & sensitivity\_results.json \\
+HAC standard error                  & $0.02540$\,\degCyr  & sensitivity\_results.json \\
+$p$-value at 8 lags (default)       & $0.0015$             & sensitivity\_results.json \\
+$p$-value at 30 lags                & $0.0637$             & trend\_robustness/results.json \\
+RSI Option A (pre-specified)        & $0.5996$ (provisional) & sensitivity\_results.json \\
+Calibration rejection rate (MA(1) $\theta$=+0.40) & $1.500\%$ (60/4000) & calibration\_holdout\_results.json \\
+Synthetic benchmark accuracy        & $97.3\%$ (1172/1204) & benchmark\_results.json \\
+Synthetic false-stable rate         & $0.46\%$ (3/655)     & benchmark\_results.json \\
+ARGO co-located pairs               & 294 (Jan 2024)       & multisource\_evidence/*.json \\
+Bootstrap replications ($B$)        & 200                  & api/schemas.py \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize SCIENTIFICALLY\_VALIDATED = 0. RSI near design ceiling ($\approx$0.60); provisional only.}\\
+\multicolumn{3}{l}{\footnotesize Overall finding: INCONCLUSIVE. Spatial results: STABLE (3/3). Temporal: INCONCLUSIVE (18/18).}
+\end{tabular}
+\end{table}
+
+%%==========================================================
 \section{Introduction}
 \label{sec:intro}
 

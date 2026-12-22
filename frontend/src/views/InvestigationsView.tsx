@@ -406,7 +406,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     )}
                     <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 flex-wrap">
                       <span className="text-slate-600">{inv.investigation_id.slice(0, 12)}…</span>
-                      <span>{fmtDate(inv.created_at_utc)}</span>
+                      <span title={`Created: ${fmtDate(inv.created_at_utc)}`}>
+                        {inv.completed_at_utc ? fmtDate(inv.completed_at_utc) : fmtDate(inv.created_at_utc)}
+                      </span>
                       {inv.alternative_config_ids.length > 0 && (
                         <span className="text-slate-600">{inv.alternative_config_ids.length} configs</span>
                       )}

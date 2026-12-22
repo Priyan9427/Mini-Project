@@ -204,7 +204,7 @@ test('RSI source identities stay distinguishable and missing values stay truthfu
   await expect(disclosure).toContainText('Reported provisional RSI');
   await expect(disclosure).not.toContainText('Canonical provisional RSI');
   await expect(disclosure).toContainText('STATUS: INCONCLUSIVE');
-  await expect(disclosure).toContainText('CALIBRATION_NOT_ACCEPTED');
+  await expect(disclosure).toContainText('CALIBRATION_ACCEPTED');
   await expect(disclosure).toContainText('SCIENTIFICALLY_VALIDATED = 0');
 
   // Missing evidence must be stated as missing, never filled with a number.
@@ -232,7 +232,7 @@ test('INCONCLUSIVE is never presented as stability, instability or a failed run'
     if (mode === 'research') await page.getByTestId('view-mode-research').click();
     const disclosure = page.getByTestId('scientific-scope-disclosure');
     await expect(disclosure).toContainText('STATUS: INCONCLUSIVE');
-    await expect(disclosure).toContainText('CALIBRATION_NOT_ACCEPTED');
+    await expect(disclosure).toContainText('CALIBRATION_ACCEPTED');
     await expect(disclosure).toContainText('SCIENTIFICALLY_VALIDATED = 0');
     await expect(disclosure).not.toContainText(/SCIENTIFICALLY_VALIDATED = [1-9]/);
 

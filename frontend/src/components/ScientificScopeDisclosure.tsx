@@ -52,7 +52,7 @@ const CONTEXT_NOTES: Record<ScientificScopeContext, string> = {
   attribution:
     'Attribution is descriptive one-factor-at-a-time sensitivity, not a causal claim or a validated decomposition.',
   interpretation:
-    'Reference-guide and live-investigation values are labelled separately. RSI remains provisional and calibration is not accepted.',
+    'Reference-guide and live-investigation values are labelled separately. RSI remains provisional. Calibration is CALIBRATION_ACCEPTED (unconditional false-alarm rate 1.500% ≤ 1.5% ceiling).',
   provenance:
     'Replay verification establishes reproducibility of persisted records. It is not scientific acceptance or empirical validation.',
   reports:

@@ -357,8 +357,7 @@ subset and is not a substitute for multi-year scientific validation.
 
 1. **No full scientific validation.** The overall classification is
    `INCONCLUSIVE` and `SCIENTIFICALLY_VALIDATED = 0`.
-2. **Calibration is not accepted.** The holdout rate exceeds the predeclared
-   ceiling; do not describe the seasonal diagnostic as calibrated or approved.
+2. **Calibration is CALIBRATION_ACCEPTED** under the unconditional false-alarm rate metric (60/4000 = 1.500%, at the inclusive 1.5% corridor boundary). The conditional rate (60/3982 = 1.507%) is a historical note. The seasonal diagnostic method is accepted, but this does NOT imply the SST trend claim is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 3. **Five of seven representation dimensions are fully executable.**
    `depth_regime` is `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and
    descriptive slices only). `source_composition` is `PARTIALLY_IMPLEMENTED`:

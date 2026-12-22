@@ -651,7 +651,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     rows={2}
                     autoFocus
                     className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono resize-none"
-                    placeholder="e.g. Is the SST trend robust to representation choices?"
+                    placeholder="e.g. Does the Bay of Bengal SST warming trend (+0.08074 °C/yr) remain stable across spatial resolution, temporal aggregation, and sampling density choices?"
                   />
                 </div>
                 <div>

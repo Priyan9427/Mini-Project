@@ -22,7 +22,9 @@ function statusColor(s: string) {
 function statusIcon(s: string) {
   if (s === 'COMPLETED') return <CheckCircle className="w-4 h-4 text-emerald-400" />;
   if (s === 'FAILED') return <XCircle className="w-4 h-4 text-red-400" />;
+  if (s === 'PARTIAL_FAILURE') return <AlertTriangle className="w-4 h-4 text-amber-400" />;
   if (s === 'RUNNING') return <Activity className="w-4 h-4 text-amber-400 animate-pulse" />;
+  if (s === 'CANCELLED') return <XCircle className="w-4 h-4 text-slate-500" />;
   return <Clock className="w-4 h-4 text-slate-400" />;
 }
 

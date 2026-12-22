@@ -886,7 +886,17 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     placeholder="e.g. Bay of Bengal SST Stability Investigation 2026"
                   />
                 </div>
-                <p className="text-[11px] font-mono text-slate-600">Date range: NOAA OISST available 2021-01-01 to 2025-12-31 (1826 days, Bay of Bengal)</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-mono text-slate-600">Date range: NOAA OISST available 2021-01-01 to 2025-12-31 (1826 days, Bay of Bengal)</p>
+                  {(wizardStartDate !== '2021-01-01' || wizardEndDate !== '2025-12-31') && (
+                    <button
+                      onClick={() => { setWizardStartDate('2021-01-01'); setWizardEndDate('2025-12-31'); }}
+                      className="text-[11px] font-mono text-blue-500 hover:text-blue-400 transition-colors shrink-0 ml-2"
+                    >
+                      Use full range
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-slate-400 mb-1 font-mono">Start Date</label>

@@ -1272,6 +1272,10 @@ class ExperimentDatabase:
         cursor.execute(
             "CREATE INDEX IF NOT EXISTS idx_artifacts_exp_type ON result_artifacts (experiment_id, artifact_type);"
         )
+        # Optimise unfiltered history sort (tenant+date without status constraint)
+        cursor.execute(
+            "CREATE INDEX IF NOT EXISTS idx_experiments_tenant_date ON experiments (tenant_id, created_at_utc DESC);"
+        )
 
     def _apply_schema_v4(self, cursor: sqlite3.Cursor) -> None:
         """Apply schema version 4: Versioned Evidence Configuration Registry & validation history."""

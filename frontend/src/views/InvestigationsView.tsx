@@ -435,7 +435,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       <div className="text-xs text-slate-400 italic truncate" title={inv.research_question}>{inv.research_question}</div>
                     )}
                     <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 flex-wrap">
-                      <span className="text-slate-600">{inv.investigation_id.slice(0, 12)}…</span>
+                      <span
+                        className="text-slate-600 cursor-pointer hover:text-slate-400 transition-colors"
+                        title={`Full ID: ${inv.investigation_id} (click to copy)`}
+                        onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(inv.investigation_id).catch(() => {}); }}
+                      >{inv.investigation_id.slice(0, 12)}…</span>
                       <span title={`Created: ${fmtDate(inv.created_at_utc)}`}>
                         {inv.completed_at_utc ? fmtDate(inv.completed_at_utc) : fmtDate(inv.created_at_utc)}
                       </span>

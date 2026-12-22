@@ -311,7 +311,8 @@ def build_controlled_investigation_report(
             f"(agreement within 1e-12: `{rsi_agreement_text}`)",
             f"- **Tested / Valid Comparisons**: `{profile.tested_configurations_count}` / `{profile.valid_comparisons_count}`",
             f"- **Statistically INCONCLUSIVE**: `{profile.inconclusive_count}` | "
-            f"**Failed or Ineligible**: `{profile.failed_or_ineligible_count}`",
+            f"**Failed or Ineligible**: `{profile.failed_or_ineligible_count}` | "
+            f"**Reversals**: `{profile.reversals_count}`",
             f"- **Run Outcomes**: `{dict(sorted(run_outcome_counts.items()))}`",
             f"- **UNSUPPORTED Comparisons (excluded from evidence)**: `{profile.unsupported_count}`",
             f"- **Nested-Subdomain Comparisons (different geographic estimand)**: "

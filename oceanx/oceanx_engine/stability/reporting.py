@@ -485,6 +485,7 @@ def build_controlled_investigation_report(
             "SCIENTIFICALLY_VALIDATED_means": "no_validated_claims",
             "analysis_lock_sha": investigation.analysis_lock.lock_sha256,
             "investigation_id": investigation.investigation_id,
+            "global_seed": investigation.global_seed,
             "start_date": investigation.start_date,
             "end_date": investigation.end_date,
             "lifecycle_status": investigation.status,

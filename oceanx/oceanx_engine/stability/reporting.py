@@ -278,6 +278,7 @@ def build_controlled_investigation_report(
                 else []
             )
         ),
+        f"| Global Seed | `{investigation.global_seed}` (all run seeds derived deterministically) |",
         f"| Analysis Lock SHA-256 | `{investigation.analysis_lock.lock_sha256}` |",
         "",
         f"> **Scientific governance:** INCONCLUSIVE ≠ STABLE · RSI is provisional · "

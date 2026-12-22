@@ -644,7 +644,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             {wizardStep === 1 && (
               <div className="space-y-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1 font-mono">Research Question *</label>
+                  <label className="block text-xs text-slate-400 mb-1 font-mono">Research Question <span className="text-slate-600">(min 5 chars, locked to this investigation)</span></label>
                   <textarea
                     value={wizardQuestion}
                     onChange={(e) => setWizardQuestion(e.target.value)}

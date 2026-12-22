@@ -311,7 +311,7 @@ def build_controlled_investigation_report(
             "## 3. Dataset & Source Information",
             f"- **Source Datasets**: `{structured['3_dataset_and_source_info'].get('source_dataset_ids', [])}`",
             f"- **Dataset Hash (SHA-256)**: `{structured['3_dataset_and_source_info'].get('dataset_sha256', 'N/A')}`",
-            f"- **Study Period**: `{structured['3_dataset_and_source_info'].get('start_date', 'N/A')}` → `{structured['3_dataset_and_source_info'].get('end_date', 'N/A')}`",
+            f"- **Study Period**: `{investigation.start_date or structured['3_dataset_and_source_info'].get('start_date', 'N/A')}` → `{investigation.end_date or structured['3_dataset_and_source_info'].get('end_date', 'N/A')}`",
             f"- **Geographic Domain**: Bay of Bengal pilot region (5°N–15°N, 80°E–90°E); NOAA OISST v2.1 0.25° grid",
             f"- **Data Mode**: {'Synthetic (simulated, NOT empirical ocean data)' if investigation.is_synthetic else 'Empirical observational (NOAA OISST v2.1)'}",
             "",

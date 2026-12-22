@@ -980,6 +980,8 @@ export const ControlledInvestigationSchema = z.object({
   error_message: z.string().nullable().optional(),
   is_synthetic: z.boolean(),
   global_seed: z.number(),
+  start_date: z.string().nullable().optional(),
+  end_date: z.string().nullable().optional(),
   created_at_utc: z.string(),
   started_at_utc: z.string().nullable().optional(),
   completed_at_utc: z.string().nullable().optional(),

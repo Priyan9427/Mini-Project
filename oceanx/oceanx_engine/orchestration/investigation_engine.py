@@ -1605,6 +1605,8 @@ class ControlledInvestigationEngine:
             error_message=err_summary,
             is_synthetic=is_synthetic,
             global_seed=int(global_seed),
+            start_date=getattr(getattr(getattr(baseline_reg.config, "representation", None), "temporal", None), "start_date", None),
+            end_date=getattr(getattr(getattr(baseline_reg.config, "representation", None), "temporal", None), "end_date", None),
             created_at_utc=created_at,
             started_at_utc=started_at,
             completed_at_utc=_utc_now(),

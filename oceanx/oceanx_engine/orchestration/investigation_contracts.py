@@ -247,6 +247,8 @@ class ControlledInvestigationResult(BaseModel):
     replay_history: List["InvestigationReplayVerification"] = Field(default_factory=list)
     is_synthetic: bool = False
     global_seed: int = 42
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
     created_at_utc: str
     started_at_utc: Optional[str] = None
     completed_at_utc: Optional[str] = None

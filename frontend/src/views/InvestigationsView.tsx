@@ -153,8 +153,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
       }),
     onSuccess: () => {
       setWizardError(null);
-      closeWizard();
       queryClient.invalidateQueries({ queryKey: ['investigationsList'] });
+      // Brief delay so the user sees success before close
+      setTimeout(() => closeWizard(), 800);
     },
     onError: (err) => {
       setWizardError(extractFastApiErrorMessage(err));
@@ -829,10 +830,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     </button>
                     <button
                       onClick={() => investigationMutation.mutate()}
-                      disabled={investigationMutation.isPending || generationResult.accepted_count === 0}
-                      className="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
+                      disabled={investigationMutation.isPending || investigationMutation.isSuccess || generationResult.accepted_count === 0}
+                      className={`px-4 py-1.5 rounded-md text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono ${investigationMutation.isSuccess ? 'bg-emerald-700' : 'bg-emerald-600 hover:bg-emerald-500'}`}
                     >
-                      {investigationMutation.isPending ? 'Starting…' : 'Start Investigation'}
+                      {investigationMutation.isSuccess ? '✓ Launched!' : investigationMutation.isPending ? 'Starting…' : 'Start Investigation'}
                     </button>
                   </div>
                 </div>

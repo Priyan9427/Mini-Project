@@ -229,6 +229,11 @@ def export_controlled_investigation(
             "replay_verified",
             "comparison_eligibility",
             "comparison_ineligibility_reason",
+            "tost_p_value",
+            "ci90_lower",
+            "ci90_upper",
+            "ci95_lower",
+            "ci95_upper",
         ]
     )
     comp_map = {
@@ -272,6 +277,11 @@ def export_controlled_investigation(
                 _sanitize_csv_cell(replay.get("replay_verified")),
                 _sanitize_csv_cell(comp.get("eligibility", "")),
                 _sanitize_csv_cell(comp.get("ineligibility_reason", "")),
+                _sanitize_csv_cell(comp.get("tost_p_value")),
+                _sanitize_csv_cell(comp.get("paired_ci_90", [None, None])[0] if comp.get("paired_ci_90") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_90", [None, None])[1] if comp.get("paired_ci_90") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_95", [None, None])[0] if comp.get("paired_ci_95") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_95", [None, None])[1] if comp.get("paired_ci_95") else None),
             ]
         )
     return Response(

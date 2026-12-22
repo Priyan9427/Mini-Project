@@ -377,6 +377,12 @@ def build_controlled_investigation_report(
 
     lines.extend([
         "",
+        "### Recommended Next Steps",
+        "1. **Verify reproducibility**: POST `/replay` on this investigation to confirm numerical parity.",
+        f"2. **Extend the record**: For INCONCLUSIVE temporal comparisons, {profile.inconclusive_count} more years of data may resolve underpowered tests.",
+        "3. **Broaden dimensions**: Register additional evidence configs for depth_regime or source_composition to test more dimensions.",
+        "4. **Export results**: Use `?format=csv` or `?format=markdown` to export for paper submission or audit.",
+        "",
         "### How to Verify Reproducibility",
         f"1. POST `/api/v1/investigations/{investigation.investigation_id}/replay` to trigger deterministic replay.",
         f"2. The replay will execute with the same analysis lock SHA-256: `{investigation.analysis_lock.lock_sha256}`.",

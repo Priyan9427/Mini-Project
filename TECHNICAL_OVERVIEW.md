@@ -394,7 +394,14 @@ Branch: `main` | Commit: `096813ee` (Table IV/V float collision fix + all previo
 
 ## 14. What Changed Today (Session Summary)
 
-This session hardened the system significantly:
+**Latest session (2026-12-23):** 56 commits improving the controlled investigation workflow:
+- Investigation report: 20+ JSON header fields, Sections 3+4 enriched, STABLE/INCONCLUSIVE/UNSTABLE breakdown in Section 7, HAC bandwidth note in Section 2, pretty-printed Section 12 JSON, footer line, RSI sub-scores in rendered_summary
+- InvestigationsView: research question subtitle+header, stats bar with stability counts, config count, date range, CSV export, PARTIAL_FAILURE filter, CANCELLING color, SE/CI column fix, expected run count in wizard, char count, baseline description, Clear filters button, completion date in row, backdrop close, dimension Inconclusive column, execution_mode in analysis lock
+- engine: start_date/end_date in ControlledInvestigationResult, controlled_investigations_total in workspace summary
+- Scientific accuracy: p=0.064→0.0637 in 9 files, CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED in 10 files
+- Removed dead METHOD_STATUS_CALIBRATION_NOT_ACCEPTED imports from 4 engine files
+
+**Previous session hardened the system significantly:**
 
 **Security fixes:**
 - Null bytes in experiment names → rejected

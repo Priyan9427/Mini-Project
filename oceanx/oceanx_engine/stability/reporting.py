@@ -206,7 +206,7 @@ def build_controlled_investigation_report(
             f"RSI Option A: {rsi_displayed_text} (provisional). "
             f"The analysis was locked to {investigation.analysis_lock.model_specification} + "
             f"Schuirmann TOST (PROT ±{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 0.010)} °C/yr, α=0.05). "
-            f"{'Evidence origin: REAL NOAA OISST (empirical).' if not investigation.is_synthetic else 'Evidence origin: SYNTHETIC (not empirical ocean data).'} "
+            f"{'Evidence origin: REAL NOAA OISST (empirical); baseline significance is HAC bandwidth-sensitive.' if not investigation.is_synthetic else 'Evidence origin: SYNTHETIC (not empirical ocean data); results are not empirical scientific evidence.'} "
             + "Dimension verdicts: " + (
                 ", ".join(
                     f"{dp.display_label}={dp.rating}"

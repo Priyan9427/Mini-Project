@@ -280,6 +280,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             <option value="ALL">All</option>
             <option value="COMPLETED">Completed</option>
             <option value="RUNNING">Running</option>
+            <option value="PARTIAL_FAILURE">Partial</option>
             <option value="FAILED">Failed</option>
             <option value="CANCELLED">Cancelled</option>
           </select>

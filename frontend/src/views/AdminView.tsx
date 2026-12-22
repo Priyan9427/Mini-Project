@@ -15,10 +15,8 @@ interface SystemInfo {
   uptime_seconds: number;
   python_version: string;
   platform: string;
-  db_path_safe: string;
-  db_size_bytes: number;
-  artifact_count: number;
-  process_id: number;
+  db_size_kb: number | null;
+  reported_at_utc: string;
 }
 
 interface ExperimentsSummary {
@@ -31,12 +29,6 @@ interface Props {
   onRequestAuth?: () => void;
 }
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
 
 function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
@@ -61,7 +53,7 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
   } = useQuery<CacheStats>({
     queryKey: ['adminCacheStats'],
     queryFn: async () => {
-      const res = await apiClient.get('/admin/cache-stats');
+      const res = await apiClient.get('/admin/cache/stats');
       return res.data as CacheStats;
     },
     enabled: isAuthenticated,
@@ -75,7 +67,7 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
   } = useQuery<SystemInfo>({
     queryKey: ['adminSystemInfo'],
     queryFn: async () => {
-      const res = await apiClient.get('/admin/system-info');
+      const res = await apiClient.get('/admin/system');
       return res.data as SystemInfo;
     },
     enabled: isAuthenticated,
@@ -89,7 +81,7 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
   } = useQuery<ExperimentsSummary>({
     queryKey: ['adminExperimentsSummary'],
     queryFn: async () => {
-      const res = await apiClient.get('/admin/experiments-summary');
+      const res = await apiClient.get('/admin/experiments/summary');
       return res.data as ExperimentsSummary;
     },
     enabled: isAuthenticated,
@@ -183,10 +175,10 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
           <div className="rounded-lg border border-slate-800 bg-slate-900 p-4 space-y-1">
             <div className="text-[10px] text-slate-500 uppercase font-mono tracking-wider">DB Size</div>
             <div className="text-xl font-bold font-mono text-slate-100">
-              {systemInfo ? formatBytes(systemInfo.db_size_bytes) : '—'}
+              {systemInfo?.db_size_kb != null ? `${systemInfo.db_size_kb.toFixed(1)} KB` : '—'}
             </div>
             <div className="text-[11px] text-slate-500 font-mono">
-              {systemInfo ? `${systemInfo.artifact_count} artifacts` : '—'}
+              SQLite database
             </div>
           </div>
 
@@ -325,8 +317,8 @@ export const AdminView: React.FC<Props> = ({ isAuthenticated = true, onRequestAu
                 {[
                   ['Python Version', systemInfo.python_version],
                   ['Platform', systemInfo.platform],
-                  ['Process ID', systemInfo.process_id.toString()],
-                  ['DB Path', systemInfo.db_path_safe],
+                  ['DB Size', systemInfo.db_size_kb != null ? `${systemInfo.db_size_kb.toFixed(1)} KB` : 'N/A'],
+                  ['Reported At', systemInfo.reported_at_utc],
                 ].map(([label, value], i) => (
                   <tr
                     key={label}

@@ -423,6 +423,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 {/* Expanded: stability profile */}
                 {isOpen && (
                   <div className="border-t border-slate-800 bg-slate-950/40 p-4 space-y-4">
+                    {/* Research question header */}
+                    {inv.research_question && (
+                      <div className="border-l-2 border-blue-700 pl-3 py-1 bg-blue-950/20 rounded-r">
+                        <div className="text-[10px] font-mono text-blue-600 uppercase tracking-wider mb-0.5">Research Question</div>
+                        <div className="text-xs text-blue-200 italic leading-snug">{inv.research_question}</div>
+                      </div>
+                    )}
                     {profileLoading ? (
                       <div className="text-xs text-slate-500 font-mono">Loading stability profile…</div>
                     ) : !profile ? (

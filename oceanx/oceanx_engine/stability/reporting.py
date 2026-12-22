@@ -337,6 +337,14 @@ def build_controlled_investigation_report(
             f"- **Caveat**: {profile.attribution.causal_caveat}",
             "",
             "## 9. Multidimensional Stability Profile",
+            "",
+            f"**Verdict**: `{profile.overall_finding_status}` across {profile.tested_configurations_count} tested configurations "
+            f"({profile.valid_comparisons_count} valid, "
+            f"{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) == 'STABLE')} STABLE, "
+            f"{profile.inconclusive_count} INCONCLUSIVE, "
+            f"{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) in ('UNSTABLE', 'WEAKENED', 'DISAPPEARED', 'DIFFERENTLY_EXPLAINED'))} UNSTABLE, "
+            f"{profile.reversals_count} REVERSAL)",
+            "",
             "```text",
             profile.rendered_summary,
             "```",

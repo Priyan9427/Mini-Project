@@ -421,7 +421,9 @@ This session hardened the system significantly:
 ## 15. GitHub
 
 **Repository:** https://github.com/Priyan9427/Mini-Project  
-**Main branch:** Up to date with all fixes (PR #22 merged)  
+**Current branch:** `hotfix/post-rebase-fixes` (386+ commits)  
+**Pull Request:** PR #24 open — comprehensive platform revamp  
+**Tests:** All passing (exit code 0, multiple full-suite runs confirmed)  
 **Key files:**
 - `research_paper/oceanx_ieee_two_column_paper.tex` — IEEE paper
 - `research_paper/figures/` — All 6 figures

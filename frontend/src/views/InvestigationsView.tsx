@@ -68,6 +68,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
   // Step 2 form
   const [temporalResolutions, setTemporalResolutions] = useState<string[]>([]);
   const [spatialResolutions, setSpatialResolutions] = useState<number[]>([]);
+  const [samplingDensities, setSamplingDensities] = useState<number[]>([]);
 
   // Step 2 result
   const [generationResult, setGenerationResult] = useState<GenerationProtocolSummary | null>(null);
@@ -119,6 +120,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         protocol: {
           temporal_resolutions: temporalResolutions,
           spatial_resolutions: spatialResolutions,
+          sampling_densities: samplingDensities.length > 0 ? samplingDensities : undefined,
         },
         is_synthetic: wizardSynthetic,
         register_accepted: true,
@@ -127,7 +129,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
       setGenerationResult(data);
       setWizardError(null);
       if (data.accepted_count === 0) {
-        setWizardError(`All ${data.generated_count} generated configurations were rejected. Try selecting different resolutions.`);
+        setWizardError(`All ${data.generated_count} generated configurations were rejected. Try selecting different temporal, spatial, or sampling density combinations.`);
       } else {
         setWizardStep(3);
       }
@@ -692,6 +694,26 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     ))}
                   </div>
                 </div>
+                <div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Sampling Densities <span className="text-slate-600">(optional)</span></div>
+                  <div className="flex gap-4">
+                    {([0.75, 0.5, 0.25] as const).map((d) => (
+                      <label key={d} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
+                        <input
+                          type="checkbox"
+                          checked={samplingDensities.includes(d)}
+                          onChange={(e) =>
+                            setSamplingDensities((prev) =>
+                              e.target.checked ? [...prev, d] : prev.filter((r) => r !== d)
+                            )
+                          }
+                          className="rounded border-slate-600"
+                        />
+                        {(d * 100).toFixed(0)}%
+                      </label>
+                    ))}
+                  </div>
+                </div>
                 {generationResult && (
                   <div className="space-y-1">
                     <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">
@@ -729,7 +751,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       onClick={() => generateMutation.mutate()}
                       disabled={
                         generateMutation.isPending ||
-                        (temporalResolutions.length === 0 && spatialResolutions.length === 0)
+                        (temporalResolutions.length === 0 && spatialResolutions.length === 0 && samplingDensities.length === 0)
                       }
                       className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
                     >

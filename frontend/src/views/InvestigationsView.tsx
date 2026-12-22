@@ -818,6 +818,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono resize-none"
                     placeholder="e.g. Does the Bay of Bengal SST warming trend (+0.08074 °C/yr) remain stable across spatial resolution, temporal aggregation, and sampling density choices?"
                   />
+                  {wizardQuestion.trim().length > 0 && wizardQuestion.trim().length < 5 && (
+                    <p className="text-[10px] font-mono text-amber-600 mt-0.5">At least 5 characters required.</p>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs text-slate-400 mb-1 font-mono">Name *</label>

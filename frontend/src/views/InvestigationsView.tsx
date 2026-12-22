@@ -429,6 +429,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                             {profile.valid_comparisons_count} valid · {profile.inconclusive_count} inconclusive
                             {profile.reversals_count > 0 && <span className="text-red-400"> · {profile.reversals_count} reversal(s)</span>}
                           </span>
+                          {profile.attribution?.primary_associated_dimensions?.length > 0 && (
+                            <span className="text-slate-600 text-[10px]">
+                              dom: {profile.attribution.primary_associated_dimensions.slice(0, 2).join(', ')}
+                            </span>
+                          )}
                         </div>
 
                         {/* Overall explanation */}

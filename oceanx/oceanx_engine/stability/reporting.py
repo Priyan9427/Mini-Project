@@ -356,4 +356,13 @@ def build_controlled_investigation_report(
         if effective_history:
             lines.append(f"- **Persisted Replay Count**: `{len(effective_history)}`")
 
+    lines.extend([
+        "",
+        "### How to Verify Reproducibility",
+        f"1. POST `/api/v1/investigations/{investigation.investigation_id}/replay` to trigger deterministic replay.",
+        f"2. The replay will execute with the same analysis lock SHA-256: `{investigation.analysis_lock.lock_sha256}`.",
+        f"3. Numerical parity is verified within tolerance 1e-12.",
+        f"4. Replay tier EXACT_REPLAY = all values match; COMPATIBLE_REPLAY = within tolerance; FAILED_MISMATCH = discrepancy.",
+    ])
+
     return structured, "\n".join(lines)

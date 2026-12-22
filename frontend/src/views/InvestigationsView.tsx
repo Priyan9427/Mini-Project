@@ -727,6 +727,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   />
                   <span className="text-xs text-slate-400 font-mono">Use synthetic data <span className="text-amber-600">(fast demo — not empirical ocean data)</span></span>
                 </label>
+                {!wizardSynthetic && wizardStartDate && wizardEndDate &&
+                 (wizardStartDate < '2021-01-01' || wizardEndDate > '2025-12-31') && (
+                  <div className="text-[11px] font-mono text-amber-600">
+                    ⚠ Selected range extends beyond NOAA OISST availability (2021-01-01 to 2025-12-31).
+                  </div>
+                )}
                 <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
                   <button
                     onClick={closeWizard}

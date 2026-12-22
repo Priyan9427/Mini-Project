@@ -424,7 +424,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         <span className="text-slate-700">{inv.start_date} → {inv.end_date}</span>
                       )}
                       {inv.duration_seconds != null && <span>{fmtDuration(inv.duration_seconds)}</span>}
-                      {inv.duration_seconds == null && inv.started_at_utc && ['RUNNING', 'QUEUED', 'PARTIAL_FAILURE'].includes(inv.status) && (
+                      {inv.duration_seconds == null && inv.started_at_utc && ['RUNNING', 'QUEUED'].includes(inv.status) && (
                         <span className="text-slate-600">running…</span>
                       )}
                       {inv.rsi_score != null && (

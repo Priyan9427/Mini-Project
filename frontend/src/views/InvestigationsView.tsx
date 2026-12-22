@@ -1155,8 +1155,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     type="number"
                     value={wizardSeed}
                     onChange={(e) => setWizardSeed(Math.max(0, Math.min(2147483647, parseInt(e.target.value) || 42)))}
-                    className="w-24 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500"
+                    className="w-28 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500"
                     min={0}
+                    max={2147483647}
                   />
                   <span className="text-[10px] font-mono text-slate-600">All bootstrap and sampling operations use seeds derived from this value.</span>
                 </div>

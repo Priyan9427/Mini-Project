@@ -268,10 +268,15 @@ def build_controlled_investigation_report(
         f"| Created | `{investigation.created_at_utc[:10]}` |",
         *(
             [
-                f"| Study Period | `{bf.temporal_and_spatial_coverage.get('start_date')}` to `{bf.temporal_and_spatial_coverage.get('end_date')}` |"
+                f"| Study Period | `{bf.temporal_and_spatial_coverage.get('start_date') or investigation.start_date or 'N/A'}` to "
+                f"`{bf.temporal_and_spatial_coverage.get('end_date') or investigation.end_date or 'N/A'}` |"
             ]
-            if bf is not None and bf.temporal_and_spatial_coverage.get('start_date')
-            else []
+            if bf is not None and (bf.temporal_and_spatial_coverage.get('start_date') or investigation.start_date)
+            else (
+                [f"| Study Period | `{investigation.start_date}` to `{investigation.end_date}` |"]
+                if investigation.start_date and investigation.end_date
+                else []
+            )
         ),
         f"| Analysis Lock SHA | `{investigation.analysis_lock.lock_sha256[:20]}…` |",
         "",

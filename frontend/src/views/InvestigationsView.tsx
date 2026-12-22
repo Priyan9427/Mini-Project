@@ -1151,7 +1151,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 )}
                 {/* Analysis parameters note */}
                 <div className="text-[11px] font-mono text-slate-600 bg-slate-800/50 rounded px-2 py-1.5">
-                  Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8 · seed {wizardSeed}
+                  {(() => {
+                    const days = wizardStartDate && wizardEndDate
+                      ? Math.round((new Date(wizardEndDate).getTime() - new Date(wizardStartDate).getTime()) / 86400000)
+                      : 1826;
+                    const hacM = Math.max(7, Math.round(4 * Math.pow(days / 100, 2 / 9)));
+                    return `Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=${hacM} (${days} days) · seed ${wizardSeed}`;
+                  })()}
                 </div>
                 <div className="flex items-center gap-3">
                   <label className="text-xs text-slate-400 font-mono shrink-0">Global Seed <span className="text-slate-600">(default: 42)</span></label>

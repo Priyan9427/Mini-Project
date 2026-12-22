@@ -1151,7 +1151,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 )}
                 {/* Analysis parameters note */}
                 <div className="text-[11px] font-mono text-slate-600 bg-slate-800/50 rounded px-2 py-1.5">
-                  Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8
+                  Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8 · seed {wizardSeed}
                 </div>
                 <div className="flex items-center gap-3">
                   <label className="text-xs text-slate-400 font-mono shrink-0">Global Seed</label>

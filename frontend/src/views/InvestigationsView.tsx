@@ -948,7 +948,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 )}
                 <div className="flex items-center justify-between">
                   <div className="text-xs font-mono text-slate-500 bg-slate-800 rounded px-3 py-2 flex-1">
-                    Config ID: <span className="text-blue-300">{configId.slice(0, 20)}…</span>
+                    <span className="text-slate-300">{wizardName}</span>
+                    {' · '}Baseline config: <span className="text-blue-300">{configId.slice(0, 16)}…</span>
                   </div>
                   <div className="flex gap-2 ml-2 shrink-0">
                     <button

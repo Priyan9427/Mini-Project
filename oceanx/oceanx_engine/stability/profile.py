@@ -18,7 +18,6 @@ from pydantic import BaseModel, Field, field_validator
 from oceanx.oceanx_engine.analysis.calibration import (
     CALIBRATION_STATUS_RATIONALE,
     METHOD_STATUS_CALIBRATION_ACCEPTED,
-    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 from oceanx.oceanx_engine.analysis.contracts import RSIResult, StabilityClassificationResult, StabilityStatus
 from oceanx.oceanx_engine.analysis.rsi import compute_rsi

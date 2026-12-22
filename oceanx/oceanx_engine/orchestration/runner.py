@@ -36,7 +36,6 @@ from oceanx.oceanx_engine.analysis.attribution import (
 from oceanx.oceanx_engine.analysis.bootstrap import run_moving_block_bootstrap
 from oceanx.oceanx_engine.analysis.calibration import (
     METHOD_STATUS_CALIBRATION_ACCEPTED,
-    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 from oceanx.oceanx_engine.analysis.contracts import (
     AttributionResult,

@@ -10,7 +10,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from oceanx.oceanx_engine.analysis.calibration import (
     METHOD_STATUS_CALIBRATION_ACCEPTED,
-    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 
 

@@ -406,14 +406,14 @@ The following is a representative paragraph from an oceanography paper (illustra
 ### 6.6 Using AI for Grammar Improvement Without Changing Scientific Meaning
 
 **Before (student's draft — grammatically rough, technically accurate):**
-> "The result of the HAC estimation with the lag of 8 show that the p-value is 0.0015 which is below 0.05 significance level, however at higher bandwidth like 30 lags the p-value increases to 0.064 that exceed the standard threshold."
+> "The result of the HAC estimation with the lag of 8 show that the p-value is 0.0015 which is below 0.05 significance level, however at higher bandwidth like 30 lags the p-value increases to 0.0637 that exceed the standard threshold."
 
 **Prompt to AI:** "Fix the grammar and punctuation in this sentence without changing any of the numbers, technical terms, or scientific claims."
 
 **After (AI-corrected — only grammar changed):**
-> "The HAC estimation with a bandwidth of 8 lags yields a p-value of 0.0015, which falls below the 0.05 significance threshold; however, at a higher bandwidth of 30 lags, the p-value increases to 0.064, exceeding this standard threshold."
+> "The HAC estimation with a bandwidth of 8 lags yields a p-value of 0.0015, which falls below the 0.05 significance threshold; however, at a higher bandwidth of 30 lags, the p-value increases to 0.0637, exceeding this standard threshold."
 
-**Verification step:** Confirm that every number (8, 0.0015, 0.05, 30, 0.064), every technical term ("HAC," "bandwidth," "significance threshold"), and the logical meaning (the finding is bandwidth-sensitive) are unchanged. If they are — this is a legitimate use.
+**Verification step:** Confirm that every number (8, 0.0015, 0.05, 30, 0.0637), every technical term ("HAC," "bandwidth," "significance threshold"), and the logical meaning (the finding is bandwidth-sensitive) are unchanged. If they are — this is a legitimate use.
 
 ---
 

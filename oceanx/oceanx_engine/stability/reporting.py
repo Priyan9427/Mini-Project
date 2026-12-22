@@ -114,6 +114,7 @@ def build_controlled_investigation_report(
             "rsi_source": rsi_source,
             "rsi_recomputed_from_profile": recomputed_rsi,
             "rsi_agreement_within_1e_12": rsi_agreement,
+            "rsi_result": profile.rsi_result.model_dump() if profile.rsi_result else None,
             "tested_configurations_count": profile.tested_configurations_count,
             "valid_comparisons_count": profile.valid_comparisons_count,
             "inconclusive_count": profile.inconclusive_count,

@@ -456,8 +456,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         <span
                           className={stabilityColor(inv.overall_stability)}
                           title={
-                            inv.overall_stability === 'STABLE' ? 'TOST: p_TOST < 0.05; 90% CI within ±PROT' :
-                            inv.overall_stability === 'INCONCLUSIVE' ? 'TOST: p_TOST ≥ 0.05; insufficient precision — NOT evidence of instability' :
+                            inv.overall_stability === 'STABLE' ? 'TOST: p_TOST < 0.05; 90% CI within ±0.010 °C/yr (PROT)' :
+                            inv.overall_stability === 'INCONCLUSIVE' ? 'TOST: p_TOST ≥ 0.05; insufficient SE for ±0.010 °C/yr PROT — NOT evidence of instability' :
                             inv.overall_stability === 'UNSTABLE' ? 'TOST: equivalence rejected; trend changes across representations' :
                             inv.overall_stability === 'DIRECTIONAL_REVERSAL' ? 'TOST: trend reversed direction across representations' :
                             undefined

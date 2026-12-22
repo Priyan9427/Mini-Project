@@ -53,6 +53,11 @@ def get_experiment_results(
         result = service.get_experiment_results(experiment_id, tenant_id=tenant.tenant_id)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Access denied: tenant mismatch for experiment '{experiment_id}'. {exc}",
+        )
 
     # Only cache completed/partial results — running experiments change rapidly
     status = getattr(getattr(result, "summary", None), "status", None)
@@ -77,6 +82,11 @@ def get_experiment_comparisons(
         return res.comparisons
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Access denied: tenant mismatch for experiment '{experiment_id}'. {exc}",
+        )
 
 
 @router.get("/{experiment_id}/provenance", response_model=ProvenanceResponse, summary="Retrieve RFC 8785 provenance record")
@@ -90,3 +100,8 @@ def get_experiment_provenance(
         return service.get_provenance(experiment_id, tenant_id=tenant.tenant_id)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Provenance for experiment '{experiment_id}' not found.")
+    except PermissionError as exc:
+        raise HTTPException(
+            status_code=403,
+            detail=f"Access denied: tenant mismatch for experiment '{experiment_id}'. {exc}",
+        )

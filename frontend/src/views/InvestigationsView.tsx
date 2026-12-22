@@ -729,7 +729,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
 
                         {/* Scope note */}
                         <p className="text-[10px] text-slate-700 font-mono">
-                          INCONCLUSIVE ≠ STABLE · RSI provisional · SCIENTIFICALLY_VALIDATED = 0
+                          INCONCLUSIVE ≠ STABLE · RSI provisional · SCIENTIFICALLY_VALIDATED = 0 · CALIBRATION_ACCEPTED (1.500%)
                         </p>
                       </>
                     )}

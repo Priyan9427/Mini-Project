@@ -666,6 +666,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     placeholder="e.g. SST Trend Investigation 2024"
                   />
                 </div>
+                <p className="text-[11px] font-mono text-slate-600">Date range: NOAA OISST available 2021-01-01 to 2025-12-31 (1826 days, Bay of Bengal)</p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-slate-400 mb-1 font-mono">Start Date</label>

@@ -416,6 +416,9 @@ def build_multidimensional_stability_profile(
         "Leave-one-source-out sensitivity describes source dependency without implying causal instrument validity.",
         "UNSUPPORTED comparisons indicate the analysis cannot legitimately be performed; they are not evidence of stability, instability, or inconclusiveness.",
         "Nested-subdomain comparisons change the geographic estimand and cannot be interpreted as identical-support replicate stability.",
+        "RSI is a provisional, design-dependent descriptor (0–1 scale). The design ceiling for 2 INCONCLUSIVE temporal + 2 STABLE spatial representations is ~0.60; proximity to ceiling limits discriminatory power.",
+        "INCONCLUSIVE ≠ STABLE: an INCONCLUSIVE result does not confirm that two representations agree; it means the test lacked sufficient precision to decide in either direction.",
+        "SCIENTIFICALLY_VALIDATED = 0: no finding in this analysis has achieved formal scientific validation.",
     ]
 
     summary_lines = [

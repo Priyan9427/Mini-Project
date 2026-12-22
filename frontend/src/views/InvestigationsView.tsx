@@ -311,7 +311,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-12 text-center space-y-2">
           <FlaskConical className="w-6 h-6 text-slate-600 mx-auto" />
           <p className="text-slate-500 text-sm">
-            {statusFilter !== 'ALL' ? `No ${statusFilter.toLowerCase()} investigations.` : 'No controlled investigations yet.'}
+            {searchText.trim() ? `No investigations matching "${searchText}".` :
+             statusFilter !== 'ALL' || dataFilter !== 'ALL' ? 'No investigations match the current filters.' :
+             'No controlled investigations yet.'}
           </p>
           <p className="text-xs text-slate-600 font-mono">
             Click <span className="text-slate-500 font-semibold">New</span> above to start the 3-step wizard.

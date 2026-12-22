@@ -259,9 +259,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
       </div>
 
       <p className="text-xs text-slate-500 font-mono">
-        Formal multidimensional stability investigations with locked analysis procedure,
-        replay verification, and 7-dimension attribution. Use the Evidence API to register
-        configurations and launch investigations.
+        Formal multidimensional stability investigations with locked analysis procedure (model_a · TOST · HAC),
+        deterministic replay verification, and 7-dimension attribution.
+        Click <strong className="text-slate-400">New</strong> to start the 3-step wizard: define baseline → generate representations → launch.
       </p>
 
       {error ? (

@@ -669,8 +669,22 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   </div>
                 </div>
                 {generationResult && (
-                  <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">
-                    Accepted: {generationResult.accepted_count} configuration(s)
+                  <div className="space-y-1">
+                    <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">
+                      ✓ {generationResult.accepted_count} configuration(s) accepted
+                      {generationResult.rejected_count > 0 && (
+                        <span className="text-amber-400 ml-2">· {generationResult.rejected_count} rejected</span>
+                      )}
+                    </div>
+                    {generationResult.accepted.length > 0 && (
+                      <div className="text-[11px] font-mono text-slate-500 max-h-24 overflow-y-auto">
+                        {generationResult.accepted.slice(0, 8).map((cfg, i) => (
+                          <div key={i} className="text-slate-500">
+                            · {String((cfg as Record<string,unknown>)['config_id'] || (cfg as Record<string,unknown>)['name'] || `config-${i+1}`).slice(0, 40)}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="flex justify-between gap-2 pt-2 border-t border-slate-800">

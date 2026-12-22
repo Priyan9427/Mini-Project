@@ -24,7 +24,7 @@ Deterministic genuine-observational evidence package for OceanX's seven canonica
 ## Key Verified Results
 
 - Baseline config: `evcfg_89d9be73e9ffeba4` (config hash `89d9be73e9ffeba4752504923fb901589b91e79ee8e4df14e0901d6f0eb79744`).
-- Baseline HAC trend: 0.080738 °C/year (HAC SE 0.025396, p=0.00150206 at the default bandwidth only; p rises to 0.064 at 30 days and a semiannual cycle lowers the trend, see docs/evidence/trend_robustness); PROT = ±0.010 °C/year preserved.
+- Baseline HAC trend: 0.080738 °C/year (HAC SE 0.025396, p=0.00150206 at the default bandwidth only; p rises to 0.0637 at 30 days and a semiannual cycle lowers the trend, see docs/evidence/trend_robustness); PROT = ±0.010 °C/year preserved.
 - Capability counts: 5 IMPLEMENTED_AND_EXECUTABLE, 1 PARTIALLY_IMPLEMENTED, 1 SCHEMA_ONLY, 0 UNSUPPORTED.
 - Calibration gate preserved: `CALIBRATION_ACCEPTED`; operational governance remains `INCONCLUSIVE`; scientifically validated count remains 0.
 - ARGO Jan 2024 observed span: 30.418 days (23 unique dates, 8.328% of annual cycle) — statistical trend/stability inference blocked.

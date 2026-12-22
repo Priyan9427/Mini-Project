@@ -259,7 +259,7 @@ Table 1. Trend, and its p value at each bandwidth
 | Seasonal model | Trend (°C per year) | 8 days | 30 days | 60 days | 90 days | 180 days |
 |---|---|---|---|---|---|---|
 | Annual and semiannual cycles (main model) | +0.0575 | <0.0001 | 0.005 | 0.015 | 0.025 | 0.059 |
-| Annual cycle only | +0.0807 | 0.0015 | 0.064 | 0.121 | 0.113 | 0.023 |
+| Annual cycle only | +0.0807 | 0.0015 | 0.0637 | 0.121 | 0.113 | 0.023 |
 
 The p values are nominal. In simulation they are too small (see text).
 

@@ -186,7 +186,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
 **Section:** Representations: the same data, grouped five ways
 **Category:** Baseline
-**Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.
+**Stage summary:** Baseline representation (REP_0: 0.25° daily) in the 5-year Bay of Bengal pilot yields +0.08074 °C/year (HAC SE 0.02540). p = 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.0637 at 30 days. Adding a semiannual cycle gives +0.0575 °C/year.
 **Stage metric:** Ref Baseline: +0.08074 °C/yr (SE 0.02540)
 **Note (SDR-012):** this metric is the annual-only run. The primary estimate is +0.0575 °C/yr with the semiannual cycle; the trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags).
 **Shared section:** this section covers steps 4, 5, 6; the description below applies to all of them.
@@ -198,7 +198,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.0637 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.
@@ -237,7 +237,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.0637 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.
@@ -276,7 +276,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - **Trend (°C/year):** The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot baseline: +0.08074 °C/year with an annual cycle, +0.0575 °C/year with a semiannual cycle added.
    - **HAC standard error:** Uncertainty of the trend estimate after allowing for day-to-day carry-over. A smaller number means a more precise estimate, not a truer one.
-   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days.
+   - **p value:** How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.0637 at 30 days.
    - **N / sample count:** Number of valid time steps in that representation: about 1,826 daily, 262 weekly, 60 monthly for the reference period.
    - **Δtrend:** Difference between an alternative and the baseline, in °C/year. This is the quantity the stability test actually evaluates.
    - **Representation status:** Whether that representation was configured, executed and completed. A configured row is not evidence.

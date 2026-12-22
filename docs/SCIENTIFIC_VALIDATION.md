@@ -43,7 +43,7 @@ estimate on 18 December 2026.
 | Quantity | Canonical governance value |
 |---|---|
 | Trend, annual and semiannual cycles (primary, Model B) | **`+0.057467 °C/year`** — established as different from zero at all tested HAC bandwidths (p=0.025 at m=90 lags, R²=0.818) |
-| Trend, annual cycle only (application default, Model A) | `0.08073837867954062 °C/year` — significant at m=8 lags only (p=0.064 at m=30); sensitive to seasonal specification |
+| Trend, annual cycle only (application default, Model A) | `0.08073837867954062 °C/year` — significant at m=8 lags only (p=0.0637 at m=30); sensitive to seasonal specification |
 | RSI Option A (provisional) | **`0.5995581764290283`** |
 | Equivalence margin | `±0.010 °C/year`, exploratory |
 | Overall classification | **`INCONCLUSIVE`** |
@@ -57,7 +57,7 @@ The committed benchmark evidence records
 `0.08073837867954062 °C/year`. The difference is `1.05e-15 °C/year`, consistent
 with floating-point summation order across platforms. Both values round to
 `+0.080738 °C/year`. This is the annual-cycle-only (Model A) trend; it is
-bandwidth-sensitive (p=0.0015 at m=8, p=0.064 at m=30). The primary estimate
+bandwidth-sensitive (p=0.0015 at m=8, p=0.0637 at m=30). The primary estimate
 under the preferred annual+semiannual specification (Model B) is
 `+0.057467 °C/year`, which is statistically established at all tested bandwidths
 (p=0.025 at m=90 lags, R²=0.818; source: docs/evidence/trend_robustness/results.json).

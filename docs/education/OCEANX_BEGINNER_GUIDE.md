@@ -378,7 +378,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is inflated by the omitted semiannual cycle (~0.023 °C/yr). The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of warming (SDR-012).
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.0637 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is inflated by the omitted semiannual cycle (~0.023 °C/yr). The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of warming (SDR-012).
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1

@@ -114,6 +114,15 @@ def export_experiment(
                 "tost_p_value",
                 "stability_status",
                 "directional_reversal",
+                "ci90_lower",
+                "ci90_upper",
+                "ci95_lower",
+                "ci95_upper",
+                "tost_t1",
+                "tost_p1",
+                "tost_t2",
+                "tost_p2",
+                "conclusion_category",
             ]
         )
 
@@ -122,6 +131,8 @@ def export_experiment(
             eff_se = c.get("effective_se") if c.get("effective_se") is not None else tost.get("se")
             se_method = c.get("se_method") or tost.get("se_method")
             indep_se = c.get("independent_se_diff")
+            ci90 = c.get("paired_ci_90") or []
+            ci95 = c.get("paired_ci_95") or []
             writer.writerow(
                 [
                     _sanitize_csv_cell(cid),
@@ -137,6 +148,15 @@ def export_experiment(
                     _sanitize_csv_cell(c.get("tost_p_value")),
                     _sanitize_csv_cell(c.get("stability_status")),
                     _sanitize_csv_cell(c.get("is_directional_reversal")),
+                    _sanitize_csv_cell(ci90[0] if len(ci90) > 0 else None),
+                    _sanitize_csv_cell(ci90[1] if len(ci90) > 1 else None),
+                    _sanitize_csv_cell(ci95[0] if len(ci95) > 0 else None),
+                    _sanitize_csv_cell(ci95[1] if len(ci95) > 1 else None),
+                    _sanitize_csv_cell(tost.get("t1")),
+                    _sanitize_csv_cell(tost.get("p1")),
+                    _sanitize_csv_cell(tost.get("t2")),
+                    _sanitize_csv_cell(tost.get("p2")),
+                    _sanitize_csv_cell(c.get("conclusion_category")),
                 ]
             )
         return Response(

@@ -946,16 +946,31 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   <div className="text-xs font-mono text-slate-500 bg-slate-800 rounded px-3 py-2 flex-1">
                     Config ID: <span className="text-blue-300">{configId.slice(0, 20)}…</span>
                   </div>
-                  <button
-                    onClick={() => {
-                      setTemporalResolutions(['weekly', 'monthly']);
-                      setSpatialResolutions([0.5, 1.0]);
-                      setSamplingDensities([]);
-                    }}
-                    className="ml-2 text-[11px] font-mono text-blue-500 hover:text-blue-400 transition-colors shrink-0"
-                  >
-                    Select all temporal+spatial
-                  </button>
+                  <div className="flex gap-2 ml-2 shrink-0">
+                    <button
+                      onClick={() => {
+                        setTemporalResolutions(['weekly', 'monthly']);
+                        setSpatialResolutions([0.5, 1.0]);
+                        setSamplingDensities([]);
+                      }}
+                      className="text-[11px] font-mono text-blue-500 hover:text-blue-400 transition-colors"
+                    >
+                      All temporal+spatial
+                    </button>
+                    {(temporalResolutions.length > 0 || spatialResolutions.length > 0 || samplingDensities.length > 0) && (
+                      <button
+                        onClick={() => {
+                          setTemporalResolutions([]);
+                          setSpatialResolutions([]);
+                          setSamplingDensities([]);
+                          setGenerationResult(null);
+                        }}
+                        className="text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <div className="text-xs text-slate-400 mb-2 font-mono">Temporal Resolutions <span className="text-slate-600">(aggregate daily → weekly/monthly before fitting)</span></div>

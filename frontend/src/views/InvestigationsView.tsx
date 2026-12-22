@@ -644,6 +644,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             {/* ── Step 2: Generate Representations ── */}
             {wizardStep === 2 && configId && (
               <div className="space-y-3">
+                {wizardQuestion && (
+                  <div className="text-xs font-mono text-slate-400 italic border-l-2 border-blue-500/40 pl-3">
+                    "{wizardQuestion.length > 80 ? wizardQuestion.slice(0, 80) + '…' : wizardQuestion}"
+                  </div>
+                )}
                 <div className="text-xs font-mono text-slate-500 bg-slate-800 rounded px-3 py-2">
                   Config ID: <span className="text-blue-300">{configId.slice(0, 20)}…</span>
                 </div>

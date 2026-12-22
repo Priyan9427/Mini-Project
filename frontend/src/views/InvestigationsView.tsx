@@ -559,6 +559,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                     <th className="text-right px-2 py-1.5">Δ</th>
                                     <th className="text-right px-2 py-1.5">TOST p</th>
                                     <th className="text-left px-2 py-1.5">90% CI</th>
+                                    <th className="text-right px-2 py-1.5">SE</th>
                                     <th className="text-left px-2 py-1.5">Stability</th>
                                     <th className="text-left px-2 py-1.5">Outcome</th>
                                   </tr>
@@ -580,6 +581,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                         </td>
                                         <td className="px-2 py-1.5 text-right text-slate-400">
                                           {run.tost_p_value != null ? run.tost_p_value.toFixed(3) : '—'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right text-slate-400 text-[10px]">
+                                          {(run.effective_se ?? run.paired_se ?? run.uncertainty_se) != null
+                                            ? (run.effective_se ?? run.paired_se ?? run.uncertainty_se)!.toFixed(5) : '—'}
                                         </td>
                                         <td className="px-2 py-1.5 text-slate-500 text-[10px]">
                                           {run.paired_ci_90 ? `[${run.paired_ci_90[0].toFixed(4)}, ${run.paired_ci_90[1].toFixed(4)}]` : '—'}

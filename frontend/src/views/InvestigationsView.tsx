@@ -309,6 +309,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         </div>
                         <span className="text-[10px] font-mono text-slate-500 shrink-0">
                           {prog.completed_runs}/{prog.total_runs}
+                          {prog.failed_runs > 0 && <span className="text-red-500 ml-1">· {prog.failed_runs}✗</span>}
                         </span>
                       </div>
                     )}

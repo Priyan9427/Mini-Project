@@ -800,6 +800,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             {/* ── Step 1: Define Baseline ── */}
             {wizardStep === 1 && (
               <div className="space-y-3">
+                <p className="text-[11px] font-mono text-slate-600">
+                  Step 1 registers a baseline EvidenceConfig for the native-resolution (0.25°, daily) NOAA OISST series over the specified date range.
+                  This becomes REP_0 — the reference against which alternative representations are differenced (Δβ = β_k − β_0).
+                </p>
                 <div>
                   <div className="flex items-baseline justify-between">
                     <label className="block text-xs text-slate-400 mb-1 font-mono">Research Question <span className="text-slate-600">(min 5 chars, locked to this investigation)</span></label>

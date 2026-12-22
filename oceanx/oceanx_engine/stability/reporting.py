@@ -342,6 +342,8 @@ def build_controlled_investigation_report(
             f"- **Analysis Version**: `{investigation.analysis_lock.analysis_version}`",
             f"- **PROT Threshold**: `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr`",
             f"- **Alpha**: `{investigation.analysis_lock.statistical_parameters.get('alpha', 'N/A')}`",
+            f"- **Bootstrap B**: `{investigation.analysis_lock.statistical_parameters.get('bootstrap_replications', 'N/A')}`",
+            f"- **Min Observations**: `{investigation.analysis_lock.statistical_parameters.get('min_observations', 'N/A')}`",
             f"- **Investigation Lineage SHA-256**: `{investigation.lineage_sha256 or 'N/A'}`",
             f"- **Global Seed**: `{investigation.global_seed}`",
             f"- **Execution Mode**: `{investigation.execution_mode}`",

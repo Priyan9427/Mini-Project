@@ -92,6 +92,7 @@ def build_controlled_investigation_report(
         "overall_finding_status": profile.overall_finding_status,
         "overall_finding_explanation": profile.overall_status_explanation,
         "rsi_final": profile.rsi_result.rsi_final if profile.rsi_result else None,
+        "lifecycle_status": investigation.status,
         "is_complete": investigation.status in ("COMPLETED", "PARTIAL_FAILURE"),
         "is_deterministically_reproducible": True,
         "reproducibility_note": (

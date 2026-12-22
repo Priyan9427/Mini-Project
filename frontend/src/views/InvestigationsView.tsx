@@ -352,6 +352,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             const totalRuns = investigations.reduce((acc, i) => acc + (i.progress.total_runs || 0), 0);
             return totalRuns > 0 ? <span>runs: {totalRuns}</span> : null;
           })()}
+          {(() => {
+            const totalSecs = investigations.reduce((acc, i) => acc + (i.duration_seconds ?? 0), 0);
+            if (totalSecs < 1) return null;
+            const mins = Math.floor(totalSecs / 60);
+            const secs = Math.round(totalSecs % 60);
+            return <span>compute: {mins > 0 ? `${mins}m ${secs}s` : `${secs}s`}</span>;
+          })()}
         </div>
       )}
 

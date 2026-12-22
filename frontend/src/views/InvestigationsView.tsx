@@ -282,8 +282,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             {statusFilter !== 'ALL' ? `No ${statusFilter.toLowerCase()} investigations.` : 'No controlled investigations yet.'}
           </p>
           <p className="text-xs text-slate-600 font-mono">
-            Register evidence configurations via POST /api/v1/evidence/investigations/baseline,
-            generate representations, then POST /api/v1/investigations.
+            Click <span className="text-slate-500 font-semibold">New</span> above to start the 3-step wizard.
           </p>
         </div>
       ) : (

@@ -382,6 +382,14 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         </span>
                       )}
                     </div>
+                    {/* Research question subtitle */}
+                    {inv.research_question && (
+                      <div className="text-[11px] text-slate-400 truncate italic" title={inv.research_question}>
+                        {inv.research_question.length > 90
+                          ? inv.research_question.slice(0, 90) + '…'
+                          : inv.research_question}
+                      </div>
+                    )}
                     {/* Error message for failed investigations */}
                     {['FAILED', 'PARTIAL_FAILURE'].includes(inv.status) && inv.error_message && (
                       <div className="text-[11px] font-mono text-red-700 truncate max-w-sm" title={inv.error_message}>

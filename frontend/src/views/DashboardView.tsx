@@ -156,6 +156,9 @@ export const DashboardView: React.FC<Props> = ({
               counts.failed > 0 ? `${counts.failed} failed` : null,
               counts.partial_failure > 0 ? `${counts.partial_failure} partial` : null,
               counts.running > 0 ? `${counts.running} running` : null,
+              counts.controlled_investigations_total > 0
+                ? `${counts.controlled_investigations_total} investigations`
+                : null,
             ].filter(Boolean).join(' · ') : ''}
           </div>
         </div>

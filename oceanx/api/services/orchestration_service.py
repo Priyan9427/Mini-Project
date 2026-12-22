@@ -1760,6 +1760,17 @@ class OrchestrationService:
                 latest_replay_row = cursor.fetchone()
             except Exception:
                 latest_replay_row = None
+            controlled_inv_total = 0
+            try:
+                cursor.execute(
+                    "SELECT COUNT(*) FROM controlled_investigations WHERE tenant_id = ?;",
+                    (valid_tenant,),
+                )
+                row = cursor.fetchone()
+                if row:
+                    controlled_inv_total = int(row[0])
+            except Exception:
+                controlled_inv_total = 0
 
         total_exps = sum(counts_by_status.values())
         running_exps = sum(
@@ -1887,6 +1898,7 @@ class OrchestrationService:
                 partial_failure=counts_by_status.get("PARTIAL_FAILURE", 0),
                 running=running_exps,
                 cancelled=counts_by_status.get("CANCELLED", 0),
+                controlled_investigations_total=controlled_inv_total,
                 latest_replay_status=str(latest_replay_row[1]) if latest_replay_row else None,
                 latest_replay_id=str(latest_replay_row[0]) if latest_replay_row else None,
                 latest_replay_at_utc=str(latest_replay_row[2]) if latest_replay_row else None,

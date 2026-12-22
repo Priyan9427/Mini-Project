@@ -639,6 +639,7 @@ class WorkspaceExperimentCounts(BaseModel):
     partial_failure: int
     running: int
     cancelled: int
+    controlled_investigations_total: int = Field(default=0, description="Total controlled investigations for this tenant.")
     latest_replay_status: Optional[str] = None
     latest_replay_id: Optional[str] = None
     latest_replay_at_utc: Optional[str] = None

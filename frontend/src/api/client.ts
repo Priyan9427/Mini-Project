@@ -341,6 +341,7 @@ export const WorkspaceExperimentCountsSchema = z.object({
   partial_failure: z.number(),
   running: z.number(),
   cancelled: z.number(),
+  controlled_investigations_total: z.number().default(0),
   latest_replay_status: z.string().nullable().optional(),
   latest_replay_id: z.string().nullable().optional(),
   latest_replay_at_utc: z.string().nullable().optional(),

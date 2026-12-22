@@ -189,6 +189,7 @@ def build_controlled_investigation_report(
 
     lines: List[str] = [
         f"# OceanX Scientific Stability Report — {investigation.name}",
+        f"> **OceanX v0.6.0** · {origin_tag} · `{investigation.investigation_id}` · {structured['generated_at_utc'][:10]}",
         f"> *{investigation.research_question}*" if investigation.research_question else "",
         "",
         f"- **Investigation ID**: `{investigation.investigation_id}`",

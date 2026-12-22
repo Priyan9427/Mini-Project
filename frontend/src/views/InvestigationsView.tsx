@@ -361,6 +361,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         </span>
                       )}
                     </div>
+                    {/* Error message for failed investigations */}
+                    {['FAILED', 'PARTIAL_FAILURE'].includes(inv.status) && inv.error_message && (
+                      <div className="text-[11px] font-mono text-red-700 truncate max-w-sm" title={inv.error_message}>
+                        {inv.error_message.slice(0, 60)}{inv.error_message.length > 60 ? '…' : ''}
+                      </div>
+                    )}
                     {/* Progress bar for running */}
                     {['RUNNING', 'QUEUED'].includes(inv.status) && prog.total_runs > 0 && (
                       <div className="flex items-center gap-2 mt-1">

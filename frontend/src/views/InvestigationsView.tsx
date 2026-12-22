@@ -432,7 +432,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       )}
                     </div>
                     {inv.research_question && (
-                      <div className="text-xs text-slate-400 italic truncate">{inv.research_question}</div>
+                      <div className="text-xs text-slate-400 italic truncate" title={inv.research_question}>{inv.research_question}</div>
                     )}
                     <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 flex-wrap">
                       <span className="text-slate-600">{inv.investigation_id.slice(0, 12)}…</span>

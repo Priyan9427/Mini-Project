@@ -361,6 +361,7 @@ def build_controlled_investigation_report(
             f"- **Global Seed**: `{investigation.global_seed}`",
             f"- **Execution Mode**: `{investigation.execution_mode}`",
             f"- **Duration**: `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}`",
+            f"- **Report generated**: `{structured['generated_at_utc']}`",
         ]
     )
     if effective_replay is not None:

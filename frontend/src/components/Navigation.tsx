@@ -40,6 +40,7 @@ const TABS: { id: ActiveTab; label: string }[] = [
   { id: 'stability', label: 'Results' },
   { id: 'experiments', label: 'History' },
   { id: 'evaluation', label: 'Investigations' },
+  { id: 'reports', label: 'Admin' },
   { id: 'about', label: 'About' },
 ];
 

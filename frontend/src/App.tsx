@@ -45,6 +45,9 @@ const DatasetView = React.lazy(() =>
 const InvestigationsView = React.lazy(() =>
   import('./views/InvestigationsView').then((m) => ({ default: m.InvestigationsView })),
 );
+const AdminView = React.lazy(() =>
+  import('./views/AdminView').then((m) => ({ default: m.AdminView })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5000, retry: 1 } },
@@ -297,6 +300,13 @@ export const OceanXApp: React.FC = () => {
 
             {activeTab === 'evaluation' && (
               <InvestigationsView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'reports' && (
+              <AdminView
                 isAuthenticated={Boolean(authCredentials)}
                 onRequestAuth={() => setAuthModalOpen(true)}
               />

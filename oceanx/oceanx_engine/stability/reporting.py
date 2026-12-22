@@ -80,8 +80,13 @@ def build_controlled_investigation_report(
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "investigation_id": investigation.investigation_id,
         "name": investigation.name,
+        "research_question": investigation.research_question,
         "evidence_origin": origin_tag,
         "is_synthetic": investigation.is_synthetic,
+        "created_at_utc": investigation.created_at_utc,
+        "started_at_utc": investigation.started_at_utc,
+        "completed_at_utc": investigation.completed_at_utc,
+        "duration_seconds": investigation.duration_seconds,
         "is_deterministically_reproducible": True,
         "reproducibility_note": (
             f"All runs use deterministic seeds derived from global_seed={investigation.global_seed}. "

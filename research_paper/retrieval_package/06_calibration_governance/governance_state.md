@@ -33,7 +33,7 @@
 
 ## What OceanX CANNOT claim
 
-- The warming trend is robustly established (bandwidth-sensitive, p=0.064 at 30 lags).
+- The warming trend is robustly established (bandwidth-sensitive, p=0.0637 at 30 lags).
 - The SST trend is scientifically validated.
 - The RSI reflects moderate stability.
 - Five years establishes a long-term climate trend.

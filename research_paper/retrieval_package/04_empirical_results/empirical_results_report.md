@@ -20,7 +20,7 @@
 | R² (Model B) | 0.8178 | trend_robustness/results.json |
 | N (observations) | 1826 | sensitivity_results.json metadata |
 
-**Critical note:** p=0.0015 is at the DEFAULT 8-lag bandwidth only. At 30 lags p=0.064 (not significant at α=0.05). At 60 lags p=0.121. The result is BANDWIDTH-SENSITIVE.
+**Critical note:** p=0.0015 is at the DEFAULT 8-lag bandwidth only. At 30 lags p=0.0637 (not significant at α=0.05). At 60 lags p=0.121. The result is BANDWIDTH-SENSITIVE.
 
 ---
 

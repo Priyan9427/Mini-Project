@@ -209,7 +209,7 @@ RSI_STATUS: PROVISIONAL
 - Method: TOST equivalence testing across 22 sensitivity experiments
 - Results: 3 STABLE (0.5°, 1.0°, **2.0°** coarsening), 18 INCONCLUSIVE, RSI = 0.5996
 - Calibration: gate not accepted
-- Significance: p=0.0015 at 8 lags but p=0.064 at 30 lags — bandwidth-sensitive
+- Significance: p=0.0015 at 8 lags but p=0.0637 at 30 lags — bandwidth-sensitive
 - Governance: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0
 
 **What NOT to do:**

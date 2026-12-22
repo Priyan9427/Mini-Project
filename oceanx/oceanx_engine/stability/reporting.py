@@ -244,6 +244,7 @@ def build_controlled_investigation_report(
         f"| Inconclusive | `{profile.inconclusive_count}` |",
         f"| Unstable | `{sum(1 for c in profile.supporting_comparisons if getattr(c, 'conclusion_category', None) in ('UNSTABLE', 'WEAKENED', 'DISAPPEARED', 'DIFFERENTLY_EXPLAINED'))}` |",
         f"| Reversals | `{profile.reversals_count}` |",
+        f"| UNSUPPORTED | `{profile.unsupported_count}` (excluded from evidence) |" if profile.unsupported_count > 0 else "",
         f"| Model | `{investigation.analysis_lock.model_specification}` |",
         f"| Comparison | `{investigation.analysis_lock.comparison_method}` |",
         f"| PROT Threshold | `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr` |",

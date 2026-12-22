@@ -422,7 +422,7 @@ def build_controlled_investigation_report(
             *(f"- Limitation: {lim}" for lim in profile.scope_limitations),
             "",
             "## 11. Provenance & Replay",
-            f"- **Analysis Method Lock**: `{investigation.analysis_lock.analysis_method}` (SHA: `{investigation.analysis_lock.lock_sha256[:20]}…`)",
+            f"- **Analysis Method Lock**: `{investigation.analysis_lock.analysis_method}` (SHA-256: `{investigation.analysis_lock.lock_sha256}`)",
             f"  - **Decision rule**: TOST: p_TOST = max(p₁,p₂) where t₁=(Δ+PROT)/SE, t₂=(PROT-Δ)/SE.",
             f"  - STABLE if p_TOST < {investigation.analysis_lock.statistical_parameters.get('alpha', 0.05)} (90% CI strictly within ±{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 0.010)} °C/yr).",
             f"  - INCONCLUSIVE if p_TOST ≥ {investigation.analysis_lock.statistical_parameters.get('alpha', 0.05)} (insufficient precision, NOT evidence of instability).",

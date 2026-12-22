@@ -2,7 +2,7 @@ name: OceanX CI
 
 on:
   push:
-    branches: [main, "reconcile/**", ci-fixes]
+    branches: [main, "reconcile/**", ci-fixes, "hotfix/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:

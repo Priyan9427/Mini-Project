@@ -352,7 +352,10 @@ def cancel_controlled_investigation(
 ) -> ControlledInvestigationResult:
     """Cancel a running investigation."""
     try:
-        return service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        result = service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        # Invalidate cached stability profile since the investigation is now cancelled
+        results_cache.invalidate(f"inv_profile:{tenant.tenant_id}:{investigation_id}")
+        return result
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
 

@@ -442,9 +442,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       {inv.alternative_config_ids.length > 0 && (
                         <span className="text-slate-600">{inv.alternative_config_ids.length} configs</span>
                       )}
-                      {inv.start_date && inv.end_date && (
-                        <span className="text-slate-700">{inv.start_date} → {inv.end_date}</span>
-                      )}
+                      {inv.start_date && inv.end_date && (() => {
+                        const days = Math.round((new Date(inv.end_date).getTime() - new Date(inv.start_date).getTime()) / 86400000);
+                        const hacM = Math.max(7, Math.round(4 * Math.pow(days / 100, 2 / 9)));
+                        return (
+                          <span className="text-slate-700" title={`${days} days · HAC m=${hacM} lags`}>{inv.start_date} → {inv.end_date}</span>
+                        );
+                      })()}
                       {inv.duration_seconds != null && <span>{fmtDuration(inv.duration_seconds)}</span>}
                       {inv.duration_seconds == null && inv.started_at_utc && ['RUNNING', 'QUEUED'].includes(inv.status) && (
                         <span className="text-slate-600">running…</span>

@@ -176,6 +176,14 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     staleTime: 60000,
   });
 
+  const [showRuns, setShowRuns] = useState(false);
+  const { data: invDetail } = useQuery({
+    queryKey: ['investigationDetail', expanded],
+    queryFn: () => api.getControlledInvestigation(expanded!),
+    enabled: Boolean(expanded) && isAuthenticated && showRuns,
+    staleTime: 60000,
+  });
+
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto py-24 px-4 text-center space-y-4">
@@ -401,6 +409,54 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                             ))}
                           </div>
                         )}
+
+                        {/* Per-run results (collapsible) */}
+                        <div className="border-t border-slate-800/60 pt-2">
+                          <button
+                            onClick={() => setShowRuns((v) => !v)}
+                            className="text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors"
+                          >
+                            {showRuns ? '▾ Hide' : '▸ Show'} per-run results ({inv.progress.total_runs} runs)
+                          </button>
+                          {showRuns && invDetail && (
+                            <div className="mt-2 overflow-x-auto">
+                              <table className="w-full text-[11px] font-mono">
+                                <thead>
+                                  <tr className="border-b border-slate-800 text-[10px] text-slate-500 uppercase">
+                                    <th className="text-left px-2 py-1.5">Rep</th>
+                                    <th className="text-left px-2 py-1.5">Role</th>
+                                    <th className="text-left px-2 py-1.5">Dimensions</th>
+                                    <th className="text-right px-2 py-1.5">Effect (°C/yr)</th>
+                                    <th className="text-right px-2 py-1.5">Δ</th>
+                                    <th className="text-left px-2 py-1.5">Stability</th>
+                                    <th className="text-left px-2 py-1.5">Outcome</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {invDetail.runs.map((run, ri) => {
+                                    const sc = run.stability_status;
+                                    const scColor = sc === 'STABLE' ? 'text-emerald-400' : sc === 'INCONCLUSIVE' ? 'text-amber-400' : sc === 'UNSTABLE' || sc === 'DIRECTIONAL_REVERSAL' ? 'text-red-400' : 'text-slate-500';
+                                    return (
+                                      <tr key={run.run_id} className={`border-b border-slate-800/40 ${ri % 2 ? 'bg-slate-950/40' : ''}`}>
+                                        <td className="px-2 py-1.5 text-slate-300">{run.rep_id}</td>
+                                        <td className="px-2 py-1.5 text-slate-500">{run.role}</td>
+                                        <td className="px-2 py-1.5 text-slate-500 max-w-24 truncate">{run.changed_dimensions.join('+') || '—'}</td>
+                                        <td className="px-2 py-1.5 text-right text-slate-300">
+                                          {run.effect_estimate != null ? (run.effect_estimate >= 0 ? '+' : '') + run.effect_estimate.toFixed(5) : '—'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right text-slate-400">
+                                          {run.delta_trend != null ? (run.delta_trend >= 0 ? '+' : '') + run.delta_trend.toFixed(5) : '—'}
+                                        </td>
+                                        <td className={`px-2 py-1.5 ${scColor}`}>{sc ?? '—'}</td>
+                                        <td className="px-2 py-1.5 text-slate-500 text-[10px]">{String(run.outcome_status)}</td>
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
 
                         {/* Export buttons */}
                         <div className="flex items-center gap-2 border-t border-slate-800/60 pt-2 flex-wrap">

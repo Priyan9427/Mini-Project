@@ -594,8 +594,36 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           )}
                         </div>
 
-                        {/* Export buttons */}
+                        {/* Action buttons */}
                         <div className="flex items-center gap-2 border-t border-slate-800/60 pt-2 flex-wrap">
+                          {/* Cancel for running */}
+                          {['RUNNING', 'QUEUED'].includes(inv.status) && (
+                            <button
+                              onClick={() => api.cancelControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              className="px-2.5 py-1 rounded border border-red-700/50 text-[11px] font-mono text-red-400 hover:text-red-300 hover:border-red-600/60 transition-colors"
+                            >
+                              Cancel
+                            </button>
+                          )}
+                          {/* Resume for failed/cancelled */}
+                          {['FAILED', 'CANCELLED', 'PARTIAL_FAILURE'].includes(inv.status) && (
+                            <button
+                              onClick={() => api.resumeControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              className="px-2.5 py-1 rounded border border-blue-700/50 text-[11px] font-mono text-blue-400 hover:text-blue-300 hover:border-blue-600/60 transition-colors"
+                            >
+                              Resume
+                            </button>
+                          )}
+                          {/* Replay for completed */}
+                          {inv.status === 'COMPLETED' && (
+                            <button
+                              onClick={() => api.replayControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              className="px-2.5 py-1 rounded border border-emerald-700/50 text-[11px] font-mono text-emerald-400 hover:text-emerald-300 hover:border-emerald-600/60 transition-colors"
+                            >
+                              Replay
+                            </button>
+                          )}
+                          {/* Export buttons */}
                           {(['json', 'csv', 'markdown'] as const).map((fmt) => (
                             <button
                               key={fmt}

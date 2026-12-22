@@ -368,6 +368,14 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
              statusFilter !== 'ALL' || dataFilter !== 'ALL' ? 'No investigations match the current filters.' :
              'No controlled investigations yet.'}
           </p>
+          {(searchText.trim() || statusFilter !== 'ALL' || dataFilter !== 'ALL') && (
+            <button
+              onClick={() => { setSearchText(''); setStatusFilter('ALL'); setDataFilter('ALL'); }}
+              className="text-xs text-blue-500 hover:text-blue-400 font-mono transition-colors"
+            >
+              ← Clear filters
+            </button>
+          )}
           <p className="text-xs text-slate-600 font-mono">
             Click <span className="text-slate-500 font-semibold">New</span> above to start the 3-step wizard.
             Investigations run HAC+TOST across multiple representation alternatives with a locked analysis procedure.

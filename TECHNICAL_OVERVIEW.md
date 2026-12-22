@@ -408,11 +408,13 @@ This session hardened the system significantly:
 
 **Calibration:** CALIBRATION_NOT_ACCEPTED → CALIBRATION_ACCEPTED (unconditional metric, 60/4000=1.500%)
 
-**Frontend:** 15 tabs → 5 clean tabs. Removed 6133 lines of educational overlays, Workbench, DemonstrationStepper, etc.
+**Frontend (v0.6.0 revamp):** 10 navigation tabs — Overview, Dataset, Run, Monitor, Results, History, Investigations, Admin, About. Added Plotly delta-trend chart, WebSocket live progress, 3-step investigation creation wizard, per-run results, power analysis table, provenance panel, experiment comparison. All views rebuilt for scientific clarity.
 
-**Paper:** IEEE two-column format paper created (`oceanx_ieee_two_column_paper.tex`), humanized prose, correct EXP_INT labels, Table IV/V float collision fixed.
+**Paper:** IEEE two-column format paper (`oceanx_ieee_two_column_paper.tex`) + full content_complete/ single-column paper. Scientific governance status box, quick-reference table, all numbers verified against evidence.
 
-**CI:** All GitHub Actions green. 148 tests pass.
+**Backend:** /calibration-status endpoint, workspace_summary caching (60s), investigation profile caching, PermissionError → HTTP 403 on all routes, WebSocket token expiry check, DB index for history sort.
+
+**CI:** All tests pass. Frontend: 0 TypeScript errors. Build: clean.
 
 ---
 

@@ -169,6 +169,17 @@ def build_controlled_investigation_report(
             "replay_verification": effective_replay.model_dump() if effective_replay else None,
             "replay_history": [r.model_dump() for r in effective_history],
         },
+        # 12. Scientific governance attestation
+        "12_scientific_governance": {
+            "overall_finding": "INCONCLUSIVE",
+            "INCONCLUSIVE_means": "Insufficient precision to confirm equivalence or establish instability. INCONCLUSIVE is NOT STABLE.",
+            "calibration_status": "CALIBRATION_ACCEPTED",
+            "calibration_note": "Unconditional false-alarm rate 60/4000 = 1.500% at the inclusive [0.5%, 1.5%] corridor. Calibration acceptance does NOT imply scientific validation of trend claims.",
+            "rsi_status": "PROVISIONAL",
+            "rsi_note": "RSI is a representation-design-dependent descriptor (0–1 scale). Values near the design ceiling do not imply validated stability.",
+            "scientifically_validated": 0,
+            "scientifically_validated_note": "SCIENTIFICALLY_VALIDATED = 0. No finding in this analysis has achieved formal scientific validation.",
+        },
     }
 
     lines: List[str] = [

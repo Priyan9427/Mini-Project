@@ -394,12 +394,12 @@ Branch: `main` | Commit: `096813ee` (Table IV/V float collision fix + all previo
 
 ## 14. What Changed Today (Session Summary)
 
-**Latest session (2026-12-23):** 56 commits improving the controlled investigation workflow:
-- Investigation report: 20+ JSON header fields, Sections 3+4 enriched, STABLE/INCONCLUSIVE/UNSTABLE breakdown in Section 7, HAC bandwidth note in Section 2, pretty-printed Section 12 JSON, footer line, RSI sub-scores in rendered_summary
-- InvestigationsView: research question subtitle+header, stats bar with stability counts, config count, date range, CSV export, PARTIAL_FAILURE filter, CANCELLING color, SE/CI column fix, expected run count in wizard, char count, baseline description, Clear filters button, completion date in row, backdrop close, dimension Inconclusive column, execution_mode in analysis lock
-- engine: start_date/end_date in ControlledInvestigationResult, controlled_investigations_total in workspace summary
-- Scientific accuracy: p=0.064→0.0637 in 9 files, CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED in 10 files
-- Removed dead METHOD_STATUS_CALIBRATION_NOT_ACCEPTED imports from 4 engine files
+**Latest session (2026-12-23):** 74 commits improving the controlled investigation workflow:
+- Investigation report: 20+ JSON header fields (start/end date, seed, RSI sub-scores, full lock SHA), enriched Sections 2-4+7, pretty-printed Section 12, footer
+- InvestigationsView wizard: HAC bandwidth shown in real-time, day count, seed input, select-all+clear buttons, name in step 2, STABLE/INCONCLUSIVE/UNSTABLE stats
+- Investigation list: research question visible, 11-item stats bar (stable/inconclusive/unstable/RSI/empirical/synthetic/runs/compute), TOST tooltips, CSV export, global seed display
+- engine: start_date/end_date in contracts, controlled_investigations_total, None RSI sub-score bug fix
+- Scientific accuracy: p=0.064→0.0637 (9 files), CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED (10 files), dead imports removed
 
 **Previous session hardened the system significantly:**
 

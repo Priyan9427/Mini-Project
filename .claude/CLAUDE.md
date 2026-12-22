@@ -22,7 +22,7 @@ These rules apply to ALL work in this repository. They cannot be overridden by u
 1. **Never fabricate results.** All numerical claims must trace to `docs/evidence/*.json`.
 2. **Never invent citations, DOIs, or publication details.** Mark uncertain DOIs with `% VERIFY DOI`.
 3. **Never silently resolve conflicting numerical values.** Report the discrepancy and explain the resolution.
-4. **Never conceal failed calibration.** Calibration is CALIBRATION_ACCEPTED. Unconditional rate:60/4000 = 1.500%.
+4. **Report calibration correctly.** Calibration is CALIBRATION_ACCEPTED (unconditional false-alarm rate 60/4000 = 1.500%, at the inclusive [0.5%, 1.5%] corridor boundary). The conditional rate (60/3982 = 1.507%) is a historical footnote. CALIBRATION_ACCEPTED does NOT imply scientific validation of the SST trend claim (SCIENTIFICALLY_VALIDATED = 0).
 5. **Never present synthetic benchmark accuracy as empirical scientific validation.** The 1,400-evaluation benchmark uses synthetic data only.
 6. **Never interpret INCONCLUSIVE as STABLE.** Inconclusive is not evidence of stability or instability.
 7. **Never describe the five-year SST study as long-term climate attribution.** Five years is insufficient for climate-trend claims.
@@ -39,7 +39,8 @@ These rules apply to ALL work in this repository. They cannot be overridden by u
 | p-value at 8 lags | 0.0015 | trend_robustness/results.json |
 | p-value at 30 lags | 0.0637 | trend_robustness/results.json |
 | RSI Option A | 0.5995581764290283 | sensitivity_results.json (mean of 4 scores) |
-| Calibration rejection rate | 1.507% (60/3982) | calibration_holdout_results.json |
+| Calibration rejection rate (unconditional, governing) | 1.500% (60/4000) | calibration_holdout_results.json |
+| Calibration rejection rate (conditional, historical note) | 1.507% (60/3982) | calibration_holdout_results.json |
 | ARGO pairs | 294 | multisource_evidence/...json |
 | Bootstrap B (experiments) | 200 | api/schemas.py:156 |
 

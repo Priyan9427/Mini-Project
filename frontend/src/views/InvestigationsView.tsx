@@ -655,7 +655,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   </button>
                   <button
                     onClick={() => baselineMutation.mutate()}
-                    disabled={!wizardName.trim() || !wizardQuestion.trim() || baselineMutation.isPending}
+                    disabled={!wizardName.trim() || wizardQuestion.trim().length < 5 || baselineMutation.isPending}
                     className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
                   >
                     {baselineMutation.isPending ? 'Defining…' : 'Next →'}

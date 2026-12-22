@@ -369,7 +369,10 @@ def resume_controlled_investigation(
 ) -> ControlledInvestigationResult:
     """Resume a paused or failed investigation."""
     try:
-        return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        result = service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        # Invalidate the cached stability profile since the investigation has new runs
+        results_cache.invalidate(f"inv_profile:{tenant.tenant_id}:{investigation_id}")
+        return result
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
     except PermissionError as exc:

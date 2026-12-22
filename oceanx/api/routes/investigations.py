@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from starlette.responses import Response
 
+from oceanx.api.cache import results_cache
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.routes.export import _sanitize_csv_cell
 from oceanx.api.schemas import ControlledInvestigationCreateRequest
@@ -290,15 +291,30 @@ def export_controlled_investigation(
 )
 def get_controlled_investigation_stability_profile(
     investigation_id: str,
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> MultidimensionalStabilityProfile:
     """Compute a multidimensional stability profile summarising lag-bandwidth, regional, and source sensitivity attribution."""
+    cache_key = f"inv_profile:{tenant.tenant_id}:{investigation_id}"
+    cached = results_cache.get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
     try:
-        return service.get_controlled_investigation_stability_profile(
+        profile = service.get_controlled_investigation_stability_profile(
             investigation_id,
             tenant_id=tenant.tenant_id,
         )
+        # Cache only completed/partial investigations — ongoing ones change rapidly
+        try:
+            inv = service.investigation_engine.get_investigation(investigation_id, tenant_id=tenant.tenant_id)
+            if inv.status in ("COMPLETED", "PARTIAL_FAILURE"):
+                results_cache.set(cache_key, profile)
+        except Exception:
+            pass
+        response.headers["X-Cache"] = "MISS"
+        return profile
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
     except PermissionError as exc:

@@ -287,6 +287,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           {inv.overall_stability}
                         </span>
                       )}
+                      {inv.latest_replay_verification?.replay_verified === true && (
+                        <span className="text-emerald-600 text-[10px]">✓ replayed</span>
+                      )}
+                      {inv.latest_replay_verification?.replay_verified === false && (
+                        <span className="text-red-600 text-[10px]">⚠ replay mismatch</span>
+                      )}
                     </div>
                     {/* Progress bar for running */}
                     {['RUNNING', 'QUEUED'].includes(inv.status) && prog.total_runs > 0 && (

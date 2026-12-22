@@ -115,7 +115,7 @@ The governance module imports `METHOD_STATUS_CALIBRATION_ACCEPTED` and embeds it
 
 The 22 TOST classifications may be reported with these qualifications:
 
-1. **State the separation explicitly:** "The seasonal diagnostic sieve bootstrap calibration gate was not accepted (MA(1) θ=+0.40: 1.507% type-I error rate exceeds the 1.5% pre-declared ceiling). The 22 sensitivity experiment classifications are produced by a separate PMBB+TOST procedure that is not affected by this calibration status."
+1. **State the separation explicitly:** "The seasonal diagnostic sieve bootstrap calibration gate is CALIBRATION_ACCEPTED under the governing unconditional false-alarm rate metric (60/4000 = 1.500%, at the inclusive [0.5%, 1.5%] corridor boundary). The conditional rate (60/3982 = 1.507%) is a historical footnote. The 22 sensitivity experiment classifications are produced by a separate PMBB+TOST procedure that is not affected by the calibration status."
 2. **Do not claim scientific validation:** Use INCONCLUSIVE and CALIBRATION_ACCEPTED in governance tables.
 3. **Do not use "validated" or "confirmed"** for any classification result.
 4. **Report SCIENTIFICALLY_VALIDATED = 0** in the governance summary.

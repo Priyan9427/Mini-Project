@@ -581,7 +581,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "What the evidence supports" · id: `scientific_finding`*
 
 - **Simple:** A statement the evidence actually justifies, no stronger and no weaker than the classification allows.
-- **Research:** A bounded claim tied to a classification, a design, a tolerance and a coverage condition. Findings are provisional while calibration is not accepted and no result is scientifically validated.
+- **Research:** A bounded claim tied to a classification, a design, a tolerance and a coverage condition. Findings are provisional. Calibration is CALIBRATION_ACCEPTED; no result is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 - **Why it matters:** The project must never let a passing test or a plausible number become a scientific claim.
 - **Where you see it:** Interpretation, Reports, Overview
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
@@ -943,7 +943,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports, Provenance
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** api/client.ts; views conditional on activeExperimentId
-- **Boundary:** A live result is still provisional: calibration is not accepted and no result is scientifically validated.
+- **Boundary:** A live result is still provisional: calibration is CALIBRATION_ACCEPTED; no result is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 
 #### Current investigation
 *Simple label: "The study you have open" · id: `current_investigation`*

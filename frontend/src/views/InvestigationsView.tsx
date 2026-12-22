@@ -743,6 +743,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     )}
                   </div>
                 )}
+                {/* Analysis parameters note */}
+                <div className="text-[11px] font-mono text-slate-600 bg-slate-800/50 rounded px-2 py-1.5">
+                  Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8
+                </div>
                 <div>
                   <div className="text-xs text-slate-400 mb-2 font-mono">Execution Mode</div>
                   <div className="flex gap-4">

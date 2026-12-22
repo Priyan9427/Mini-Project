@@ -35,6 +35,7 @@ interface NavigationProps {
 const TABS: { id: ActiveTab; label: string }[] = [
   { id: 'dashboard', label: 'Overview' },
   { id: 'configure', label: 'Run' },
+  { id: 'dataset', label: 'Dataset' },
   { id: 'monitor', label: 'Monitor' },
   { id: 'stability', label: 'Results' },
   { id: 'experiments', label: 'History' },

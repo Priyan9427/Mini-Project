@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { BarChart3, AlertTriangle, KeyRound, ChevronDown, ChevronRight, Info, TrendingUp } from 'lucide-react';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { BarChart3, AlertTriangle, KeyRound, ChevronDown, ChevronRight, Info, TrendingUp, Download, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
 import { api, extractFastApiErrorMessage, type ExperimentSummary, type ComparisonDetail } from '../api/client';
 
 interface Props {
@@ -82,6 +82,19 @@ export const StabilityAnalysisView: React.FC<Props> = ({
   onRequestAuth,
 }) => {
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+
+  const replayMutation = useMutation({
+    mutationFn: (id: string) => api.startReplayJob(id),
+    onSuccess: () => { /* replay job queued */ },
+  });
+
+  const exportMutation = useMutation({
+    mutationFn: ({ id, fmt }: { id: string; fmt: 'json' | 'csv' | 'markdown' }) =>
+      api.downloadExport(id, fmt),
+    onError: (err) => setExportError(extractFastApiErrorMessage(err)),
+    onSuccess: () => setExportError(null),
+  });
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['experimentResults', experimentId],
@@ -213,6 +226,48 @@ export const StabilityAnalysisView: React.FC<Props> = ({
               </p>
             )}
           </div>
+
+          {/* ── Toolbar: Export + Replay ─────────────────────────────── */}
+          {experimentId && (
+            <div className="flex items-center gap-2 flex-wrap">
+              {/* Export buttons */}
+              {(['json', 'csv', 'markdown'] as const).map((fmt) => (
+                <button
+                  key={fmt}
+                  onClick={() => exportMutation.mutate({ id: experimentId, fmt })}
+                  disabled={exportMutation.isPending}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-700 text-xs font-mono text-slate-400 hover:text-slate-200 hover:border-slate-600 transition-colors disabled:opacity-50"
+                >
+                  <Download className="w-3 h-3" />
+                  .{fmt === 'markdown' ? 'md' : fmt}
+                </button>
+              ))}
+              {/* Replay verification */}
+              <button
+                onClick={() => experimentId && replayMutation.mutate(experimentId)}
+                disabled={replayMutation.isPending}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-700 text-xs font-mono text-slate-400 hover:text-slate-200 hover:border-slate-600 transition-colors disabled:opacity-50 ml-auto"
+              >
+                <RefreshCw className={`w-3 h-3 ${replayMutation.isPending ? 'animate-spin' : ''}`} />
+                {replayMutation.isPending ? 'Queuing…' : 'Queue Replay'}
+              </button>
+              {replayMutation.isSuccess && (
+                <span className="text-xs font-mono text-emerald-400 flex items-center gap-1">
+                  <CheckCircle className="w-3 h-3" />
+                  Replay queued — monitor for verification result
+                </span>
+              )}
+              {replayMutation.isError && (
+                <span className="text-xs font-mono text-red-400 flex items-center gap-1">
+                  <XCircle className="w-3 h-3" />
+                  {extractFastApiErrorMessage(replayMutation.error)}
+                </span>
+              )}
+              {exportError && (
+                <span className="text-xs font-mono text-red-400">{exportError}</span>
+              )}
+            </div>
+          )}
 
           {/* ── Section 3: Hero stat cards ───────────────────────────── */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

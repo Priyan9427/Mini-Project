@@ -39,6 +39,9 @@ const ExperimentsHistoryView = React.lazy(() =>
 const AboutView = React.lazy(() =>
   import('./views/AboutView').then((m) => ({ default: m.AboutView })),
 );
+const DatasetView = React.lazy(() =>
+  import('./views/DatasetView').then((m) => ({ default: m.DatasetView })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5000, retry: 1 } },
@@ -281,6 +284,13 @@ export const OceanXApp: React.FC = () => {
             )}
 
             {activeTab === 'about' && <AboutView />}
+
+            {activeTab === 'dataset' && (
+              <DatasetView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
           </Suspense>
         </ViewErrorBoundary>
       </main>

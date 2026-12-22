@@ -436,6 +436,15 @@ def build_multidimensional_stability_profile(
         f"Interaction Effects Detected: {'YES' if attribution.interaction_attributions else 'NO'}",
         f"Overall Finding Status: {overall_status}",
         f"RSI Score: {rsi_summary}",
+        *(
+            [
+                f"  RSI Temporal: {rsi_res.rsi_temporal:.4f}",
+                f"  RSI Spatial: {rsi_res.rsi_spatial:.4f}",
+                f"  RSI Sampling: {rsi_res.rsi_sampling:.4f}",
+            ]
+            if rsi_res and rsi_res.rsi_temporal is not None
+            else []
+        ),
         f"PROT Threshold: ±{prot_threshold:.3f} °C/yr",
         f"Valid Comparisons: {len(valid_comps)} / {tested_cnt} tested",
     ]

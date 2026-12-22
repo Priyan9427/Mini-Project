@@ -196,6 +196,18 @@ def build_controlled_investigation_report(
         f"- **Lifecycle Status**: `{investigation.status}`",
         f"- **Generated**: `{structured['generated_at_utc']}`",
         "",
+        "## Executive Summary",
+        "",
+        (
+            f"This OceanX controlled investigation tested **{investigation.research_question}** "
+            f"across {profile.tested_configurations_count} representation alternatives. "
+            f"**Overall finding: {profile.overall_finding_status}** — {profile.overall_status_explanation} "
+            f"RSI Option A: {rsi_displayed_text} (provisional). "
+            f"The analysis was locked to {investigation.analysis_lock.model_specification} + "
+            f"Schuirmann TOST (PROT ±{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 0.010)} °C/yr, α=0.05). "
+            f"{'Evidence origin: REAL NOAA OISST (empirical).' if not investigation.is_synthetic else 'Evidence origin: SYNTHETIC (not empirical ocean data).'}"
+        ),
+        "",
         "## Quick Summary",
         "",
         f"| Metric | Value |",

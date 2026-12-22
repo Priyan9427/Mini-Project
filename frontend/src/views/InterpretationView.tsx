@@ -445,7 +445,7 @@ export const InterpretationView: React.FC<InterpretationViewProps> = ({
                 <span className="text-emerald-300">Model B SE</span>
                 <span className="text-emerald-300">Model B p</span>
                 <span>8</span><span>0.02540</span><span className="font-bold">0.0015 ✓</span><span>0.01314</span><span className="font-bold">1.3×10⁻⁵ ✓</span>
-                <span>30</span><span>0.04351</span><span className="text-amber-400">0.064 ✗</span><span>0.02036</span><span className="font-bold">0.00482 ✓</span>
+                <span>30</span><span>0.04351</span><span className="text-amber-400">0.0637 ✗</span><span>0.02036</span><span className="font-bold">0.00482 ✓</span>
                 <span>60</span><span>0.05207</span><span className="text-amber-400">0.121 ✗</span><span>0.02354</span><span className="font-bold">0.01472 ✓</span>
                 <span>90</span><span>0.05098</span><span className="text-amber-400">0.113 ✗</span><span>0.02556</span><span className="font-bold">0.02468 ✓</span>
               </div>

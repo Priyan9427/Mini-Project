@@ -299,6 +299,27 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         Click <strong className="text-slate-400">New</strong> to start the 3-step wizard: define baseline → generate representations → launch.
       </p>
 
+      {/* Quick stats bar across all investigations */}
+      {investigations.length > 0 && (
+        <div className="flex items-center gap-4 text-[11px] font-mono text-slate-600">
+          {investigations.filter((i) => i.status === 'COMPLETED').length > 0 && (
+            <span className="text-emerald-700">{investigations.filter((i) => i.status === 'COMPLETED').length} completed</span>
+          )}
+          {investigations.filter((i) => ['RUNNING', 'QUEUED'].includes(i.status)).length > 0 && (
+            <span className="text-amber-600 animate-pulse">{investigations.filter((i) => ['RUNNING', 'QUEUED'].includes(i.status)).length} active</span>
+          )}
+          {investigations.filter((i) => i.status === 'FAILED').length > 0 && (
+            <span className="text-red-700">{investigations.filter((i) => i.status === 'FAILED').length} failed</span>
+          )}
+          {investigations.filter((i) => i.rsi_score != null).length > 0 && (
+            <span>RSI scores: {investigations.filter((i) => i.rsi_score != null).length}</span>
+          )}
+          {investigations.some((i) => i.is_synthetic === false) && (
+            <span>empirical: {investigations.filter((i) => !i.is_synthetic).length}</span>
+          )}
+        </div>
+      )}
+
       {error ? (
         <div className="rounded-xl border border-red-800/40 bg-red-950/20 p-4 flex items-center gap-2 text-sm text-red-300">
           <AlertTriangle className="w-4 h-4 shrink-0" />

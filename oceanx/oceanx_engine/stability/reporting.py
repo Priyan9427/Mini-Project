@@ -298,6 +298,8 @@ def build_controlled_investigation_report(
             f"- **Nested-Subdomain Comparisons (different geographic estimand)**: "
             f"`{structured['7_stability_classification']['nested_subdomain_comparisons_count']}`",
             "",
+            f"**Plain-language summary:** {profile.overall_status_explanation}",
+            "",
             "**Interpretation**",
             *(f"- {line}" for line in interpretation),
             "",

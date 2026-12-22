@@ -336,6 +336,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           {investigations.filter((i) => i.status === 'FAILED').length > 0 && (
             <span className="text-red-700">{investigations.filter((i) => i.status === 'FAILED').length} failed</span>
           )}
+          {investigations.filter((i) => i.overall_stability === 'STABLE').length > 0 && (
+            <span className="text-emerald-700">{investigations.filter((i) => i.overall_stability === 'STABLE').length} STABLE</span>
+          )}
+          {investigations.filter((i) => i.overall_stability === 'INCONCLUSIVE').length > 0 && (
+            <span className="text-amber-700">{investigations.filter((i) => i.overall_stability === 'INCONCLUSIVE').length} INCONCLUSIVE</span>
+          )}
           {investigations.filter((i) => i.rsi_score != null).length > 0 && (
             <span>RSI scores: {investigations.filter((i) => i.rsi_score != null).length}</span>
           )}

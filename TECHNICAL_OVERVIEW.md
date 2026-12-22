@@ -394,12 +394,12 @@ Branch: `main` | Commit: `096813ee` (Table IV/V float collision fix + all previo
 
 ## 14. What Changed Today (Session Summary)
 
-**Latest session (2026-12-23):** 74 commits improving the controlled investigation workflow:
-- Investigation report: 20+ JSON header fields (start/end date, seed, RSI sub-scores, full lock SHA), enriched Sections 2-4+7, pretty-printed Section 12, footer
-- InvestigationsView wizard: HAC bandwidth shown in real-time, day count, seed input, select-all+clear buttons, name in step 2, STABLE/INCONCLUSIVE/UNSTABLE stats
-- Investigation list: research question visible, 11-item stats bar (stable/inconclusive/unstable/RSI/empirical/synthetic/runs/compute), TOST tooltips, CSV export, global seed display
-- engine: start_date/end_date in contracts, controlled_investigations_total, None RSI sub-score bug fix
-- Scientific accuracy: p=0.064→0.0637 (9 files), CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED (10 files), dead imports removed
+**Latest session (2026-12-23):** 92 commits improving the controlled investigation workflow:
+- Investigation report: 23-row Quick Summary (Bootstrap B, Min Obs, Execution Mode, Global Seed), enriched Sections 2-4, full SHA-256 everywhere, Bootstrap CI clarification
+- InvestigationsView wizard: HAC bandwidth + day count in step 1, global seed input in step 3, select-all+clear in step 2, all dimension hints
+- Investigation list: research question + date range + config count + TOST + HAC tooltips, 11-item stats bar (STABLE/INCONCLUSIVE/UNSTABLE), research question full-text tooltip
+- engine: start_date/end_date, controlled_investigations_total, None RSI sub-score bug fix
+- Scientific accuracy: p=0.064→0.0637, CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED (10+ files)
 
 **Previous session hardened the system significantly:**
 

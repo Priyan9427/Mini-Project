@@ -891,7 +891,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   <div className="text-[11px] font-mono text-slate-700">
                     {(() => {
                       const days = Math.round((new Date(wizardEndDate).getTime() - new Date(wizardStartDate).getTime()) / 86400000);
-                      return `${days} days (${(days / 365.25).toFixed(1)} years)`;
+                      const hacM = Math.max(7, Math.round(4 * Math.pow(days / 100, 2 / 9)));
+                      return `${days} days (${(days / 365.25).toFixed(1)} years) · HAC m=${hacM} lags`;
                     })()}
                   </div>
                 )}

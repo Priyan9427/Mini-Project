@@ -921,6 +921,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     Select at least one temporal resolution, spatial resolution, or sampling density to generate alternatives.
                   </div>
                 )}
+                {(temporalResolutions.length > 0 || spatialResolutions.length > 0 || samplingDensities.length > 0) && !generationResult && (
+                  <div className="text-[11px] font-mono text-slate-500">
+                    ~{temporalResolutions.length + spatialResolutions.length + samplingDensities.length} alternative(s) expected
+                    {' · '}1 baseline + {temporalResolutions.length + spatialResolutions.length + samplingDensities.length} alternatives = {1 + temporalResolutions.length + spatialResolutions.length + samplingDensities.length} total runs
+                  </div>
+                )}
                 {generationResult && (
                   <div className="space-y-1">
                     <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">

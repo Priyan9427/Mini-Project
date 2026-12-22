@@ -265,6 +265,7 @@ def build_controlled_investigation_report(
         f"| PROT Threshold | `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr` (exploratory, SDR-011) |",
         f"| Alpha | `{investigation.analysis_lock.statistical_parameters.get('alpha', 0.05)}` |",
         f"| Bootstrap B | `{investigation.analysis_lock.statistical_parameters.get('bootstrap_replications', 'N/A')}` replications |",
+        f"| Min Observations | `{investigation.analysis_lock.statistical_parameters.get('min_observations', 'N/A')}` timesteps |",
         f"| Duration | `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}` |",
         f"| Created | `{investigation.created_at_utc[:10]}` |",
         *(

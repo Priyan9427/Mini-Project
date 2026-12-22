@@ -120,6 +120,15 @@ export const StabilityAnalysisView: React.FC<Props> = ({
     staleTime: 60000,
   });
 
+  // Power analysis — no auth needed, stale for 5min
+  const [showPower, setShowPower] = useState(false);
+  const { data: powerData } = useQuery({
+    queryKey: ['powerSummary'],
+    queryFn: api.getPowerSummary,
+    staleTime: 300000,
+    enabled: showPower,
+  });
+
   // Task 3: Provenance query — lazy, only fetches when section is expanded
   const { data: provenance, isLoading: provenanceLoading } = useQuery({
     queryKey: ['provenance', experimentId],
@@ -802,7 +811,58 @@ export const StabilityAnalysisView: React.FC<Props> = ({
             </div>
           )}
 
-          {/* ── Section 9: Scope note ─────────────────────────────────── */}
+          {/* ── Section 9: TOST Power Analysis ───────────────────────── */}
+          <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
+            <button
+              onClick={() => setShowPower((v) => !v)}
+              className="w-full px-4 py-2.5 flex items-center justify-between text-sm font-semibold text-slate-200 hover:bg-slate-800/40"
+            >
+              <span className="flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-slate-500" />
+                TOST Equivalence Power
+                <span className="text-[10px] font-mono text-slate-500 font-normal">sensitivity experiments</span>
+              </span>
+              {showPower ? <ChevronDown className="w-4 h-4 text-slate-500" /> : <ChevronRight className="w-4 h-4 text-slate-500" />}
+            </button>
+            {showPower && powerData && powerData.experiments.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs font-mono">
+                  <thead>
+                    <tr className="border-b border-t border-slate-800 text-[10px] text-slate-500 uppercase bg-slate-950/40">
+                      <th className="text-left px-4 py-2">Experiment ID</th>
+                      <th className="text-right px-4 py-2">SE (Δ) °C/yr</th>
+                      <th className="text-right px-4 py-2">Power at δ=0</th>
+                      <th className="text-right px-4 py-2">Label</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...powerData.experiments]
+                      .sort((a, b) => (b.power_stable_at_zero ?? 0) - (a.power_stable_at_zero ?? 0))
+                      .map((exp, i) => (
+                        <tr key={exp.experiment_id} className={`border-b border-slate-800/50 ${i % 2 ? 'bg-slate-950/40' : ''}`}>
+                          <td className="px-4 py-1.5 text-slate-400">{exp.experiment_id.slice(0, 16)}</td>
+                          <td className="px-4 py-1.5 text-right text-slate-300">{exp.se_delta?.toFixed(5) ?? '—'}</td>
+                          <td className="px-4 py-1.5 text-right text-slate-300">
+                            {exp.power_stable_at_zero != null ? `${(exp.power_stable_at_zero * 100).toFixed(1)}%` : '—'}
+                          </td>
+                          <td className={`px-4 py-1.5 text-right font-semibold ${exp.power_label === '~100%' ? 'text-emerald-400' : exp.power_label === '<1%' ? 'text-red-400' : 'text-slate-300'}`}>
+                            {exp.power_label}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+                <div className="px-4 py-2 text-[10px] font-mono text-slate-600 border-t border-slate-800">
+                  Power at δ=0 (true equivalence). 80% power requires SE ≤ 0.004 °C/yr at ±0.010 PROT.
+                </div>
+              </div>
+            )}
+            {showPower && (!powerData || powerData.experiments.length === 0) && (
+              <div className="px-4 py-3 text-xs text-slate-500 font-mono">No power data available.</div>
+            )}
+          </div>
+
+          {/* ── Section 10: Scope note ────────────────────────────────── */}
           <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 px-4 py-3 flex items-start gap-2">
             <Info className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
             <p className="text-[11px] text-slate-600 font-mono leading-relaxed">

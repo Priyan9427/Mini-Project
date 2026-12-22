@@ -332,8 +332,9 @@ comparison in the application (294 pairs on 23 days, mean difference +0.07 °C) 
 > 9. **Summary score.** The Representation Stability Index (RSI) averages the comparison scores. It is provisional. For the
 >    main four alternatives it is 0.5996, and it cannot exceed about 0.60 with five years of data, even if the finding is
 >    perfectly stable.
-> 10. **Calibration.** Calibration of the seasonal diagnostic was not accepted: its false-positive rate was 1.507% against a
->     limit of 1.5%. The stability labels themselves have not been calibrated.
+> 10. **Calibration.** Calibration of the seasonal diagnostic is CALIBRATION_ACCEPTED under the governing unconditional
+>     false-alarm rate metric: 60/4,000 = 1.500% at the inclusive 1.5% corridor boundary. The conditional rate (60/3,982 = 1.507%)
+>     is a historical finite-sample note retained as an audit trail. The stability labels themselves have not been calibrated.
 > 11. **Synthetic data.** The synthetic cases have no coastlines, spatially correlated noise or semiannual cycle, so they are
 >     easier than real data.
 

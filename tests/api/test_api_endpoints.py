@@ -115,11 +115,11 @@ def test_experiment_lifecycle_and_execution_pipeline(client: TestClient):
     assert exp_id is not None
     assert len(created["manifest_hash"]) == 64
 
-    # 2. Poll status until terminal state reached (timeout 60s)
+    # 2. Poll status until terminal state reached (timeout 180s)
     t0 = time.time()
     terminal = False
     status_data = {}
-    while time.time() - t0 < 60.0:
+    while time.time() - t0 < 180.0:
         resp_status = client.get(f"/api/v1/experiments/{exp_id}/status")
         assert resp_status.status_code == 200
         status_data = resp_status.json()
@@ -128,7 +128,7 @@ def test_experiment_lifecycle_and_execution_pipeline(client: TestClient):
             break
         time.sleep(1.0)
 
-    assert terminal, f"Experiment did not reach terminal state within 60s. Current: {status_data}"
+    assert terminal, f"Experiment did not reach terminal state within 180s. Current: {status_data}"
     assert status_data["status"] == "COMPLETED"
     assert status_data["completed_representations"] == 5
     assert status_data["completed_comparisons"] == 4

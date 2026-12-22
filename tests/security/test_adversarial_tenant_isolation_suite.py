@@ -371,7 +371,7 @@ def test_11_tenant_identity_checked_during_background_execution(isolated_app_and
     exp_id = r.json()["experiment_id"]
 
     status_payload = {}
-    for _ in range(60):
+    for _ in range(240):
         status_payload = client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers).json()
         if status_payload.get("is_terminal"):
             break

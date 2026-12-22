@@ -1006,7 +1006,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">
                       ✓ {generationResult.accepted_count} configuration(s) accepted
                       {generationResult.rejected_count > 0 && (
-                        <span className="text-amber-400 ml-2">· {generationResult.rejected_count} rejected</span>
+                        <span className="text-amber-400 ml-2" title="Rejected: insufficient data, duplicate config, or min_obs not met">
+                          · {generationResult.rejected_count} rejected
+                        </span>
                       )}
                     </div>
                     {generationResult.accepted.length > 0 && (

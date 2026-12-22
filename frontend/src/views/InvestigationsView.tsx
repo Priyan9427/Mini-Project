@@ -440,7 +440,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         {inv.completed_at_utc ? fmtDate(inv.completed_at_utc) : fmtDate(inv.created_at_utc)}
                       </span>
                       {inv.alternative_config_ids.length > 0 && (
-                        <span className="text-slate-600">{inv.alternative_config_ids.length} configs</span>
+                        <span className="text-slate-600" title={`${inv.alternative_config_ids.length} alternative representation configurations (+1 baseline)`}>{inv.alternative_config_ids.length} configs</span>
                       )}
                       {inv.start_date && inv.end_date && (() => {
                         const days = Math.round((new Date(inv.end_date).getTime() - new Date(inv.start_date).getTime()) / 86400000);

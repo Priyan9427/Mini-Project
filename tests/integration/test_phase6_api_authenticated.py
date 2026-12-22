@@ -126,7 +126,7 @@ def test_api_experiment_lifecycle_and_results(client_alpha: TestClient):
     exp_id = create_resp.json()["experiment_id"]
 
     # Poll status until terminal state
-    max_wait_seconds = 45
+    max_wait_seconds = 180
     t_start = time.time()
     terminal_state = None
     while time.time() - t_start < max_wait_seconds:

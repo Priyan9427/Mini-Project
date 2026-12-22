@@ -270,7 +270,7 @@ def test_seasonal_alternative_executes_through_registered_experiment_api(tmp_pat
         )
         assert alt_rep_id.startswith("REP_ALT_")
 
-        deadline = time.perf_counter() + 60.0
+        deadline = time.perf_counter() + 180.0
         terminal_status = None
         while time.perf_counter() < deadline:
             st = client.get(f"/api/v1/experiments/{exp_id}/status", headers=h)

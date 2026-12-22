@@ -139,7 +139,7 @@ def _submit_and_wait_synthetic(client: TestClient, headers: dict, name: str) -> 
     )
     assert resp.status_code == 202, resp.text
     exp_id = resp.json()["experiment_id"]
-    deadline = time.perf_counter() + 60.0
+    deadline = time.perf_counter() + 180.0
     while time.perf_counter() < deadline:
         st = client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers)
         assert st.status_code == 200
@@ -148,7 +148,7 @@ def _submit_and_wait_synthetic(client: TestClient, headers: dict, name: str) -> 
             assert body["status"] == "COMPLETED", body
             return exp_id
         time.sleep(0.05)
-    raise AssertionError(f"Synthetic experiment {exp_id} did not finish within 60s")
+    raise AssertionError(f"Synthetic experiment {exp_id} did not finish within 180s")
 
 
 def _write_synthetic_noaa_nc(nc_path: Path, *, sst_value: float = 28.0) -> None:

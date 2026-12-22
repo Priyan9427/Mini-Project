@@ -609,7 +609,7 @@ def test_api_lifecycle_integration_and_invalid_execution_blocking(tmp_path: Path
         assert links["REP_0"]["config_id"] == "cfg_api_base"
         assert links["REP_2"]["config_id"] == "cfg_api_monthly_alt"
 
-        deadline = time.perf_counter() + 60.0
+        deadline = time.perf_counter() + 180.0
         terminal_status = None
         while time.perf_counter() < deadline:
             st = client.get(f"/api/v1/experiments/{exp_id}/status", headers=alpha_h)

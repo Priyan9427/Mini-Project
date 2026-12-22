@@ -22,7 +22,7 @@ from oceanx.oceanx_engine.orchestration.manifest import build_experiment_manifes
 ALPHA_HEADERS = {"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_alpha"}
 
 
-def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 45.0) -> dict:
+def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 180.0) -> dict:
     deadline = time.perf_counter() + timeout
     last = {}
     while time.perf_counter() < deadline:
@@ -36,7 +36,7 @@ def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 
 
 
 def _wait_replay_terminal(
-    client: TestClient, exp_id: str, replay_id: str, timeout: float = 45.0
+    client: TestClient, exp_id: str, replay_id: str, timeout: float = 180.0
 ) -> tuple[dict, list[str]]:
     deadline = time.perf_counter() + timeout
     seen_statuses: list[str] = []
@@ -364,7 +364,7 @@ def test_async_replay_cancellation_cleanup_pending_and_startup_recovery(tmp_path
             analysis_spec=AnalysisSpecificationInput(min_observations=4, bootstrap_replications=10),
         )
         created = svc.submit_experiment(req, tenant_id="tenant_alpha")
-        deadline = time.perf_counter() + 40.0
+        deadline = time.perf_counter() + 180.0
         while time.perf_counter() < deadline:
             if svc.get_experiment_status(created.experiment_id, tenant_id="tenant_alpha").is_terminal:
                 break

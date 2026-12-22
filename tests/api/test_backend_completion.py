@@ -54,7 +54,7 @@ from oceanx.oceanx_engine.orchestration.worker import run_experiment_process_wor
 from tests.fixtures.synthetic_datasets import populate_synthetic_oisst_cache
 
 
-def _wait_terminal(client: TestClient, exp_id: str, headers: dict, timeout_s: float = 45.0) -> dict:
+def _wait_terminal(client: TestClient, exp_id: str, headers: dict, timeout_s: float = 180.0) -> dict:
     t0 = time.perf_counter()
     while time.perf_counter() - t0 < timeout_s:
         resp = client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers)

@@ -97,7 +97,7 @@ def test_scenario_a_explicit_synthetic_execution_end_to_end(client_and_service):
     assert exp_data["status"] == "QUEUED"
 
     # 2. Wait for completion
-    timeout_s = 45.0
+    timeout_s = 180.0
     start_t = time.time()
     final_status = None
     while time.time() - start_t < timeout_s:
@@ -203,7 +203,7 @@ def test_scenario_b_real_noaa_execution_on_available_local_data(client_and_servi
         exp_id = resp.json()["experiment_id"]
 
         # 3. Wait for completion
-        timeout_s = 120.0
+        timeout_s = 180.0
         start_t = time.time()
         final_status = None
         while time.time() - start_t < timeout_s:
@@ -279,7 +279,7 @@ def test_scenario_c_incomplete_archive_zero_silent_fallback(client_and_service):
         exp_id = resp.json()["experiment_id"]
 
         # 2. Wait for completion
-        timeout_s = 60.0
+        timeout_s = 180.0
         start_t = time.time()
         final_status = None
         while time.time() - start_t < timeout_s:

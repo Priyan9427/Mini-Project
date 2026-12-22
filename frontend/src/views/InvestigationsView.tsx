@@ -14,7 +14,7 @@ interface Props {
 function statusColor(s: string) {
   if (s === 'COMPLETED') return 'text-emerald-300 bg-emerald-900/30 border-emerald-700/50';
   if (s === 'FAILED') return 'text-red-300 bg-red-900/30 border-red-700/50';
-  if (['RUNNING', 'QUEUED', 'PARTIAL_FAILURE'].includes(s)) return 'text-amber-300 bg-amber-900/30 border-amber-700/50';
+  if (['RUNNING', 'QUEUED', 'PARTIAL_FAILURE', 'CANCELLING'].includes(s)) return 'text-amber-300 bg-amber-900/30 border-amber-700/50';
   if (s === 'CANCELLED') return 'text-slate-400 bg-slate-800/50 border-slate-700';
   return 'text-slate-400 bg-slate-800/50 border-slate-700';
 }

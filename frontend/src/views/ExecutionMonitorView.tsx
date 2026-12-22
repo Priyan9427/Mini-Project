@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getAuthCredentials } from '../api/authSession';
 import {
   Activity, CheckCircle, XCircle, Clock, ChevronRight, KeyRound,
   StopCircle, ChevronDown, AlertTriangle,
@@ -66,6 +67,79 @@ export const ExecutionMonitorView: React.FC<Props> = ({
   const isActive = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING', 'CANCELLING'].includes(s);
   const isCancellable = (s: string) => ['CREATED', 'VALIDATING', 'QUEUED', 'RUNNING'].includes(s);
 
+  // ── WebSocket progress ────────────────────────────────────────────────────
+  interface WsProgressMessage {
+    experiment_id: string;
+    status: string;
+    is_terminal: boolean;
+    progress_pct: number;
+    completed_representations: number;
+    total_representations: number;
+    current_stage: string;
+    stage_label: string;
+    elapsed_seconds: number;
+    message: string;
+    timestamp_utc: string;
+  }
+
+  const [wsStatus, setWsStatus] = useState<WsProgressMessage | null>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    // Close any existing socket when experimentId changes
+    if (wsRef.current) {
+      wsRef.current.close();
+      wsRef.current = null;
+    }
+    setWsStatus(null);
+
+    if (!experimentId || !isAuthenticated) return;
+
+    // Only open WS for active experiments (we check the HTTP status or fall back to summary)
+    const creds = getAuthCredentials();
+    if (!creds?.apiKey) return;
+
+    const wsUrl = `ws://localhost:8000/api/v1/ws/experiments/${encodeURIComponent(experimentId)}/progress?token=${encodeURIComponent(creds.apiKey)}`;
+
+    let ws: WebSocket;
+    try {
+      ws = new WebSocket(wsUrl);
+    } catch {
+      return;
+    }
+    wsRef.current = ws;
+
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data as string) as WsProgressMessage;
+        setWsStatus(msg);
+        if (msg.is_terminal) {
+          // Terminal — invalidate HTTP queries to pick up final state / results
+          qc.invalidateQueries({ queryKey: ['experimentStatus', experimentId] });
+          qc.invalidateQueries({ queryKey: ['experimentsList'] });
+          ws.close();
+        }
+      } catch {
+        // Ignore malformed WS messages
+      }
+    };
+
+    ws.onerror = () => {
+      // WS unavailable — HTTP polling continues as fallback
+      wsRef.current = null;
+    };
+
+    ws.onclose = () => {
+      wsRef.current = null;
+    };
+
+    return () => {
+      ws.close();
+      wsRef.current = null;
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [experimentId, isAuthenticated]);
+
   const cancelMutation = useMutation({
     mutationFn: (id: string) => api.cancelExperiment(id),
     onSuccess: () => {
@@ -110,11 +184,16 @@ export const ExecutionMonitorView: React.FC<Props> = ({
   }
 
   const exp = recentExperiments.find((e) => e.experiment_id === experimentId);
-  const currentStatus = status?.status ?? exp?.status ?? null;
+  const currentStatus = wsStatus?.status ?? status?.status ?? exp?.status ?? null;
 
-  const repsDone = status?.completed_representations ?? 0;
-  const repsTotal = status?.total_representations ?? 0;
-  const progress = repsTotal > 0 ? Math.round((repsDone / repsTotal) * 100) : null;
+  // Prefer WS-sourced progress when available; fall back to HTTP status
+  const repsDone = wsStatus?.completed_representations ?? status?.completed_representations ?? 0;
+  const repsTotal = wsStatus?.total_representations ?? status?.total_representations ?? 0;
+  const wsProgress = wsStatus?.progress_pct != null ? Math.round(wsStatus.progress_pct) : null;
+  const httpProgress = repsTotal > 0 ? Math.round((repsDone / repsTotal) * 100) : null;
+  const progress = wsProgress ?? httpProgress;
+  const stageLabel = wsStatus?.stage_label ?? wsStatus?.message ?? status?.stage_label ?? 'Running…';
+  const currentStage = wsStatus?.current_stage ?? status?.current_stage;
 
   return (
     <div className="max-w-4xl mx-auto py-6 px-4 space-y-5">
@@ -173,7 +252,12 @@ export const ExecutionMonitorView: React.FC<Props> = ({
               {currentStatus && isActive(currentStatus) && (
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs text-slate-400 font-mono">
-                    <span>{status?.stage_label ?? 'Running…'}</span>
+                    <span className="flex items-center gap-1.5">
+                      {wsRef.current && wsRef.current.readyState === WebSocket.OPEN && (
+                        <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" title="WebSocket live" />
+                      )}
+                      {stageLabel}
+                    </span>
                     <span>{progress != null ? `${progress}%` : '…'}</span>
                   </div>
                   <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
@@ -184,7 +268,7 @@ export const ExecutionMonitorView: React.FC<Props> = ({
                   </div>
                   <div className="text-xs text-slate-500 font-mono">
                     {repsDone}/{repsTotal} representations complete
-                    {status?.current_stage ? ` · ${status.current_stage}` : ''}
+                    {currentStage ? ` · ${currentStage}` : ''}
                   </div>
                 </div>
               )}

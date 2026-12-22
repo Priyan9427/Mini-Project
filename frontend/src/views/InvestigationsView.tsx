@@ -342,6 +342,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           {investigations.filter((i) => i.overall_stability === 'INCONCLUSIVE').length > 0 && (
             <span className="text-amber-700">{investigations.filter((i) => i.overall_stability === 'INCONCLUSIVE').length} INCONCLUSIVE</span>
           )}
+          {investigations.filter((i) => ['UNSTABLE', 'DIRECTIONAL_REVERSAL'].includes(i.overall_stability ?? '')).length > 0 && (
+            <span className="text-red-700">{investigations.filter((i) => ['UNSTABLE', 'DIRECTIONAL_REVERSAL'].includes(i.overall_stability ?? '')).length} UNSTABLE</span>
+          )}
           {investigations.filter((i) => i.rsi_score != null).length > 0 && (
             <span>RSI scores: {investigations.filter((i) => i.rsi_score != null).length}</span>
           )}

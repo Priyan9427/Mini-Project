@@ -81,6 +81,7 @@ def build_controlled_investigation_report(
         "investigation_id": investigation.investigation_id,
         "name": investigation.name,
         "research_question": investigation.research_question,
+        "tenant_id": investigation.tenant_id,
         "evidence_origin": origin_tag,
         "is_synthetic": investigation.is_synthetic,
         "created_at_utc": investigation.created_at_utc,

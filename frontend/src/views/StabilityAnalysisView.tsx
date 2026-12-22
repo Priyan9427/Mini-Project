@@ -369,9 +369,9 @@ export const StabilityAnalysisView: React.FC<Props> = ({
           {(overallStatus === 'INCONCLUSIVE') && (
             <div className="rounded-lg border border-amber-700/50 bg-amber-900/15 px-4 py-3 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-sm font-mono text-amber-300">
-                <span className="font-bold">INCONCLUSIVE ≠ STABLE:</span>{' '}
-                precision is insufficient to confirm equivalence. This result cannot be interpreted as evidence of stability.
+              <div className="space-y-0.5 text-xs font-mono text-amber-300">
+                <div><span className="font-bold text-sm">INCONCLUSIVE ≠ STABLE</span> — precision is insufficient to confirm equivalence within ±PROT; this is not evidence of stability.</div>
+                <div className="text-amber-600">For temporal comparisons: 80% TOST power requires SE ≤ 0.004 °C/yr at ±0.010 PROT; five-year archive achieves SE ≈ 0.08 °C/yr (20× above threshold).</div>
               </div>
             </div>
           )}

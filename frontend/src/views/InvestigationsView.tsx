@@ -326,6 +326,19 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       <div className="text-xs text-slate-500 font-mono">Profile not available.</div>
                     ) : (
                       <>
+                        {/* Analysis lock */}
+                        <div className="flex items-center gap-3 flex-wrap text-[11px] font-mono text-slate-600">
+                          <span>model: {inv.analysis_lock.model_specification}</span>
+                          <span>·</span>
+                          <span>SE: {inv.analysis_lock.uncertainty_method}</span>
+                          <span>·</span>
+                          <span>v{inv.analysis_lock.analysis_version}</span>
+                          <span>·</span>
+                          <span className="text-slate-700 font-mono text-[10px]" title={inv.analysis_lock.lock_sha256}>
+                            lock {inv.analysis_lock.lock_sha256.slice(0, 12)}…
+                          </span>
+                        </div>
+
                         {/* Overall */}
                         <div className="flex items-center gap-3 flex-wrap text-xs font-mono">
                           <span className="text-slate-500">Overall:</span>

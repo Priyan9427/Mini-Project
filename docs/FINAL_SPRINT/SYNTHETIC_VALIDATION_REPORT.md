@@ -334,7 +334,7 @@ false-instability and inconclusive rates with Wilson intervals. Cases A, B and C
 production method, margin and thresholds do not change. The semiannual term, error bandwidth and weekly/monthly
 comparisons are reported as sensitivities and limitations, with weekly and monthly described as "not testable at
 five years". RSI is not quoted as a headline, attribution percentages are not quoted for differences below the
-margin, calibration stays not accepted, and no new holdout is run.
+margin, calibration is CALIBRATION_ACCEPTED (unconditional 60/4000=1.500%), and no new holdout is run.
 
 ### 2.11 Method of this audit, and limits
 
@@ -557,7 +557,7 @@ attribution wording. The failed engine run stays here as the registered result. 
 
 Depth has no statistical comparison to test. None of these scenarios uses coastlines, spatially correlated noise or
 the omitted semiannual cycle (2.2, item 1), so all are easier than the real data. Nothing here calibrates the
-method, and calibration remains **not accepted**.
+method, and calibration is CALIBRATION_ACCEPTED (unconditional rate 60/4000=1.500%).
 
 **Status: COMPLETE for the registered cases. Case C fails; the Case A engine run fails on a production bug.**
 

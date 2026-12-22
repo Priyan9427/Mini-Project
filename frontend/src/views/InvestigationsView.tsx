@@ -604,8 +604,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                     <th className="text-right px-2 py-1.5">Effect (°C/yr)</th>
                                     <th className="text-right px-2 py-1.5">Δ</th>
                                     <th className="text-right px-2 py-1.5">TOST p</th>
-                                    <th className="text-left px-2 py-1.5">90% CI</th>
                                     <th className="text-right px-2 py-1.5">SE</th>
+                                    <th className="text-left px-2 py-1.5">90% CI</th>
                                     <th className="text-left px-2 py-1.5">Stability</th>
                                     <th className="text-left px-2 py-1.5">Outcome</th>
                                   </tr>

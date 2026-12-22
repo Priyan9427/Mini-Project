@@ -862,7 +862,7 @@ export const StabilityAnalysisView: React.FC<Props> = ({
             )}
           </div>
 
-          {/* ── Section 10: Scope note ────────────────────────────────── */}
+          {/* ── Section 11: Scope note ───────────────────────────────── */}
           <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 px-4 py-3 flex items-start gap-2">
             <Info className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
             <p className="text-[11px] text-slate-600 font-mono leading-relaxed">
@@ -873,7 +873,7 @@ export const StabilityAnalysisView: React.FC<Props> = ({
             </p>
           </div>
 
-          {/* ── Section 10: Compare with another experiment ───────────── */}
+          {/* ── Section 12: Compare with another experiment ──────────── */}
           <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
             <button
               onClick={() => setShowCompare((v) => !v)}

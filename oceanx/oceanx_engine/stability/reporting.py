@@ -82,6 +82,11 @@ def build_controlled_investigation_report(
         "name": investigation.name,
         "evidence_origin": origin_tag,
         "is_synthetic": investigation.is_synthetic,
+        "is_deterministically_reproducible": True,
+        "reproducibility_note": (
+            f"All runs use deterministic seeds derived from global_seed={investigation.global_seed}. "
+            f"POST /investigations/{investigation.investigation_id}/replay to verify."
+        ),
         # 1. Research question
         "1_research_question": investigation.research_question,
         # 2. Initial finding

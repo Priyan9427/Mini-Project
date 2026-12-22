@@ -355,8 +355,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       <div className="text-xs text-slate-400 italic truncate">{inv.research_question}</div>
                     )}
                     <div className="flex items-center gap-3 text-[11px] font-mono text-slate-500 flex-wrap">
-                      <span>{inv.investigation_id.slice(0, 12)}…</span>
+                      <span className="text-slate-600">{inv.investigation_id.slice(0, 12)}…</span>
                       <span>{fmtDate(inv.created_at_utc)}</span>
+                      {inv.alternative_config_ids.length > 0 && (
+                        <span className="text-slate-600">{inv.alternative_config_ids.length} configs</span>
+                      )}
                       {inv.duration_seconds != null && <span>{fmtDuration(inv.duration_seconds)}</span>}
                       {inv.duration_seconds == null && inv.started_at_utc && ['RUNNING', 'QUEUED', 'PARTIAL_FAILURE'].includes(inv.status) && (
                         <span className="text-slate-600">running…</span>

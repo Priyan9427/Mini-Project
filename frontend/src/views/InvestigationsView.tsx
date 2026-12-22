@@ -155,6 +155,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     onSuccess: () => {
       setWizardError(null);
       queryClient.invalidateQueries({ queryKey: ['investigationsList'] });
+      queryClient.invalidateQueries({ queryKey: ['workspaceSummary'] });
       // Brief delay so the user sees success before close
       setTimeout(() => closeWizard(), 800);
     },

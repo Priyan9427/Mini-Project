@@ -794,6 +794,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 <div className="text-xs font-mono text-slate-400">
                   Baseline: <span className="text-blue-300">{configId?.slice(0, 20)}…</span>
                   {' · '}{generationResult.accepted_count} alternative(s) ready to run
+                  {' · '}<span className="text-slate-300">{1 + generationResult.accepted_count} total runs</span>
                 </div>
                 {generationResult.accepted.length > 0 && (
                   <div className="space-y-1 max-h-28 overflow-y-auto rounded bg-slate-800 p-2">

@@ -866,9 +866,11 @@ export const StabilityAnalysisView: React.FC<Props> = ({
           <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 px-4 py-3 flex items-start gap-2">
             <Info className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
             <p className="text-[11px] text-slate-600 font-mono leading-relaxed">
-              INCONCLUSIVE ≠ STABLE. RSI is provisional (0–1 scale, near design ceiling ~0.60).
-              Five-year SST study is insufficient for climate attribution.
-              CALIBRATION_ACCEPTED (unconditional false-alarm rate 1.500% ≤ 1.5%).
+              INCONCLUSIVE ≠ STABLE (insufficient precision to decide either direction).
+              RSI is provisional (0–1 scale; near design ceiling ~0.60 for this representation set).
+              TOST: p &lt; 0.05 confirms equivalence within ±PROT; INCONCLUSIVE means test lacked power.
+              Five-year SST study insufficient for climate-trend attribution.
+              CALIBRATION_ACCEPTED (unconditional false-alarm rate 1.500% ≤ 1.5% corridor).
               SCIENTIFICALLY_VALIDATED = 0.
             </p>
           </div>

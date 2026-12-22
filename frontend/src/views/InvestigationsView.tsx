@@ -882,7 +882,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   Config ID: <span className="text-blue-300">{configId.slice(0, 20)}…</span>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-2 font-mono">Temporal Resolutions</div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Temporal Resolutions <span className="text-slate-600">(aggregate daily → weekly/monthly before fitting)</span></div>
                   <div className="flex gap-4">
                     {(['weekly', 'monthly'] as const).map((res) => (
                       <label key={res} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
@@ -902,7 +902,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-2 font-mono">Spatial Resolutions</div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Spatial Resolutions <span className="text-slate-600">(coarsen 0.25° grid to 0.5° or 1.0° before fitting)</span></div>
                   <div className="flex gap-4">
                     {([0.5, 1.0] as const).map((res) => (
                       <label key={res} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
@@ -922,7 +922,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-2 font-mono">Sampling Densities <span className="text-slate-600">(optional)</span></div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Sampling Densities <span className="text-slate-600">(random subsample % of ocean cells before fitting)</span></div>
                   <div className="flex gap-4">
                     {([0.75, 0.5, 0.25] as const).map((d) => (
                       <label key={d} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">

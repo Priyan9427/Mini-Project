@@ -340,6 +340,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       <span>{inv.investigation_id.slice(0, 12)}…</span>
                       <span>{fmtDate(inv.created_at_utc)}</span>
                       {inv.duration_seconds != null && <span>{fmtDuration(inv.duration_seconds)}</span>}
+                      {inv.duration_seconds == null && inv.started_at_utc && ['RUNNING', 'QUEUED', 'PARTIAL_FAILURE'].includes(inv.status) && (
+                        <span className="text-slate-600">running…</span>
+                      )}
                       {inv.rsi_score != null && (
                         <span className="text-blue-400">RSI {inv.rsi_score.toFixed(4)}</span>
                       )}

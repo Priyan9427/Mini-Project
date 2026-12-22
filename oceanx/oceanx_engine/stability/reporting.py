@@ -207,6 +207,7 @@ def build_controlled_investigation_report(
         f"| PROT Threshold | `{investigation.analysis_lock.statistical_parameters.get('prot_threshold', 'N/A')} °C/yr` |",
         f"| Alpha | `{investigation.analysis_lock.statistical_parameters.get('alpha', 0.05)}` |",
         f"| Duration | `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}` |",
+        f"| Analysis Lock SHA | `{investigation.analysis_lock.lock_sha256[:20]}…` |",
         "",
         f"> **Scientific governance:** INCONCLUSIVE ≠ STABLE · RSI is provisional · "
         f"SCIENTIFICALLY_VALIDATED = 0 · CALIBRATION_ACCEPTED (unconditional rate)",

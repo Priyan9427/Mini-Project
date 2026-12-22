@@ -59,6 +59,15 @@ def _authenticate_ws_token(token: Optional[str]) -> Optional[TenantContext]:
         record = _KEY_REGISTRY.get(token_hash)
 
     if record is not None and record.is_active:
+        # Check expiry — same logic as HTTP auth (fail-closed on bad timestamp)
+        if record.expires_at_utc:
+            from datetime import datetime, timezone as _tz
+            try:
+                exp_dt = datetime.fromisoformat(record.expires_at_utc.replace("Z", "+00:00"))
+                if datetime.now(_tz.utc) > exp_dt.astimezone(_tz.utc):
+                    return None
+            except (ValueError, TypeError):
+                return None
         return TenantContext(
             tenant_id=record.tenant_id,
             user_id=record.user_id,

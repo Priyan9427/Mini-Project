@@ -488,6 +488,11 @@ def build_controlled_investigation_report(
             "report_version": "1.1.0-v0.6.0",
         }, indent=2),
         "```",
+        "",
+        "---",
+        f"*Report v1.1.0 · OceanX v0.6.0 · Investigation `{investigation.investigation_id}` · "
+        f"Generated {structured['generated_at_utc'][:19]} UTC · "
+        f"This report does not constitute peer-reviewed scientific validation.*",
     ])
 
     return structured, "\n".join(lines)

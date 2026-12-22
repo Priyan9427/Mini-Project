@@ -369,10 +369,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       {inv.latest_replay_verification?.replay_verified === false && (
                         <span className="text-red-600 text-[10px]">⚠ replay mismatch</span>
                       )}
-                      {inv.status === 'COMPLETED' && inv.progress && (
+                      {['COMPLETED', 'PARTIAL_FAILURE'].includes(inv.status) && inv.progress && (
                         <span className="text-slate-600 text-[10px]">
                           {inv.progress.succeeded_runs}✓ {inv.progress.inconclusive_runs > 0 ? `${inv.progress.inconclusive_runs}? ` : ''}
-                          {inv.progress.failed_runs > 0 ? `${inv.progress.failed_runs}✗` : ''}
+                          {inv.progress.failed_runs > 0 ? <span className="text-red-600">{inv.progress.failed_runs}✗</span> : ''}
                         </span>
                       )}
                     </div>

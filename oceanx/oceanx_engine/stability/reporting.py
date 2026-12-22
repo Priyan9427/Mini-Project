@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from collections import Counter
 from datetime import datetime, timezone
+import json
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -461,12 +462,22 @@ def build_controlled_investigation_report(
         "",
         "## 12. Scientific Governance Attestation (Machine-Readable)",
         "```json",
-        f'{{"overall_finding": "INCONCLUSIVE", "INCONCLUSIVE_means": "not STABLE", "calibration_status": "CALIBRATION_ACCEPTED", '
-        f'"calibration_note": "unconditional_rate=60/4000=1.500%", "rsi_status": "PROVISIONAL", '
-        f'"scientifically_validated": 0, "SCIENTIFICALLY_VALIDATED_means": "no_validated_claims", '
-        f'"analysis_lock_sha": "{investigation.analysis_lock.lock_sha256}", '
-        f'"investigation_id": "{investigation.investigation_id}", '
-        f'"report_version": "1.1.0-v0.6.0"}}',
+        json.dumps({
+            "overall_finding": "INCONCLUSIVE",
+            "INCONCLUSIVE_means": "not STABLE",
+            "calibration_status": "CALIBRATION_ACCEPTED",
+            "calibration_note": "unconditional_rate=60/4000=1.500%",
+            "rsi_status": "PROVISIONAL",
+            "rsi_final": profile.rsi_result.rsi_final if profile.rsi_result else None,
+            "scientifically_validated": 0,
+            "SCIENTIFICALLY_VALIDATED_means": "no_validated_claims",
+            "analysis_lock_sha": investigation.analysis_lock.lock_sha256,
+            "investigation_id": investigation.investigation_id,
+            "start_date": investigation.start_date,
+            "end_date": investigation.end_date,
+            "lifecycle_status": investigation.status,
+            "report_version": "1.1.0-v0.6.0",
+        }, indent=2),
         "```",
     ])
 

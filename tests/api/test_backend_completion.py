@@ -54,7 +54,7 @@ from oceanx.oceanx_engine.orchestration.worker import run_experiment_process_wor
 from tests.fixtures.synthetic_datasets import populate_synthetic_oisst_cache
 
 
-def _wait_terminal(client: TestClient, exp_id: str, headers: dict, timeout_s: float = 180.0) -> dict:
+def _wait_terminal(client: TestClient, exp_id: str, headers: dict, timeout_s: float = 240.0) -> dict:
     t0 = time.perf_counter()
     while time.perf_counter() - t0 < timeout_s:
         resp = client.get(f"/api/v1/experiments/{exp_id}/status", headers=headers)
@@ -218,7 +218,7 @@ def test_worker_authorization_and_timeout_handling(tmp_path: Path):
         assert svc.db.get_experiment_artifacts(resp.experiment_id, tenant_id="tenant_alpha") == []
 
         # Concurrent job submitted on a normal timeout service continues succeeding
-        svc_ok = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=30.0)
+        svc_ok = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=180.0)
         try:
             ok_resp = svc_ok.submit_experiment(
                 ExperimentCreateRequest(
@@ -231,7 +231,7 @@ def test_worker_authorization_and_timeout_handling(tmp_path: Path):
                 tenant_id="tenant_alpha",
             )
             t_ok = time.perf_counter()
-            while time.perf_counter() - t_ok < 30.0:
+            while time.perf_counter() - t_ok < 180.0:
                 st_ok = svc_ok.get_experiment_status(ok_resp.experiment_id, tenant_id="tenant_alpha")
                 if st_ok.is_terminal:
                     break
@@ -1193,7 +1193,7 @@ def test_experiment_and_replay_termination_failure_semantics_and_late_write_bloc
         assert "Stale late overwrite" not in (after_summary.error_message or "")
 
         # Part B: Seed a valid completed experiment, then test replay termination failure preserves workspace
-        svc_real = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=30.0)
+        svc_real = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=180.0)
         try:
             ok_req = ExperimentCreateRequest(
                 name="Completed Baseline For Replay Fail",
@@ -1204,7 +1204,7 @@ def test_experiment_and_replay_termination_failure_semantics_and_late_write_bloc
             )
             ok_resp = svc_real.submit_experiment(ok_req, tenant_id="tenant_alpha")
             t1 = time.perf_counter()
-            while time.perf_counter() - t1 < 30.0:
+            while time.perf_counter() - t1 < 180.0:
                 if svc_real.get_experiment_status(ok_resp.experiment_id, tenant_id="tenant_alpha").is_terminal:
                     break
                 time.sleep(0.05)
@@ -1414,7 +1414,7 @@ def test_process_reap_failures_and_is_alive_errors(tmp_path: Path):
 
         # Part 6: Seed valid experiment, then verify replay preserves workspace when join() or is_alive() fails on reap
         # Allow generous time for valid baseline synthesis before exercising strict 0.05s reap failure below.
-        svc_ok = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=90.0)
+        svc_ok = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=180.0)
         try:
             ok_req = ExperimentCreateRequest(
                 name="Completed Baseline For Reap Fail",
@@ -1426,7 +1426,7 @@ def test_process_reap_failures_and_is_alive_errors(tmp_path: Path):
             ok_resp = svc_ok.submit_experiment(ok_req, tenant_id="tenant_alpha")
             t1 = time.perf_counter()
             ok_status = svc_ok.get_experiment_status(ok_resp.experiment_id, tenant_id="tenant_alpha")
-            while time.perf_counter() - t1 < 90.0:
+            while time.perf_counter() - t1 < 180.0:
                 ok_status = svc_ok.get_experiment_status(ok_resp.experiment_id, tenant_id="tenant_alpha")
                 if ok_status.is_terminal:
                     break

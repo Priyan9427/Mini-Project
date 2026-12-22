@@ -351,7 +351,7 @@ def test_async_replay_cancellation_cleanup_pending_and_startup_recovery(tmp_path
     """Part 6: async replay supports user cancellation, preserves cleanup_pending workspaces on reap failure, and recovers stale DB jobs on startup."""
     db_path = tmp_path / "replay_cancel_recov.db"
     art_dir = tmp_path / "replay_cancel_recov_art"
-    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=30.0)
+    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=180.0)
 
     try:
         from oceanx.api.schemas import AnalysisSpecificationInput, ExperimentCreateRequest

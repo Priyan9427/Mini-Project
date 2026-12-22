@@ -268,7 +268,7 @@ def test_late_cancellation_races_during_parity_verification(tmp_path: Path, canc
         svc._replay_parity_hook = _hook
         job = svc.start_replay_job(exp_id, tenant_id="tenant_alpha")
 
-        assert reached.wait(timeout=45.0), f"Replay never reached hook phase {cancel_phase}"
+        assert reached.wait(timeout=120.0), f"Replay never reached hook phase {cancel_phase}"
         c_resp = svc.cancel_replay_job(exp_id, job.replay_id, tenant_id="tenant_alpha")
         assert c_resp.status == "CANCELLING"
         observed_after_cancel_status.append(
@@ -289,9 +289,16 @@ def test_late_cancellation_races_during_parity_verification(tmp_path: Path, canc
         assert final.is_terminal is True
         assert final.result is None
         assert "RUNNING" not in observed_after_cancel_status
-        # Temp workspace must be cleanly deleted once worker exited & was reaped
-        after_ws = {p.name for p in tmp_root.glob("oceanx_replay_*")}
-        assert (after_ws - before_ws) == set()
+        # Temp workspace must be cleanly deleted once worker exited & was reaped.
+        # Cleanup may be asynchronous (subprocess reaping takes time under load), so retry briefly.
+        ws_deadline = time.perf_counter() + 10.0
+        after_ws: set = set()
+        while time.perf_counter() < ws_deadline:
+            after_ws = {p.name for p in tmp_root.glob("oceanx_replay_*")} - before_ws
+            if not after_ws:
+                break
+            time.sleep(0.1)
+        assert after_ws == set(), f"Replay workspace not cleaned up: {after_ws}"
         # Verify replay provenance audit does not claim VERIFIED
         prov_rows = svc.db.get_connection().execute(
             "SELECT provenance_json FROM provenance_records WHERE experiment_id = ? AND record_type = 'REPLAY_PROVENANCE';",

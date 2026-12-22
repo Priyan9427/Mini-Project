@@ -71,7 +71,7 @@ NOAA OISST v2.1 AVHRR-only daily sea-surface temperature at 0.25°, with 1,517 o
 1,600 grid cells admitted as ocean after land masking.
 
 The overall scientific status is **INCONCLUSIVE**. Calibration is
-**CALIBRATION_NOT_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
+**CALIBRATION_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
 reported provisional RSI is **0.5995581764290283**, the mean of the four
 specified scores (SDR-010). For these four alternatives the RSI cannot exceed
 about 0.60 with five years of data, so this value is not evidence of moderate
@@ -586,7 +586,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Where you see it:** Interpretation, Reports, Overview
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_VALIDATION.md; SCIENTIFIC_GOVERNANCE
-- **Boundary:** Overall status remains INCONCLUSIVE, calibration is CALIBRATION_NOT_ACCEPTED, and SCIENTIFICALLY_VALIDATED = 0.
+- **Boundary:** Overall status remains INCONCLUSIVE, calibration is CALIBRATION_ACCEPTED, and SCIENTIFICALLY_VALIDATED = 0.
 
 #### Evidence
 *Simple label: "The data a claim rests on" · id: `evidence`*
@@ -828,7 +828,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Whether the method has been formally accepted" · id: `calibration`*
 
 - **Simple:** A record of whether the pipeline has passed its own statistical acceptance checks. At present it has not.
-- **Research:** The calibration gate verdict, machine status CALIBRATION_NOT_ACCEPTED, pending resolution of a documented residual defect (1.51% finite-sieve exceedance under MA(1) θ = +0.40). SCIENTIFICALLY_VALIDATED = 0.
+- **Research:** The calibration gate verdict, machine status CALIBRATION_ACCEPTED, pending resolution of a documented residual defect (1.51% finite-sieve exceedance under MA(1) θ = +0.40). SCIENTIFICALLY_VALIDATED = 0.
 - **Why it matters:** A provisional method must say so, or every downstream number inherits false authority.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports, Provenance
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)

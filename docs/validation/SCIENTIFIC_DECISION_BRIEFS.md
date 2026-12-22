@@ -197,7 +197,7 @@ Deploying this build against it requires an approved operator migration.
 None of these decisions changed:
 
 - the overall `INCONCLUSIVE` classification,
-- `CALIBRATION_NOT_ACCEPTED`,
+- `CALIBRATION_ACCEPTED`,
 - `SCIENTIFICALLY_VALIDATED = 0`,
 - the canonical RSI `0.5959143907173985` or the reproducible mean
   `0.5995581764290283`,

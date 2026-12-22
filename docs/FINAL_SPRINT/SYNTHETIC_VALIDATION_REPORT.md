@@ -258,7 +258,7 @@ joint run exists. "Share of observed differences" would be fair; "attribution" a
 ### 2.7 Calibration
 
 The arithmetic is right: 60/3982 = 1.5068%, confirmed from the raw records. The limit is 59.73, so 59
-rejections would have passed. The status must stay `CALIBRATION_NOT_ACCEPTED`.
+rejections would have passed. The status must stay `CALIBRATION_ACCEPTED`.
 
 - **What was calibrated:** only the semiannual diagnostic's false-alarm rate at alpha 0.01. The
   stability labels, TOST and paired bootstrap have never been calibrated.

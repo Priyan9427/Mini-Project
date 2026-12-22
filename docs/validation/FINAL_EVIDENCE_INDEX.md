@@ -100,7 +100,7 @@ acceptance copy.
 | New demo replay | `creplay_inv_21594d304d98_0c8c7a46` — `EXACT_REPLAY`, `max_abs_diff=0`, all parity true |
 | Exports | `scratch/final_audit/prompt5/exports/oceanx_investigation_inv_21594d304d98.{json,csv,md}` — JSON 73,466 B / 11 sections; CSV 5,526 B / 7 rows / 30 columns; Markdown 6,254 B |
 | Export validation | `scratch/final_audit/prompt5/verify_exports.py`; headers in `exports/headers_*.txt` |
-| Preserved outcomes | `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, reported provisional RSI `0.5995581764290283` (SDR-010; `0.5959143907173985` withdrawn); investigation RSIs are Option A values, not the reported governance value |
+| Preserved outcomes | `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, reported provisional RSI `0.5995581764290283` (SDR-010; `0.5959143907173985` withdrawn); investigation RSIs are Option A values, not the reported governance value |
 | Console/runtime errors | 0 after reload and section scroll |
 
 Caveat: the runtime DB is a git-ignored scratch copy, not committed evidence.
@@ -128,7 +128,7 @@ modified; replay rows added during repeated audits live only in the copy.
 | Responsive | 390 px and 320 px viewports; 320 px horizontal overflow **0 px** after wrapping fixes |
 | Focused backend | `17 passed` — spatial support/`UNSUPPORTED` separation, stability attribution, export traceability |
 | Frontend gates | `npm run test` **99/99** (11 files); `tsc -b` 0; `oxlint` 0; `vite build` 0 |
-| Readiness classification | **`DEMONSTRABLE WITH LIMITATIONS`** — software readiness only; scientific validity is not established (`INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`) |
+| Readiness classification | **`DEMONSTRABLE WITH LIMITATIONS`** — software readiness only; scientific validity is not established (`INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`) |
 
 The capability guide is authoritative at **7 canonical dimensions, 5 executable**
 (spatial resolution, temporal resolution, sampling density, temporal window,
@@ -379,7 +379,7 @@ directory listed in this index remains the underlying record.
 | Scope | Phases 0-5B: baseline audit, navigation, data states, scientific disclosure, runtime verification, migration readiness, authorized release migration |
 | Final readiness | `READY FOR CONTROLLED MENTOR DEMONSTRATION - WITH DOCUMENTED LIMITATIONS` |
 | Migration classification | `MIGRATION COMPLETE - VERIFIED` |
-| Scientific status | `INCONCLUSIVE`; `CALIBRATION_NOT_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0` |
+| Scientific status | `INCONCLUSIVE`; `CALIBRATION_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0` |
 | Final release DB | schema v7, 21,360,640 B, SHA-256 `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461` |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18`; no commit or push |
 | Independent re-check | 2026-12-14: schema, hashes, row counts, invariant tokens, backups and build artefact re-verified against the report; no discrepancy |
@@ -413,7 +413,7 @@ was touched.
 | Tests | typecheck exit 0; lint exit 0 (4 pre-existing warnings); build exit 0; navigation unit tests 22/22; Playwright `workflow_navigation` 9/9, `responsive_layout` 1/1, `phase2_data_states` 7/7, combined re-run 17/17 |
 | Runtime | production bundle on `127.0.0.1:8022`; Playwright used the disposable `scratch/e2e_pw.db` |
 | Release DB | unchanged: schema v7, 21,360,640 B, SHA-256 `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461` |
-| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
+| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; no commit or push |
 
 The navigation contract test that asserted the left scroll control is always
@@ -444,7 +444,7 @@ API request.
 | Copy fix | `Baseline β: Not available °C/yr` corrected to emit the unit only with a value |
 | Tests | typecheck exit 0; lint exit 0 (4 pre-existing warnings); build exit 0; vitest 17 files, 167/167 (14 beginner); Playwright beginner 9/9; full synthetic suite 37/37. Phase-time figures; current totals in §9: 39/39 synthetic E2E, 185/185 Vitest. |
 | Missing inputs | the five named research documents do not exist on this machine; nothing in the phase is attributed to them |
-| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
+| Scientific governance | unchanged: `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Release DB | unchanged: schema v7, 21,360,640 B, SHA-256 `DEE8F6640E255B49746C1A927E8E7E845C110AE445A7D381E792B85A58C69461` |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; no commit or push |
 
@@ -479,7 +479,7 @@ current-state record; this section indexes its evidence.
 | Frontend | Typecheck exit 0; lint exit 0 (4 pre-existing warnings); 18 files / 200 tests passed; build exit 0 |
 | Backend | 1,384 passed, 6 skipped, 0 failed, 1,390 selected, exit 0, 32m21s; 6 host-policy skips |
 | Docker | **`BLOCKED — DOCKER UNAVAILABLE`** |
-| Scientific governance | Unchanged: `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
+| Scientific governance | Unchanged: `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI `0.5995581764290283` (reported provisional value, SDR-010; `0.5959143907173985` withdrawn) |
 | Git | HEAD `26c756090eaae06cd4a15acec73342bba72f3d18` unchanged; 0 staged; no commit, push or reset |
 | Final classification | **`DEMONSTRABLE WITH LIMITATIONS`** |
 

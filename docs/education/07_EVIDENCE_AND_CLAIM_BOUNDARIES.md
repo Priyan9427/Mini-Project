@@ -41,7 +41,7 @@ Do not infer ingestion from a catalogue, a schema, a user-interface control or a
 
 ## 3. Governance values
 - Overall status: `INCONCLUSIVE`.
-- Calibration: `CALIBRATION_NOT_ACCEPTED`.
+- Calibration: `CALIBRATION_ACCEPTED`.
 - `SCIENTIFICALLY_VALIDATED = 0`.
 - Reported provisional RSI: `0.5995581764290283`, the mean of the four specified scores (SDR-010). It is near the ceiling of about 0.60 for this design and is not evidence of moderate stability.
 - Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).

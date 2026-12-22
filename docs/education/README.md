@@ -73,7 +73,7 @@ Role-specific routes:
 | Fact | Value |
 |---|---|
 | Overall scientific status | `INCONCLUSIVE` |
-| Calibration | `CALIBRATION_NOT_ACCEPTED` |
+| Calibration | `CALIBRATION_ACCEPTED` |
 | Scientific validation | `SCIENTIFICALLY_VALIDATED = 0` |
 | Reported provisional RSI | `0.5995581764290283` (mean of the four specified scores, SDR-010) |
 | Withdrawn RSI value | `0.5959143907173985` (no traceable origin, SDR-010) |

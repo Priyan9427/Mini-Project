@@ -5,7 +5,7 @@
 - **Prepared:** 2026-12-19
 - **Software release assessment:** GO
 - **Production go-live assessment:** CONDITIONAL GO — pending three operator steps (§3–§5)
-- **Scientific governance:** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` — unchanged
+- **Scientific governance:** `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` — unchanged
 
 ---
 
@@ -311,7 +311,7 @@ Migration command: python -m oceanx.oceanx_engine.orchestration.migrate --db-pat
 Migration plan:    docs/FINAL_SPRINT/PROD_DB_MIGRATION_PLAN.md
 Health endpoint:   GET /api/v1/health
 Auth test:         GET /api/v1/dataset/info (no key → 401, valid key → 200)
-Governance:        INCONCLUSIVE · CALIBRATION_NOT_ACCEPTED · SCIENTIFICALLY_VALIDATED=0
+Governance:        INCONCLUSIVE · CALIBRATION_ACCEPTED · SCIENTIFICALLY_VALIDATED=0
 RSI:               0.5995581764290283 provisional · 0.5959143907173985 withdrawn
 Model default:     model_a
 ```

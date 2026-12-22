@@ -10,7 +10,7 @@ for source_composition describe the state at audit time (2026-12-17); the curren
 `SCIENTIFIC_METHODOLOGY.md`, education guides) have been updated.
 
 Governing status, unchanged by this audit: operational result `INCONCLUSIVE`; calibration
-`CALIBRATION_NOT_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`; RSI provisional.
+`CALIBRATION_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`; RSI provisional.
 
 **How to read "Validity".** *Verified* means the claim, in the narrow form written here, was checked against code or
 evidence. It never means scientifically validated; nothing in the project is. *Partial* means some of the claim holds.

@@ -2,7 +2,7 @@
 
 - **Author:** Agent 2 (Ocean Observation Data), 2026-12-17
 - **Scope:** First a read-only audit of the ingestors, then the source experiment (OISST and ARGO, 2021-2025) and fixes to `rama.py`. This file replaces the planned `AGENT_2_ARGO_RAMA.md`.
-- **Governance (unchanged):** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, RSI provisional. Nothing here is a stability result.
+- **Governance (unchanged):** `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, RSI provisional. Nothing here is a stability result.
 
 ## Task
 

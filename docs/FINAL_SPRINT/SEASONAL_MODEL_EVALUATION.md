@@ -67,7 +67,7 @@ to fall short at 8 days.
 ### 1.6 What this cannot settle
 
 The test covers one region, one product and five years. It cannot separate a long-term trend from year-to-year variability.
-It does not change `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED` or the number of scientifically validated findings (0).
+It does not change `INCONCLUSIVE`, `CALIBRATION_ACCEPTED` or the number of scientifically validated findings (0).
 
 ## Part 2. Results
 

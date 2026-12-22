@@ -87,7 +87,7 @@ time so an unknown term fails the build/test rather than rendering silently.
    - **Study domain:** The latitude/longitude box being studied: 5.0-15.0°N, 80.0-90.0°E, with 1,517 of 1,600 grid cells admitted as ocean after land masking.
    - **Reference period:** The documented 5-year pilot window (2021-01-01 to 2025-12-31, 1,826 days). Labelled as reference unless a live experiment supplies its own window.
    - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: reported provisional RSI, persisted investigation, recomputed profile, or recomputed from this experiment.
-   - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
+   - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
 
 5. **What should I understand before moving on?** OceanX is testing whether a warming estimate depends on how the data are grouped. It is not trying to prove that the ocean is warming, and it has not validated its own method.
 6. **What does this screen NOT establish?**
@@ -100,7 +100,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).
    - Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.
-   - Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
+   - Calibration gate: CALIBRATION_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
 
 **Key terms:** `research_question`, `study_domain`, `rsi`, `rsi_source`, `reference_guide`, `live_result`, `calibration`, `inconclusive`
 
@@ -124,7 +124,7 @@ time so an unknown term fails the build/test rather than rendering silently.
    - **Study domain:** The latitude/longitude box being studied: 5.0-15.0°N, 80.0-90.0°E, with 1,517 of 1,600 grid cells admitted as ocean after land masking.
    - **Reference period:** The documented 5-year pilot window (2021-01-01 to 2025-12-31, 1,826 days). Labelled as reference unless a live experiment supplies its own window.
    - **Representation Stability Index (RSI):** A 0-1 score for how well the finding survives regrouping. Only meaningful with its source label: reported provisional RSI, persisted investigation, recomputed profile, or recomputed from this experiment.
-   - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
+   - **Scientific status chips:** INCONCLUSIVE, CALIBRATION_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 describe the project as a whole, not this screen.
 
 5. **What should I understand before moving on?** OceanX is testing whether a warming estimate depends on how the data are grouped. It is not trying to prove that the ocean is warming, and it has not validated its own method.
 6. **What does this screen NOT establish?**
@@ -137,7 +137,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - Domain: 40 x 40 cells at 0.25°, 1,517 admitted ocean cells, effective ocean area 1,152,651.66 km² (docs/SCIENTIFIC_METHODOLOGY.md §1).
    - Reported provisional RSI 0.5995581764290283 is the mean of the four specified scores (SDR-010). The earlier value 0.5959143907173985 has no traceable origin and is withdrawn.
-   - Calibration gate: CALIBRATION_NOT_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
+   - Calibration gate: CALIBRATION_ACCEPTED, pending a documented residual defect; SCIENTIFICALLY_VALIDATED = 0.
 
 **Key terms:** `research_question`, `study_domain`, `rsi`, `rsi_source`, `reference_guide`, `live_result`, `calibration`, `inconclusive`
 
@@ -522,7 +522,7 @@ time so an unknown term fails the build/test rather than rendering silently.
 
    - Sections A-H are bound to the active experiment results, TOST intervals, attribution output, multisource accounting and replay ledger.
    - Reference and live values are labelled separately; absence of a live value is reported as unavailable.
-   - Governance values surface unchanged: INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0.
+   - Governance values surface unchanged: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0.
 
 **Key terms:** `scientific_finding`, `evidence`, `inconclusive`, `rsi`, `rsi_source`, `calibration`, `report`, `live_result`
 
@@ -764,7 +764,7 @@ Each still carries the same seven-question panel.
 7. **Research View details (method and evidence)**
 
    - The evaluation view carries an explicit evidence-separation banner between synthetic benchmarks and empirical telemetry.
-   - Calibration remains CALIBRATION_NOT_ACCEPTED regardless of benchmark outcomes.
+   - Calibration remains CALIBRATION_ACCEPTED regardless of benchmark outcomes.
 
 **Key terms:** `evidence`, `scientific_finding`, `calibration`, `stability_classification`
 

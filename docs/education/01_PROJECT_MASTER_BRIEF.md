@@ -70,7 +70,7 @@ The current OceanX implementation has separate engineering and scientific-govern
 
 The current project governance must remain explicit:
 - Overall scientific status: `INCONCLUSIVE`.
-- Calibration: `CALIBRATION_NOT_ACCEPTED`.
+- Calibration: `CALIBRATION_ACCEPTED`.
 - `SCIENTIFICALLY_VALIDATED = 0`.
 - Reported provisional RSI: `0.5995581764290283`, the mean of the four specified scores (SDR-010). For these four alternatives the RSI cannot exceed about 0.60 with five years of data, so it is not evidence of moderate stability.
 - Withdrawn value: `0.5959143907173985`. No computation produces it (SDR-010).

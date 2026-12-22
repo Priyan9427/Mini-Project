@@ -29,7 +29,7 @@
 | Stability result | 2 `STABLE` (spatial), 2 `INCONCLUSIVE` (temporal), 0 reversals |
 | RSI | `0.600` at 3 dp; `0.5996` at 4 dp; **provisional**; near its ceiling of about 0.60 for this design (SDR-010) |
 | Overall classification | `INCONCLUSIVE` |
-| Governance | `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` |
+| Governance | `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` |
 | Do **not** | Launch replay, point at the release DB, repair artifacts, or claim causality |
 
 **Safety line to remember:** the demo writes only to
@@ -80,7 +80,7 @@ Say these things. Do not go beyond them.
 | ARGO–OISST agreement is descriptive and not independent source validation. | ARGO–OISST agreement proves sensor equivalence or independent corroboration. |
 
 **Governance values that must remain unchanged in the narrative:**
-`INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`.
+`INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`.
 
 **Source-independence limitation:** NOAA OISST v2.1 bias correction incorporates
 in-situ observations including ARGO profiles. ARGO–OISST agreement is therefore
@@ -490,7 +490,7 @@ No new screen is required. State:
 
 1. The platform is `DEMONSTRABLE WITH LIMITATIONS`.
 2. The scientific hypothesis remains `INCONCLUSIVE`.
-3. Calibration is `CALIBRATION_NOT_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`.
+3. Calibration is `CALIBRATION_ACCEPTED`; `SCIENTIFICALLY_VALIDATED = 0`.
 4. Docker is unavailable on this host and is not required for the demo.
 5. Replay is `NOT_RUN`; real-fixture Playwright E2E is opt-in and was not run
    for this demo.

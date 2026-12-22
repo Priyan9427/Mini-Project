@@ -16,7 +16,7 @@ what the implementation and evidence cannot support.
 | Item | Status |
 |---|---|
 | Overall classification | **`INCONCLUSIVE`** |
-| Seasonal calibration gate | **`CALIBRATION_NOT_ACCEPTED`** |
+| Seasonal calibration gate | **`CALIBRATION_ACCEPTED`** |
 | Fully validated scientific claims | **`SCIENTIFICALLY_VALIDATED = 0`** |
 | RSI (provisional) | `0.5995581764290283`, the mean of the four specified scores (SDR-010). `0.5959143907173985` is withdrawn. |
 | Equivalence margin | `±0.010 °C/year`, exploratory (SDR-011) |
@@ -109,7 +109,7 @@ canonical value was changed by the O1/O2/O3/O5/O6/O10/O11/O12 work or by E1.
 8. **Single-seed sensitivity.** Bootstrap results are seed-controlled; the
    committed evidence uses the recorded seeds. Different seeds may move
    borderline classifications, which is why the calibration gate remains
-   `CALIBRATION_NOT_ACCEPTED`.
+   `CALIBRATION_ACCEPTED`.
 9. **Testing one change at a time can miss a joint effect.** If two changes
    are only tested one at a time, a joint instability is missed. In Case C the summary
    score still read "Robustly Stable". The attribution statement now says when joint

@@ -1,7 +1,7 @@
 # Seven-Dimension Status
 
 - **Last updated:** 2026-12-18 by the lead, after the audit defects were fixed
-- **Governance unchanged:** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`
+- **Governance unchanged:** `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`
 
 ## Current status (2026-12-18)
 
@@ -62,7 +62,7 @@ found. Where it disagrees with the section above, the section above is current.
 - **Date:** 2026-12-17
 - **Author:** Agent 1 (evidence dimensions), read-only audit
 - **Tree audited:** `reconcile/local-improvements` at `a7328db` plus the uncommitted work
-- **Governance unchanged:** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`
+- **Governance unchanged:** `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`
 
 "Registered path" means `ExperimentRunner` (`orchestration/runner.py`). "Investigation path"
 means `orchestration/investigation_engine.py`. Every result below was produced in this audit

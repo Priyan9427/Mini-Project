@@ -229,7 +229,7 @@ def build_controlled_investigation_report(
             "## 7. Stability Classification & Flips",
             f"- **Overall Finding Status**: `{profile.overall_finding_status}`",
             f"- **Why**: {profile.overall_status_explanation}",
-            f"- **RSI Option A**: `{rsi_displayed_text}` "
+            f"- **RSI Option A**: `{rsi_displayed_text}` (provisional, near design ceiling ~0.60) "
             f"(source: `{structured['7_stability_classification']['rsi_source']}`)",
             f"- **RSI Recomputed From Profile**: `{recomputed_rsi_text}` "
             f"(agreement within 1e-12: `{rsi_agreement_text}`)",
@@ -253,6 +253,16 @@ def build_controlled_investigation_report(
             "```text",
             profile.rendered_summary,
             "```",
+            "",
+            "### Dimension Profiles",
+            "| Dimension | Display Label | Rating | Tested | Valid | Stable | Unstable | Reversal | Inconclusive | Mean \\|Δ\\| (°C/yr) |",
+            "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            *(
+                f"| {dim_key} | {dp.display_label} | {dp.rating} | {dp.tested_count} | {dp.valid_count} | "
+                f"{dp.stable_count} | {dp.unstable_count} | {dp.reversal_count} | {dp.inconclusive_count} | "
+                f"{f'{dp.mean_abs_delta_effect:.5f}' if dp.mean_abs_delta_effect is not None else 'N/A'} |"
+                for dim_key, dp in profile.dimension_profiles.items()
+            ),
             "",
             "## 10. Limitations & Warnings",
             *(f"- Warning: {w}" for w in profile.warnings),

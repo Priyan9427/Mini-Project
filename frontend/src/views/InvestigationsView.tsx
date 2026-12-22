@@ -192,6 +192,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     staleTime: 60000,
   });
 
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+
   if (!isAuthenticated) {
     return (
       <div className="max-w-2xl mx-auto py-24 px-4 text-center space-y-4">
@@ -204,24 +206,39 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     );
   }
 
+  const filteredInvestigations = statusFilter === 'ALL'
+    ? investigations
+    : investigations.filter((inv) => inv.status === statusFilter);
+
   const stepLabels = ['Define Baseline', 'Generate Representations', 'Start Investigation'];
 
   return (
     <div className="max-w-6xl mx-auto py-6 px-4 space-y-5">
       {/* Header */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 flex-wrap">
         <FlaskConical className="w-5 h-5 text-blue-400" />
         <h1 className="text-lg font-bold text-white">Controlled Investigations</h1>
         {investigations.length > 0 && (
-          <span className="text-xs text-slate-500 font-mono">({investigations.length})</span>
+          <span className="text-xs text-slate-500 font-mono">({filteredInvestigations.length}/{investigations.length})</span>
         )}
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none"
+          >
+            <option value="ALL">All</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="RUNNING">Running</option>
+            <option value="FAILED">Failed</option>
+            <option value="CANCELLED">Cancelled</option>
+          </select>
           <button
             onClick={() => setShowWizard(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
-            New Investigation
+            New
           </button>
         </div>
       </div>
@@ -243,10 +260,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             <div key={i} className="h-14 rounded bg-slate-800 animate-pulse" />
           ))}
         </div>
-      ) : investigations.length === 0 ? (
+      ) : filteredInvestigations.length === 0 ? (
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-12 text-center space-y-2">
           <FlaskConical className="w-6 h-6 text-slate-600 mx-auto" />
-          <p className="text-slate-500 text-sm">No controlled investigations yet.</p>
+          <p className="text-slate-500 text-sm">
+            {statusFilter !== 'ALL' ? `No ${statusFilter.toLowerCase()} investigations.` : 'No controlled investigations yet.'}
+          </p>
           <p className="text-xs text-slate-600 font-mono">
             Register evidence configurations via POST /api/v1/evidence/investigations/baseline,
             generate representations, then POST /api/v1/investigations.
@@ -254,7 +273,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         </div>
       ) : (
         <div className="rounded-xl border border-slate-800 bg-slate-900 overflow-hidden divide-y divide-slate-800">
-          {investigations.map((inv) => {
+          {filteredInvestigations.map((inv) => {
             const isOpen = expanded === inv.investigation_id;
             const prog = inv.progress;
             const progressPct = prog.total_runs > 0

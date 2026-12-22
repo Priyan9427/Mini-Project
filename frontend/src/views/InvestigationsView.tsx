@@ -452,6 +452,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                     <th className="text-left px-2 py-1.5">Dimensions</th>
                                     <th className="text-right px-2 py-1.5">Effect (°C/yr)</th>
                                     <th className="text-right px-2 py-1.5">Δ</th>
+                                    <th className="text-right px-2 py-1.5">TOST p</th>
+                                    <th className="text-left px-2 py-1.5">90% CI</th>
                                     <th className="text-left px-2 py-1.5">Stability</th>
                                     <th className="text-left px-2 py-1.5">Outcome</th>
                                   </tr>
@@ -470,6 +472,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                         </td>
                                         <td className="px-2 py-1.5 text-right text-slate-400">
                                           {run.delta_trend != null ? (run.delta_trend >= 0 ? '+' : '') + run.delta_trend.toFixed(5) : '—'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right text-slate-400">
+                                          {run.tost_p_value != null ? run.tost_p_value.toFixed(3) : '—'}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-slate-500 text-[10px]">
+                                          {run.paired_ci_90 ? `[${run.paired_ci_90[0].toFixed(4)}, ${run.paired_ci_90[1].toFixed(4)}]` : '—'}
                                         </td>
                                         <td className={`px-2 py-1.5 ${scColor}`}>{sc ?? '—'}</td>
                                         <td className="px-2 py-1.5 text-slate-500 text-[10px]">{String(run.outcome_status)}</td>

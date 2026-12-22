@@ -788,6 +788,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     ))}
                   </div>
                 </div>
+                {temporalResolutions.length === 0 && spatialResolutions.length === 0 && samplingDensities.length === 0 && !generationResult && (
+                  <div className="text-[11px] font-mono text-slate-600">
+                    Select at least one temporal resolution, spatial resolution, or sampling density to generate alternatives.
+                  </div>
+                )}
                 {generationResult && (
                   <div className="space-y-1">
                     <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">

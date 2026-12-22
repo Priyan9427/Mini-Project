@@ -317,6 +317,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           </p>
           <p className="text-xs text-slate-600 font-mono">
             Click <span className="text-slate-500 font-semibold">New</span> above to start the 3-step wizard.
+            Investigations run HAC+TOST across multiple representation alternatives with a locked analysis procedure.
           </p>
         </div>
       ) : (

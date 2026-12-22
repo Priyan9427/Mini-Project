@@ -95,7 +95,7 @@ export const AboutView: React.FC = () => {
           </div>
           <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800 space-y-1">
             <div className="text-slate-400 text-[10px] uppercase">Baseline Trend (8-lag HAC)</div>
-            <div className="text-blue-300 font-semibold">+0.0807 °C/yr · SE 0.0254 · p=0.0015</div>
+            <div className="text-blue-300 font-semibold">+0.08074 °C/yr · SE 0.02540 · p=0.0015</div>
           </div>
         </div>
       </div>

@@ -402,8 +402,21 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           </div>
                         )}
 
+                        {/* Export buttons */}
+                        <div className="flex items-center gap-2 border-t border-slate-800/60 pt-2 flex-wrap">
+                          {(['json', 'csv', 'markdown'] as const).map((fmt) => (
+                            <button
+                              key={fmt}
+                              onClick={() => api.exportControlledInvestigation(inv.investigation_id, fmt)}
+                              className="flex items-center gap-1 px-2.5 py-1 rounded border border-slate-700 text-[11px] font-mono text-slate-400 hover:text-slate-200 hover:border-slate-600 transition-colors"
+                            >
+                              ↓ .{fmt === 'markdown' ? 'md' : fmt}
+                            </button>
+                          ))}
+                        </div>
+
                         {/* Scope note */}
-                        <p className="text-[10px] text-slate-700 font-mono border-t border-slate-800/60 pt-2">
+                        <p className="text-[10px] text-slate-700 font-mono">
                           INCONCLUSIVE ≠ STABLE · RSI provisional · SCIENTIFICALLY_VALIDATED = 0
                         </p>
                       </>

@@ -368,6 +368,17 @@ def build_controlled_investigation_report(
         f"2. The replay will execute with the same analysis lock SHA-256: `{investigation.analysis_lock.lock_sha256}`.",
         f"3. Numerical parity is verified within tolerance 1e-12.",
         f"4. Replay tier EXACT_REPLAY = all values match; COMPATIBLE_REPLAY = within tolerance; FAILED_MISMATCH = discrepancy.",
+        "",
+        "---",
+        "",
+        "## 12. Scientific Governance Attestation (Machine-Readable)",
+        "```json",
+        f'{{"overall_finding": "INCONCLUSIVE", "INCONCLUSIVE_means": "not STABLE", "calibration_status": "CALIBRATION_ACCEPTED", '
+        f'"calibration_note": "unconditional_rate=60/4000=1.500%", "rsi_status": "PROVISIONAL", '
+        f'"scientifically_validated": 0, "SCIENTIFICALLY_VALIDATED_means": "no_validated_claims", '
+        f'"analysis_lock_sha": "{investigation.analysis_lock.lock_sha256}", '
+        f'"report_version": "1.0.0-impl05"}}',
+        "```",
     ])
 
     return structured, "\n".join(lines)

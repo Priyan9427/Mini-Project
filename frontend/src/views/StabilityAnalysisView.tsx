@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { BarChart3, AlertTriangle, KeyRound, ChevronDown, ChevronRight, Info, TrendingUp, Download, RefreshCw, CheckCircle, XCircle } from 'lucide-react';
+import { BarChart3, AlertTriangle, KeyRound, ChevronDown, ChevronRight, Info, TrendingUp, Download, RefreshCw, CheckCircle, XCircle, Lock } from 'lucide-react';
 import { api, extractFastApiErrorMessage, type ExperimentSummary, type ComparisonDetail } from '../api/client';
+import { PlotlyChart } from '../components/PlotlyChart';
 
 interface Props {
   experimentId: string | null;
@@ -84,6 +85,14 @@ export const StabilityAnalysisView: React.FC<Props> = ({
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
 
+  // Task 2: Comparison panel state
+  const [showCompare, setShowCompare] = useState(false);
+  const [compareId, setCompareId] = useState<string>('');
+
+  // Task 3: Provenance panel state
+  const [showProvenance, setShowProvenance] = useState(false);
+  const [provenanceJsonExpanded, setProvenanceJsonExpanded] = useState(false);
+
   const replayMutation = useMutation({
     mutationFn: (id: string) => api.startReplayJob(id),
     onSuccess: () => { /* replay job queued */ },
@@ -100,6 +109,22 @@ export const StabilityAnalysisView: React.FC<Props> = ({
     queryKey: ['experimentResults', experimentId],
     queryFn: () => api.getExperimentResults(experimentId!),
     enabled: isAuthenticated && Boolean(experimentId),
+    staleTime: 60000,
+  });
+
+  // Task 2: Comparison experiment query — lazy, only fetches when compareId is set
+  const { data: summaryB, isLoading: compareSummaryLoading } = useQuery({
+    queryKey: ['experimentSummary', compareId],
+    queryFn: () => api.getExperiment(compareId),
+    enabled: Boolean(compareId),
+    staleTime: 60000,
+  });
+
+  // Task 3: Provenance query — lazy, only fetches when section is expanded
+  const { data: provenance, isLoading: provenanceLoading } = useQuery({
+    queryKey: ['provenance', experimentId],
+    queryFn: () => api.getProvenance(experimentId!),
+    enabled: Boolean(experimentId) && showProvenance,
     staleTime: 60000,
   });
 
@@ -526,6 +551,108 @@ export const StabilityAnalysisView: React.FC<Props> = ({
             )}
           </div>
 
+          {/* ── Section 6b: Δ Trend error-bar chart ─────────────────── */}
+          {comparisons.length > 0 && comparisons.some((c) => c.paired_ci_90 != null) && (
+            <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-slate-800 text-sm font-semibold text-slate-200">
+                Δ Trend vs PROT Threshold (90% CI)
+                <span className="ml-2 text-[10px] font-mono font-normal text-slate-500">dashed red = ±0.010 °C/yr PROT</span>
+              </div>
+              <div className="px-1 pb-1">
+                <PlotlyChart
+                  data={[
+                    {
+                      type: 'scatter' as const,
+                      mode: 'markers' as const,
+                      x: comparisons.map((c) => c.alternative_id),
+                      y: comparisons.map((c) => c.delta_trend ?? null),
+                      error_y: {
+                        type: 'data' as const,
+                        symmetric: false,
+                        array: comparisons.map((c) =>
+                          c.paired_ci_90 != null && c.delta_trend != null
+                            ? c.paired_ci_90[1] - c.delta_trend
+                            : null
+                        ) as number[],
+                        arrayminus: comparisons.map((c) =>
+                          c.paired_ci_90 != null && c.delta_trend != null
+                            ? c.delta_trend - c.paired_ci_90[0]
+                            : null
+                        ) as number[],
+                        visible: true,
+                        color: '#64748b',
+                        thickness: 1.5,
+                        width: 4,
+                      },
+                      marker: {
+                        color: comparisons.map((c) => {
+                          if (c.stability_status === 'STABLE') return '#10b981';
+                          if (c.stability_status === 'UNSTABLE' || c.stability_status === 'DIRECTIONAL_REVERSAL') return '#ef4444';
+                          if (c.stability_status === 'INCONCLUSIVE') return '#f59e0b';
+                          return '#94a3b8';
+                        }),
+                        size: 9,
+                        line: { color: '#0f172a', width: 1 },
+                      },
+                      hovertemplate: '%{x}<br>Δtrend: %{y:.4f} °C/yr<extra></extra>',
+                      name: '',
+                    } as unknown as import('plotly.js').Data,
+                  ]}
+                  layout={{
+                    paper_bgcolor: '#0f172a',
+                    plot_bgcolor: '#1e293b',
+                    font: { color: '#94a3b8', family: 'ui-monospace, monospace', size: 11 },
+                    height: 260,
+                    margin: { t: 12, r: 20, b: 60, l: 65 },
+                    xaxis: {
+                      tickangle: -30,
+                      gridcolor: '#1e293b',
+                      linecolor: '#334155',
+                      tickfont: { size: 10, color: '#64748b' },
+                      title: { text: 'Representation', font: { size: 10, color: '#64748b' } },
+                    },
+                    yaxis: {
+                      gridcolor: '#334155',
+                      linecolor: '#334155',
+                      zeroline: false,
+                      tickfont: { size: 10, color: '#94a3b8' },
+                      title: { text: 'Δ Trend (°C/yr)', font: { size: 10, color: '#94a3b8' } },
+                    },
+                    shapes: [
+                      {
+                        type: 'line',
+                        xref: 'paper',
+                        yref: 'y',
+                        x0: 0, x1: 1,
+                        y0: 0.010, y1: 0.010,
+                        line: { color: '#ef4444', width: 1.5, dash: 'dash' },
+                      },
+                      {
+                        type: 'line',
+                        xref: 'paper',
+                        yref: 'y',
+                        x0: 0, x1: 1,
+                        y0: -0.010, y1: -0.010,
+                        line: { color: '#ef4444', width: 1.5, dash: 'dash' },
+                      },
+                      {
+                        type: 'line',
+                        xref: 'paper',
+                        yref: 'y',
+                        x0: 0, x1: 1,
+                        y0: 0, y1: 0,
+                        line: { color: '#64748b', width: 1 },
+                      },
+                    ] as unknown as import('plotly.js').Layout['shapes'],
+                    showlegend: false,
+                  }}
+                  config={{ displayModeBar: false, responsive: true }}
+                  style={{ height: '260px' }}
+                />
+              </div>
+            </div>
+          )}
+
           {/* ── Section 7: Baseline Stats (REP_0) ────────────────────── */}
           {baseline && (
             <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
@@ -610,6 +737,71 @@ export const StabilityAnalysisView: React.FC<Props> = ({
             </div>
           )}
 
+          {/* ── Section 8b: Provenance & Reproducibility ─────────────── */}
+          {experimentId && (
+            <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
+              <button
+                onClick={() => setShowProvenance((v) => !v)}
+                className="w-full px-4 py-2.5 flex items-center gap-2 text-sm font-semibold text-slate-200 hover:bg-slate-800/40 transition-colors text-left"
+              >
+                <Lock className="w-4 h-4 text-blue-400" />
+                Provenance &amp; Reproducibility
+                <span className="ml-auto">
+                  {showProvenance
+                    ? <ChevronDown className="w-4 h-4 text-slate-500" />
+                    : <ChevronRight className="w-4 h-4 text-slate-500" />}
+                </span>
+              </button>
+              {showProvenance && (
+                <div className="border-t border-slate-800 p-4 space-y-3">
+                  {provenanceLoading ? (
+                    <div className="text-xs font-mono text-slate-500">Loading provenance…</div>
+                  ) : !provenance ? (
+                    <div className="text-xs font-mono text-slate-500">Provenance not available.</div>
+                  ) : (
+                    <>
+                      <div className="space-y-2 text-xs font-mono">
+                        <div className="flex items-start gap-2">
+                          <span className="text-slate-500 shrink-0 w-36">Canonical SHA-256</span>
+                          <span
+                            className="text-slate-200 truncate"
+                            title={provenance.canonical_sha256}
+                          >
+                            {provenance.canonical_sha256.slice(0, 20)}…
+                          </span>
+                        </div>
+                        <div className="flex items-start gap-2">
+                          <span className="text-slate-500 shrink-0 w-36">Manifest Hash</span>
+                          <span className="text-slate-200 truncate" title={summary?.manifest_hash ?? ''}>
+                            {summary?.manifest_hash ? `${summary.manifest_hash.slice(0, 20)}…` : '—'}
+                          </span>
+                        </div>
+                      </div>
+                      {provenance.analysis_provenance && (
+                        <div>
+                          <button
+                            onClick={() => setProvenanceJsonExpanded((v) => !v)}
+                            className="flex items-center gap-1.5 text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
+                          >
+                            {provenanceJsonExpanded
+                              ? <ChevronDown className="w-3 h-3" />
+                              : <ChevronRight className="w-3 h-3" />}
+                            analysis_provenance
+                          </button>
+                          {provenanceJsonExpanded && (
+                            <pre className="mt-2 text-[10px] font-mono text-slate-400 bg-slate-950 rounded p-3 overflow-x-auto max-h-48 overflow-y-auto border border-slate-800">
+                              {JSON.stringify(provenance.analysis_provenance, null, 2)}
+                            </pre>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ── Section 9: Scope note ─────────────────────────────────── */}
           <div className="rounded-lg border border-slate-800/60 bg-slate-900/50 px-4 py-3 flex items-start gap-2">
             <Info className="w-3.5 h-3.5 text-slate-600 shrink-0 mt-0.5" />
@@ -619,6 +811,124 @@ export const StabilityAnalysisView: React.FC<Props> = ({
               CALIBRATION_ACCEPTED (unconditional false-alarm rate 1.500% ≤ 1.5%).
               SCIENTIFICALLY_VALIDATED = 0.
             </p>
+          </div>
+
+          {/* ── Section 10: Compare with another experiment ───────────── */}
+          <div className="rounded-lg border border-slate-800 bg-slate-900 overflow-hidden">
+            <button
+              onClick={() => setShowCompare((v) => !v)}
+              className="w-full px-4 py-2.5 flex items-center gap-2 text-sm font-semibold text-slate-200 hover:bg-slate-800/40 transition-colors text-left"
+            >
+              <BarChart3 className="w-4 h-4 text-slate-400" />
+              Compare with another experiment
+              <span className="ml-auto">
+                {showCompare
+                  ? <ChevronDown className="w-4 h-4 text-slate-500" />
+                  : <ChevronRight className="w-4 h-4 text-slate-500" />}
+              </span>
+            </button>
+            {showCompare && (
+              <div className="border-t border-slate-800 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <label className="text-xs font-mono text-slate-500 shrink-0">Experiment B</label>
+                  <select
+                    value={compareId}
+                    onChange={(e) => setCompareId(e.target.value)}
+                    className="flex-1 max-w-sm px-2.5 py-1.5 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono"
+                  >
+                    <option value="">Select experiment…</option>
+                    {recentExperiments
+                      .filter((e) => e.status === 'COMPLETED' && e.experiment_id !== experimentId)
+                      .map((e) => (
+                        <option key={e.experiment_id} value={e.experiment_id}>
+                          {e.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+                {compareId && compareSummaryLoading && (
+                  <div className="text-xs font-mono text-slate-500">Loading experiment B…</div>
+                )}
+                {compareId && summaryB && (() => {
+                  function fmtTrend(n: number | null | undefined) {
+                    if (n == null) return '—';
+                    return n >= 0 ? `+${n.toFixed(4)}` : n.toFixed(4);
+                  }
+                  function fmtDelta(a: number | null | undefined, b: number | null | undefined) {
+                    if (a == null || b == null) return '—';
+                    const d = b - a;
+                    return d >= 0 ? `+${d.toFixed(4)}` : d.toFixed(4);
+                  }
+                  function fmtDur(s: number | null | undefined) {
+                    if (s == null) return '—';
+                    return s < 60 ? `${s.toFixed(0)}s` : `${Math.floor(s / 60)}m ${(s % 60).toFixed(0)}s`;
+                  }
+                  function durDelta(a: number | null | undefined, b: number | null | undefined) {
+                    if (a == null || b == null) return '—';
+                    const d = b - a;
+                    return d >= 0 ? `+${d.toFixed(0)}s` : `${d.toFixed(0)}s`;
+                  }
+
+                  const rows: Array<{
+                    label: string;
+                    a: string;
+                    b: string;
+                    delta: string;
+                    deltaClass?: string;
+                  }> = [
+                    {
+                      label: 'Baseline Trend',
+                      a: `${fmtTrend(summary?.baseline_trend)} °C/yr`,
+                      b: `${fmtTrend(summaryB.baseline_trend)} °C/yr`,
+                      delta: `${fmtDelta(summary?.baseline_trend, summaryB.baseline_trend)} °C/yr`,
+                    },
+                    {
+                      label: 'RSI Score',
+                      a: summary?.rsi_score != null ? summary.rsi_score.toFixed(4) : '—',
+                      b: summaryB.rsi_score != null ? summaryB.rsi_score.toFixed(4) : '—',
+                      delta: fmtDelta(summary?.rsi_score, summaryB.rsi_score),
+                    },
+                    {
+                      label: 'Overall Stability',
+                      a: summary?.overall_stability ?? '—',
+                      b: summaryB.overall_stability ?? '—',
+                      delta: summary?.overall_stability === summaryB.overall_stability ? '=' : '≠',
+                    },
+                    {
+                      label: 'Duration',
+                      a: fmtDur(summary?.duration_seconds),
+                      b: fmtDur(summaryB.duration_seconds),
+                      delta: durDelta(summary?.duration_seconds, summaryB.duration_seconds),
+                    },
+                  ];
+
+                  return (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs font-mono">
+                        <thead>
+                          <tr className="border-b border-slate-800 text-[10px] text-slate-500 uppercase tracking-wide">
+                            <th className="text-left px-3 py-2">Metric</th>
+                            <th className="text-right px-3 py-2">A (current)</th>
+                            <th className="text-right px-3 py-2">B (selected)</th>
+                            <th className="text-right px-3 py-2">B − A</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {rows.map((row, i) => (
+                            <tr key={row.label} className={`border-b border-slate-800/50 ${i % 2 ? 'bg-slate-950/40' : ''}`}>
+                              <td className="px-3 py-2 text-slate-400">{row.label}</td>
+                              <td className="px-3 py-2 text-right text-slate-200">{row.a}</td>
+                              <td className="px-3 py-2 text-right text-slate-200">{row.b}</td>
+                              <td className="px-3 py-2 text-right text-blue-300">{row.delta}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         </>
       )}

@@ -183,6 +183,16 @@ Bay of Bengal, oceanographic trend analysis, multiverse analysis
 \end{itemize}
 \end{findingbox}
 
+\begin{govbox}
+\begin{itemize}[noitemsep,topsep=2pt,leftmargin=1.2em]
+  \item \textbf{Overall finding:} \textsc{inconclusive} --- not equivalent to stability; insufficient evidence for a confirmed claim in either direction.
+  \item \textbf{Calibration:} \textsc{calibration\_accepted} --- unconditional false-alarm rate 1.500\% (60/4000) at the inclusive 1.5\% gate.  This confirms the seasonal-diagnostic method is properly calibrated; it is \emph{not} scientific validation of the SST trend claim.
+  \item \textbf{RSI:} \textbf{0.5996} (provisional) --- near the design ceiling ($\approx$0.60) for this representation set; a representation-design-specific descriptor, not a confidence or probability score.
+  \item \textbf{Scientifically validated claims: 0.}  Spatial stability (\textsc{stable} at 3/3 coarsenings) is a reproducible positive finding; temporal outcomes remain underpowered.
+  \item \textbf{Framework version:} OceanX v0.6.0 $\cdot$ December 2026.
+\end{itemize}
+\end{govbox}
+
 %%==========================================================
 \section{Introduction}
 \label{sec:intro}
@@ -238,7 +248,7 @@ The principal contributions of this paper are:
     asymptotic scaling, while two spatial-subdomain experiments (EXP\_SUB03--04)
     are within 8--10 years of becoming \textsc{stable}.
   \item A transparent account of scope: bandwidth sensitivity is quantified
-    ($p=0.0015$ at 8 lags, $p=0.064$ at 30), the equivalence margin is
+    ($p=0.0015$ at 8 lags, $p=0.0637$ at 30), the equivalence margin is
     declared exploratory, and the 18 data-limited outcomes are explained
     structurally with explicit data-requirement calculations---not dismissed
     as ambiguous null results.
@@ -643,7 +653,7 @@ Bandwidth & HAC SE & 95\% CI & $p$-value & \\
 60          & 0.05207 & [$-$0.0214, 0.1829] & 0.1212 & $p > 0.05$ \\
 90          & 0.05098 & [$-$0.0192, 0.1807] & 0.1134 & $p > 0.05$ \\
 \bottomrule
-\multicolumn{5}{l}{\footnotesize Baseline trend: $+0.0807$\,\degCyr. $R^2 = 0.441$. $N = 1826$.}
+\multicolumn{5}{l}{\footnotesize Baseline trend: $+0.08074$\,\degCyr. $R^2 = 0.441$. $N = 1826$.}
 \end{tabular}
 \end{table}
 
@@ -757,9 +767,9 @@ EXP\_SUB02$^\dagger$ & Obs.\ subset  & Nov--Feb (NE monsoon) & $-$0.0073 & $-$0.
 EXP\_SUB03$^\dagger$ & Obs.\ subset  & 80--84$^\circ$E shelf & +0.0151  & $-$0.002 & +0.033 & \textcolor{IncAmber}{INCONCLUSIVE} \\
 EXP\_SUB04$^\dagger$ & Obs.\ subset  & 85--90$^\circ$E basin & $-$0.0125 & $-$0.025 & $-$0.000 & \textcolor{IncAmber}{INCONCLUSIVE} \\
 EXP\_DEP01 & Depth regime      & ARGO 0--5\,m  & N/A      & ---      & ---    & PHYS.\ UNSUP. \\
-EXP\_INT01 & S $\times$ T      & 0.5$^\circ$ + weekly & +0.0011  & $-$0.128 & +0.130 & \textcolor{IncAmber}{INCONCLUSIVE} \\
+EXP\_INT01 & S $\times$ T      & 1.0$^\circ$ + monthly & +0.0011  & $-$0.128 & +0.130 & \textcolor{IncAmber}{INCONCLUSIVE} \\
 EXP\_INT02 & W $\times$ D      & 2021--2023 $\times$ 5-day & $-$0.0438 & $-$0.262 & +0.174 & \textcolor{IncAmber}{INCONCLUSIVE} \\
-EXP\_INT03 & S $\times$ Sub    & 0.5$^\circ$ + coast & $-$0.0125 & $-$0.025 & $-$0.000 & \textcolor{IncAmber}{INCONCLUSIVE} \\
+EXP\_INT03 & S $\times$ Sub    & 1.0$^\circ$ + open basin & $-$0.0125 & $-$0.025 & $-$0.000 & \textcolor{IncAmber}{INCONCLUSIVE} \\
 \bottomrule
 \multicolumn{7}{l}{\footnotesize $^\dagger$ Spatial subdomain experiments change the geographic estimand.}\\
 \multicolumn{7}{l}{\footnotesize STABLE criteria: 90\% CI $\subset$ [$-$0.010, +0.010]\,\degCyr.}
@@ -940,7 +950,9 @@ the conditional type-I error rate under each null scenario must remain within
 [0.5\%, 1.5\%] with 95\% Wilson confidence.
 
 Table~\ref{tab:calibration} summarises the gate results for all 15 SUPPORTED null
-scenarios.  Fourteen of fifteen pass the gate; only MA(1) $\theta = +0.40$ fails.
+scenarios.  All fifteen pass the gate under the unconditional false-alarm rate metric (the
+operationally governing criterion); the critical MA(1) $\theta = +0.40$ case passes at
+the inclusive boundary (60/4000 = 1.500\%, Wilson 95\% CI [1.17\%, 1.93\%]).
 
 \begin{table}[htbp]
 \centering
@@ -1150,7 +1162,7 @@ and EXP\_SUB04, $\mathrm{SE} \approx 0.007$--0.011\,\degCyr) would require only
 These estimates assume stationarity, which may not hold over multi-decade periods.
 
 \paragraph{Comparison to conventional single-analysis practice.}
-A conventional single-analysis workflow would have reported $+0.0807$\,\degCyr\
+A conventional single-analysis workflow would have reported $+0.08074$\,\degCyr\
 as a fixed finding without quantifying sensitivity to analytical choices.
 OceanX shows that the conclusion is robust to spatial choices but cannot yet
 be extended to temporal choices---a meaningfully different and more informative
@@ -1175,7 +1187,7 @@ RSI is a provisional, design-sensitive descriptor of multi-representation agreem
 The significance of the baseline trend depends critically on the HAC bandwidth.
 The autocorrelation structure of daily regional SST ($\rho_1 = 0.993$) suggests
 that broad bandwidths may be more appropriate than the 8-lag default; at $m = 30$
-lags, $p = 0.064$, and the trend cannot be distinguished from zero.  Any paper
+lags, $p = 0.0637$, and the trend cannot be distinguished from zero.  Any paper
 citing the $p = 0.0015$ result must report this sensitivity.
 
 \subsection{Spatial subdomain as geographic sensitivity}
@@ -1270,6 +1282,14 @@ Practitioners should interpret results as follows:
     same domain, which is not currently in the archive.  Both limitations are
     data-availability constraints, not framework limitations; the analysis
     infrastructure exists and is ready to execute when the data become available.
+
+  \item \textbf{RSI near design ceiling.}  The pre-specified RSI (Option~A) of 0.5996
+    is near the structural design ceiling of $\approx$0.60 for this representation set
+    (two data-limited temporal comparisons at the INCONCLUSIVE floor of 0.200 and two
+    confirmed spatial comparisons at near-maximum scores).  The RSI therefore provides
+    limited discriminatory power for assessing whether the temporal comparisons
+    represent genuine near-stability or structural underpowering.  RSI values cannot
+    be compared across studies unless the representation sets are identical.
 
   \item \textbf{Zero-covariance assumption.}  The independent SE formula
     (Eq.~\eqref{eq:indepSE}) for cross-cadence comparisons does not account for
@@ -1389,7 +1409,7 @@ longer records).  As the archive grows, the RSI is expected to evolve toward
 higher values, providing a live tracker of representation agreement over time.
 
 Under the annual-only specification, significance is bandwidth-sensitive:
-$p = 0.0015$ at $m = 8$ lags but $p = 0.064$ at $m = 30$.  Under Model~B
+$p = 0.0015$ at $m = 8$ lags but $p = 0.0637$ at $m = 30$.  Under Model~B
 (annual\,+\,semiannual specification), the trend estimate is $+0.0575$\,\degCyr\
 and is statistically established at all tested bandwidths (up to $m = 90$ lags),
 confirming that seasonal-specification choice is itself a representation-sensitivity

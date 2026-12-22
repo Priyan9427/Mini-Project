@@ -1,8 +1,9 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { KeyRound, Database } from 'lucide-react';
-import { api, type DatasetInfo, type DatasetCoverage, type SpatialGridSample } from '../api/client';
+import { api, type DatasetInfo, type DatasetCoverage, type SpatialGridSample, type DatasetQueryParams } from '../api/client';
 import { useQueryScope } from '../api/queryScope';
+import { PlotlyChart } from '../components/PlotlyChart';
 
 interface Props {
   isAuthenticated: boolean;
@@ -143,6 +144,12 @@ export const DatasetView: React.FC<Props> = ({ isAuthenticated, onRequestAuth })
   const { data: grid, isLoading: gridLoading } = useQuery<SpatialGridSample>({
     queryKey: ['datasetGrid', queryScope],
     queryFn: () => api.getSpatialGridSample(),
+    enabled: isAuthenticated,
+  });
+
+  const { data: coverage100 } = useQuery<DatasetCoverage>({
+    queryKey: ['datasetCoverage100', queryScope],
+    queryFn: () => api.getDatasetCoverage({ n_points: 100 } as unknown as DatasetQueryParams),
     enabled: isAuthenticated,
   });
 
@@ -348,6 +355,53 @@ export const DatasetView: React.FC<Props> = ({ isAuthenticated, onRequestAuth })
           </table>
         </div>
       </div>
+
+      {/* ── Section 5b: Spatial Coverage Timeseries chart ────────────────── */}
+      {(coverage100?.coverage_timeseries ?? coverage?.coverage_timeseries ?? []).length > 0 && (
+        <div>
+          <SectionTitle>Spatial Coverage Timeseries</SectionTitle>
+          <div className="rounded-lg border border-slate-700/60 bg-slate-900 overflow-hidden">
+            <PlotlyChart
+              data={[
+                {
+                  type: 'scatter' as const,
+                  mode: 'lines' as const,
+                  x: (coverage100?.coverage_timeseries ?? coverage?.coverage_timeseries ?? []).map((p) => p.date),
+                  y: (coverage100?.coverage_timeseries ?? coverage?.coverage_timeseries ?? []).map((p) => p.coverage_percentage),
+                  line: { color: '#3b82f6', width: 1.5 },
+                  fill: 'tozeroy' as const,
+                  fillcolor: 'rgba(59,130,246,0.08)',
+                  hovertemplate: '%{x}<br>Coverage: %{y:.1f}%<extra></extra>',
+                  name: '',
+                } as unknown as import('plotly.js').Data,
+              ]}
+              layout={{
+                paper_bgcolor: '#0f172a',
+                plot_bgcolor: '#1e293b',
+                font: { color: '#94a3b8', family: 'ui-monospace, monospace', size: 11 },
+                height: 200,
+                margin: { t: 10, r: 20, b: 50, l: 55 },
+                xaxis: {
+                  gridcolor: '#334155',
+                  linecolor: '#334155',
+                  tickfont: { size: 10, color: '#64748b' },
+                  type: 'date' as const,
+                },
+                yaxis: {
+                  range: [0, 100],
+                  gridcolor: '#334155',
+                  linecolor: '#334155',
+                  tickfont: { size: 10, color: '#94a3b8' },
+                  title: { text: 'Coverage (%)', font: { size: 10, color: '#94a3b8' } },
+                },
+                showlegend: false,
+              }}
+              config={{ displayModeBar: false, responsive: true }}
+              style={{ height: '200px' }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* ── Section 6: Variables table ────────────────────────────────────── */}
       {info?.variables && info.variables.length > 0 && (

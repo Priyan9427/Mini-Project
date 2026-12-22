@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   FlaskConical, KeyRound, AlertTriangle, ChevronDown, ChevronRight, CheckCircle,
-  XCircle, Clock, Activity,
+  XCircle, Clock, Activity, Plus, X,
 } from 'lucide-react';
-import { api, extractFastApiErrorMessage } from '../api/client';
+import { api, extractFastApiErrorMessage, type GenerationProtocolSummary } from '../api/client';
 
 interface Props {
   isAuthenticated: boolean;
@@ -50,6 +50,112 @@ function fmtDuration(s: number | null | undefined) {
 export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequestAuth }) => {
   const [expanded, setExpanded] = useState<string | null>(null);
 
+  // ── Wizard state ────────────────────────────────────────────────────────────
+  const [showWizard, setShowWizard] = useState(false);
+  const [wizardStep, setWizardStep] = useState<1 | 2 | 3>(1);
+  const [wizardError, setWizardError] = useState<string | null>(null);
+
+  // Step 1 form
+  const [wizardName, setWizardName] = useState('');
+  const [wizardQuestion, setWizardQuestion] = useState('');
+  const [wizardStartDate, setWizardStartDate] = useState('2021-01-01');
+  const [wizardEndDate, setWizardEndDate] = useState('2025-12-31');
+  const [wizardSynthetic, setWizardSynthetic] = useState(false);
+
+  // Step 1 result
+  const [configId, setConfigId] = useState<string | null>(null);
+
+  // Step 2 form
+  const [temporalResolutions, setTemporalResolutions] = useState<string[]>([]);
+  const [spatialResolutions, setSpatialResolutions] = useState<number[]>([]);
+
+  // Step 2 result
+  const [generationResult, setGenerationResult] = useState<GenerationProtocolSummary | null>(null);
+
+  // Step 3 form
+  const [executionMode, setExecutionMode] = useState<'sequential' | 'parallel'>('sequential');
+
+  const queryClient = useQueryClient();
+
+  function closeWizard() {
+    setShowWizard(false);
+    setWizardStep(1);
+    setWizardError(null);
+    setWizardName('');
+    setWizardQuestion('');
+    setWizardStartDate('2021-01-01');
+    setWizardEndDate('2025-12-31');
+    setWizardSynthetic(false);
+    setConfigId(null);
+    setTemporalResolutions([]);
+    setSpatialResolutions([]);
+    setGenerationResult(null);
+    setExecutionMode('sequential');
+  }
+
+  const baselineMutation = useMutation({
+    mutationFn: () =>
+      api.defineBaselineInvestigation({
+        name: wizardName,
+        research_question: wizardQuestion,
+        start_date: wizardStartDate,
+        end_date: wizardEndDate,
+        is_synthetic: wizardSynthetic,
+      }),
+    onSuccess: (data) => {
+      setConfigId(data.config_id);
+      setWizardError(null);
+      setWizardStep(2);
+    },
+    onError: (err) => {
+      setWizardError(extractFastApiErrorMessage(err));
+    },
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: () =>
+      api.generateRepresentations({
+        baseline_config_id: configId!,
+        protocol: {
+          temporal_resolutions: temporalResolutions,
+          spatial_resolutions: spatialResolutions,
+        },
+        is_synthetic: wizardSynthetic,
+        register_accepted: true,
+      }),
+    onSuccess: (data) => {
+      setGenerationResult(data);
+      setWizardError(null);
+      setWizardStep(3);
+    },
+    onError: (err) => {
+      setWizardError(extractFastApiErrorMessage(err));
+    },
+  });
+
+  const investigationMutation = useMutation({
+    mutationFn: () =>
+      api.startControlledInvestigation({
+        name: wizardName,
+        baseline_config_id: configId!,
+        alternative_config_ids: (generationResult?.accepted ?? [])
+          .map((c) => (c as { config_id?: string }).config_id ?? '')
+          .filter(Boolean),
+        execution_mode: executionMode,
+        use_fast_synthetic: wizardSynthetic,
+        run_sync: false,
+      }),
+    onSuccess: () => {
+      setWizardError(null);
+      closeWizard();
+      queryClient.invalidateQueries({ queryKey: ['investigationsList'] });
+    },
+    onError: (err) => {
+      setWizardError(extractFastApiErrorMessage(err));
+    },
+  });
+
+  // ── Investigations data ─────────────────────────────────────────────────────
   const { data: investigations = [], isLoading, error } = useQuery({
     queryKey: ['investigationsList'],
     queryFn: () => api.listControlledInvestigations(50),
@@ -82,6 +188,8 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     );
   }
 
+  const stepLabels = ['Define Baseline', 'Generate Representations', 'Start Investigation'];
+
   return (
     <div className="max-w-6xl mx-auto py-6 px-4 space-y-5">
       {/* Header */}
@@ -91,6 +199,15 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
         {investigations.length > 0 && (
           <span className="text-xs text-slate-500 font-mono">({investigations.length})</span>
         )}
+        <div className="ml-auto">
+          <button
+            onClick={() => setShowWizard(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            New Investigation
+          </button>
+        </div>
       </div>
 
       <p className="text-xs text-slate-500 font-mono">
@@ -296,6 +413,274 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
               </div>
             );
           })}
+        </div>
+      )}
+
+      {/* ── New Investigation Wizard Modal ─────────────────────────────────── */}
+      {showWizard && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+          <div className="max-w-lg w-full mx-4 bg-slate-900 border border-slate-700 rounded-xl p-6 space-y-4">
+            {/* Modal header */}
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-white flex items-center gap-2">
+                <FlaskConical className="w-4 h-4 text-blue-400" />
+                New Investigation
+              </h2>
+              <button
+                onClick={closeWizard}
+                className="text-slate-400 hover:text-white transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Step indicator */}
+            <div className="flex items-center gap-2 text-xs font-mono">
+              {([1, 2, 3] as const).map((s) => (
+                <React.Fragment key={s}>
+                  <span
+                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                      wizardStep === s
+                        ? 'bg-blue-600 text-white'
+                        : wizardStep > s
+                        ? 'bg-emerald-700 text-white'
+                        : 'bg-slate-800 text-slate-500'
+                    }`}
+                  >
+                    {s}
+                  </span>
+                  {s < 3 && <span className="text-slate-700 text-[10px]">──</span>}
+                </React.Fragment>
+              ))}
+              <span className="ml-2 text-slate-400">{stepLabels[wizardStep - 1]}</span>
+            </div>
+
+            {/* Error display */}
+            {wizardError && (
+              <div className="rounded-lg border border-red-800/40 bg-red-950/20 p-3 flex items-start gap-2 text-sm text-red-300">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span className="font-mono text-xs">{wizardError}</span>
+              </div>
+            )}
+
+            {/* ── Step 1: Define Baseline ── */}
+            {wizardStep === 1 && (
+              <div className="space-y-3">
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1 font-mono">Research Question *</label>
+                  <textarea
+                    value={wizardQuestion}
+                    onChange={(e) => setWizardQuestion(e.target.value)}
+                    rows={2}
+                    className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono resize-none"
+                    placeholder="e.g. Is the SST trend robust to representation choices?"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1 font-mono">Name *</label>
+                  <input
+                    type="text"
+                    value={wizardName}
+                    onChange={(e) => setWizardName(e.target.value)}
+                    className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono"
+                    placeholder="e.g. SST Trend Investigation 2024"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1 font-mono">Start Date</label>
+                    <input
+                      type="date"
+                      value={wizardStartDate}
+                      onChange={(e) => setWizardStartDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1 font-mono">End Date</label>
+                    <input
+                      type="date"
+                      value={wizardEndDate}
+                      onChange={(e) => setWizardEndDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-md bg-slate-800 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-blue-500 font-mono"
+                    />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={wizardSynthetic}
+                    onChange={(e) => setWizardSynthetic(e.target.checked)}
+                    className="rounded border-slate-600"
+                  />
+                  <span className="text-xs text-slate-400 font-mono">Use synthetic data</span>
+                </label>
+                <div className="flex justify-end gap-2 pt-2 border-t border-slate-800">
+                  <button
+                    onClick={closeWizard}
+                    className="px-4 py-1.5 rounded-md text-sm text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 transition-colors font-mono"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={() => baselineMutation.mutate()}
+                    disabled={!wizardName.trim() || !wizardQuestion.trim() || baselineMutation.isPending}
+                    className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
+                  >
+                    {baselineMutation.isPending ? 'Defining…' : 'Next →'}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* ── Step 2: Generate Representations ── */}
+            {wizardStep === 2 && configId && (
+              <div className="space-y-3">
+                <div className="text-xs font-mono text-slate-500 bg-slate-800 rounded px-3 py-2">
+                  Config ID: <span className="text-blue-300">{configId.slice(0, 20)}…</span>
+                </div>
+                <div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Temporal Resolutions</div>
+                  <div className="flex gap-4">
+                    {(['weekly', 'monthly'] as const).map((res) => (
+                      <label key={res} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
+                        <input
+                          type="checkbox"
+                          checked={temporalResolutions.includes(res)}
+                          onChange={(e) =>
+                            setTemporalResolutions((prev) =>
+                              e.target.checked ? [...prev, res] : prev.filter((r) => r !== res)
+                            )
+                          }
+                          className="rounded border-slate-600"
+                        />
+                        {res}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Spatial Resolutions</div>
+                  <div className="flex gap-4">
+                    {([0.5, 1.0] as const).map((res) => (
+                      <label key={res} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
+                        <input
+                          type="checkbox"
+                          checked={spatialResolutions.includes(res)}
+                          onChange={(e) =>
+                            setSpatialResolutions((prev) =>
+                              e.target.checked ? [...prev, res] : prev.filter((r) => r !== res)
+                            )
+                          }
+                          className="rounded border-slate-600"
+                        />
+                        {res}°
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                {generationResult && (
+                  <div className="text-xs font-mono text-emerald-400 bg-emerald-900/20 border border-emerald-800/30 rounded px-3 py-2">
+                    Accepted: {generationResult.accepted_count} configuration(s)
+                  </div>
+                )}
+                <div className="flex justify-between gap-2 pt-2 border-t border-slate-800">
+                  <button
+                    onClick={() => { setWizardStep(1); setWizardError(null); }}
+                    className="px-4 py-1.5 rounded-md text-sm text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 transition-colors font-mono"
+                  >
+                    ← Back
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={closeWizard}
+                      className="px-4 py-1.5 rounded-md text-sm text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 transition-colors font-mono"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => generateMutation.mutate()}
+                      disabled={
+                        generateMutation.isPending ||
+                        (temporalResolutions.length === 0 && spatialResolutions.length === 0)
+                      }
+                      className="px-4 py-1.5 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
+                    >
+                      {generateMutation.isPending ? 'Generating…' : 'Next →'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── Step 3: Start Investigation ── */}
+            {wizardStep === 3 && generationResult && (
+              <div className="space-y-3">
+                <div className="text-xs font-mono text-slate-400">
+                  {generationResult.accepted_count} accepted configuration(s) ready to run
+                </div>
+                {generationResult.accepted.length > 0 && (
+                  <div className="space-y-1 max-h-28 overflow-y-auto rounded bg-slate-800 p-2">
+                    {generationResult.accepted.slice(0, 6).map((c, i) => {
+                      const cid = (c as { config_id?: string }).config_id ?? 'unknown';
+                      return (
+                        <div key={i} className="text-[11px] font-mono text-slate-400">
+                          {cid.length > 24 ? `${cid.slice(0, 24)}…` : cid}
+                        </div>
+                      );
+                    })}
+                    {generationResult.accepted.length > 6 && (
+                      <div className="text-[11px] font-mono text-slate-500">
+                        +{generationResult.accepted.length - 6} more
+                      </div>
+                    )}
+                  </div>
+                )}
+                <div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Execution Mode</div>
+                  <div className="flex gap-4">
+                    {(['sequential', 'parallel'] as const).map((mode) => (
+                      <label key={mode} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">
+                        <input
+                          type="radio"
+                          name="wizard-execution-mode"
+                          value={mode}
+                          checked={executionMode === mode}
+                          onChange={() => setExecutionMode(mode)}
+                          className="border-slate-600"
+                        />
+                        {mode}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex justify-between gap-2 pt-2 border-t border-slate-800">
+                  <button
+                    onClick={() => { setWizardStep(2); setWizardError(null); }}
+                    className="px-4 py-1.5 rounded-md text-sm text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 transition-colors font-mono"
+                  >
+                    ← Back
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={closeWizard}
+                      className="px-4 py-1.5 rounded-md text-sm text-slate-400 hover:text-white border border-slate-700 hover:border-slate-500 transition-colors font-mono"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      onClick={() => investigationMutation.mutate()}
+                      disabled={investigationMutation.isPending || generationResult.accepted_count === 0}
+                      className="px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-mono"
+                    >
+                      {investigationMutation.isPending ? 'Starting…' : 'Start Investigation'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

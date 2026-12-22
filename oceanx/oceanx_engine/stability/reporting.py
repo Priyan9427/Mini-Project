@@ -303,6 +303,7 @@ def build_controlled_investigation_report(
             "",
             "## 8. Instability Attribution (Non-Causal Association)",
             f"- **Mode**: `{profile.attribution.attribution_mode}`",
+            f"- **Primary Dimensions**: `{', '.join(profile.attribution.primary_associated_dimensions) or 'None identified'}`",
             f"- **Summary**: {profile.attribution.overall_statement}",
             f"- **Caveat**: {profile.attribution.causal_caveat}",
             "",

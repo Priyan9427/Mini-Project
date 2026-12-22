@@ -735,7 +735,10 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
 
       {/* ── New Investigation Wizard Modal ─────────────────────────────────── */}
       {showWizard && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <div
+          className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center"
+          onClick={(e) => { if (e.target === e.currentTarget) closeWizard(); }}
+        >
           <div className="max-w-lg w-full mx-4 bg-slate-900 border border-slate-700 rounded-xl p-6 space-y-4">
             {/* Modal header */}
             <div className="flex items-center justify-between">

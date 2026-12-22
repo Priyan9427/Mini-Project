@@ -278,7 +278,9 @@ def build_controlled_investigation_report(
         "---",
         "",
         "## 1. Research Question",
-        investigation.research_question,
+        investigation.research_question or "_No research question was recorded for this investigation._",
+        "",
+        f"*Registered at investigation creation ({investigation.created_at_utc[:10]}) and locked to this investigation.*",
         "",
         "## 2. Initial Baseline Finding",
     ]

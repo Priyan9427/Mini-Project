@@ -126,7 +126,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     onSuccess: (data) => {
       setGenerationResult(data);
       setWizardError(null);
-      setWizardStep(3);
+      if (data.accepted_count === 0) {
+        setWizardError(`All ${data.generated_count} generated configurations were rejected. Try selecting different resolutions.`);
+      } else {
+        setWizardStep(3);
+      }
     },
     onError: (err) => {
       setWizardError(extractFastApiErrorMessage(err));

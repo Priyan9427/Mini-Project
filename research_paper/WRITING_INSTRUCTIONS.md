@@ -291,7 +291,7 @@ Group the literature thematically:
 
 **Baseline trend section:**
 - State: "+0.08074 °C/yr under Model A (annual harmonic), HAC SE = 0.02540 °C/yr, t = 3.179, p = 0.0015 (Student-t, df = 1,822, 8-lag Newey-West bandwidth)"
-- Immediately follow with: "This significance is bandwidth-sensitive: at 30 lags, p = 0.064; at 60 lags, p = 0.121; at 90 lags, p = 0.113. The lag-1 residual autocorrelation of 0.993 suggests that broader bandwidths are arguably more appropriate for this series."
+- Immediately follow with: "This significance is bandwidth-sensitive: at 30 lags, p = 0.0637; at 60 lags, p = 0.121; at 90 lags, p = 0.113. The lag-1 residual autocorrelation of 0.993 suggests that broader bandwidths are arguably more appropriate for this series."
 - Include Model B: "+0.0575 °C/yr under Model B (annual + semiannual). The +0.023 °C/yr difference from Model A arises because Model A attributes part of the semiannual cycle variation to the linear trend."
 
 **Sensitivity experiment table (Table 4) — precision fix:**

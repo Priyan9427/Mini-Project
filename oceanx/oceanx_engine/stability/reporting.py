@@ -89,6 +89,8 @@ def build_controlled_investigation_report(
         "completed_at_utc": investigation.completed_at_utc,
         "duration_seconds": investigation.duration_seconds,
         "global_seed": investigation.global_seed,
+        "start_date": investigation.start_date,
+        "end_date": investigation.end_date,
         "overall_finding_status": profile.overall_finding_status,
         "overall_finding_explanation": profile.overall_status_explanation,
         "rsi_final": profile.rsi_result.rsi_final if profile.rsi_result else None,

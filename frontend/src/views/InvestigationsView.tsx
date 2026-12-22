@@ -193,6 +193,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
   });
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [sortBy, setSortBy] = useState<'created' | 'rsi' | 'stability'>('created');
 
   if (!isAuthenticated) {
     return (
@@ -207,16 +208,25 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
   }
 
   const [searchText, setSearchText] = useState('');
-  const filteredInvestigations = investigations.filter((inv) => {
-    if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
-    if (searchText.trim()) {
-      const q = searchText.toLowerCase();
-      return (inv.name.toLowerCase().includes(q) ||
-              (inv.research_question && inv.research_question.toLowerCase().includes(q)) ||
-              inv.investigation_id.toLowerCase().includes(q));
-    }
-    return true;
-  });
+  const filteredInvestigations = investigations
+    .filter((inv) => {
+      if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
+      if (searchText.trim()) {
+        const q = searchText.toLowerCase();
+        return (inv.name.toLowerCase().includes(q) ||
+                (inv.research_question && inv.research_question.toLowerCase().includes(q)) ||
+                inv.investigation_id.toLowerCase().includes(q));
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'rsi') return (b.rsi_score ?? -1) - (a.rsi_score ?? -1);
+      if (sortBy === 'stability') {
+        const order: Record<string, number> = { STABLE: 0, DIRECTIONAL_REVERSAL: 1, UNSTABLE: 2, INCONCLUSIVE: 3, UNAVAILABLE: 4, UNSUPPORTED: 5 };
+        return (order[a.overall_stability ?? 'UNAVAILABLE'] ?? 4) - (order[b.overall_stability ?? 'UNAVAILABLE'] ?? 4);
+      }
+      return 0; // created = already sorted by API (most-recent first)
+    });
 
   const stepLabels = ['Define Baseline', 'Generate Representations', 'Start Investigation'];
 
@@ -237,6 +247,15 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             placeholder="Search…"
             className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500 w-32"
           />
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as 'created' | 'rsi' | 'stability')}
+            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none"
+          >
+            <option value="created">↓ Date</option>
+            <option value="rsi">RSI ↓</option>
+            <option value="stability">Stability</option>
+          </select>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

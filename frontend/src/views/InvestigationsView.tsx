@@ -63,6 +63,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
   const [wizardStartDate, setWizardStartDate] = useState('2021-01-01');
   const [wizardEndDate, setWizardEndDate] = useState('2025-12-31');
   const [wizardSynthetic, setWizardSynthetic] = useState(false);
+  const [wizardSeed, setWizardSeed] = useState(42);
 
   // Step 1 result
   const [configId, setConfigId] = useState<string | null>(null);
@@ -89,6 +90,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     setWizardStartDate('2021-01-01');
     setWizardEndDate('2025-12-31');
     setWizardSynthetic(false);
+    setWizardSeed(42);
     setConfigId(null);
     setTemporalResolutions([]);
     setSpatialResolutions([]);
@@ -152,6 +154,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           .filter(Boolean),
         execution_mode: executionMode,
         use_fast_synthetic: wizardSynthetic,
+        global_seed: wizardSeed,
         run_sync: false,
       }),
     onSuccess: () => {
@@ -1140,6 +1143,17 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                 {/* Analysis parameters note */}
                 <div className="text-[11px] font-mono text-slate-600 bg-slate-800/50 rounded px-2 py-1.5">
                   Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8
+                </div>
+                <div className="flex items-center gap-3">
+                  <label className="text-xs text-slate-400 font-mono shrink-0">Global Seed</label>
+                  <input
+                    type="number"
+                    value={wizardSeed}
+                    onChange={(e) => setWizardSeed(Math.max(0, parseInt(e.target.value) || 42))}
+                    className="w-24 px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500"
+                    min={0}
+                  />
+                  <span className="text-[10px] font-mono text-slate-600">All bootstrap and sampling operations use seeds derived from this value.</span>
                 </div>
                 <div>
                   <div className="text-xs text-slate-400 mb-2 font-mono">Execution Mode <span className="text-slate-600">(sequential = same thread, fully deterministic; parallel = concurrent threads, faster but seed order may vary)</span></div>

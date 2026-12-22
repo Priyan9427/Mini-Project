@@ -209,9 +209,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
   }
 
   const [searchText, setSearchText] = useState('');
+  const [dataFilter, setDataFilter] = useState<'ALL' | 'empirical' | 'synthetic'>('ALL');
   const filteredInvestigations = investigations
     .filter((inv) => {
       if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
+      if (dataFilter === 'empirical' && inv.is_synthetic) return false;
+      if (dataFilter === 'synthetic' && !inv.is_synthetic) return false;
       if (searchText.trim()) {
         const q = searchText.toLowerCase();
         return (inv.name.toLowerCase().includes(q) ||
@@ -248,6 +251,15 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
             placeholder="Search…"
             className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500 w-32"
           />
+          <select
+            value={dataFilter}
+            onChange={(e) => setDataFilter(e.target.value as 'ALL' | 'empirical' | 'synthetic')}
+            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none"
+          >
+            <option value="ALL">All data</option>
+            <option value="empirical">Empirical</option>
+            <option value="synthetic">Synthetic</option>
+          </select>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'created' | 'rsi' | 'stability')}

@@ -329,7 +329,7 @@ directly; the script below names the exact tab for each step.
 - **Show:** trend `+0.08074 °C/yr`; HAC SE `0.02540`; p `0.0015`.
 - **Say:** "The baseline estimate is a positive trend over five years. Its p value
   of 0.0015 holds only at the default 8-day HAC bandwidth; at 30 days it is
-  0.064. Adding a semiannual cycle lowers the trend to 0.0575 °C per year.
+  0.0637. Adding a semiannual cycle lowers the trend to 0.0575 °C per year.
   That is the primary estimate. The screen shows the annual-only run. The trend
   is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of
   warming."

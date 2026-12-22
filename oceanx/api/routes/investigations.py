@@ -51,6 +51,8 @@ def start_controlled_investigation(
         return service.start_controlled_investigation(req, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -133,6 +135,8 @@ def get_controlled_investigation_report(
         return service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -158,6 +162,8 @@ def export_controlled_investigation(
         pkg = service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -295,6 +301,8 @@ def get_controlled_investigation_stability_profile(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -348,6 +356,8 @@ def resume_controlled_investigation(
         return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -372,6 +382,8 @@ def replay_controlled_investigation(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

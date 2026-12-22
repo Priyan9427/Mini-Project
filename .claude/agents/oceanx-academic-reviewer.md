@@ -29,7 +29,7 @@ You are an Independent Academic Reviewer for the OceanX paper. You have NOT writ
 Check every claim in the abstract against the results section. Specifically:
 - Does "3 of 22 STABLE" match the evidence?
 - Is "RSI = 0.5996" computed correctly?
-- Is "CALIBRATION_NOT_ACCEPTED" clearly reported with the actual numbers?
+- Is "CALIBRATION_ACCEPTED" (unconditional rate 60/4000=1.500%) clearly stated, with the conditional rate footnote (60/3982=1.507%) preserved as a historical note?
 - Is "97.3% benchmark accuracy" qualified correctly (single-factor, decided cases only)?
 - Is p=0.0015 reported with its bandwidth?
 

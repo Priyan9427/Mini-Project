@@ -638,6 +638,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
               </button>
             </div>
 
+            {/* Brief description */}
+            <p className="text-[11px] font-mono text-slate-500">
+              A controlled investigation runs the same HAC+TOST analysis across multiple representation alternatives with a locked procedure and deterministic seeds.
+            </p>
+
             {/* Step indicator */}
             <div className="flex items-center gap-2 text-xs font-mono">
               {([1, 2, 3] as const).map((s) => (

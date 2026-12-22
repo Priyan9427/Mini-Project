@@ -599,7 +599,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           {/* Cancel for running */}
                           {['RUNNING', 'QUEUED'].includes(inv.status) && (
                             <button
-                              onClick={() => api.cancelControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              onClick={() => api.cancelControlledInvestigation(inv.investigation_id)
+                                .then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))
+                                .catch((e: unknown) => alert(extractFastApiErrorMessage(e)))}
                               className="px-2.5 py-1 rounded border border-red-700/50 text-[11px] font-mono text-red-400 hover:text-red-300 hover:border-red-600/60 transition-colors"
                             >
                               Cancel
@@ -608,7 +610,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           {/* Resume for failed/cancelled */}
                           {['FAILED', 'CANCELLED', 'PARTIAL_FAILURE'].includes(inv.status) && (
                             <button
-                              onClick={() => api.resumeControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              onClick={() => api.resumeControlledInvestigation(inv.investigation_id)
+                                .then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))
+                                .catch((e: unknown) => alert(extractFastApiErrorMessage(e)))}
                               className="px-2.5 py-1 rounded border border-blue-700/50 text-[11px] font-mono text-blue-400 hover:text-blue-300 hover:border-blue-600/60 transition-colors"
                             >
                               Resume
@@ -617,7 +621,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           {/* Replay for completed */}
                           {inv.status === 'COMPLETED' && (
                             <button
-                              onClick={() => api.replayControlledInvestigation(inv.investigation_id).then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))}
+                              onClick={() => api.replayControlledInvestigation(inv.investigation_id)
+                                .then(() => queryClient.invalidateQueries({ queryKey: ['investigationsList'] }))
+                                .catch((e: unknown) => alert(extractFastApiErrorMessage(e)))}
                               className="px-2.5 py-1 rounded border border-emerald-700/50 text-[11px] font-mono text-emerald-400 hover:text-emerald-300 hover:border-emerald-600/60 transition-colors"
                             >
                               Replay

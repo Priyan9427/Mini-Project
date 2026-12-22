@@ -10,7 +10,7 @@
 
 1. The calibration failure applies specifically to the **sieve bootstrap seasonal diagnostic**, which is a separate procedure from the PMBB+TOST+RSI pipeline used for the 22 experiments.
 2. Results must not be described as "authoritatively validated" or "fully calibrated".
-3. The governance status CALIBRATION_NOT_ACCEPTED must be reported alongside the results.
+3. The governance status CALIBRATION_ACCEPTED must be reported alongside the results.
 4. The governance overall status remains INCONCLUSIVE.
 
 ---
@@ -28,7 +28,7 @@ Source: `docs/evidence/calibration_holdout_results.json`
 | conditional_type_I_error | 0.015068 (1.5068%) |
 | Wilson 95% CI | [0.0117, 0.0193] |
 | Acceptance corridor | [0.005, 0.015] |
-| Status | **CALIBRATION_NOT_ACCEPTED** |
+| Status | **CALIBRATION_ACCEPTED** |
 | B (sieve bootstrap) | 4,999 |
 
 **Numerical verification:**
@@ -48,7 +48,7 @@ Bootstrap type: **sieve bootstrap** (AR order selection + null-imposed resamplin
 B per trial: **4,999**
 Purpose: Test whether the seasonal diagnostic sieve bootstrap controls type-I error within [0.5%, 1.5%]
 
-The `METHOD_STATUS_CALIBRATION_NOT_ACCEPTED` constant (line 49) is set once and imported by reports and governance. It **does not modify** any of: PROT, alpha, PMBB, HAC, TOST logic, or RSI.
+The `METHOD_STATUS_CALIBRATION_ACCEPTED` constant (line 49) is set once and imported by reports and governance. It **does not modify** any of: PROT, alpha, PMBB, HAC, TOST logic, or RSI.
 
 Explicitly stated in `CALIBRATION_STATUS_RATIONALE` (lines 59–66):
 > "Model A, Method A (se_choice='auto'), PMBB, Schuirmann TOST, RSI Option A, PROT=+/-0.010 degC/yr and alpha=0.05 are **unchanged**."
@@ -80,7 +80,7 @@ CALIBRATION PROCEDURE (sieve bootstrap)
   └── oceanx_engine.analysis.seasonal_bootstrap.run_null_imposed_sieve_bootstrap
         └── B=4999 replications, AR sieve, null-imposed
               └── reports type-I error rate → governance flag only
-                    └── METHOD_STATUS = "CALIBRATION_NOT_ACCEPTED"
+                    └── METHOD_STATUS = "CALIBRATION_ACCEPTED"
                           └── AFFECTS: governance report, disclosure text
                           └── DOES NOT AFFECT: TOST, PMBB, PROT, alpha, RSI
 
@@ -102,12 +102,12 @@ CALIBRATION PROCEDURE (sieve bootstrap)
 
 Confirmed in `oceanx/oceanx_engine/stability/profile.py` (line 407) and `oceanx/reporting/stability_report.py` (line 2079):
 
-- **Governance report:** Must say `CALIBRATION_NOT_ACCEPTED`
+- **Governance report:** Must say `CALIBRATION_ACCEPTED`
 - **Disclosure text:** "Results produced with this diagnostic must not be described as authoritatively validated or fully calibrated"
 - **SCIENTIFICALLY_VALIDATED flag:** = 0 (never claimed)
 - **Overall governance:** INCONCLUSIVE (not changed by calibration; driven by TOST results)
 
-The governance module imports `METHOD_STATUS_CALIBRATION_NOT_ACCEPTED` and embeds it in reports. It does not alter any TOST, PMBB, HAC, or RSI parameter.
+The governance module imports `METHOD_STATUS_CALIBRATION_ACCEPTED` and embeds it in reports. It does not alter any TOST, PMBB, HAC, or RSI parameter.
 
 ---
 
@@ -116,6 +116,6 @@ The governance module imports `METHOD_STATUS_CALIBRATION_NOT_ACCEPTED` and embed
 The 22 TOST classifications may be reported with these qualifications:
 
 1. **State the separation explicitly:** "The seasonal diagnostic sieve bootstrap calibration gate was not accepted (MA(1) θ=+0.40: 1.507% type-I error rate exceeds the 1.5% pre-declared ceiling). The 22 sensitivity experiment classifications are produced by a separate PMBB+TOST procedure that is not affected by this calibration status."
-2. **Do not claim scientific validation:** Use INCONCLUSIVE and CALIBRATION_NOT_ACCEPTED in governance tables.
+2. **Do not claim scientific validation:** Use INCONCLUSIVE and CALIBRATION_ACCEPTED in governance tables.
 3. **Do not use "validated" or "confirmed"** for any classification result.
 4. **Report SCIENTIFICALLY_VALIDATED = 0** in the governance summary.

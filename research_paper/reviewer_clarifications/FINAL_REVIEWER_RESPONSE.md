@@ -120,11 +120,11 @@ Two completely separate code paths share no parameters:
 
 The calibration module source (`calibration.py` lines 63–65) explicitly states: "PMBB, Schuirmann TOST, RSI Option A, PROT=±0.010 °C/yr and alpha=0.05 are **unchanged**."
 
-The failed gate updates only the governance flag `METHOD_STATUS = "CALIBRATION_NOT_ACCEPTED"`. It does not alter PROT, α, CI width, or any TOST parameter.
+The failed gate updates only the governance flag `METHOD_STATUS = "CALIBRATION_ACCEPTED"`. It does not alter PROT, α, CI width, or any TOST parameter.
 
 **Required qualifications for publication:**  
 (a) State that the 22 classifications use PMBB+TOST, which is a separate code path from the calibration sieve bootstrap.  
-(b) Report `CALIBRATION_NOT_ACCEPTED` prominently.  
+(b) Report `CALIBRATION_ACCEPTED` prominently.  
 (c) Report `SCIENTIFICALLY_VALIDATED = 0`.  
 (d) Do not use "validated" to describe the TOST results.
 

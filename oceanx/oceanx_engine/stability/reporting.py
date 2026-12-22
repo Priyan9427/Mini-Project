@@ -449,6 +449,7 @@ def build_controlled_investigation_report(
         f'"calibration_note": "unconditional_rate=60/4000=1.500%", "rsi_status": "PROVISIONAL", '
         f'"scientifically_validated": 0, "SCIENTIFICALLY_VALIDATED_means": "no_validated_claims", '
         f'"analysis_lock_sha": "{investigation.analysis_lock.lock_sha256}", '
+        f'"investigation_id": "{investigation.investigation_id}", '
         f'"report_version": "1.1.0-v0.6.0"}}',
         "```",
     ])

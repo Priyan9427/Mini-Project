@@ -206,9 +206,17 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
     );
   }
 
-  const filteredInvestigations = statusFilter === 'ALL'
-    ? investigations
-    : investigations.filter((inv) => inv.status === statusFilter);
+  const [searchText, setSearchText] = useState('');
+  const filteredInvestigations = investigations.filter((inv) => {
+    if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;
+    if (searchText.trim()) {
+      const q = searchText.toLowerCase();
+      return (inv.name.toLowerCase().includes(q) ||
+              (inv.research_question && inv.research_question.toLowerCase().includes(q)) ||
+              inv.investigation_id.toLowerCase().includes(q));
+    }
+    return true;
+  });
 
   const stepLabels = ['Define Baseline', 'Generate Representations', 'Start Investigation'];
 
@@ -222,6 +230,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
           <span className="text-xs text-slate-500 font-mono">({filteredInvestigations.length}/{investigations.length})</span>
         )}
         <div className="ml-auto flex items-center gap-2">
+          <input
+            type="text"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Search…"
+            className="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300 font-mono focus:outline-none focus:border-blue-500 w-32"
+          />
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}

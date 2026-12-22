@@ -876,7 +876,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                   Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400 mb-2 font-mono">Execution Mode</div>
+                  <div className="text-xs text-slate-400 mb-2 font-mono">Execution Mode <span className="text-slate-600">(sequential = same thread, deterministic; parallel = faster)</span></div>
                   <div className="flex gap-4">
                     {(['sequential', 'parallel'] as const).map((mode) => (
                       <label key={mode} className="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer font-mono">

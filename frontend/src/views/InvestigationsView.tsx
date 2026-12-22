@@ -1066,6 +1066,12 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     )}
                   </div>
                 )}
+                {!wizardSynthetic && wizardStartDate && wizardEndDate &&
+                 (wizardStartDate < '2021-01-01' || wizardEndDate > '2025-12-31') && (
+                  <div className="text-[11px] font-mono text-amber-600">
+                    ⚠ Date range extends beyond NOAA OISST availability (2021–2025).
+                  </div>
+                )}
                 {/* Analysis parameters note */}
                 <div className="text-[11px] font-mono text-slate-600 bg-slate-800/50 rounded px-2 py-1.5">
                   Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=8

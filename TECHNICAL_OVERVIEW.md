@@ -55,7 +55,7 @@ The name "OceanX" reflects the cross-representation testing approach.
 | **Model A** (annual only, default) | **+0.08074 °C/yr** | **0.02540 °C/yr** | **0.0015** | 0.0637 |
 | **Model B** (annual + semiannual) | +0.0575 °C/yr | 0.01314 °C/yr | 1.3×10⁻⁵ | 0.00482 |
 
-**Key insight:** Model A is bandwidth-sensitive. At 8 lags it's significant (p=0.0015); at 30 lags it's not (p=0.064). This is because residual lag-1 autocorrelation ρ₁=0.993 — the daily SST series is highly autocorrelated. Model B (adding the semiannual harmonic) is robust across all tested bandwidths up to m=90.
+**Key insight:** Model A is bandwidth-sensitive. At 8 lags it's significant (p=0.0015); at 30 lags it's not (p=0.0637). This is because residual lag-1 autocorrelation ρ₁=0.993 — the daily SST series is highly autocorrelated. Model B (adding the semiannual harmonic) is robust across all tested bandwidths up to m=90.
 
 **What this means for the viva:** The trend is real under the right model but the choice of seasonal specification matters. This IS a representation sensitivity — and OceanX catches it.
 
@@ -222,20 +222,22 @@ React SPA (5 clean tabs)
 
 ---
 
-## 7. The Frontend (5 Tabs)
+## 7. The Frontend (10 Tabs)
 
-| Tab | URL param | Purpose |
-|---|---|---|
-| **Overview** | `?tab=dashboard` | RSI score, baseline trend, stability status, 5 recent experiments, Quick Launch |
-| **Run** | `?tab=configure` | Configure and launch an experiment (name, dates, bbox, synthetic mode) |
-| **Monitor** | `?tab=monitor` | Live status, progress, "View Results" when done |
-| **Results** | `?tab=stability` | RSI score, comparison table, baseline trend ± SE |
-| **History** | `?tab=experiments` | Search, paginated experiment history |
+| Tab | Purpose |
+|---|---|
+| **Overview** | Governance bar, RSI score, baseline trend, stability counts, two launch buttons |
+| **Dataset** | 40×40 SVG ocean mask, dataset spec, archive integrity, coverage timeseries chart |
+| **Run** | Configure experiment: temporal/spatial coarsening, model_a/b, Bootstrap B, PROT threshold |
+| **Monitor** | WebSocket live progress + lifecycle events timeline |
+| **Results** | 9-section scientific layout: Plotly delta-trend chart, expandable TOST rows, power analysis, provenance, comparison |
+| **History** | Searchable, filtered by stability/dataset-mode; stability/RSI/trend ±SE columns |
+| **Investigations** | 3-step wizard to create controlled investigations; 7-dimension stability profile display |
+| **Admin** | Cache stats, system info, experiment counts, Clear Cache (admin role required) |
+| **About** | Framework, team, paper, live calibration status from `/calibration-status` |
 
 **Dev mode API key:** `key-tenant-alpha` (researcher role)  
 **Admin key:** `key-admin-global`
-
-The frontend removed 9 tabs (Workbench, Dataset, Representations, Attribution, Interpretation, Provenance, Reports, Multisource, Evaluation) to focus on the core demo flow.
 
 ---
 

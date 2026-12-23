@@ -158,7 +158,7 @@
       "entry_count": 2,
       "path": "data/sources/rama/source_cache_manifest.json"
     },
-    "script_sha256": "a53cf1b6210e20bede2b64677f92c5034af00d98273b89cd71f7dc2aab9ce23c",
+    "script_sha256": "5e029c8e57584d995d34d9538316eb8708fab9cbb61ab842a82f764e82a5970b",
     "source_netcdf_files": [
       {
         "bytes": 28968,

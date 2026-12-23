@@ -92,7 +92,7 @@ One caveat about the data source applies throughout the paper. OISST v2.1 \cite{
 
 %% ========== III. Problem Formulation ==========
 \section{Problem Formulation}
-The formal setup is as follows. We fix a baseline observational dataset and estimate a linear SST trend $\hat{\beta}_0$ under a reference configuration. For each alternative representation $k$ (a different resolution, aggregation scheme, or observation window), we estimate the corresponding trend $\hat{\beta}_k$ using the same regression model. The quantity of interest is the trend difference:
+The formal setup treats representation choice as the primary variable. We start with a fixed observational dataset and a reference analytical configuration, then estimate a linear SST trend $\hat{\beta}_0$ under that configuration. An alternative representation $k$ applies a different resolution, aggregation scheme, or observation window to the same dataset and produces a second trend estimate $\hat{\beta}_k$ under the same regression model. The two estimates share the same underlying observations, so any difference between them is attributable to the representation choice alone, not to the data. The quantity of interest is the trend difference:
 \begin{equation}
   \Delta_k = \hat{\beta}_k - \hat{\beta}_0.
   \label{eq:delta}
@@ -235,7 +235,7 @@ Bandwidth (lags) & HAC SE (\degCyr) & $p$-value & Status \\
 Table~\ref{tab:experiments} and Fig.~\ref{fig:forest} present the complete results across all 22 sensitivity experiments. Three of 22 are \textsc{stable} (all spatial coarsenings, $\mathrm{SE}_{\Delta} \approx 5.4 \times 10^{-5}$\,\degCyr, near-100\% TOST power), 18 are \textsc{inconclusive}, 0 are \textsc{unstable} or \textsc{directional\_reversal}, and 1 (EXP\_DEP01) is \textsc{physically\_unsupported}.
 
 \begin{table*}[tp]
-\caption{Complete 22 Sensitivity Experiment Results ($\Delta$ in \degCyr)}
+\caption{Complete results for all 22 sensitivity experiments. $\Delta = \hat{\beta}_k - \hat{\beta}_0$ is in \degCyr; 90\% CI is the paired MBB interval. STABLE requires the 90\% CI to lie entirely within $\pm$0.010\,\degCyr. Experiments marked $\dagger$ change the geographic estimand and are not same-estimand stability tests.}
 \label{tab:experiments}
 \centering
 \scriptsize
@@ -274,7 +274,7 @@ EXP\_INT03 & 1.0$^\circ$ $\times$ open ocean & $-$0.0125 & [$-$0.025, $-$0.000] 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig2_sensitivity_forest.png}
-  \caption{Forest plot of all 22 sensitivity experiments showing $\Delta_k$ with 90\% CIs relative to $\pm\PROT = \pm$0.010\,\degCyr.}
+  \caption{Forest plot of all 22 sensitivity experiments. Each row shows $\Delta_k = \hat{\beta}_k - \hat{\beta}_0$ with its 90\% confidence interval. The shaded band marks the equivalence corridor $\pm\PROT = \pm$0.010\,\degCyr. Intervals that fall entirely within the band are classified \textsc{stable}; intervals that cannot be bounded within it are \textsc{inconclusive}.}
   \label{fig:forest}
 \end{figure}
 
@@ -286,7 +286,7 @@ Using the pre-specified four representations (T01, T02, S01, S02), aggregate $\R
 Table~\ref{tab:benchmark} and Fig.~\ref{fig:benchmark} summarize performance across 14 synthetic scenarios (100 seeds each).
 
 \begin{table}[t]
-\caption{Synthetic Benchmark Performance (14 Scenarios $\times$ 100 Seeds)}
+\caption{Synthetic benchmark performance across 14 scenario types at 100 seeds each ($N = 1{,}400$ total evaluations). Accuracy is computed on decided cases only; inconclusive abstentions (196/1,400) are correct withholdings, not errors.}
 \label{tab:benchmark}
 \centering
 \footnotesize
@@ -309,7 +309,7 @@ Attribution accuracy   & 100.0\% & Single-factor only* \\
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig5_benchmark.png}
-  \caption{Synthetic benchmark evaluation ($N = 1{,}400$): confusion matrix for decided cases (left) and summary metrics (right).}
+  \caption{Synthetic benchmark evaluation across 14 scenario types (100 seeds each, $N = 1{,}400$ total). Left: confusion matrix for decided cases only (1,204 of 1,400); 196 cases were correctly withheld as \textsc{inconclusive}. Right: derived metrics. The 97.3\% accuracy figure applies to the decided subset; the false-stable rate of 0.46\% (3/655) is the operationally critical number for scientific use.}
   \label{fig:benchmark}
 \end{figure}
 
@@ -343,7 +343,7 @@ where $z_\alpha = 1.645$. The two extremes in the experiment set bracket the ful
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\columnwidth]{figures/fig6_power_curve.png}
-  \caption{TOST equivalence power vs.\ standard error of the difference ($\PROT = 0.010$\,\degCyr, $\alpha = 0.05$).}
+  \caption{TOST equivalence power as a function of the standard error of the difference, at $\PROT = 0.010$\,\degCyr\ and $\alpha = 0.05$. The two experiment extremes are marked: EXP\_T01 ($\mathrm{SE}_\Delta \approx 0.082$\,\degCyr, power $\approx 0\%$) and EXP\_S01 ($\mathrm{SE}_\Delta \approx 5\times10^{-5}$\,\degCyr, power $\approx 100\%$). The dashed line marks the $\mathrm{SE}^* = 0.00342$\,\degCyr\ target for 80\% power.}
   \label{fig:power}
 \end{figure}
 
@@ -374,13 +374,13 @@ The RSI score function has an intentional discontinuity at the \textsc{stable}/\
 
 %% ========== Back Matter ==========
 \section*{Acknowledgment}
-The authors thank the NOAA National Centers for Environmental Information for open access to the OISST v2.1 daily gridded product. This work was carried out as part of a research project at Saveetha Engineering College, Chennai, India. No external funding was received for this study.
+The authors thank the NOAA National Centers for Environmental Information for providing open access to the OISST v2.1 daily gridded product, without which the empirical evaluation in this paper would not have been possible. The data were downloaded programmatically from the NCEI archive and processed entirely with open-source tools. This work was carried out as part of a final-year research project at Saveetha Engineering College, Chennai, India. No external funding, grant, or institutional resource allocation was received in support of this study.
 
 \section*{Conflict of Interest}
 The authors declare no conflict of interest.
 
 \section*{Author Contributions}
-V.~A. led the system architecture and API design. S.~G. led the statistical engine, calibration methodology, and manuscript preparation. P.~U. led the frontend implementation and evidence traceability pipeline. All authors contributed to experimental design, result interpretation, and manuscript review.
+V.~A. designed and implemented the OceanX system architecture, including the FastAPI backend, multi-tenant authentication, and the SQLite WAL persistence layer. S.~G. developed the statistical engine covering HAC inference, TOST classification, moving-block bootstrap, the sieve bootstrap seasonal diagnostic, and the RSI aggregation framework; S.~G. also led the calibration study and primary manuscript preparation. P.~U. built the React frontend, the evidence traceability pipeline, and the reproducibility infrastructure including deterministic seeding and dependency locking. All three authors collaborated on the experimental design, shared responsibility for result interpretation, and reviewed the manuscript before submission.
 
 \section*{Impact Statement}
 Most published SST trend estimates carry analytical choices that are rarely examined. The spatial stability finding reported here is directly actionable: grid coarsening from 0.25$^\circ$ to 2.0$^\circ$ does not change the Bay of Bengal trend, so analyses depending on it can proceed with any tested resolution. The quantified data-length requirements (42 years for temporal cadence equivalence, 8--10 additional years for EXP\_SUB03--04) give future study planners concrete targets.

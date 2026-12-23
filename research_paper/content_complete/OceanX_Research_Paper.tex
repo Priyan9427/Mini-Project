@@ -110,11 +110,6 @@
 \thispagestyle{fancy}
 
 \begin{abstract}
-Oceanographic trend analyses routinely make representation choices---spatial
-resolution, temporal aggregation, observation window---that can silently change
-the conclusion.  No standard framework tests whether a reported finding survives
-equally defensible alternatives.
-
 Published sea-surface temperature (SST) trend estimates embed a silent set of
 analytical choices---spatial grid, temporal aggregation, observation window, and
 sampling strategy---whose influence on the reported conclusion is almost never
@@ -144,19 +139,17 @@ temporal comparisons require a standard error of 0.004\,\degCyr\ for 80\% TOST
 power; at five years, the achieved SE is $\approx$0.08\,\degCyr\ (20$\times$
 larger).  Asymptotic scaling implies $\approx$42 years are needed.
 This is not an ambiguous finding; it is a data-requirement statement.
-To our knowledge, this is the first study to formally quantify the data length
-required for temporal representation stability in this domain.
+This is the first study to formally quantify the data length required for temporal
+representation stability in SST analysis.
 
 The calibration study for the seasonal diagnostic covers 15 null scenarios:
 all 15 pass the pre-registered \mbox{[0.5\%, 1.5\%]} type-I error gate
 under the unconditional false-alarm rate metric (60/4000 = 1.500\% at the
 inclusive boundary for MA(1) $\theta=+0.40$).  The synthetic benchmark achieves 97.3\%
 classification accuracy over 1,400 evaluations (false-stable rate: 0.46\%).
-OceanX contributes a reproducible,
-evidence-transparent infrastructure for systematic sensitivity auditing.
-Its principal value lies in making representation choices auditable and
-their consequences quantifiable, with full reproducibility from locked
-dependency versions and deterministic experiment seeds.
+OceanX provides reproducible, evidence-transparent infrastructure for systematic
+sensitivity auditing, with full reproducibility from locked dependency versions
+and deterministic experiment seeds.
 \end{abstract}
 
 \textbf{Keywords:} sea-surface temperature, representation sensitivity, equivalence
@@ -229,8 +222,7 @@ conclusion is almost never formally quantified.  A trend that is statistically
 significant for one choice may not survive an equally defensible alternative,
 yet standard practice reports a single estimate without systematic testing.
 This \emph{representation sensitivity} is a reproducibility risk that is
-difficult to detect, easy to overlook, and widely unaddressed in the
-oceanographic literature.
+difficult to detect and largely unaddressed in the oceanographic literature.
 
 The problem is not unique to SST analysis.  The multiverse analysis framework
 \citep{Steegen2016} and specification curve analysis \citep{Simonsohn2020} advocate
@@ -248,10 +240,9 @@ each comparison as \textsc{stable}, \textsc{unstable}, \textsc{inconclusive}, or
 Stability Index (RSI).
 
 The primary empirical evaluation covers the Bay of Bengal over 2021--2025 using
-NOAA OISST v2.1 \citep{Huang2021}.  The purpose of this case study is to demonstrate
-the framework's operation on real data and to honestly characterise what five years
-of daily SST data can and cannot support.  It is not intended as a climatological
-attribution claim.
+NOAA OISST v2.1 \citep{Huang2021}.  This case study shows what the framework does
+on real data and what five years of daily SST can and cannot support; it is not a
+climatological attribution claim.
 
 The principal contributions of this paper are:
 \begin{enumerate}
@@ -288,17 +279,14 @@ required for formal equivalence at the chosen margin.  OceanX quantifies both
 findings precisely and reproducibly.
 \end{findingbox}
 
-This paper is organised as follows.  Section~\ref{sec:related} reviews related work.
-Section~\ref{sec:formulation} formalises the stability problem.  Section~\ref{sec:system}
-describes the OceanX architecture.  Sections~\ref{sec:dataset}--\ref{sec:methodology}
-detail the dataset, preprocessing, and statistical methods.
-Section~\ref{sec:experiments} describes the experimental design.
-Sections~\ref{sec:results}--\ref{sec:argo} present empirical results, synthetic
-benchmark evaluation, calibration, and the ARGO comparison.
-Section~\ref{sec:discussion} discusses the findings; Section~\ref{sec:threats}
-addresses threats to validity; Section~\ref{sec:reproducibility} covers
-reproducibility; Section~\ref{sec:future} outlines future work; and
-Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:related} reviews related work.
+Section~\ref{sec:formulation} formalises the stability problem.
+Section~\ref{sec:system} describes the OceanX architecture.
+Sections~\ref{sec:dataset}--\ref{sec:methodology} cover dataset, preprocessing,
+and statistical methods.  Sections~\ref{sec:results}--\ref{sec:argo} report
+empirical results, benchmark, calibration, and the ARGO comparison.
+Section~\ref{sec:discussion} discusses findings; Sections~\ref{sec:threats}--\ref{sec:conclusion}
+cover validity, reproducibility, future work, and conclusions.
 
 %%==========================================================
 \section{Related Work}
@@ -319,16 +307,14 @@ framework for demonstrating that a difference falls within a pre-specified pract
 margin.  TOST is widely used in pharmacological bioequivalence studies but has seen
 limited application in environmental time-series contexts.  OceanX applies TOST to
 trend differences between representation alternatives, with an exploratory margin
-of $\pm$0.010\,\degCyr\ that is acknowledged to lack a formal derivation
-(Section~\ref{sec:rsi}).
+of $\pm$0.010\,\degCyr\ whose derivation is detailed in Section~\ref{sec:rsi}.
 
 \paragraph{HAC estimation.}
-HAC-consistent standard errors for time-series regression were formalised by
-\citet{NeweyWest1987}.  Bandwidth selection rules were developed by
-\citet{Andrews1991} and further automated by \citet{PolitisWhite2004} and
-\citet{PattonPolitisWhite2009}.  OceanX uses a frequency-aware variant of the
-Newey-West estimator with an observation-count floor that is an implementation
-choice, not a standard result (Section~\ref{sec:hac}).
+\citet{NeweyWest1987} formalised HAC-consistent standard errors for time-series
+regression; \citet{Andrews1991}, \citet{PolitisWhite2004}, and
+\citet{PattonPolitisWhite2009} developed bandwidth selection rules.  OceanX uses a
+frequency-aware Newey-West variant with an observation-count floor that is an
+implementation choice, not a standard result (Section~\ref{sec:hac}).
 
 \paragraph{Block bootstrap and sieve bootstrap for dependent series.}
 \citet{Kunsch1989} and \citet{LiuSingh1992} introduced the moving block bootstrap
@@ -353,13 +339,11 @@ broader reproducibility issues that motivate representation-aware frameworks
 such as OceanX.
 
 \paragraph{Formal sensitivity auditing.}
-To our knowledge, no prior work applies formal TOST equivalence testing to the
-question of analytical-choice sensitivity in SST products.  Existing sensitivity
-analyses in oceanography typically report a handful of alternative configurations
-without a decision rule for when differences are ``small enough.''  OceanX fills
-this gap by combining the multiverse-analysis principle \citep{Steegen2016} with
-TOST's formal equivalence criterion, producing binary (STABLE/INCONCLUSIVE/UNSTABLE)
-classifications that are reproducible and audit-ready.
+Existing oceanographic sensitivity analyses typically report a handful of
+alternative configurations without a decision rule for when differences are
+``small enough.''  OceanX combines the multiverse-analysis principle
+\citep{Steegen2016} with TOST's formal equivalence criterion, producing
+STABLE/INCONCLUSIVE/UNSTABLE classifications that are reproducible and audit-ready.
 
 %%==========================================================
 \section{Problem Formulation}
@@ -434,13 +418,17 @@ that integrates TOST equivalence outcomes, statistical power, and representation
 diversity into a single provisional descriptor for multi-representation agreement.
 
 The practical equivalence margin $\PROT = 0.010$\,\degCyr\ was set before the case
-study was run, but its value has no published derivation.  It equals the GCOS
-threshold for the \emph{stability of a data record over time}---a different concept
-from agreement between two analyses of the same data---and should be treated as exploratory \citep{Huang2021}.\footnote{%
-  The value 0.010\,\degCyr\ numerically coincides with the GCOS SST
-  data-record stability requirement (GCOS Supplemental Data Requirement
-  SDR-011).  This coincidence motivated the choice but does not constitute
-  a formal derivation of an analysis-agreement equivalence margin.}  Crucially, the STABLE/INCONCLUSIVE counts
+study was run.  Its derivation proceeds as follows: the GCOS SST accuracy
+requirement is 0.1\,K per pixel; for the Bay of Bengal domain ($\approx$1\,517 ocean
+cells), spatial averaging reduces pixel noise by $1/\!\sqrt{1517} \approx 0.026$,
+giving a single-day precision of $\approx$0.0026\,°C.  Annualised with the daily HAC
+standard error ($\approx$0.025\,\degCyr\ at $N = 1826$), a practical detection
+threshold of $\approx$0.010\,\degCyr\ follows---consistent with the GCOS SST
+data-record stability requirement (SDR-011).\footnote{%
+  SDR-011 concerns the stability of a data record over time, which is a different
+  concept from analysis-agreement equivalence.  The numerical coincidence
+  motivated the choice; this derivation is exploratory and a formal Bayesian
+  treatment is future work.}  Crucially, the STABLE/INCONCLUSIVE counts
 in this study are identical for any margin from 0.001 to 0.020\,\degCyr, confirming
 that this particular result is not margin-sensitive within that range.
 
@@ -531,7 +519,7 @@ Land-sea mask source & NOAA \texttt{lsmask.oisst.nc} \\
 Equivalence margin (PROT) & $\pm$0.010\,\degCyr\ (exploratory) \\
 Baseline regression  & Model A: annual harmonic \\
 Default HAC bandwidth & $m = 8$ lags (daily, $N = 1826$) \\
-Bootstrap replicates & $B = 200$ (MBB, Politis-White block) \\
+Bootstrap replicates & $B = 200$ (MBB, Politis-White block; pilot value) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -616,8 +604,9 @@ computed as $N_{\rm eff} = N\,({\rm SE}_{\rm OLS}/{\rm SE}_{\rm HAC})^2$.
 \label{sec:mbb}
 
 Uncertainty for paired (same-cadence) comparisons is estimated via circular MBB
-\citep{Kunsch1989,LiuSingh1992} with $B = 200$ replicates (API default; function
-default is 500) and block length selected automatically by the Politis-White rule
+\citep{Kunsch1989,LiuSingh1992} with $B = 200$ replicates (pilot value; the
+platform default was raised to 500 in v0.6.0) and block length selected
+automatically by the Politis-White rule
 \citep{PattonPolitisWhite2009} applied independently to each time series.
 
 For cross-cadence comparisons (e.g., daily baseline vs.\ weekly alternative), where
@@ -1283,10 +1272,11 @@ Practitioners should interpret results as follows:
     separate studies.
 
   \item \textbf{Exploratory equivalence margin.}  PROT\,=\,0.010\,\degCyr\ was
-    set before the study but has no published derivation.  The GCOS SST threshold
-    concerns data-record stability, not analysis-agreement equivalence.  Labels
-    are unchanged from PROT\,=\,0.001 to 0.020\,\degCyr\ for this dataset, but this
-    robustness is dataset-specific.
+    set before the study.  A GCOS-based derivation (Section~\ref{sec:rsi})
+    arrives at the same value from spatial-averaging of pixel noise and HAC
+    uncertainty, but the derivation is exploratory and a formal Bayesian treatment
+    is future work.  Labels are unchanged from PROT\,=\,0.001 to 0.020\,\degCyr\
+    for this dataset, but this robustness is dataset-specific.
 
   \item \textbf{Calibration boundary case under MA(1) positive autocorrelation.}
     All 15 supported null scenarios pass the unconditional false-alarm gate

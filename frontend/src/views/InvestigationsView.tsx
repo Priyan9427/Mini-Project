@@ -593,6 +593,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                                 <span className="text-slate-500 text-[10px]">
                                   T:{(profile.rsi_result['rsi_temporal'] as number).toFixed(3)}
                                   {' '}S:{((profile.rsi_result['rsi_spatial'] as number) ?? 0).toFixed(3)}
+                                  {profile.rsi_result['rsi_sampling'] != null && (
+                                    <>{' '}Smp:{((profile.rsi_result['rsi_sampling'] as number)).toFixed(3)}</>
+                                  )}
                                 </span>
                               )}
                             </>

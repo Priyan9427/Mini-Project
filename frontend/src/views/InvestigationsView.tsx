@@ -1081,6 +1081,11 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     ))}
                   </div>
                 </div>
+                {/* Why depth and source composition are unavailable */}
+                <div className="text-[10px] font-mono text-slate-700 border border-slate-800 rounded px-2 py-1.5 space-y-0.5">
+                  <div><span className="text-slate-500">Depth dimension</span>: requires subsurface temperature profiles. NOAA OISST v2.1 is a surface-only (~0.2 m) product — depth stability cannot execute.</div>
+                  <div><span className="text-slate-500">Source composition</span>: requires ≥365 days of independent in-situ data. Current ARGO archive spans ~30 days and is non-independent (OISST uses ARGO for bias correction).</div>
+                </div>
                 {temporalResolutions.length === 0 && spatialResolutions.length === 0 && samplingDensities.length === 0 && !generationResult && (
                   <div className="text-[11px] font-mono text-slate-600">
                     Select at least one temporal resolution, spatial resolution, or sampling density to generate alternatives.
@@ -1188,7 +1193,7 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                       ? Math.round((new Date(wizardEndDate).getTime() - new Date(wizardStartDate).getTime()) / 86400000)
                       : 1826;
                     const hacM = Math.max(7, Math.round(4 * Math.pow(days / 100, 2 / 9)));
-                    return `Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=200 · HAC m=${hacM} (${days} days) · seed ${wizardSeed}`;
+                    return `Analysis lock: model_a · TOST PROT ±0.010 °C/yr · α=0.05 · B=500 · HAC m=${hacM} (${days} days) · seed ${wizardSeed}`;
                   })()}
                 </div>
                 <div className="flex items-center gap-3">

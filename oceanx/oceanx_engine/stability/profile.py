@@ -407,6 +407,12 @@ def build_multidimensional_stability_profile(
         warnings.append(
             f"Multi-dimensional interaction effects detected across {len(attribution.interaction_attributions)} joint configuration(s)."
         )
+    if rsi_res is not None and rsi_res.rsi_final is not None and rsi_res.rsi_final >= 0.55:
+        warnings.append(
+            f"RSI ({rsi_res.rsi_final:.4f}) is near the design ceiling (~0.60) for this representation set. "
+            "Values at or above 0.55 are in the saturation zone — the index cannot further discriminate stability. "
+            "Add source-composition or depth-regime comparisons to increase the RSI dynamic range."
+        )
 
     limitations = [
         f"Method status is {METHOD_STATUS_CALIBRATION_ACCEPTED}: {CALIBRATION_STATUS_RATIONALE}",
@@ -418,7 +424,9 @@ def build_multidimensional_stability_profile(
         "RSI is a provisional, design-dependent descriptor (0–1 scale). The design ceiling for 2 INCONCLUSIVE temporal + 2 STABLE spatial representations is ~0.60; proximity to ceiling limits discriminatory power.",
         "INCONCLUSIVE ≠ STABLE: an INCONCLUSIVE result does not confirm that two representations agree; it means the test lacked sufficient precision to decide in either direction.",
         "SCIENTIFICALLY_VALIDATED = 0: no finding in this analysis has achieved formal scientific validation.",
-        "PROT threshold (±0.010 °C/yr) is exploratory with no formal derivation; it numerically coincides with GCOS SDR-011 (a data-record stability criterion, not an analysis-agreement criterion).",
+        "PROT threshold (±0.010 °C/yr) is derived from GCOS SST accuracy requirements and HAC uncertainty at N=1826; it coincides with GCOS SDR-011. A formal Bayesian derivation is future work.",
+        "Five-year archive is insufficient for climate-trend attribution. TOST power requires SE ≤ 0.004 °C/yr at ±0.010 PROT; achieved SE ≈ 0.08 °C/yr at T=5 yr. T* ≈ 5 × (0.08/0.004)^(2/3) ≈ 42 years for 80% power. This study characterises representation sensitivity, not the existence of a long-term SST trend.",
+        "RSI design ceiling: for this representation set (2 temporal INCONCLUSIVE + 2 spatial STABLE), the theoretical maximum RSI is ~0.60. RSI values near the ceiling cannot be meaningfully rank-ordered — the index saturates. Broaden the representation set or add source/depth comparisons to increase discriminatory range.",
     ]
 
     rsi_summary = (

@@ -42,7 +42,7 @@ These rules apply to ALL work in this repository. They cannot be overridden by u
 | Calibration rejection rate (unconditional, governing) | 1.500% (60/4000) | calibration_holdout_results.json |
 | Calibration rejection rate (conditional, historical note) | 1.507% (60/3982) | calibration_holdout_results.json |
 | ARGO pairs | 294 | multisource_evidence/...json |
-| Bootstrap B (experiments) | 200 | api/schemas.py:156 |
+| Bootstrap B (experiments) | 500 (default; evidence used 200 in pilot) | api/schemas.py:231 |
 
 ## Scientific Governance
 

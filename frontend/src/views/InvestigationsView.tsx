@@ -1201,6 +1201,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                     min={0}
                     max={2147483647}
                   />
+                  <button
+                    onClick={() => setWizardSeed(Math.floor(Math.random() * 2147483647))}
+                    className="text-[11px] font-mono text-slate-500 hover:text-slate-300 transition-colors shrink-0"
+                    title="Generate a random seed"
+                  >
+                    ↻ random
+                  </button>
                   <span className="text-[10px] font-mono text-slate-600">All bootstrap and sampling operations use seeds derived from this value.</span>
                 </div>
                 <div>

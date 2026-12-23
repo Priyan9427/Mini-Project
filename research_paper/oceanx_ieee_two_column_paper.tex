@@ -76,9 +76,9 @@ We evaluate the framework on five years of NOAA OISST v2.1 data over the Bay of 
 \begin{enumerate}
   \item A formal framework for representation-aware stability testing using TOST and RSI with explicit treatment of same-cadence versus cross-cadence comparisons.
   \item A complete empirical evaluation across 22 sensitivity comparisons spanning five of seven planned representation dimensions.
-  \item A synthetic benchmark of 1,400 ground-truth evaluations characterizing classifier accuracy (97.3\%) and false-stable rate (0.46\%).
-  \item A 15-scenario calibration study passing the pre-registered [0.5\%, 1.5\%] unconditional gate (\textsc{calibration\_accepted}; MA(1) $\theta = +0.40$ at 60/4000 = 1.500\%).
-  \item A quantified TOST power analysis showing that temporal-cadence equivalence at $\pm$0.010\,\degCyr\ requires $\approx$42 years under asymptotic scaling assuming stationary variance (with EXP\_SUB03--04 needing $\approx$8--10 additional years).
+  \item A synthetic benchmark across 14 scenario types (100 seeds each, $N = 1{,}400$ total) that measures classifier accuracy at 97.3\% on decided cases, with a false-stable rate of 0.46\% (3/655). Single-factor attribution resolves correctly in 100\% of cases; multi-factor interactions remain unresolved and are flagged accordingly.
+  \item A 15-scenario calibration study confirming that all supported null scenarios pass the pre-registered [0.5\%, 1.5\%] unconditional gate (\textsc{calibration\_accepted}; MA(1) $\theta = +0.40$ gives 60/4000 = 1.500\%, at the inclusive 1.5\% ceiling).
+  \item A TOST power analysis giving precise data-length targets: temporal-cadence equivalence at $\pm$0.010\,\degCyr\ requires $\approx$42 years under asymptotic scaling assuming stationary variance, while EXP\_SUB03--04 need $\approx$8--10 additional years. These are computable targets derived from the achieved standard errors, not qualitative projections.
   \item A transparent account of bandwidth sensitivity, exploratory margin status, and data-limited outcomes.
 \end{enumerate}
 
@@ -88,11 +88,11 @@ The statistical backbone of OceanX draws from two distinct traditions. The first
 
 The second tradition is time-series econometrics. TOST \cite{Wellek2010,Lakens2017} provides the appropriate statistical language for stability claims: rather than rejecting a null hypothesis of zero difference, it rejects null hypotheses of a difference exceeding a practical margin. Daily SST data present a specific difficulty because residual autocorrelation under the annual-only model reaches $\rho_1 = 0.993$; naive OLS understates uncertainty by roughly an order of magnitude in this setting. HAC-consistent standard errors \cite{NeweyWest1987,Andrews1991} are therefore required. For paired same-cadence comparisons we use circular moving-block bootstrap \cite{Kunsch1989,LiuSingh1992} with automatic block-length selection \cite{PolitisWhite2004,PattonPolitisWhite2009}; for the seasonal misspecification diagnostic, a null-imposed sieve bootstrap \cite{Buhlmann1997,DavisonHinkley1997}.
 
-One important caveat about the data source: OISST v2.1 \cite{Huang2021} incorporates ARGO float observations in its bias correction procedure \cite{Riser2016}. Any comparison between OISST and ARGO surface temperatures is therefore descriptive, not independent validation---a distinction we maintain throughout.
+One caveat about the data source applies throughout the paper. OISST v2.1 \cite{Huang2021} incorporates ARGO float temperature measurements directly in its bias correction step \cite{Riser2016}. The two datasets are therefore not independent, and when we compare OISST values against ARGO surface profiles in Section~\ref{sec:argo}, the agreement we observe cannot serve as an independent check of product quality. We flag this explicitly in the ARGO section and make no validation claims on that basis. The ARGO comparison is included for descriptive characterization of the near-surface temperature field, not to corroborate the OISST-derived trend estimate.
 
 %% ========== III. Problem Formulation ==========
 \section{Problem Formulation}
-Let $\hat{\beta}_0$ denote the estimated linear trend of a baseline SST time series and $\hat{\beta}_k$ the trend under alternative representation $k$. The trend difference is:
+The formal setup is as follows. We fix a baseline observational dataset and estimate a linear SST trend $\hat{\beta}_0$ under a reference configuration. For each alternative representation $k$ (a different resolution, aggregation scheme, or observation window), we estimate the corresponding trend $\hat{\beta}_k$ using the same regression model. The quantity of interest is the trend difference:
 \begin{equation}
   \Delta_k = \hat{\beta}_k - \hat{\beta}_0.
   \label{eq:delta}
@@ -151,7 +151,7 @@ Source comp.   & \texttt{source\_comp.}   & Multi-source & Awaiting 2nd \\
 \end{tabular}
 \end{table}
 
-The empirical evaluation uses NOAA OISST v2.1 (AVHRR-only stream) \cite{Huang2021} over the Bay of Bengal (5$^\circ$--15$^\circ$N, 80$^\circ$--90$^\circ$E) from 2021-01-01 to 2025-12-31 (1,826 daily files; 0.25$^\circ$ grid; $40 \times 40 = 1{,}600$ cells; 1,517 ocean cells via \texttt{lsmask.oisst.nc} and 83 land cells). Regional SST is computed as a dynamic area-weighted mean on the WGS84 authalic sphere ($R_E = 6371.0072$\,km) with no additional gap-filling beyond upstream OISST optimal interpolation:
+The empirical evaluation uses NOAA OISST v2.1 (AVHRR-only stream) \cite{Huang2021} over the Bay of Bengal, covering the box 5$^\circ$--15$^\circ$N, 80$^\circ$--90$^\circ$E from 2021-01-01 to 2025-12-31. The archive comprises 1,826 daily files at 0.25$^\circ$ native resolution, giving a $40 \times 40 = 1{,}600$-cell grid of which 1,517 are classified as ocean by the \texttt{lsmask.oisst.nc} land-sea mask and 83 as land. The Bay of Bengal was selected because active monsoon-driven SST variability, good satellite coverage, and a compact spatial extent make it a tractable pilot domain. Regional SST is computed as a dynamic area-weighted mean on the WGS84 authalic sphere ($R_E = 6371.0072$\,km) with no gap-filling beyond the upstream OISST optimal interpolation product:
 \begin{equation}
   \hat{T}(t) = \frac{\sum_{i \in \mathcal{V}(t)} A_i\, T_i(t)}{\sum_{i \in \mathcal{V}(t)} A_i}.
   \label{eq:regional}
@@ -160,7 +160,7 @@ The empirical evaluation uses NOAA OISST v2.1 (AVHRR-only stream) \cite{Huang202
 %% ========== V. Statistical Methodology ==========
 \section{Statistical Methodology}
 \subsection{Harmonic Regression}
-The baseline trend (Model~A) fits an annual harmonic model by OLS via QR decomposition (\texttt{numpy.linalg.lstsq}):
+Trend estimation is carried out with two harmonic regression models. Model~A, the production default, fits an annual harmonic by OLS via QR decomposition (\texttt{numpy.linalg.lstsq}) and is used for all 22 sensitivity experiments. Model~B extends the same model with a semiannual term and is used for bandwidth-robustness comparisons only. Model~A is preferred as the default because it matches the specification under which the evidence package was generated, ensuring reproducibility. The Model~A regression is:
 \begin{equation}
   y(t) = \beta_0 + \beta_1 t + \beta_2 \cos(2\pi t) + \beta_3 \sin(2\pi t) + \varepsilon(t),
   \label{eq:modelA}
@@ -324,6 +324,7 @@ The seasonal diagnostic uses a null-imposed autoregressive sieve bootstrap \cite
 \end{figure}
 
 \subsection{ARGO Descriptive Comparison (January 2024)}
+\label{sec:argo}
 Nearest-cell co-location of ARGO 0--5\,m profiles with OISST v2.1 ($\leq$25\,km, same day) yields 294 matched pairs across 23 unique dates and 57 platform-day clusters (30.4 days, 8.3\% of an annual cycle). Pooled mean $\Delta(\text{ARGO} - \text{OISST}) = +0.070$\,\degC\ (cluster-weighted: $+0.074$\,\degC), MAE $= 0.166$\,\degC, RMSE $= 0.257$\,\degC, and SD $= 0.248$\,\degC. Because OISST v2.1 uses ARGO in its bias correction \cite{Riser2016}, this comparison is strictly descriptive and does not constitute independent validation.
 
 %% ========== VIII. Power Analysis and Discussion ==========

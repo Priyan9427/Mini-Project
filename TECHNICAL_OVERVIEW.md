@@ -394,7 +394,7 @@ Branch: `main` | Commit: `096813ee` (Table IV/V float collision fix + all previo
 
 ## 14. What Changed Today (Session Summary)
 
-**Latest session (2026-12-23):** 96+ commits improving the controlled investigation workflow:
+**Latest session (2026-12-23):** 104+ commits improving the controlled investigation workflow:
 - Investigation report: 23-row Quick Summary (Bootstrap B, Min Obs, Execution Mode, Global Seed), enriched Sections 2-4, full SHA-256 everywhere, Bootstrap CI clarification
 - InvestigationsView wizard: HAC bandwidth + day count in step 1, global seed input in step 3, select-all+clear in step 2, all dimension hints
 - Investigation list: research question + date range + config count + TOST + HAC tooltips, 11-item stats bar (STABLE/INCONCLUSIVE/UNSTABLE), research question full-text tooltip

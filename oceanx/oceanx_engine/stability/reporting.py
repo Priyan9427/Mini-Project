@@ -501,6 +501,7 @@ def build_controlled_investigation_report(
         "",
         "---",
         f"*Report v1.1.0 · OceanX v0.6.0 · Investigation `{investigation.investigation_id}` · "
+        f"seed {investigation.global_seed} · "
         f"Generated {structured['generated_at_utc'][:19]} UTC · "
         f"This report does not constitute peer-reviewed scientific validation.*",
     ])

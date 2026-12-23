@@ -459,7 +459,13 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                         <span className="text-slate-600">running…</span>
                       )}
                       {inv.rsi_score != null && (
-                        <span className="text-blue-400">RSI {inv.rsi_score.toFixed(4)}</span>
+                        <span
+                          className="text-blue-400 cursor-pointer hover:text-blue-300 transition-colors"
+                          title={`RSI Option A: ${inv.rsi_score} (provisional, near design ceiling ~0.60) — click to copy`}
+                          onClick={(e) => { e.stopPropagation(); navigator.clipboard.writeText(inv.rsi_score!.toFixed(10)).catch(() => {}); }}
+                        >
+                          RSI {inv.rsi_score.toFixed(4)}
+                        </span>
                       )}
                       {inv.overall_stability && (
                         <span

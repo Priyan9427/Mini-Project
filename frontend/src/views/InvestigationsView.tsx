@@ -200,6 +200,9 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
 
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'created' | 'rsi' | 'stability'>('created');
+  // These must be declared before any early return to satisfy Rules of Hooks
+  const [searchText, setSearchText] = useState('');
+  const [dataFilter, setDataFilter] = useState<'ALL' | 'empirical' | 'synthetic'>('ALL');
 
   if (!isAuthenticated) {
     return (
@@ -212,9 +215,6 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
       </div>
     );
   }
-
-  const [searchText, setSearchText] = useState('');
-  const [dataFilter, setDataFilter] = useState<'ALL' | 'empirical' | 'synthetic'>('ALL');
   const filteredInvestigations = investigations
     .filter((inv) => {
       if (statusFilter !== 'ALL' && inv.status !== statusFilter) return false;

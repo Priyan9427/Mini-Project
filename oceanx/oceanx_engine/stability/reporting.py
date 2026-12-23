@@ -74,6 +74,8 @@ def build_controlled_investigation_report(
         "is excluded from stability and instability evidence.",
         "FAILED, INVALID_CONFIGURATION, and INSUFFICIENT_OBSERVATIONS are execution outcomes and are "
         "never counted as scientific conclusions.",
+        f"All run seeds are derived deterministically from global_seed={investigation.global_seed}; "
+        "POST /replay to verify numerical parity.",
     ]
 
     structured: Dict[str, Any] = {

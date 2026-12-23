@@ -443,7 +443,8 @@ def build_controlled_investigation_report(
             f"- **Bootstrap B**: `{investigation.analysis_lock.statistical_parameters.get('bootstrap_replications', 'N/A')}`",
             f"- **Min Observations**: `{investigation.analysis_lock.statistical_parameters.get('min_observations', 'N/A')}`",
             f"- **Investigation Lineage SHA-256**: `{investigation.lineage_sha256 or 'N/A'}`",
-            f"- **Global Seed**: `{investigation.global_seed}` (all run seeds derived deterministically from this value)",
+            f"- **Global Seed**: `{investigation.global_seed}` (all run seeds derived deterministically from this value; "
+            f"change seed to get independent bootstrap samples across investigations)",
             f"- **Execution Mode**: `{investigation.execution_mode}` ({'same thread, deterministic order' if investigation.execution_mode == 'sequential' else 'concurrent threads, order may vary'})",
             f"- **Duration**: `{f'{investigation.duration_seconds:.1f}s' if investigation.duration_seconds else 'N/A'}`",
             f"- **Report generated**: `{structured['generated_at_utc']}`",

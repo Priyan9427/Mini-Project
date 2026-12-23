@@ -56,7 +56,7 @@ Evidence data must be present in `docs/evidence/`
 ## Expected output
 
 - ~20 pages (12pt, A4, 1-inch margins, 1.15 line spacing)
-- 5 figures, 8 tables
+- 5 figures, 9 tables (Table 0 = key results quick reference, Tables 1-8 original)
 - 15 references
 
 ## LaTeX compilation status on authoring host

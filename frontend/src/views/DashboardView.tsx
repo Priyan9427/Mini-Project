@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Play, Settings, KeyRound, AlertTriangle } from 'lucide-react';
+import { Activity, Play, Settings, KeyRound, AlertTriangle, Info } from 'lucide-react';
 import type { ExperimentSummary, WorkspaceSummary } from '../api/client';
 import { extractFastApiErrorMessage } from '../api/client';
 import type { ActiveTab } from '../components/Navigation';
@@ -131,7 +131,14 @@ export const DashboardView: React.FC<Props> = ({
               {sci?.overall_stability ?? '—'}
             </div>
           )}
-          <div className="text-xs text-slate-500 font-mono">overall stability</div>
+          <div className="text-xs text-slate-500 font-mono">
+            {sci != null ? [
+              sci.stable_count != null && sci.stable_count > 0 ? `${sci.stable_count}S` : null,
+              sci.inconclusive_count > 0 ? `${sci.inconclusive_count}I` : null,
+              sci.unstable_count > 0 ? `${sci.unstable_count}U` : null,
+              sci.reversal_count > 0 ? `${sci.reversal_count}R` : null,
+            ].filter(Boolean).join(' · ') || 'overall stability' : 'overall stability'}
+          </div>
         </div>
 
         <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-1">
@@ -149,9 +156,25 @@ export const DashboardView: React.FC<Props> = ({
               counts.failed > 0 ? `${counts.failed} failed` : null,
               counts.partial_failure > 0 ? `${counts.partial_failure} partial` : null,
               counts.running > 0 ? `${counts.running} running` : null,
+              counts.controlled_investigations_total > 0
+                ? `${counts.controlled_investigations_total} investigations`
+                : null,
             ].filter(Boolean).join(' · ') : ''}
           </div>
         </div>
+      </div>
+
+      {/* Scientific Governance bar */}
+      <div className="border-b border-slate-800/60 py-3 px-4 flex items-center gap-2">
+        <Info className="w-3.5 h-3.5 text-slate-600 shrink-0" />
+        <p className="text-xs font-mono text-slate-500 leading-relaxed">
+          OVERALL: INCONCLUSIVE
+          {' · '}CALIBRATION_ACCEPTED (1.500% ≤ 1.5%)
+          {' · '}RSI: PROVISIONAL
+          {' · '}VALIDATED CLAIMS: 0
+          {' · '}Lag-8 p=0.0015
+          {' · '}Lag-30 p=0.0637 (n.s.)
+        </p>
       </div>
 
       {/* Recent experiments */}
@@ -221,21 +244,39 @@ export const DashboardView: React.FC<Props> = ({
 
       {/* Action buttons */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <button
-          onClick={() => onQuickLaunch(true)}
-          disabled={isLaunching}
-          className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-blue-600/50 bg-blue-600/10 hover:bg-blue-600/20 text-blue-300 font-semibold transition-colors disabled:opacity-50"
-        >
-          <Play className="w-5 h-5" />
-          {isLaunching ? 'Launching…' : 'Quick Launch (Synthetic)'}
-        </button>
-        <button
-          onClick={() => onNavigate('configure')}
-          className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-200 font-semibold transition-colors"
-        >
-          <Settings className="w-5 h-5" />
-          Configure Custom Experiment
-        </button>
+        <div className="flex flex-col gap-2">
+          <button
+            onClick={() => onQuickLaunch(true)}
+            disabled={isLaunching}
+            className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-blue-600/50 bg-blue-600/10 hover:bg-blue-600/20 text-blue-300 font-semibold transition-colors disabled:opacity-50"
+          >
+            <Play className="w-5 h-5" />
+            {isLaunching ? 'Launching…' : 'Quick Launch — Synthetic Benchmark'}
+          </button>
+          <button
+            onClick={() => onQuickLaunch(false)}
+            disabled={isLaunching}
+            className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-300 font-semibold transition-colors disabled:opacity-50"
+          >
+            <Play className="w-5 h-5" />
+            {isLaunching ? 'Launching…' : 'Run with NOAA Data (2021–2025)'}
+          </button>
+        </div>
+        <div className="flex flex-col gap-2">
+          <button
+            onClick={() => onNavigate('configure')}
+            className="flex items-center justify-center gap-2 px-6 py-4 rounded-xl border border-slate-700 bg-slate-800/50 hover:bg-slate-800 text-slate-200 font-semibold transition-colors"
+          >
+            <Settings className="w-5 h-5" />
+            Configure Custom Experiment
+          </button>
+          <button
+            onClick={() => onNavigate('evaluation')}
+            className="flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-slate-700/60 bg-slate-800/30 hover:bg-slate-800/60 text-slate-400 font-medium text-sm transition-colors"
+          >
+            Controlled Investigations →
+          </button>
+        </div>
       </div>
     </div>
   );

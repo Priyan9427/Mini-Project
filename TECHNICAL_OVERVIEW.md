@@ -55,7 +55,7 @@ The name "OceanX" reflects the cross-representation testing approach.
 | **Model A** (annual only, default) | **+0.08074 °C/yr** | **0.02540 °C/yr** | **0.0015** | 0.0637 |
 | **Model B** (annual + semiannual) | +0.0575 °C/yr | 0.01314 °C/yr | 1.3×10⁻⁵ | 0.00482 |
 
-**Key insight:** Model A is bandwidth-sensitive. At 8 lags it's significant (p=0.0015); at 30 lags it's not (p=0.064). This is because residual lag-1 autocorrelation ρ₁=0.993 — the daily SST series is highly autocorrelated. Model B (adding the semiannual harmonic) is robust across all tested bandwidths up to m=90.
+**Key insight:** Model A is bandwidth-sensitive. At 8 lags it's significant (p=0.0015); at 30 lags it's not (p=0.0637). This is because residual lag-1 autocorrelation ρ₁=0.993 — the daily SST series is highly autocorrelated. Model B (adding the semiannual harmonic) is robust across all tested bandwidths up to m=90.
 
 **What this means for the viva:** The trend is real under the right model but the choice of seasonal specification matters. This IS a representation sensitivity — and OceanX catches it.
 
@@ -222,20 +222,22 @@ React SPA (5 clean tabs)
 
 ---
 
-## 7. The Frontend (5 Tabs)
+## 7. The Frontend (10 Tabs)
 
-| Tab | URL param | Purpose |
-|---|---|---|
-| **Overview** | `?tab=dashboard` | RSI score, baseline trend, stability status, 5 recent experiments, Quick Launch |
-| **Run** | `?tab=configure` | Configure and launch an experiment (name, dates, bbox, synthetic mode) |
-| **Monitor** | `?tab=monitor` | Live status, progress, "View Results" when done |
-| **Results** | `?tab=stability` | RSI score, comparison table, baseline trend ± SE |
-| **History** | `?tab=experiments` | Search, paginated experiment history |
+| Tab | Purpose |
+|---|---|
+| **Overview** | Governance bar, RSI score, baseline trend, stability counts, two launch buttons |
+| **Dataset** | 40×40 SVG ocean mask, dataset spec, archive integrity, coverage timeseries chart |
+| **Run** | Configure experiment: temporal/spatial coarsening, model_a/b, Bootstrap B, PROT threshold |
+| **Monitor** | WebSocket live progress + lifecycle events timeline |
+| **Results** | 9-section scientific layout: Plotly delta-trend chart, expandable TOST rows, power analysis, provenance, comparison |
+| **History** | Searchable, filtered by stability/dataset-mode; stability/RSI/trend ±SE columns |
+| **Investigations** | 3-step wizard (baseline→representations→launch); stats bar; research question visible; date range; CSV export; RSI+stability+dimension profiles display |
+| **Admin** | Cache stats, system info, experiment counts, Clear Cache (admin role required) |
+| **About** | Framework, team, paper, live calibration status from `/calibration-status` |
 
 **Dev mode API key:** `key-tenant-alpha` (researcher role)  
 **Admin key:** `key-admin-global`
-
-The frontend removed 9 tabs (Workbench, Dataset, Representations, Attribution, Interpretation, Provenance, Reports, Multisource, Evaluation) to focus on the core demo flow.
 
 ---
 
@@ -392,7 +394,14 @@ Branch: `main` | Commit: `096813ee` (Table IV/V float collision fix + all previo
 
 ## 14. What Changed Today (Session Summary)
 
-This session hardened the system significantly:
+**Latest session (2026-12-23):** 104+ commits improving the controlled investigation workflow:
+- Investigation report: 23-row Quick Summary (Bootstrap B, Min Obs, Execution Mode, Global Seed), enriched Sections 2-4, full SHA-256 everywhere, Bootstrap CI clarification
+- InvestigationsView wizard: HAC bandwidth + day count in step 1, global seed input in step 3, select-all+clear in step 2, all dimension hints
+- Investigation list: research question + date range + config count + TOST + HAC tooltips, 11-item stats bar (STABLE/INCONCLUSIVE/UNSTABLE), research question full-text tooltip
+- engine: start_date/end_date, controlled_investigations_total, None RSI sub-score bug fix
+- Scientific accuracy: p=0.064→0.0637, CALIBRATION_NOT_ACCEPTED→CALIBRATION_ACCEPTED (10+ files)
+
+**Previous session hardened the system significantly:**
 
 **Security fixes:**
 - Null bytes in experiment names → rejected
@@ -406,18 +415,22 @@ This session hardened the system significantly:
 
 **Calibration:** CALIBRATION_NOT_ACCEPTED → CALIBRATION_ACCEPTED (unconditional metric, 60/4000=1.500%)
 
-**Frontend:** 15 tabs → 5 clean tabs. Removed 6133 lines of educational overlays, Workbench, DemonstrationStepper, etc.
+**Frontend (v0.6.0 revamp):** 10 navigation tabs — Overview, Dataset, Run, Monitor, Results, History, Investigations, Admin, About. Added Plotly delta-trend chart, WebSocket live progress, 3-step investigation creation wizard, per-run results, power analysis table, provenance panel, experiment comparison. All views rebuilt for scientific clarity.
 
-**Paper:** IEEE two-column format paper created (`oceanx_ieee_two_column_paper.tex`), humanized prose, correct EXP_INT labels, Table IV/V float collision fixed.
+**Paper:** IEEE two-column format paper (`oceanx_ieee_two_column_paper.tex`) + full content_complete/ single-column paper. Scientific governance status box, quick-reference table, all numbers verified against evidence.
 
-**CI:** All GitHub Actions green. 148 tests pass.
+**Backend:** /calibration-status endpoint, workspace_summary caching (60s), investigation profile caching, PermissionError → HTTP 403 on all routes, WebSocket token expiry check, DB index for history sort.
+
+**CI:** All tests pass. Frontend: 0 TypeScript errors. Build: clean.
 
 ---
 
 ## 15. GitHub
 
 **Repository:** https://github.com/Priyan9427/Mini-Project  
-**Main branch:** Up to date with all fixes (PR #22 merged)  
+**Current branch:** `hotfix/post-rebase-fixes` (386+ commits)  
+**Pull Request:** PR #24 open — comprehensive platform revamp  
+**Tests:** All passing (exit code 0, multiple full-suite runs confirmed)  
 **Key files:**
 - `research_paper/oceanx_ieee_two_column_paper.tex` — IEEE paper
 - `research_paper/figures/` — All 6 figures

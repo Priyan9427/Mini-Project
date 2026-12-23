@@ -173,7 +173,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'Trend (°C/year)',
         meaning:
-          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot (Model A, annual cycle): +0.08074 °C/year (HAC p=0.0015 at 8-day bandwidth; p=0.064 at 30-day bandwidth). Alternative semiannual correction: +0.0575 °C/year; HAC significance is lag-sensitive. Overall system finding is INCONCLUSIVE — TOST tests are power-limited for cross-cadence comparisons.',
+          'The fitted linear warming rate from the annual-harmonic model. Positive means warming. Reference pilot (Model A, annual cycle): +0.08074 °C/year (HAC p=0.0015 at 8-day bandwidth; p=0.0637 at 30-day bandwidth). Alternative semiannual correction: +0.0575 °C/year; HAC significance is lag-sensitive. Overall system finding is INCONCLUSIVE — TOST tests are power-limited for cross-cadence comparisons.',
       },
       {
         label: 'HAC standard error',
@@ -183,7 +183,7 @@ export const SCREEN_EXPLANATIONS: readonly ScreenExplanation[] = [
       {
         label: 'p value',
         meaning:
-          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.064 at 30 days. Do not quote it as evidence of warming.',
+          'How unusual the estimated trend would be if there were no trend. It is not the probability that the finding is correct. The pilot value of 0.0015 holds only at the default 8-day HAC bandwidth; it is 0.0637 at 30 days. Do not quote it as evidence of warming.',
       },
       {
         label: 'N / sample count',

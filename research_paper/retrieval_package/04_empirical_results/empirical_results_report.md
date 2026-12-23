@@ -20,7 +20,7 @@
 | R² (Model B) | 0.8178 | trend_robustness/results.json |
 | N (observations) | 1826 | sensitivity_results.json metadata |
 
-**Critical note:** p=0.0015 is at the DEFAULT 8-lag bandwidth only. At 30 lags p=0.064 (not significant at α=0.05). At 60 lags p=0.121. The result is BANDWIDTH-SENSITIVE.
+**Critical note:** p=0.0015 is at the DEFAULT 8-lag bandwidth only. At 30 lags p=0.0637 (not significant at α=0.05). At 60 lags p=0.121. The result is BANDWIDTH-SENSITIVE.
 
 ---
 
@@ -80,4 +80,4 @@ The four prespecified representations are REP_1 (weekly), REP_2 (monthly), REP_3
 EXP_S03 (2.0°) is NOT included in the RSI aggregate despite being STABLE.
 
 Design ceiling ≈ 0.60 (see rsi_results.json for derivation).
-Governance: INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED=0.
+Governance: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED=0.

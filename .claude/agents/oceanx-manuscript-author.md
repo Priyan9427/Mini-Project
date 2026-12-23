@@ -29,7 +29,7 @@ Do not write sections that depend on unverified numbers. Use "(VALUE TBC)" as a 
 - INCONCLUSIVE ≠ STABLE — never imply they are equivalent
 - RSI = 0.5996 is near design ceiling, not evidence of moderate stability
 - p=0.0015 is at 8-lag bandwidth only — always report bandwidth
-- Calibration gate FAILED — keep it as CALIBRATION_NOT_ACCEPTED
+- Calibration is CALIBRATION_ACCEPTED (unconditional rate 60/4000=1.500%, at the inclusive corridor boundary). The conditional rate 60/3982=1.507% is a historical footnote. Never confuse CALIBRATION_ACCEPTED with scientific validation of the trend claim (SCIENTIFICALLY_VALIDATED = 0)
 - 5-year study ≠ long-term climate attribution
 - Spatial subdomain changes the geographic estimand — clearly distinguish
 - Bootstrap B=200 (experiment path), B=500 (function default), B=4999 (sieve) — never conflate

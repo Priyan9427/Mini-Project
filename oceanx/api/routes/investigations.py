@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from starlette.responses import Response
 
+from oceanx.api.cache import results_cache
 from oceanx.api.routes.experiments import get_orchestration_service
 from oceanx.api.routes.export import _sanitize_csv_cell
 from oceanx.api.schemas import ControlledInvestigationCreateRequest
@@ -51,6 +52,8 @@ def start_controlled_investigation(
         return service.start_controlled_investigation(req, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -133,6 +136,8 @@ def get_controlled_investigation_report(
         return service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -158,6 +163,8 @@ def export_controlled_investigation(
         pkg = service.get_controlled_investigation_report(investigation_id, tenant_id=tenant.tenant_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -222,6 +229,11 @@ def export_controlled_investigation(
             "replay_verified",
             "comparison_eligibility",
             "comparison_ineligibility_reason",
+            "tost_p_value",
+            "ci90_lower",
+            "ci90_upper",
+            "ci95_lower",
+            "ci95_upper",
         ]
     )
     comp_map = {
@@ -265,6 +277,11 @@ def export_controlled_investigation(
                 _sanitize_csv_cell(replay.get("replay_verified")),
                 _sanitize_csv_cell(comp.get("eligibility", "")),
                 _sanitize_csv_cell(comp.get("ineligibility_reason", "")),
+                _sanitize_csv_cell(comp.get("tost_p_value")),
+                _sanitize_csv_cell(comp.get("paired_ci_90", [None, None])[0] if comp.get("paired_ci_90") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_90", [None, None])[1] if comp.get("paired_ci_90") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_95", [None, None])[0] if comp.get("paired_ci_95") else None),
+                _sanitize_csv_cell(comp.get("paired_ci_95", [None, None])[1] if comp.get("paired_ci_95") else None),
             ]
         )
     return Response(
@@ -284,17 +301,34 @@ def export_controlled_investigation(
 )
 def get_controlled_investigation_stability_profile(
     investigation_id: str,
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> MultidimensionalStabilityProfile:
     """Compute a multidimensional stability profile summarising lag-bandwidth, regional, and source sensitivity attribution."""
+    cache_key = f"inv_profile:{tenant.tenant_id}:{investigation_id}"
+    cached = results_cache.get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        return cached
     try:
-        return service.get_controlled_investigation_stability_profile(
+        profile = service.get_controlled_investigation_stability_profile(
             investigation_id,
             tenant_id=tenant.tenant_id,
         )
+        # Cache only completed/partial investigations — ongoing ones change rapidly
+        try:
+            inv = service.investigation_engine.get_investigation(investigation_id, tenant_id=tenant.tenant_id)
+            if inv.status in ("COMPLETED", "PARTIAL_FAILURE"):
+                results_cache.set(cache_key, profile)
+        except Exception:
+            pass
+        response.headers["X-Cache"] = "MISS"
+        return profile
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -328,7 +362,10 @@ def cancel_controlled_investigation(
 ) -> ControlledInvestigationResult:
     """Cancel a running investigation."""
     try:
-        return service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        result = service.cancel_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        # Invalidate cached stability profile since the investigation is now cancelled
+        results_cache.invalidate(f"inv_profile:{tenant.tenant_id}:{investigation_id}")
+        return result
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
 
@@ -345,9 +382,14 @@ def resume_controlled_investigation(
 ) -> ControlledInvestigationResult:
     """Resume a paused or failed investigation."""
     try:
-        return service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        result = service.resume_controlled_investigation(investigation_id, tenant_id=tenant.tenant_id)
+        # Invalidate the cached stability profile since the investigation has new runs
+        results_cache.invalidate(f"inv_profile:{tenant.tenant_id}:{investigation_id}")
+        return result
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
@@ -372,6 +414,8 @@ def replay_controlled_investigation(
         )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc).strip("'"))
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=f"Access denied: {exc}")
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 

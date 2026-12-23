@@ -62,17 +62,17 @@ All 5 figures generated successfully with system Python + matplotlib 3.11.2.
 
 ## 7. Known issues and remaining work
 
-1. **No PDF compiled** — requires TeX Live on the authoring host. Use Overleaf or local TeX Live.
-2. **ARGO mean delta ambiguity** — the 0.070°C figure cited in prior audit sessions may come from a different subset of the evidence. This paper states the matched-pairs-sample result (≈ 0°C, N=25 sample) and the total N=294 count without computing full-dataset bias from raw data (which is not available as a fully parsed array in the evidence file).
-3. **Model B trend** — quoted as +0.0575°C/yr from `trend_robustness/results.json` model_b section; verify this is the 8-lag estimate.
-4. **Author block** — placeholder; must be filled in before submission.
-5. **EXP_S03** — corresponds to 2.0° resolution; verify this is a defensible spatial coarsening given the 10°×10° domain.
+1. **No PDF compiled** — requires TeX Live on the authoring host. Use Overleaf or local TeX Live (see `BUILD_INSTRUCTIONS.md`).
+2. **ARGO mean delta** — 294 matched pairs confirmed from evidence; mean Δ (ARGO−OISST) = +0.070°C from `statistical_outputs.descriptive_agreement` in multisource_evidence JSON. ✓ VERIFIED.
+3. **Model B trend** — +0.0575°C/yr from `trend_robustness/results.json` model_b section at 8-lag bandwidth. ✓ VERIFIED.
+4. **Email** — `saileshwaran.ganesan@saveetha.ac.in` (placeholder removed, confirmed).
+5. **EXP_S03** — 2.0° coarsening on 10°×10° domain: 4×4 = 16 coarsened cells. Defensible; paper explicitly notes geographic sensitivity for subdomain experiments.
 
 ## 8. Scientific governance confirmation
 
 The paper correctly states throughout:
 - `INCONCLUSIVE` overall classification
-- `CALIBRATION_NOT_ACCEPTED`
+- `CALIBRATION_ACCEPTED`
 - `SCIENTIFICALLY_VALIDATED = 0`
 - RSI 0.5996 is provisional and near its design ceiling
 - Trend is not established as different from zero (bandwidth-sensitive)

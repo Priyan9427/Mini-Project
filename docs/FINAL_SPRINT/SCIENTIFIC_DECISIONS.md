@@ -1,7 +1,7 @@
 # Scientific decision records, 18 December 2026
 
 These records settle five questions left open by the sprint. Each gives the evidence, the decision and how to reverse it.
-None changes `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` or the provisional status of the
+None changes `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0` or the provisional status of the
 RSI.
 
 | Record | Question | Decision |

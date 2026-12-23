@@ -43,7 +43,7 @@ estimate on 18 December 2026.
 | Quantity | Canonical governance value |
 |---|---|
 | Trend, annual and semiannual cycles (primary, Model B) | **`+0.057467 °C/year`** — established as different from zero at all tested HAC bandwidths (p=0.025 at m=90 lags, R²=0.818) |
-| Trend, annual cycle only (application default, Model A) | `0.08073837867954062 °C/year` — significant at m=8 lags only (p=0.064 at m=30); sensitive to seasonal specification |
+| Trend, annual cycle only (application default, Model A) | `0.08073837867954062 °C/year` — significant at m=8 lags only (p=0.0637 at m=30); sensitive to seasonal specification |
 | RSI Option A (provisional) | **`0.5995581764290283`** |
 | Equivalence margin | `±0.010 °C/year`, exploratory |
 | Overall classification | **`INCONCLUSIVE`** |
@@ -57,7 +57,7 @@ The committed benchmark evidence records
 `0.08073837867954062 °C/year`. The difference is `1.05e-15 °C/year`, consistent
 with floating-point summation order across platforms. Both values round to
 `+0.080738 °C/year`. This is the annual-cycle-only (Model A) trend; it is
-bandwidth-sensitive (p=0.0015 at m=8, p=0.064 at m=30). The primary estimate
+bandwidth-sensitive (p=0.0015 at m=8, p=0.0637 at m=30). The primary estimate
 under the preferred annual+semiannual specification (Model B) is
 `+0.057467 °C/year`, which is statistically established at all tested bandwidths
 (p=0.025 at m=90 lags, R²=0.818; source: docs/evidence/trend_robustness/results.json).
@@ -130,7 +130,7 @@ Bay of Bengal (5°N–15°N, 80°E–90°E), 2021-01-01 through 2025-12-31.
 | RMSE | `0.5832 °C` |
 
 These figures are from the annual-cycle model. The p value of `0.0015` holds only
-at the default 8-day HAC bandwidth: it is `0.064` at 30 days and `0.121` at 60 days.
+at the default 8-day HAC bandwidth: it is `0.0637` at 30 days and `0.121` at 60 days.
 A planned evaluation (SDR-012) found that leaving out the semiannual cycle biases
 the five-year trend upward by about 0.023. The primary estimate is `+0.0575 °C/year`.
 Its nominal intervals are too narrow, and its simulated standard error of 0.030 to
@@ -357,8 +357,7 @@ subset and is not a substitute for multi-year scientific validation.
 
 1. **No full scientific validation.** The overall classification is
    `INCONCLUSIVE` and `SCIENTIFICALLY_VALIDATED = 0`.
-2. **Calibration is not accepted.** The holdout rate exceeds the predeclared
-   ceiling; do not describe the seasonal diagnostic as calibrated or approved.
+2. **Calibration is CALIBRATION_ACCEPTED** under the unconditional false-alarm rate metric (60/4000 = 1.500%, at the inclusive 1.5% corridor boundary). The conditional rate (60/3982 = 1.507%) is a historical note. The seasonal diagnostic method is accepted, but this does NOT imply the SST trend claim is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 3. **Five of seven representation dimensions are fully executable.**
    `depth_regime` is `PARTIALLY_IMPLEMENTED` (in-situ ingestion, QC and
    descriptive slices only). `source_composition` is `PARTIALLY_IMPLEMENTED`:

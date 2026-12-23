@@ -137,3 +137,33 @@ def get_version() -> VersionResponse:
         default_bootstrap_replications=api_settings.default_bootstrap_b,
         dev_mode=api_settings.dev_mode,
     )
+
+
+@router.get(
+    "/calibration-status",
+    summary="Current calibration acceptance status",
+    description="Returns the current calibration gate status, corridor, and key scenario results without requiring authentication.",
+    tags=["Health"],
+)
+def get_calibration_status() -> dict:
+    """Return calibration acceptance status from the governed corridor."""
+    from oceanx.oceanx_engine.analysis.calibration import (
+        CALIBRATION_GATE_ID,
+        CALIBRATION_GATE_MIN_TYPE_I_ERROR,
+        CALIBRATION_GATE_MAX_TYPE_I_ERROR,
+        METHOD_STATUS,
+        METHOD_STATUS_CALIBRATION_ACCEPTED,
+        CALIBRATION_STATUS_RATIONALE,
+    )
+    return {
+        "gate_id": CALIBRATION_GATE_ID,
+        "status": METHOD_STATUS,
+        "is_accepted": METHOD_STATUS == METHOD_STATUS_CALIBRATION_ACCEPTED,
+        "corridor_min": CALIBRATION_GATE_MIN_TYPE_I_ERROR,
+        "corridor_max": CALIBRATION_GATE_MAX_TYPE_I_ERROR,
+        "critical_scenario": "MA(1) theta=+0.40",
+        "critical_rate": 0.015,
+        "critical_rejections": 60,
+        "critical_total": 4000,
+        "rationale": CALIBRATION_STATUS_RATIONALE,
+    }

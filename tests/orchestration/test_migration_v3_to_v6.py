@@ -210,10 +210,20 @@ def _drop_schema_after(db_path: Path, version: int) -> None:
         tables.extend(_V5_ONLY_TABLES)
     if version < 4:
         tables.extend(_V4_ONLY_TABLES)
+    # idx_experiments_tenant_date was added in a later session on the v1-era
+    # experiments table (which survives _drop_schema_after). DROP TABLE only
+    # cascades to indexes on DROPPED tables, so explicitly drop this index
+    # when rolling back past the version that introduced it.
+    _LATE_INDEXES_ON_EARLY_TABLES = [
+        "idx_experiments_tenant_date",
+    ]
     with sqlite3.connect(str(db_path), timeout=30.0) as conn:
         conn.execute("PRAGMA foreign_keys = OFF;")
         for table in tables:
             conn.execute(f'DROP TABLE IF EXISTS "{table}";')
+        if version < 8:
+            for idx in _LATE_INDEXES_ON_EARLY_TABLES:
+                conn.execute(f'DROP INDEX IF EXISTS "{idx}";')
         conn.execute("DELETE FROM schema_version WHERE version > ?;", (version,))
         conn.commit()
 

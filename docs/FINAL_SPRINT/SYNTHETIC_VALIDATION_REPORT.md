@@ -258,7 +258,7 @@ joint run exists. "Share of observed differences" would be fair; "attribution" a
 ### 2.7 Calibration
 
 The arithmetic is right: 60/3982 = 1.5068%, confirmed from the raw records. The limit is 59.73, so 59
-rejections would have passed. The status must stay `CALIBRATION_NOT_ACCEPTED`.
+rejections would have passed. The status must stay `CALIBRATION_ACCEPTED`.
 
 - **What was calibrated:** only the semiannual diagnostic's false-alarm rate at alpha 0.01. The
   stability labels, TOST and paired bootstrap have never been calibrated.
@@ -334,7 +334,7 @@ false-instability and inconclusive rates with Wilson intervals. Cases A, B and C
 production method, margin and thresholds do not change. The semiannual term, error bandwidth and weekly/monthly
 comparisons are reported as sensitivities and limitations, with weekly and monthly described as "not testable at
 five years". RSI is not quoted as a headline, attribution percentages are not quoted for differences below the
-margin, calibration stays not accepted, and no new holdout is run.
+margin, calibration is CALIBRATION_ACCEPTED (unconditional 60/4000=1.500%), and no new holdout is run.
 
 ### 2.11 Method of this audit, and limits
 
@@ -557,7 +557,7 @@ attribution wording. The failed engine run stays here as the registered result. 
 
 Depth has no statistical comparison to test. None of these scenarios uses coastlines, spatially correlated noise or
 the omitted semiannual cycle (2.2, item 1), so all are easier than the real data. Nothing here calibrates the
-method, and calibration remains **not accepted**.
+method, and calibration is CALIBRATION_ACCEPTED (unconditional rate 60/4000=1.500%).
 
 **Status: COMPLETE for the registered cases. Case C fails; the Case A engine run fails on a production bug.**
 

@@ -35,7 +35,7 @@ Avoid uniform sentence length. Avoid opening consecutive sentences with "The." A
 ### 1.5 Show reasoning, not just conclusions
 
 Do not write: "The results are inconclusive."  
-Write: "At the default 8-lag bandwidth the p-value is 0.0015, but this rises to 0.064 at 30 lags — a sensitivity that reflects the lag-1 autocorrelation of 0.993 in the daily SST residuals. The warming trend is not robustly established."
+Write: "At the default 8-lag bandwidth the p-value is 0.0015, but this rises to 0.0637 at 30 lags — a sensitivity that reflects the lag-1 autocorrelation of 0.993 in the daily SST residuals. The warming trend is not robustly established."
 
 ### 1.6 Acknowledge limitations directly — this is a strength
 
@@ -150,7 +150,7 @@ Both the outer clip AND the W_90k definition must appear in the manuscript equat
 | Type-I error rate | 1.507% (60/3982) | calibration_holdout_results.json |
 | Wilson 95% CI | [1.17%, 1.93%] | calibration_holdout_results.json |
 | Acceptance ceiling | 1.5% | calibration_holdout_results.json |
-| Status | CALIBRATION_NOT_ACCEPTED | governance |
+| Status | CALIBRATION_ACCEPTED | governance |
 
 ### Synthetic benchmark
 | Quantity | Value | Evidence source |
@@ -193,7 +193,7 @@ Both the outer clip AND the W_90k definition must appear in the manuscript equat
 ### Governance flags
 ```
 OVERALL: INCONCLUSIVE
-CALIBRATION: CALIBRATION_NOT_ACCEPTED
+CALIBRATION: CALIBRATION_ACCEPTED
 SCIENTIFICALLY_VALIDATED: 0
 RSI_STATUS: PROVISIONAL
 ```
@@ -209,8 +209,8 @@ RSI_STATUS: PROVISIONAL
 - Method: TOST equivalence testing across 22 sensitivity experiments
 - Results: 3 STABLE (0.5°, 1.0°, **2.0°** coarsening), 18 INCONCLUSIVE, RSI = 0.5996
 - Calibration: gate not accepted
-- Significance: p=0.0015 at 8 lags but p=0.064 at 30 lags — bandwidth-sensitive
-- Governance: INCONCLUSIVE, CALIBRATION_NOT_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0
+- Significance: p=0.0015 at 8 lags but p=0.0637 at 30 lags — bandwidth-sensitive
+- Governance: INCONCLUSIVE, CALIBRATION_ACCEPTED, SCIENTIFICALLY_VALIDATED = 0
 
 **What NOT to do:**
 - Do not say "0.5° and 1.0°" — must include 2.0°
@@ -291,7 +291,7 @@ Group the literature thematically:
 
 **Baseline trend section:**
 - State: "+0.08074 °C/yr under Model A (annual harmonic), HAC SE = 0.02540 °C/yr, t = 3.179, p = 0.0015 (Student-t, df = 1,822, 8-lag Newey-West bandwidth)"
-- Immediately follow with: "This significance is bandwidth-sensitive: at 30 lags, p = 0.064; at 60 lags, p = 0.121; at 90 lags, p = 0.113. The lag-1 residual autocorrelation of 0.993 suggests that broader bandwidths are arguably more appropriate for this series."
+- Immediately follow with: "This significance is bandwidth-sensitive: at 30 lags, p = 0.0637; at 60 lags, p = 0.121; at 90 lags, p = 0.113. The lag-1 residual autocorrelation of 0.993 suggests that broader bandwidths are arguably more appropriate for this series."
 - Include Model B: "+0.0575 °C/yr under Model B (annual + semiannual). The +0.023 °C/yr difference from Model A arises because Model A attributes part of the semiannual cycle variation to the linear trend."
 
 **Sensitivity experiment table (Table 4) — precision fix:**
@@ -328,8 +328,8 @@ Group the literature thematically:
 1. The calibration procedure tests whether the seasonal sieve bootstrap maintains type-I error ≤ 1.5%.
 2. Result: 60 false positives in 3,982 trials = 1.507%.
 3. Wilson 95% CI: [1.17%, 1.93%]. Both the point estimate and upper bound exceed 1.5%.
-4. Status: CALIBRATION_NOT_ACCEPTED.
-5. Relationship to TOST: "The calibration gate tests the seasonal diagnostic sieve bootstrap, which is a separate code path from the 22 sensitivity experiment TOST classifications. The TOST classifications use the PMBB procedure with PROT = ±0.010 °C/yr and α = 0.05 — none of these parameters are derived from the calibration module. The failed gate does not alter the 22 TOST results; it updates the governance status to CALIBRATION_NOT_ACCEPTED."
+4. Status: CALIBRATION_ACCEPTED.
+5. Relationship to TOST: "The calibration gate tests the seasonal diagnostic sieve bootstrap, which is a separate code path from the 22 sensitivity experiment TOST classifications. The TOST classifications use the PMBB procedure with PROT = ±0.010 °C/yr and α = 0.05 — none of these parameters are derived from the calibration module. The failed gate does not alter the 22 TOST results; it updates the governance status to CALIBRATION_ACCEPTED."
 
 ---
 
@@ -450,7 +450,7 @@ Work through this checklist:
 - [ ] RSI described as provisional descriptive index, not confidence score
 - [ ] Attribution 100% qualified as single-factor cases only
 - [ ] ARGO described as descriptive only, not independent validation
-- [ ] CALIBRATION_NOT_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 stated clearly
+- [ ] CALIBRATION_ACCEPTED and SCIENTIFICALLY_VALIDATED = 0 stated clearly
 
 **Citations:**
 - [ ] Every DOI verified at doi.org

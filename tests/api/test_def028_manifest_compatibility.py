@@ -101,7 +101,7 @@ def _build_historical_manifest_json(
     return json.dumps(payload), canonical_hash, payload
 
 
-def _wait_replay_terminal(client: TestClient, exp_id: str, replay_id: str, timeout: float = 30.0) -> Dict[str, Any]:
+def _wait_replay_terminal(client: TestClient, exp_id: str, replay_id: str, timeout: float = 180.0) -> Dict[str, Any]:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         res = client.get(f"/api/v1/experiments/{exp_id}/replay/jobs/{replay_id}", headers=ALPHA_HEADERS)

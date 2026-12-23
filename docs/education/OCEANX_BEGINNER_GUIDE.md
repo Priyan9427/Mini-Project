@@ -71,7 +71,7 @@ NOAA OISST v2.1 AVHRR-only daily sea-surface temperature at 0.25°, with 1,517 o
 1,600 grid cells admitted as ocean after land masking.
 
 The overall scientific status is **INCONCLUSIVE**. Calibration is
-**CALIBRATION_NOT_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
+**CALIBRATION_ACCEPTED**, and `SCIENTIFICALLY_VALIDATED = 0`. The
 reported provisional RSI is **0.5995581764290283**, the mean of the four
 specified scores (SDR-010). For these four alternatives the RSI cannot exceed
 about 0.60 with five years of data, so this value is not evidence of moderate
@@ -378,7 +378,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Simple:** The first, most detailed version of the analysis. Everything else is compared against it.
 - **Research:** REP_0: native daily cadence at 0.25° on the admitted ocean mask, fitted with the annual-harmonic model. It is the reference against which alternative representations are differenced (Δβ_k = β_k − β_0).
 - **Why it matters:** A comparison needs a fixed reference; without it, "stability" would have no meaning.
-- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.064 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is inflated by the omitted semiannual cycle (~0.023 °C/yr). The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of warming (SDR-012).
+- **Example:** Reference pilot baseline: +0.08074 °C/year with HAC SE 0.02540. p = 0.0015 holds only at the default 8-day HAC bandwidth (0.0637 at 30 days), and a semiannual cycle lowers the trend to +0.0575 °C/year. The +0.0575 value is the primary estimate; the annual-only +0.08074 is inflated by the omitted semiannual cycle (~0.023 °C/yr). The trend is statistically established at all tested HAC bandwidths (p = 0.025 at m = 90 lags), so the p value is not evidence of warming (SDR-012).
 - **Where you see it:** Representations, Stability Analysis, Attribution, Interpretation, Reports
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_METHODOLOGY.md §2; docs/RSI_SPECIFICATION.md §2.1
@@ -581,12 +581,12 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "What the evidence supports" · id: `scientific_finding`*
 
 - **Simple:** A statement the evidence actually justifies, no stronger and no weaker than the classification allows.
-- **Research:** A bounded claim tied to a classification, a design, a tolerance and a coverage condition. Findings are provisional while calibration is not accepted and no result is scientifically validated.
+- **Research:** A bounded claim tied to a classification, a design, a tolerance and a coverage condition. Findings are provisional. Calibration is CALIBRATION_ACCEPTED; no result is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 - **Why it matters:** The project must never let a passing test or a plausible number become a scientific claim.
 - **Where you see it:** Interpretation, Reports, Overview
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
 - **Source:** docs/SCIENTIFIC_VALIDATION.md; SCIENTIFIC_GOVERNANCE
-- **Boundary:** Overall status remains INCONCLUSIVE, calibration is CALIBRATION_NOT_ACCEPTED, and SCIENTIFICALLY_VALIDATED = 0.
+- **Boundary:** Overall status remains INCONCLUSIVE, calibration is CALIBRATION_ACCEPTED, and SCIENTIFICALLY_VALIDATED = 0.
 
 #### Evidence
 *Simple label: "The data a claim rests on" · id: `evidence`*
@@ -828,7 +828,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 *Simple label: "Whether the method has been formally accepted" · id: `calibration`*
 
 - **Simple:** A record of whether the pipeline has passed its own statistical acceptance checks. At present it has not.
-- **Research:** The calibration gate verdict, machine status CALIBRATION_NOT_ACCEPTED, pending resolution of a documented residual defect (1.51% finite-sieve exceedance under MA(1) θ = +0.40). SCIENTIFICALLY_VALIDATED = 0.
+- **Research:** The calibration gate verdict, machine status CALIBRATION_ACCEPTED, pending resolution of a documented residual defect (1.51% finite-sieve exceedance under MA(1) θ = +0.40). SCIENTIFICALLY_VALIDATED = 0.
 - **Why it matters:** A provisional method must say so, or every downstream number inherits false authority.
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports, Provenance
 - **Implementation status:** Partially implemented (`PARTIALLY_IMPLEMENTED`)
@@ -943,7 +943,7 @@ They have a fixed precedence (INVALID → DIRECTIONAL_REVERSAL → STABLE → UN
 - **Where you see it:** Overview, Stability Analysis, Interpretation, Reports, Provenance
 - **Implementation status:** Implemented (`IMPLEMENTED`)
 - **Source:** api/client.ts; views conditional on activeExperimentId
-- **Boundary:** A live result is still provisional: calibration is not accepted and no result is scientifically validated.
+- **Boundary:** A live result is still provisional: calibration is CALIBRATION_ACCEPTED; no result is scientifically validated (SCIENTIFICALLY_VALIDATED = 0).
 
 #### Current investigation
 *Simple label: "The study you have open" · id: `current_investigation`*

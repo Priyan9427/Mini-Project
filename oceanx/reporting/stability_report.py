@@ -21,7 +21,6 @@ from scipy import stats as scipy_stats
 from oceanx.oceanx_engine.analysis.attribution import compute_multidimensional_attribution
 from oceanx.oceanx_engine.analysis.calibration import (
     METHOD_STATUS_CALIBRATION_ACCEPTED,
-    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 from oceanx.oceanx_engine.analysis.contracts import (
     StabilityClassificationResult,

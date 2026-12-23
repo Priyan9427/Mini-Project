@@ -253,7 +253,7 @@ replays and the final committed copy.
 
 - It does not claim that any representation dimension is scientifically
   validated; governance remains `INCONCLUSIVE`, calibration remains
-  `CALIBRATION_NOT_ACCEPTED`, and `SCIENTIFICALLY_VALIDATED = 0`.
+  `CALIBRATION_ACCEPTED`, and `SCIENTIFICALLY_VALIDATED = 0`.
 - It does not claim that the five executable dimensions are exhaustive of the
   oceanographic question; they are the dimensions the current surface-only
   product can legitimately execute.

@@ -115,18 +115,21 @@ docker compose up -d --build
 
 ---
 
-## Frontend — 6 Clean Tabs
+## Frontend — 10 Tabs
 
-The UI is intentionally minimal — no clutter, no overlapping information panels.
+Scientific-first UI: dense tabular layouts, font-mono numbers, all uncertainties and p-values shown.
 
 | Tab | What it shows |
 |---|---|
-| **Overview** | RSI score (with qualitative category), baseline trend, stability status, experiment count; Quick Launch & Configure buttons. Synthetic experiments labelled. |
-| **Run** | Form: name, **research question** (optional), date range, domain, synthetic mode. Client-side validation for all fields. |
-| **Monitor** | Live status badge, progress bar, **Cancel** button for running experiments, RSI shown on completion |
-| **Results** | RSI score + qualitative label, stability verdict, baseline trend ± SE, **RSI sub-indices** (temporal/spatial), **dominant dimension**, comparisons table. Research question banner when set. Synthetic experiments flagged. |
-| **History** | Searchable (name, description, research question), paginated, filtered. Research question as italic subtitle. Active experiment highlighted. Synthetic label shown. |
-| **About** | Framework, team, paper, v0.6.0, **CALIBRATION_ACCEPTED** |
+| **Overview** | Governance bar (INCONCLUSIVE · CALIBRATION_ACCEPTED · p-values), RSI, baseline trend, stability counts; two launch buttons |
+| **Dataset** | 40×40 SVG ocean mask (Bay of Bengal), dataset spec, archive integrity, coverage timeseries chart |
+| **Run** | Form with temporal/spatial coarsening checkboxes, model_a/b radio (SDR refs), Bootstrap B, PROT threshold, synthetic toggle |
+| **Monitor** | WebSocket live progress + lifecycle events timeline; Cancel button |
+| **Results** | 9-section scientific layout: dimension attribution table, expandable TOST rows (t₁/t₂/p₁/p₂/df/CI90/CI95), Plotly delta-trend error-bar chart, RSI sub-scores, power analysis table, provenance panel, experiment comparison A vs B |
+| **History** | Searchable, paginated; stability/RSI/trend ±SE columns; filter by stability/dataset-mode/sort |
+| **Investigations** | 3-step investigation creation wizard + 7-dimension stability profile per investigation; export buttons |
+| **Admin** | Cache stats, system info, experiment counts by status, Clear Cache button |
+| **About** | Framework, team, paper, live calibration status from `/calibration-status`, v0.6.0 |
 
 ---
 
@@ -150,7 +153,14 @@ The UI is intentionally minimal — no clutter, no overlapping information panel
 | `GET` | `/api/v1/experiments/{id}/artifacts` | List artifacts (NetCDF, JSON, reports) |
 | `GET` | `/api/v1/representations` | Representation catalog |
 | `GET` | `/api/v1/sources` | Data source catalog |
+| `GET` | `/api/v1/calibration-status` | Live calibration gate status (unauthenticated) |
 | `GET` | `/api/v1/metrics` | Application performance counters (unauthenticated) |
+| `GET` | `/api/v1/investigations` | List controlled investigations |
+| `POST` | `/api/v1/investigations` | Start a controlled investigation |
+| `GET` | `/api/v1/investigations/{id}/stability-profile` | 7-dimension stability profile |
+| `GET` | `/api/v1/investigations/{id}/report` | 11-section structured scientific report |
+| `POST` | `/api/v1/investigations/{id}/replay` | Replay and verify numerical parity |
+| `WS` | `/api/v1/ws/experiments/{id}/progress?token=…` | Live experiment progress stream |
 
 Interactive docs: `http://127.0.0.1:8000/docs` (Swagger UI, development mode only).
 

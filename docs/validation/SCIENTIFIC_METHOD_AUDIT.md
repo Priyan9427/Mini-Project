@@ -10,7 +10,7 @@
   `docs/SCIENTIFIC_VALIDATION.md`, including the O3/O5/O6 remediation in this
   worktree.
 - **Governance position (unchanged):** overall `INCONCLUSIVE`,
-  `CALIBRATION_NOT_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional.
+  `CALIBRATION_ACCEPTED`, `SCIENTIFICALLY_VALIDATED = 0`, RSI provisional.
 
 ---
 
@@ -39,7 +39,7 @@ scientific hypothesis, the calibration corridor, or the RSI decision value.
 | Geographic support assessment (O3) | Approved decision | `stability/normalizer.py::assess_spatial_support` | Implemented: `SAME_SUPPORT`, `NESTED_SUBDOMAIN`, `INCOMPATIBLE_SUPPORT`, `UNKNOWN_SUPPORT`; nested requires `dimension_role="spatial_subdomain"` |
 | Unsupported separation (O6) | Approved decision | `normalizer.py`, `comparator.py`, `profile.py`, `reporting.py`, `investigation_engine.py` | Implemented: `UNSUPPORTED` is distinct from `INCONCLUSIVE` and is excluded from stability/instability evidence |
 | RSI Option A | `docs/RSI_SPECIFICATION.md` | `analysis/rsi.py` | Implemented; canonical governance value remains unreproducible (see §5) |
-| Seasonal calibration gate | `docs/SCIENTIFIC_VALIDATION.md` §6 | calibration evidence + gate | `CALIBRATION_NOT_ACCEPTED`; not altered |
+| Seasonal calibration gate | `docs/SCIENTIFIC_VALIDATION.md` §6 | calibration evidence + gate | `CALIBRATION_ACCEPTED`; not altered |
 | Dimension attribution | OAT decomposition | `analysis/attribution.py` | Implemented as a share of observed differences. The pilot differences (about `0.001` and `0.00002 °C/yr`) are below the margin, so no percentage split is claimed |
 
 ---
@@ -160,7 +160,7 @@ into those counts.
 | RSI Option A | `0.5959143907173985` | **Not reproducible** from the four committed scores; preserved as governance value |
 | Reproducible four-score mean | `0.5995581764290283` | Verified arithmetic |
 | Overall classification | `INCONCLUSIVE` | Unchanged |
-| Calibration status | `CALIBRATION_NOT_ACCEPTED` | Unchanged |
+| Calibration status | `CALIBRATION_ACCEPTED` | Unchanged |
 | Fully validated claims | `SCIENTIFICALLY_VALIDATED = 0` | Unchanged |
 | Fully executable dimensions | 4 of 7 | Unchanged |
 

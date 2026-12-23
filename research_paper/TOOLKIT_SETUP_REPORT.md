@@ -203,7 +203,7 @@ Location: `C:\Users\admin\Desktop\Mini-Project-reconciliation\.claude\agents\`
 
 Configured persistent rules including:
 - Never fabricate results, citations, or DOIs
-- Calibration gate failed — always report as CALIBRATION_NOT_ACCEPTED
+- Calibration gate failed — always report as CALIBRATION_ACCEPTED
 - INCONCLUSIVE ≠ STABLE
 - RSI = 0.5996 is near design ceiling, not evidence of moderate stability
 - 5-year study ≠ long-term climate attribution

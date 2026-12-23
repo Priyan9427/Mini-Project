@@ -47,6 +47,11 @@ TRACEABILITY_COLUMNS = [
     "replay_verified",
     "comparison_eligibility",
     "comparison_ineligibility_reason",
+    "tost_p_value",
+    "ci90_lower",
+    "ci90_upper",
+    "ci95_lower",
+    "ci95_upper",
 ]
 
 TENANT = TenantContext(tenant_id="tenant_alpha", user_id="user_1", role=Role.RESEARCHER)

@@ -39,6 +39,15 @@ const ExperimentsHistoryView = React.lazy(() =>
 const AboutView = React.lazy(() =>
   import('./views/AboutView').then((m) => ({ default: m.AboutView })),
 );
+const DatasetView = React.lazy(() =>
+  import('./views/DatasetView').then((m) => ({ default: m.DatasetView })),
+);
+const InvestigationsView = React.lazy(() =>
+  import('./views/InvestigationsView').then((m) => ({ default: m.InvestigationsView })),
+);
+const AdminView = React.lazy(() =>
+  import('./views/AdminView').then((m) => ({ default: m.AdminView })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5000, retry: 1 } },
@@ -281,6 +290,34 @@ export const OceanXApp: React.FC = () => {
             )}
 
             {activeTab === 'about' && <AboutView />}
+
+            {activeTab === 'dataset' && (
+              <DatasetView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'evaluation' && (
+              <InvestigationsView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'reports' && (
+              <AdminView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
+
+            {activeTab === 'dataset' && (
+              <DatasetView
+                isAuthenticated={Boolean(authCredentials)}
+                onRequestAuth={() => setAuthModalOpen(true)}
+              />
+            )}
           </Suspense>
         </ViewErrorBoundary>
       </main>

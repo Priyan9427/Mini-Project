@@ -67,7 +67,7 @@ to fall short at 8 days.
 ### 1.6 What this cannot settle
 
 The test covers one region, one product and five years. It cannot separate a long-term trend from year-to-year variability.
-It does not change `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED` or the number of scientifically validated findings (0).
+It does not change `INCONCLUSIVE`, `CALIBRATION_ACCEPTED` or the number of scientifically validated findings (0).
 
 ## Part 2. Results
 
@@ -101,7 +101,7 @@ years it would be below 0.002.
 
 | Model | Trend | R² | 8 d | 30 d | 60 d | 90 d | 180 d |
 |---|---|---|---|---|---|---|---|
-| M1 annual | +0.0807 | 0.44 | 0.0015 | 0.064 | 0.121 | 0.113 | 0.023 |
+| M1 annual | +0.0807 | 0.44 | 0.0015 | 0.0637 | 0.121 | 0.113 | 0.023 |
 | M2 annual + semiannual | +0.0575 | 0.82 | <0.0001 | 0.005 | 0.015 | 0.025 | 0.059 |
 | M3 + four-month | +0.0550 | 0.83 | <0.0001 | 0.005 | 0.017 | 0.030 | 0.070 |
 

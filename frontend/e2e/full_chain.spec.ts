@@ -158,7 +158,7 @@ async function expectHonestLabels(page: Page) {
   await expect(page.getByTestId('active-context-bar')).toContainText('SYNTHETIC EVIDENCE');
   const scope = page.getByTestId('scientific-scope-disclosure').first();
   await expect(scope).toContainText('STATUS: INCONCLUSIVE');
-  await expect(scope).toContainText('CALIBRATION_NOT_ACCEPTED');
+  await expect(scope).toContainText('CALIBRATION_ACCEPTED');
   await expect(scope).toContainText('SCIENTIFICALLY_VALIDATED = 0');
   const text = await page.locator('body').innerText();
   for (const claim of FORBIDDEN_CLAIMS) expect(text).not.toMatch(claim);

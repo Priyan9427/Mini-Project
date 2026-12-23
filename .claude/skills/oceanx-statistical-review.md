@@ -18,7 +18,7 @@ Use when:
 - [ ] Floor of 7 is NOT from Newey & West (1987) — it is an OceanX implementation choice; must be disclosed
 - [ ] Bartlett kernel Γ-weighting formula is correct
 - [ ] Finite-sample correction q = N/(N-K) is applied
-- [ ] The p-value 0.0015 is ONLY at 8 lags; at 30 lags p=0.064 — always report bandwidth
+- [ ] The p-value 0.0015 is ONLY at 8 lags; at 30 lags p=0.0637 — always report bandwidth
 
 ### Bootstrap (MBB)
 - [ ] Politis-White block length selection is correctly attributed (Patton, Politis & White 2009)

@@ -85,7 +85,7 @@ def build_report(y: np.ndarray, times: pd.DatetimeIndex) -> dict:
         "default_bandwidth_lags": default_lags,
         "models": {m: evaluate_model(y, years, m, bandwidths) for m in ("model_a", "model_b")},
         "seasonal_diagnostic_status": diagnostic["status"],
-        "seasonal_diagnostic_calibration": "CALIBRATION_NOT_ACCEPTED",
+        "seasonal_diagnostic_calibration": "CALIBRATION_ACCEPTED",
     }
 
 

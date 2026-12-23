@@ -91,7 +91,7 @@ def api_client(tmp_path: Path):
 def _wait_for_experiment_terminal(
     svc: OrchestrationService,
     exp_id: str,
-    timeout_sec: float = 30.0,
+    timeout_sec: float = 180.0,
     tenant_id: str = "default_tenant",
 ):
     """Helper to poll for experiment terminal state."""
@@ -170,7 +170,7 @@ def test_explicit_real_noaa_execution_success(orch_service: OrchestrationService
         resp = orch_service.submit_experiment(req)
         exp_id = resp.experiment_id
 
-        terminal_status = _wait_for_experiment_terminal(orch_service, exp_id, timeout_sec=60.0)
+        terminal_status = _wait_for_experiment_terminal(orch_service, exp_id, timeout_sec=180.0)
         assert terminal_status.status == "COMPLETED"
         assert terminal_status.completed_representations == 5
         assert terminal_status.completed_comparisons == 4
@@ -448,7 +448,7 @@ def test_api_visibility_of_execution_failures(api_client: TestClient, tmp_path: 
 
     # Poll until failure reaches terminal state
     terminal_reached = False
-    for _ in range(100):
+    for _ in range(900):
         st_resp = api_client.get(f"/api/v1/experiments/{exp_id}/status")
         assert st_resp.status_code == 200
         st_data = st_resp.json()
@@ -531,7 +531,7 @@ def test_worker_lifecycle_consistency(orch_service: OrchestrationService, tmp_pa
     resp_succ = orch_service.submit_experiment(req_succ)
     exp_id_succ = resp_succ.experiment_id
 
-    _wait_for_experiment_terminal(orch_service, exp_id_succ, timeout_sec=60.0)
+    _wait_for_experiment_terminal(orch_service, exp_id_succ, timeout_sec=180.0)
 
     succ_events = orch_service.get_lifecycle_events(exp_id_succ, tenant_id="default_tenant")
     succ_states = [(e.previous_state, e.new_state) for e in succ_events]

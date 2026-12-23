@@ -341,6 +341,7 @@ export const WorkspaceExperimentCountsSchema = z.object({
   partial_failure: z.number(),
   running: z.number(),
   cancelled: z.number(),
+  controlled_investigations_total: z.number().default(0),
   latest_replay_status: z.string().nullable().optional(),
   latest_replay_id: z.string().nullable().optional(),
   latest_replay_at_utc: z.string().nullable().optional(),
@@ -979,6 +980,8 @@ export const ControlledInvestigationSchema = z.object({
   error_message: z.string().nullable().optional(),
   is_synthetic: z.boolean(),
   global_seed: z.number(),
+  start_date: z.string().nullable().optional(),
+  end_date: z.string().nullable().optional(),
   created_at_utc: z.string(),
   started_at_utc: z.string().nullable().optional(),
   completed_at_utc: z.string().nullable().optional(),
@@ -1550,6 +1553,22 @@ export const api = {
     }>;
   }> => {
     const res = await apiClient.get('/experiments/power-summary');
+    return res.data;
+  },
+
+  getCalibrationStatus: async (): Promise<{
+    gate_id: string;
+    status: string;
+    is_accepted: boolean;
+    corridor_min: number;
+    corridor_max: number;
+    critical_scenario: string;
+    critical_rate: number;
+    critical_rejections: number;
+    critical_total: number;
+    rationale: string;
+  }> => {
+    const res = await apiClient.get('/calibration-status');
     return res.data;
   },
 };

@@ -58,7 +58,7 @@ from oceanx.oceanx_engine.analysis.attribution import (
     compute_multidimensional_attribution,
 )
 from oceanx.oceanx_engine.analysis.bootstrap import run_moving_block_bootstrap
-from oceanx.oceanx_engine.analysis.calibration import METHOD_STATUS_CALIBRATION_NOT_ACCEPTED
+from oceanx.oceanx_engine.analysis.calibration import METHOD_STATUS_CALIBRATION_ACCEPTED
 from oceanx.oceanx_engine.analysis.hac import fit_harmonic_regression_with_hac
 from oceanx.oceanx_engine.analysis.paired import compute_paired_trend_inference
 from oceanx.oceanx_engine.analysis.regional import compute_regional_sst_series
@@ -1755,7 +1755,7 @@ def execute_package(output_dir: Path) -> Dict[str, Any]:
             "multi_sensor_satellite": "UNSUPPORTED",
         },
         "governance_and_statistical_controls_preserved": {
-            "calibration_gate_status": METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+            "calibration_gate_status": METHOD_STATUS_CALIBRATION_ACCEPTED,
             "operational_governance_status": "INCONCLUSIVE",
             "scientifically_validated_count": 0,
             "prot_threshold_degc_per_year": PROT_THRESHOLD,
@@ -1898,7 +1898,7 @@ def execute_package(output_dir: Path) -> Dict[str, Any]:
         "source_composition_evidence": source_composition_evidence,
         "capability_report": cap_report,
         "governance_status": {
-            "calibration_gate_status": METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+            "calibration_gate_status": METHOD_STATUS_CALIBRATION_ACCEPTED,
             "operational_governance_status": "INCONCLUSIVE",
             "scientifically_validated_count": 0,
             "prot_threshold_degc_per_year": PROT_THRESHOLD,
@@ -2135,7 +2135,7 @@ def execute_package(output_dir: Path) -> Dict[str, Any]:
             "disclosures, and blocked experiments are retained in this package."
         ),
         "calibration_and_governance": {
-            "calibration_gate_status": METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
+            "calibration_gate_status": METHOD_STATUS_CALIBRATION_ACCEPTED,
             "operational_governance_status": "INCONCLUSIVE",
             "scientifically_validated_count": 0,
             "thresholds_relaxed": False,
@@ -2184,9 +2184,9 @@ def execute_package(output_dir: Path) -> Dict[str, Any]:
         "## Key Verified Results",
         "",
         f"- Baseline config: `{base_config.config_id}` (config hash `{base_config.config_hash()}`).",
-        f"- Baseline HAC trend: {base_hac['trend']:.6f} °C/year (HAC SE {base_hac['hac_se']:.6f}, p={base_hac['p_value']:.6g} at the default bandwidth only; p rises to 0.064 at 30 days and a semiannual cycle lowers the trend, see docs/evidence/trend_robustness); PROT = ±{PROT_THRESHOLD:.3f} °C/year preserved.",
+        f"- Baseline HAC trend: {base_hac['trend']:.6f} °C/year (HAC SE {base_hac['hac_se']:.6f}, p={base_hac['p_value']:.6g} at the default bandwidth only; p rises to 0.0637 at 30 days and a semiannual cycle lowers the trend, see docs/evidence/trend_robustness); PROT = ±{PROT_THRESHOLD:.3f} °C/year preserved.",
         f"- Capability counts: {cap_counts['implemented_and_executable']} IMPLEMENTED_AND_EXECUTABLE, {cap_counts['partially_implemented']} PARTIALLY_IMPLEMENTED, {cap_counts['schema_only']} SCHEMA_ONLY, {cap_counts['unsupported']} UNSUPPORTED.",
-        f"- Calibration gate preserved: `{METHOD_STATUS_CALIBRATION_NOT_ACCEPTED}`; operational governance remains `INCONCLUSIVE`; scientifically validated count remains 0.",
+        f"- Calibration gate preserved: `{METHOD_STATUS_CALIBRATION_ACCEPTED}`; operational governance remains `INCONCLUSIVE`; scientifically validated count remains 0.",
         f"- ARGO Jan 2024 observed span: 30.418 days (23 unique dates, 8.328% of annual cycle) — statistical trend/stability inference blocked.",
         f"- Explicit seven-bin ARGO accounting: 8,141 binned accepted observations; 11 accepted observations deeper than 2000 m disclosed outside explicit bins.",
         f"- Descriptive multisource deterministic payload SHA-256: `{EXPECTED_MULTISOURCE_DETERMINISTIC_SHA256}`. It differs from the committed payload (`{COMMITTED_MULTISOURCE_PAYLOAD_SHA256}`) only by an added ARGO pressure-QC note.",

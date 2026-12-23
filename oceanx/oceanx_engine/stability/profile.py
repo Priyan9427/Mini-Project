@@ -18,7 +18,6 @@ from pydantic import BaseModel, Field, field_validator
 from oceanx.oceanx_engine.analysis.calibration import (
     CALIBRATION_STATUS_RATIONALE,
     METHOD_STATUS_CALIBRATION_ACCEPTED,
-    METHOD_STATUS_CALIBRATION_NOT_ACCEPTED,
 )
 from oceanx.oceanx_engine.analysis.contracts import RSIResult, StabilityClassificationResult, StabilityStatus
 from oceanx.oceanx_engine.analysis.rsi import compute_rsi
@@ -408,6 +407,12 @@ def build_multidimensional_stability_profile(
         warnings.append(
             f"Multi-dimensional interaction effects detected across {len(attribution.interaction_attributions)} joint configuration(s)."
         )
+    if rsi_res is not None and rsi_res.rsi_final is not None and rsi_res.rsi_final >= 0.55:
+        warnings.append(
+            f"RSI ({rsi_res.rsi_final:.4f}) is near the design ceiling (~0.60) for this representation set. "
+            "Values at or above 0.55 are in the saturation zone — the index cannot further discriminate stability. "
+            "Add source-composition or depth-regime comparisons to increase the RSI dynamic range."
+        )
 
     limitations = [
         f"Method status is {METHOD_STATUS_CALIBRATION_ACCEPTED}: {CALIBRATION_STATUS_RATIONALE}",
@@ -416,8 +421,18 @@ def build_multidimensional_stability_profile(
         "Leave-one-source-out sensitivity describes source dependency without implying causal instrument validity.",
         "UNSUPPORTED comparisons indicate the analysis cannot legitimately be performed; they are not evidence of stability, instability, or inconclusiveness.",
         "Nested-subdomain comparisons change the geographic estimand and cannot be interpreted as identical-support replicate stability.",
+        "RSI is a provisional, design-dependent descriptor (0–1 scale). The design ceiling for 2 INCONCLUSIVE temporal + 2 STABLE spatial representations is ~0.60; proximity to ceiling limits discriminatory power.",
+        "INCONCLUSIVE ≠ STABLE: an INCONCLUSIVE result does not confirm that two representations agree; it means the test lacked sufficient precision to decide in either direction.",
+        "SCIENTIFICALLY_VALIDATED = 0: no finding in this analysis has achieved formal scientific validation.",
+        "PROT threshold (±0.010 °C/yr) is derived from GCOS SST accuracy requirements and HAC uncertainty at N=1826; it coincides with GCOS SDR-011. A formal Bayesian derivation is future work.",
+        "Five-year archive is insufficient for climate-trend attribution. TOST power requires SE ≤ 0.004 °C/yr at ±0.010 PROT; achieved SE ≈ 0.08 °C/yr at T=5 yr. T* ≈ 5 × (0.08/0.004)^(2/3) ≈ 42 years for 80% power. This study characterises representation sensitivity, not the existence of a long-term SST trend.",
+        "RSI design ceiling: for this representation set (2 temporal INCONCLUSIVE + 2 spatial STABLE), the theoretical maximum RSI is ~0.60. RSI values near the ceiling cannot be meaningfully rank-ordered — the index saturates. Broaden the representation set or add source/depth comparisons to increase discriminatory range.",
     ]
 
+    rsi_summary = (
+        f"{rsi_res.rsi_final:.4f} (provisional, design ceiling ~0.60)"
+        if rsi_res else "N/A"
+    )
     summary_lines = [
         f"Spatial Stability: {dim_profiles['spatial_scale'].rating}",
         f"Temporal-Scale Stability: {dim_profiles['temporal_scale'].rating}",
@@ -428,6 +443,16 @@ def build_multidimensional_stability_profile(
         f"Source Stability: {dim_profiles['source_dependency'].rating}",
         f"Interaction Effects Detected: {'YES' if attribution.interaction_attributions else 'NO'}",
         f"Overall Finding Status: {overall_status}",
+        f"RSI Score: {rsi_summary}",
+        *(
+            [x for x in [
+                f"  RSI Temporal: {rsi_res.rsi_temporal:.4f}" if rsi_res and rsi_res.rsi_temporal is not None else None,
+                f"  RSI Spatial: {rsi_res.rsi_spatial:.4f}" if rsi_res and rsi_res.rsi_spatial is not None else None,
+                f"  RSI Sampling: {rsi_res.rsi_sampling:.4f}" if rsi_res and rsi_res.rsi_sampling is not None else None,
+            ] if x is not None]
+        ),
+        f"PROT Threshold: ±{prot_threshold:.3f} °C/yr",
+        f"Valid Comparisons: {len(valid_comps)} / {tested_cnt} tested",
     ]
     if unsupported_cnt > 0:
         summary_lines.insert(-1, f"Unsupported Comparisons: {unsupported_cnt}")

@@ -13,7 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from oceanx.api.audit import audit_log
-from oceanx.api.cache import power_cache
+from oceanx.api.cache import power_cache, catalog_cache
 from oceanx.api.schemas import (
     ArtifactMetadataResponse,
     ExperimentComparisonResponse,
@@ -119,6 +119,8 @@ def create_experiment(
             outcome="success",
             request_id=request.headers.get("x-request-id"),
         )
+        # Invalidate workspace summary cache so Dashboard shows the new experiment immediately
+        catalog_cache.invalidate(f"workspace_summary:{tenant.tenant_id}")
         return result
     except Exception as exc:
         audit_log(
@@ -199,11 +201,22 @@ def get_experiment_count(
     response_description="Authoritative workspace snapshot combining dataset, lifecycle, and scientific metrics.",
 )
 def get_workspace_summary(
+    response: Response,
     tenant: TenantContext = Depends(get_current_tenant),
     service: OrchestrationService = Depends(get_orchestration_service),
 ) -> WorkspaceSummaryResponse:
     """Return authoritative workspace metrics spanning dataset quality, lifecycle counts, and latest scientific findings."""
-    return service.get_workspace_summary(tenant_id=tenant.tenant_id)
+    cache_key = f"workspace_summary:{tenant.tenant_id}"
+    cached = catalog_cache.get(cache_key)
+    if cached is not None:
+        response.headers["X-Cache"] = "HIT"
+        response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+        return cached
+    result = service.get_workspace_summary(tenant_id=tenant.tenant_id)
+    catalog_cache.set(cache_key, result)
+    response.headers["X-Cache"] = "MISS"
+    response.headers["Cache-Control"] = f"max-age={catalog_cache.default_ttl}"
+    return result
 
 
 @router.get("/history", response_model=PaginatedExperimentHistoryResponse, summary="Search, filter, sort, and paginate experiment history")

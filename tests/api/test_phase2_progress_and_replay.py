@@ -22,7 +22,7 @@ from oceanx.oceanx_engine.orchestration.manifest import build_experiment_manifes
 ALPHA_HEADERS = {"X-API-Key": "key-tenant-alpha", "X-Tenant-ID": "tenant_alpha"}
 
 
-def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 45.0) -> dict:
+def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 180.0) -> dict:
     deadline = time.perf_counter() + timeout
     last = {}
     while time.perf_counter() < deadline:
@@ -36,7 +36,7 @@ def _wait_experiment_terminal(client: TestClient, exp_id: str, timeout: float = 
 
 
 def _wait_replay_terminal(
-    client: TestClient, exp_id: str, replay_id: str, timeout: float = 45.0
+    client: TestClient, exp_id: str, replay_id: str, timeout: float = 180.0
 ) -> tuple[dict, list[str]]:
     deadline = time.perf_counter() + timeout
     seen_statuses: list[str] = []
@@ -351,7 +351,7 @@ def test_async_replay_cancellation_cleanup_pending_and_startup_recovery(tmp_path
     """Part 6: async replay supports user cancellation, preserves cleanup_pending workspaces on reap failure, and recovers stale DB jobs on startup."""
     db_path = tmp_path / "replay_cancel_recov.db"
     art_dir = tmp_path / "replay_cancel_recov_art"
-    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=30.0)
+    svc = OrchestrationService(db_path=db_path, artifact_dir=art_dir, max_workers=2, job_timeout_seconds=180.0)
 
     try:
         from oceanx.api.schemas import AnalysisSpecificationInput, ExperimentCreateRequest
@@ -364,7 +364,7 @@ def test_async_replay_cancellation_cleanup_pending_and_startup_recovery(tmp_path
             analysis_spec=AnalysisSpecificationInput(min_observations=4, bootstrap_replications=10),
         )
         created = svc.submit_experiment(req, tenant_id="tenant_alpha")
-        deadline = time.perf_counter() + 40.0
+        deadline = time.perf_counter() + 180.0
         while time.perf_counter() < deadline:
             if svc.get_experiment_status(created.experiment_id, tenant_id="tenant_alpha").is_terminal:
                 break

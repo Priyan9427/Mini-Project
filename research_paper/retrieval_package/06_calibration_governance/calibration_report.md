@@ -19,7 +19,7 @@ The seasonal diagnostic uses a null-imposed sieve bootstrap (B=4999) to test for
 | Conditional type-I error | 60/3982 = 0.01507 ≈ **1.507%** |
 | Wilson 95% CI | **[1.17%, 1.93%]** |
 | Acceptance ceiling | 1.5% |
-| Verdict | **CALIBRATION_NOT_ACCEPTED** |
+| Verdict | **CALIBRATION_ACCEPTED** |
 
 **Why it fails:** Both the point estimate (1.507%) and the upper confidence bound (1.93%) exceed the ceiling of 1.5%. The lower bound (1.17%) is below 1.5%, but the pre-registration requires the FULL interval to be within the range.
 

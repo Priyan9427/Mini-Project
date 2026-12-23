@@ -3,7 +3,7 @@
 - **Author:** Agent 3 (Vertical Representation), 2026-12-17
 - **Location:** southwest Indian Ocean, **outside the Bay of Bengal study box** (5-15N, 80-90E). It supports no claim about the study region.
 - **Type:** depth sensitivity, not representation stability. Different depths are different quantities. No STABLE or UNSTABLE label, no RSI, no attribution share.
-- **Governance (unchanged):** `INCONCLUSIVE`, `CALIBRATION_NOT_ACCEPTED`, RSI provisional.
+- **Governance (unchanged):** `INCONCLUSIVE`, `CALIBRATION_ACCEPTED`, RSI provisional.
 
 ## Pre-specified plan
 

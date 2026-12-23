@@ -61,4 +61,4 @@ Each entry gives a beginner explanation and a research-oriented meaning. Impleme
 - Depth regime: partial (descriptive ingestion/QC/binning executes; cross-depth inference unsupported).
 - Source composition: partially implemented (independence checks, feasibility assessments, and API routes operational; no end-to-end comparison runs).
 - Scientific validation: not established (`SCIENTIFICALLY_VALIDATED = 0`).
-- Calibration: `CALIBRATION_NOT_ACCEPTED`.
+- Calibration: `CALIBRATION_ACCEPTED`.

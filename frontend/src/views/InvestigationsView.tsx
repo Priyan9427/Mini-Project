@@ -554,11 +554,19 @@ export const InvestigationsView: React.FC<Props> = ({ isAuthenticated, onRequest
                           <span>·</span>
                           <span title="Global random seed for reproducibility">seed {inv.global_seed}</span>
                           <span>·</span>
-                          <span className="text-slate-700 font-mono text-[10px]" title={inv.analysis_lock.lock_sha256}>
+                          <span
+                            className="text-slate-700 font-mono text-[10px] cursor-pointer hover:text-slate-500 transition-colors"
+                            title={`Full lock SHA-256: ${inv.analysis_lock.lock_sha256} (click to copy)`}
+                            onClick={() => navigator.clipboard.writeText(inv.analysis_lock.lock_sha256).catch(() => {})}
+                          >
                             lock {inv.analysis_lock.lock_sha256.slice(0, 12)}…
                           </span>
                           {inv.lineage_sha256 && (
-                            <span className="text-slate-700 font-mono text-[10px]" title={inv.lineage_sha256}>
+                            <span
+                              className="text-slate-700 font-mono text-[10px] cursor-pointer hover:text-slate-500 transition-colors"
+                              title={`Full lineage SHA-256: ${inv.lineage_sha256} (click to copy)`}
+                              onClick={() => navigator.clipboard.writeText(inv.lineage_sha256!).catch(() => {})}
+                            >
                               lineage {inv.lineage_sha256.slice(0, 12)}…
                             </span>
                           )}
